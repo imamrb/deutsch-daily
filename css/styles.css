@@ -2041,3 +2041,34 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
   .curr-list{grid-template-columns:1fr 1fr}
   .curr-tools{flex-direction:row;align-items:center}
 }
+
+/* ===== v75 Cards list truly slim one-line rows ===== */
+.fc-list{display:grid;gap:6px}
+.fc-row{padding:6px 8px;min-height:56px;border-radius:14px}
+.fc-row-top{display:flex;align-items:center;gap:8px;min-height:44px}
+.fc-row .word-row-emoji{flex:0 0 28px;width:28px;height:28px;font-size:1.05rem}
+.fc-row-main{flex:1;min-width:0;display:flex;align-items:center;gap:7px;overflow:hidden;white-space:nowrap}
+.fc-row .word-row-head{font-size:1rem;white-space:nowrap}
+.fc-plural{font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+.fc-row-top .btn.icon-only{width:36px;height:36px;min-height:36px;flex:0 0 36px;border-radius:50%}
+.fc-reveal-btn{width:auto;min-height:36px;padding:0 14px;border-radius:999px;flex:0 0 auto}
+.fc-row .fc-reveal-body{margin:6px 0 0 36px;font-size:.95rem}
+.fc-example{margin:2px 0 0;color:var(--muted);font-size:.9rem}
+.fc-row-grades{margin:8px 0 2px 36px}
+.fc-grade-set{gap:6px}
+.fc-grade-set .grade-btn{min-height:44px}
+.fc-undo-row{justify-content:flex-end;margin-bottom:6px}
+.fc-undo-row .curr-toggle{width:36px;height:36px;flex-basis:36px}
+@media(min-width:1024px){.fc-list{grid-template-columns:1fr 1fr}}
+.fc-row{padding:6px}
+.fc-row-top{gap:5px}
+.fc-row .word-row-emoji{flex-basis:24px;width:24px;height:24px;font-size:.95rem}
+.fc-row-main{gap:5px}
+.fc-plural{font-size:.75rem}
+.fc-row .chip{font-size:.62rem;padding:.08rem .35rem}
+.fc-row .chip::before{content:none!important}
+.fc-row-top .btn.icon-only{width:32px;height:32px;min-height:32px;flex-basis:32px}
+.fc-reveal-btn{padding:0 10px;font-size:.85rem;min-height:34px}
+.fc-row .fc-reveal-body,.fc-row-grades{margin-left:29px}
+.fc-row .fc-row-top .btn.icon-only{width:32px;height:32px;min-height:32px;max-height:32px}
+.fc-row .fc-reveal-btn{height:34px;min-height:34px;max-height:34px}

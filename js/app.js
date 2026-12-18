@@ -80,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v74";
+  var APP_VERSION = "v75";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -2534,17 +2534,17 @@
         return;
       }
       area.innerHTML =
-        (lastGrade ? '<div class="row"><button type="button" class="btn small" data-fc-list-undo>↩ Undo grade</button></div>' : "") +
+        (lastGrade ? '<div class="row fc-undo-row"><button type="button" class="curr-toggle" data-fc-list-undo aria-label="Undo grade" title="Undo grade">' + ICON.repeat + "</button></div>" : "") +
         '<div class="fc-list">' + rest.map(function (key, i) {
         var w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
         return '<div class="fc-row word-row"' + (w.article ? ' data-article="' + w.article + '"' : "") +
           '><div class="fc-row-top"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
-          '<div class="fc-row-main word-row-main"><b class="word-row-head">' + head + "</b>" +
-          '<span class="word-row-meta">' + (w.plural ? '<span class="muted">plural ' + esc(w.plural) + "</span> " : "") +
+          '<div class="fc-row-main"><b class="word-row-head">' + head + "</b>" +
+          (w.plural ? '<span class="fc-plural muted">pl. ' + esc(w.plural.replace(/^die\s+/i, "")) + "</span>" : "") +
           '<span class="chip ' + (S.cards[key].isNew ? "warn-chip" : "done-chip") + '">' +
-          (S.cards[key].isNew ? "New" : "Due") + "</span></span></div>" +
+          (S.cards[key].isNew ? "New" : "Due") + "</span></div>" +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
           '<button type="button" class="btn small fc-reveal-btn" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button></div>' +
@@ -2608,7 +2608,7 @@
         area.innerHTML = '<div class="empty"><p class="empty-line">' +
           (queue.length ? "Session complete ✓" : "No cards due") + "</p>" +
           '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today’s lesson · Day ' + nextLessonDay() + "</a>" +
-          (lastGrade ? ' <button type="button" class="btn" data-fc-undo>↩ Undo grade</button>' : "") + "</div>";
+          (lastGrade ? ' <button type="button" class="curr-toggle" data-fc-undo aria-label="Undo grade" title="Undo grade">' + ICON.repeat + "</button>" : "") + "</div>";
         var ub = $("[data-fc-undo]", area);
         if (ub) ub.addEventListener("click", function () {
           S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
@@ -2666,7 +2666,7 @@
         b.addEventListener("click", function () { grade(+b.dataset.grade); });
       });
       var nav = document.createElement("div"); nav.className = "card-nav";
-      nav.innerHTML = '<div class="row fc-tools"><button type="button" class="btn small quiet-btn" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
+      nav.innerHTML = '<div class="row fc-tools"><button type="button" class="curr-toggle" data-fc-undo aria-label="Undo grade" title="Undo grade" ' + (lastGrade?"":"disabled") + '>' + ICON.repeat + "</button>" +
         '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span></div>';
       area.appendChild(nav);
       nav.querySelector("[data-fc-undo]").addEventListener("click", function () {
