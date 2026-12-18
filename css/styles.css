@@ -1713,3 +1713,11 @@ html[data-theme="deutschland-nacht"] .unit-card,
 html[data-theme="deutschland-nacht"] .word-row,
 html[data-theme="deutschland-nacht"] .resume-card,
 html[data-theme="deutschland-nacht"] .hero{box-shadow:0 1px 3px rgba(0,0,0,.35)}
+
+/* ===== v47 sticky-bar clipping fix (owner) ===== */
+:root{--topbar-h:63px}
+html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
+.lesson-steps{top:var(--topbar-h)}
+.lesson-step,.card,.word-bar{scroll-margin-top:calc(var(--topbar-h) + 72px)}
+.word-bar [data-w-progress]{display:none}
+.word-bar{justify-content:flex-end;margin-top:var(--s3)}
