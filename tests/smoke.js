@@ -71,4 +71,12 @@ ok("srs grade intervals", () => {
   assert.strictEqual(SRS.grade(c, 2, "2026-12-18").interval, 1);
   assert.strictEqual(SRS.grade(c, 3, "2026-12-18").interval, 3);
 });
+/* sound map (v70): no generic tap/nav sounds, ever */
+ok("sound map: meaningful only", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(!app.includes('sfx("tap")') && !app.includes('sfx("nav")'), "generic tap/nav sound back");
+  for (const k of ["know","learning","correct","wrong","complete","flip","toggle","undo"])
+    assert.ok(app.includes('sfx("' + k + '")') || app.includes('sfx(g === 0'), k);
+  assert.ok(app.includes("sfxLast"), "throttle missing");
+});
 console.log("\n" + n + " smoke tests passed");

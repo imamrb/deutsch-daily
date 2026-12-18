@@ -297,3 +297,4 @@ carry over. The canonical word set is still shared with derwortschatz.com.
 
 - v33: Home-path parts flow (✓ Done → Home), slim lesson bar, Words/flashcards list-default with Swipe toggle, straight resting cards, version in Settings.
 - v34: lesson tree inside lessons as main navigation (Tree/List toggle), Home = today overview, ✓ Done → tree, Finish → Home celebration.
+- v70: sound map — meaningful outcomes only (Know/Learning, correct/wrong first try, new completion, actual flip/reveal, toggle-on, undo); nav/buttons/rows/scroll/audio silent; throttled, subtle volume. See AGENTS.md.

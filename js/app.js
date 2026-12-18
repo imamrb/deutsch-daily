@@ -80,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v69";
+  var APP_VERSION = "v70";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -165,7 +165,7 @@
     }
     if (sfxCtx.state === "suspended") sfxCtx.resume();
     var vol = S.settings && S.settings.soundFxVolume != null ? +S.settings.soundFxVolume : 0.6;
-    sfxMaster.gain.value = Math.min(1, Math.max(0, vol)) * 0.9;
+    sfxMaster.gain.value = Math.min(1, Math.max(0, vol)) * 0.6; /* subtle by default (v70) */
     return true;
   }
   function sfxTone(freq, delay, dur, type, peak, glideTo) {
@@ -208,14 +208,27 @@
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.connect(f); f.connect(g); g.connect(sfxMaster); src.start(t);
   }
-  function sfx(name) {
+  /* Sound map (v70, owner: not every touch needs sound). Sound marks a
+     meaningful outcome only — never navigation or generic taps:
+       keep: know / learning (mark + grade), correct / wrong (first answer
+             only), complete (new step/lesson/level only), flip (actual
+             card flip / answer reveal), toggle (switching ON only, incl.
+             bookmark add), undo (rare reversal).
+       silent: nav, buttons, list rows, scroll, view toggles, summaries,
+             pager, search, audio/TTS, toggle OFF, re-answers, drag start.
+     Sounds fire from the action handler (button, swipe and keyboard all
+     count once), not pointerdown. Same sound throttled so rapid marking
+     or complete+confetti never stacks/repeats. */
+  var sfxLast = {}, sfxLastAny = 0;
+  function sfx(name, force) { /* force: turning Sound effects ON confirms itself */
     try {
-      if (!S.settings || S.settings.muted || S.settings.soundFx === false) return;
+      if (!S.settings || S.settings.muted || (S.settings.soundFx === false && !force)) return;
+      var now = Date.now();
+      if (now - (sfxLast[name] || 0) < 350 || now - sfxLastAny < 90) return;
       if (!sfxInit()) return;
+      sfxLast[name] = now; sfxLastAny = now;
       var T = sfxTone;
-      if (name === "tap") T(523, 0, .09, "triangle", .05, 466);
-      else if (name === "nav") { T(440, 0, .11, "triangle", .04); T(659, .05, .13, "triangle", .032); }
-      else if (name === "toggle") T(740, 0, .08, "triangle", .05, 932);
+      if (name === "toggle") T(740, 0, .08, "triangle", .05, 932);
       else if (name === "flip") { sfxNoise(0, .18, 700, 1900, .04); T(392, .02, .13, "triangle", .026, 587); }
       else if (name === "know") { T(587, 0, .17, "triangle", .065); T(880, .08, .24, "triangle", .05); }
       else if (name === "learning") { T(330, 0, .22, "triangle", .06, 294); T(440, .1, .2, "triangle", .036); }
@@ -225,19 +238,18 @@
       else if (name === "undo") T(494, 0, .13, "triangle", .045, 370);
     } catch (e) {}
   }
+  /* Only two pointer-level sounds left (v70): switching a checkbox/radio
+     ON (OFF is silent; already-checked radio silent; Mute-on silent) and
+     Undo. Everything else sounds from its action handler — see map above.
+     Audio/TTS, nav, generic buttons/rows: silent. */
   document.addEventListener("pointerdown", function (e) {
     var t = e.target; if (!t.closest) return;
-    /* Audio/TTS buttons: German speech only, no click sfx (owner). */
     if (t.closest("[data-speak],[data-exam-play],[data-no-sfx]")) return;
-    if (t.closest("[data-w-know],[data-word-know]")) { sfx("know"); return; }
-    if (t.closest("[data-w-learn],[data-word-learn]")) { sfx("learning"); return; }
-    var grade = t.closest("[data-grade],[data-fc-grade]");
-    if (grade) { sfx((grade.dataset.grade || grade.dataset.fcGrade) === "0" ? "learning" : "know"); return; }
-    if (t.closest(".flip-scene")) { sfx("flip"); return; }
-    if (t.closest(".bottom-nav a,.sidebar a")) { sfx("nav"); return; }
-    if (t.closest("input[type=checkbox],input[type=radio],summary,.view-toggle button")) { sfx("toggle"); return; }
-    if (t.closest(".toast-undo")) { sfx("undo"); return; }
-    if (t.closest("button,.btn,a.today-item,a.quest")) sfx("tap");
+    var undo = t.closest(".toast-undo,[data-w-undo],[data-fc-undo],[data-fc-list-undo]");
+    if (undo) { if (!undo.disabled) sfx("undo"); return; }
+    var inp = t.closest("input[type=checkbox],input[type=radio]");
+    if (!inp) { var lab = t.closest("label"); if (lab) inp = lab.querySelector("input[type=checkbox],input[type=radio]"); }
+    if (inp && !inp.checked && inp.id !== "set-muted") sfx("toggle", inp.id === "set-soundfx");
   }, true);
   /* Focus mode (lesson/exam/speaking): no tab nav, NO Continue pill.
      Navigation = swipe, tappable progress segments/step pills, quiet
@@ -841,7 +853,7 @@
     $all("[data-star]", root).forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.dataset.star, i = S.bookmarks.indexOf(k);
-        if (i >= 0) S.bookmarks.splice(i, 1); else S.bookmarks.push(k);
+        if (i >= 0) S.bookmarks.splice(i, 1); else { S.bookmarks.push(k); sfx("toggle"); }
         save(); render();
       });
     });
@@ -1423,6 +1435,7 @@
       var ex = exercises[+box.dataset.ex], fb = $("[data-feedback]", box), answered = false;
       function judge(given) {
         var ok = normAnswer(given) === normAnswer(ex.answer);
+        var firstTry = !answered;
         if (!answered) {
           answered = true; score.done++; if (ok) score.right++;
           logActivity("exercises", 1); comboHit(ok); if (ok) awardXP(2,"Correct");
@@ -1435,7 +1448,7 @@
         }
         fb.innerHTML = (ok ? "✓ Richtig!" : "✗ Correct: <b>" + esc(ex.answer) + "</b>") +
           (ex.explain ? '<details class="why"><summary>Why?</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
-        fb.className = "feedback " + (ok ? "ok" : "bad"); sfx(ok ? "correct" : "wrong");
+        fb.className = "feedback " + (ok ? "ok" : "bad"); if (firstTry) sfx(ok ? "correct" : "wrong"); /* re-taps silent */
         if (ctx.onScore) ctx.onScore(score);
         return ok;
       }
@@ -1579,6 +1592,7 @@
         we.innerHTML = ""; we.appendChild(scene);
         function flip() {
           if (scene.__swipeReset) scene.__swipeReset();
+          sfx("flip");
           var on = scene.classList.toggle("flipped");
           scene.setAttribute("aria-pressed", String(on));
         }
@@ -1667,6 +1681,7 @@
       $all("[data-word-know]", listWrap).forEach(function (b) {
         b.addEventListener("click", function () {
           var w = lesson.words[+b.dataset.wordKnow];
+          sfx("know");
           if (S.knownWords.indexOf(w.de) < 0) S.knownWords.push(w.de);
           save(); drawWords();
         });
@@ -1674,6 +1689,7 @@
       $all("[data-word-learn]", listWrap).forEach(function (b) {
         b.addEventListener("click", function () {
           var w = lesson.words[+b.dataset.wordLearn];
+          sfx("learning");
           S.knownWords = S.knownWords.filter(function (x) { return x !== w.de; });
           addWordsToSrs([w]); save(); toast("Queued in flashcards: " + w.de); drawWords();
         });
@@ -1726,14 +1742,14 @@
         wIdx = h.idx; save(); drawWords(); toast("Undone");
       });
       wNav.querySelector("[data-w-know]").addEventListener("click", function () {
-        wSnapshot();
+        sfx("know"); wSnapshot();
         var kw = lesson.words[wIdx];
         if (kw && S.knownWords.indexOf(kw.de) < 0) { S.knownWords.push(kw.de); save(); }
         if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
         wIdx++; drawWords();
       });
       wNav.querySelector("[data-w-learn]").addEventListener("click", function () {
-        wSnapshot();
+        sfx("learning"); wSnapshot();
         var w = lesson.words[wIdx];
         if (w) { addWordsToSrs([w]); save(); }
         if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
@@ -2243,9 +2259,10 @@
           if (skip) skip.hidden = already;
         }
       }
-      function completeStep(i) { sfx("complete");
+      function completeStep(i) {
         if (!evidence(i)) { toast(GATE_HINTS[i] || "Finish this part first — or Skip."); refreshGates(); return; }
         var xpBefore = game().xp, wasDone = doneSteps.indexOf(i) >= 0;
+        if (!wasDone) sfx("complete"); /* gate-fail + revisits silent */
         if (!wasDone) {
           doneSteps.push(i);
           awardXP(5, "Step", "step:" + day + ":" + i);
@@ -2503,6 +2520,7 @@
           var row = b.closest(".fc-row"), en = row.querySelector(".fc-en");
           var grades = row.querySelector(".fc-grade-set");
           en.hidden = !en.hidden;
+          if (!en.hidden) sfx("flip"); /* reveal sounds, hide silent */
           if (grades) { grades.hidden = en.hidden; grades.closest(".fc-row-grades").hidden = en.hidden; } /* grade only after reveal */
           b.textContent = en.hidden ? "Reveal" : "Hide";
           b.setAttribute("aria-expanded", String(!en.hidden));
@@ -2511,6 +2529,7 @@
       $all("[data-fc-grade]", area).forEach(function (b) {
         b.addEventListener("click", function () {
           var i = +b.dataset.fcI, g = +b.dataset.fcGrade, key = queue[idx + i];
+          sfx(g === 0 ? "learning" : "know");
           lastGrade = { key: key, prev: JSON.parse(JSON.stringify(S.cards[key])), idx: idx, queueLen: queue.length,
             queue: queue.slice(), reviews: JSON.parse(JSON.stringify(S.reviews)) };
           S.cards[key] = SRS.grade(S.cards[key], g, today());
@@ -2571,12 +2590,13 @@
           }).join("") + "</div>" : "");
       bindCommon(area);
       var fc = $("#fc", area);
-      function flip() { if (fc.__swipeReset) fc.__swipeReset(); if (!flipped) { flipped = true; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); } }
+      function flip() { if (fc.__swipeReset) fc.__swipeReset(); if (!flipped) { sfx("flip"); flipped = true; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); } }
       fc.addEventListener("click", function (e) { if (!e.target.closest("button,details,summary,a")) flip(); });
       fc.addEventListener("keydown", function (e) {
         if ((e.key === "Enter" || e.key === " ") && e.target === fc) { e.preventDefault(); flip(); }
       });
       function grade(g) {
+        sfx(g === 0 ? "learning" : "know");
         lastGrade = { key: key, prev: JSON.parse(JSON.stringify(S.cards[key])), idx: idx, queueLen: queue.length,
           reviews: JSON.parse(JSON.stringify(S.reviews)) };
         S.cards[key] = SRS.grade(S.cards[key], g, today());

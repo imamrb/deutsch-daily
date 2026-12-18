@@ -193,3 +193,13 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v42 Deutschland gold + typography/fonts (owner): flag gold #FFCC00 fill/black text + dark-gold #8A5F00 text on cream (bright gold text on Nacht) for headings/eyebrows, progress/rings, NEXT/today chips, active nav, badges/XP/quests, links/mark/selection, completed path line, focus rings; red stays primary. Contrast script checks gold pairs. Font selection Settings → Appearance: System/Humanist (Atkinson-first)/Serif reading/Rounded, system stacks only (no downloads), `settings.fontFamily` persisted, `html[data-font]` + `--font-family`, preview cards Aa Äöüß; typography pass buttons 700/1rem, nav .8rem/650→800 active, h1/h2/h3 hierarchy, inputs 1rem.
 - v43: Force reload moved (owner correction) — bottom of Settings, About/Advanced under app version, small secondary button; version also at Settings top; function/data-safety unchanged.
 - v44 pager (owner): paired Previous (outlined) / Next (filled primary) equal 52px pills in Words swipe, Dialogue (prev hides line), Exercises (prev added), Flashcards (next = skip ungraded), tests; exam/shadowing inline-next is a primary pill, never bare text. Disabled Previous on first.
+
+- v70 sound map (owner: not every touch needs sound): sound = meaningful outcome only.
+  Keep: Know/Learning (mark + grade, button/swipe/keyboard), correct/wrong (first answer
+  only), complete (new step/lesson/level only — gate-fail/revisit silent), flip (actual
+  flip/reveal; drag-start + hide silent), toggle ON only (checkbox/radio/bookmark add;
+  OFF, already-checked, Mute-on silent), undo. Silent: nav, generic buttons, list rows,
+  scroll, view toggles, summaries, pager, search, audio/TTS. Sounds fire from action
+  handlers, not pointerdown (except toggle-on/undo); same-sound 350ms + any-sound 90ms
+  throttle (rapid marking, complete+confetti); master gain subtle (vol x 0.6).
+  Smoke test guards against generic tap/nav sounds returning.
