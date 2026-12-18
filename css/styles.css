@@ -2244,3 +2244,20 @@ body.focus-mode .info-pop{bottom:calc(28px + env(safe-area-inset-bottom))}
 .lesson-step #ex-progress{display:none}
 #ex-score{margin:0 0 4px}
 .pop-icon-bad{background:var(--bad-bg);color:var(--red)}
+
+/* v83 inline input mark + Check morphs to indicator, then Next */
+.input-wrap{position:relative;display:block}
+.input-wrap input{width:100%;padding-right:52px}
+.input-mark{position:absolute;right:10px;top:50%;transform:translateY(-50%) scale(.6);
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  opacity:0;pointer-events:none;transition:transform .25s var(--pop-ease),opacity .2s}
+.input-mark.show{opacity:1;transform:translateY(-50%) scale(1)}
+.input-mark.ok{background:var(--ok-bg);color:var(--green)}
+.input-mark.bad{background:var(--bad-bg);color:var(--red)}
+.input-mark .ic{width:16px;height:16px}
+input.input-ok{border-color:var(--green)!important;box-shadow:inset 0 0 0 1px var(--green)}
+input.input-bad{border-color:var(--red)!important;box-shadow:inset 0 0 0 1px var(--red)}
+.btn.check-ok{background:var(--ok-bg);border-color:var(--green);color:var(--green);min-width:64px}
+.btn.check-bad{background:var(--bad-bg);border-color:var(--red);color:var(--red);min-width:64px}
+.btn.check-ok .ic,.btn.check-bad .ic{width:20px;height:20px}
+@media(prefers-reduced-motion:reduce){.input-mark{transition:none}}

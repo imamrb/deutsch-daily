@@ -89,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v82";
+  var APP_VERSION = "v83";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -1546,10 +1546,45 @@
         '</div><p aria-label="Your sentence">→ <b data-order-built></b></p><div class="row"><button type="button" class="btn small" data-order-undo>Undo</button><button type="button" class="btn small primary" data-check>Check</button></div>';
     } else {
       if (ex.type === "dictation") h += '<button type="button" class="btn" data-speak="' + esc(ex.answer) + '">' + ICON.speaker + ' Listen</button>';
-      h += '<label>Answer<input type="text" id="' + id + '" autocomplete="off" autocapitalize="off" placeholder="Auf Deutsch…"></label>' +
+      h += '<label>Answer<span class="input-wrap"><input type="text" id="' + id + '" autocomplete="off" autocapitalize="off" placeholder="Auf Deutsch…"><span class="input-mark" aria-hidden="true"></span></span></label>' +
         '<button type="button" class="btn small primary" data-check>Check</button>';
     }
     return h + '<div class="feedback" data-feedback aria-live="polite"></div></div>';
+  }
+  /* Owner v83: inline ✓/✗ inside the input (right), Check button morphs
+     to the right/wrong indicator, then becomes Next. No text label. */
+  function markInput(box, ok) {
+    var input = $("input", box), mark = $(".input-mark", box);
+    if (input) { input.classList.toggle("input-ok", ok); input.classList.toggle("input-bad", !ok);
+      input.setAttribute("aria-invalid", String(!ok)); }
+    if (mark) { mark.innerHTML = ok ? ICON.check : ICON.x;
+      mark.className = "input-mark show " + (ok ? "ok" : "bad"); }
+  }
+  function clearInputMark(box) {
+    var input = $("input", box), mark = $(".input-mark", box);
+    if (input) { input.classList.remove("input-ok", "input-bad"); input.removeAttribute("aria-invalid"); }
+    if (mark) { mark.innerHTML = ""; mark.className = "input-mark"; }
+  }
+  function morphCheck(btn, ok, nextFn) {
+    if (!btn) return;
+    btn.dataset.state = "judged";
+    btn.classList.remove("primary"); btn.classList.add(ok ? "check-ok" : "check-bad");
+    btn.innerHTML = ok ? ICON.check : ICON.x;
+    btn.setAttribute("aria-label", ok ? "Correct" : "Wrong");
+    clearTimeout(btn._morphTimer);
+    if (nextFn) btn._morphTimer = setTimeout(function () {
+      if (btn.dataset.state !== "judged") return;
+      btn.dataset.state = "next";
+      btn.classList.remove("check-ok", "check-bad"); btn.classList.add("primary");
+      btn.innerHTML = "Next" + ICON.arrowR;
+      btn.setAttribute("aria-label", "Next");
+    }, 1100);
+  }
+  function resetCheck(btn) {
+    if (!btn) return;
+    clearTimeout(btn._morphTimer); btn.dataset.state = "";
+    btn.classList.remove("check-ok", "check-bad"); btn.classList.add("primary");
+    btn.textContent = "Check"; btn.removeAttribute("aria-label");
   }
   function bindExercises(root, exercises, ctx) {
     var score = { right: 0, done: 0 };
@@ -1570,12 +1605,20 @@
         }
         /* Owner: no Correct/Wrong text — green check / red cross tells it.
            Wrong still shows the answer; aria-label carries it for AT. */
-        fb.innerHTML = '<span class="pop-icon ' + (ok ? "pop-icon-ok" : "pop-icon-bad") +
+        /* fill/dictation: input mark + Check button already show it —
+           feedback below is answer + explanation only, no third icon */
+        fb.innerHTML = ($("input", box) ? "" :
+          '<span class="pop-icon ' + (ok ? "pop-icon-ok" : "pop-icon-bad") +
           '" role="img" aria-label="' + (ok ? "Correct" : "Wrong") + '">' +
-          (ok ? ICON.check : ICON.x) + "</span>" +
+          (ok ? ICON.check : ICON.x) + "</span>") +
           (ok ? "" : "<span><b>" + esc(ex.answer) + "</b></span>") +
           (ex.explain ? '<details class="why"><summary>Explanation</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
         fb.className = "feedback " + (ok ? "ok" : "bad"); if (firstTry) sfx(ok ? "correct" : "wrong"); /* re-taps silent */
+        markInput(box, ok);
+        morphCheck($("[data-check]", box), ok, function () {
+          var nx = document.getElementById("ex-next");
+          if (nx && !nx.hidden) nx.click();
+        });
         if (ctx.onScore) ctx.onScore(score);
         return ok;
       }
@@ -1610,8 +1653,18 @@
       });
       var check = $("[data-check]", box);
       if (check) check.addEventListener("click", function () {
+        if (check.dataset.state === "next") {
+          var nx = document.getElementById("ex-next");
+          if (nx && !nx.hidden) nx.click();
+          return;
+        }
+        if (check.dataset.state === "judged") return;
         if (ex.type === "order") judge(built.join(" "));
         else judge($("input", box).value);
+      });
+      var inp = $("input", box);
+      if (inp) inp.addEventListener("input", function () {
+        if (check && check.dataset.state) { clearInputMark(box); resetCheck(check); }
       });
     });
     return score;
@@ -2256,7 +2309,7 @@
       '<div class="card"><h2>Listening</h2>' +
       lesson.dictation.map(function (d, i) {
         return '<div class="exercise" data-dict="' + i + '"><button class="btn" data-speak="' + esc(d.de) + '" aria-label="Listen to sentence ' + (i + 1) + '">' + ICON.speaker + " " + (i + 1) + "</button>" +
-          '<label>Type it<input type="text" autocomplete="off" autocapitalize="off" aria-label="Type what you hear"></label>' +
+          '<label>Type it<span class="input-wrap"><input type="text" autocomplete="off" autocapitalize="off" aria-label="Type what you hear"><span class="input-mark" aria-hidden="true"></span></span></label>' +
           '<button class="btn small" data-dict-check>Check</button> <button class="btn small" data-dict-show>Show</button>' +
           '<p class="feedback" data-dict-fb></p></div>';
       }).join("") + "</div>" +
@@ -2532,8 +2585,17 @@
     } });
     $all("[data-dict]", el).forEach(function (box) {
       var d = lesson.dictation[+box.dataset.dict], fb = $("[data-dict-fb]", box);
-      $("[data-dict-check]", box).addEventListener("click", function () {
+      var dictCheck = $("[data-dict-check]", box);
+      dictCheck.addEventListener("click", function () {
+        if (dictCheck.dataset.state === "next") {
+          var boxes = $all("[data-dict]", el), nxt = boxes[boxes.indexOf(box) + 1];
+          if (nxt) { ensureVisible(nxt, 18); var ni = $("input", nxt); if (ni) focusNoJump(ni); }
+          return;
+        }
+        if (dictCheck.dataset.state === "judged") return;
         var ok = normAnswer($("input", box).value) === normAnswer(d.de);
+        markInput(box, ok);
+        morphCheck(dictCheck, ok, function () {});
         if (!box.dataset.counted) { box.dataset.counted = "1"; logActivity("exercises", 1); comboHit(ok); if (ok) awardXP(3,"Dictation"); save(); }
         var attempted = $all("[data-dict]", el).filter(function (b2) { return b2.dataset.counted; }).length;
         el.dispatchEvent(new CustomEvent("dd-step-progress",
@@ -2543,10 +2605,10 @@
           setTimeout(function () {
             el.dispatchEvent(new CustomEvent("dd-complete-step", { detail: 5 }));
           }, 1600);
-        if (ok) fb.textContent = "✓ Genau richtig!";
+        if (ok) fb.textContent = "";
         else {
           var want = d.de.replace(/[.!?,]/g, "").split(/\s+/), got = $("input", box).value.replace(/[.!?,]/g, "").split(/\s+/);
-          fb.innerHTML = "✗ " + want.map(function (w, wi) {
+          fb.innerHTML = want.map(function (w, wi) {
             return normAnswer(got[wi] || "") === normAnswer(w) ? esc(w) : "<b>" + esc(w) + "</b>";
           }).join(" ") + ' <span class="muted small">(bold = missed)</span>';
         }
@@ -2554,6 +2616,10 @@
         if (!ok) { S.mistakes.push(STORE.stamp({ day: day, q: "Dictation", given: $("input", box).value, correct: d.de, date: today() })); save(); }
       });
       $("[data-dict-show]", box).addEventListener("click", function () { fb.textContent = d.de + " — " + d.en; fb.className = "feedback"; });
+      var dictInp = $("input", box);
+      if (dictInp) dictInp.addEventListener("input", function () {
+        if (dictCheck.dataset.state) { clearInputMark(box); resetCheck(dictCheck); }
+      });
     });
     var recorder = null, speakWriteDone = { speak: false, write: false };
     function speakWriteProg() {
