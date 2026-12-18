@@ -1,4 +1,4 @@
-/* Deutsch Daily A1 level pack — lessons written so far (days 1-26). Append new lessons to this array. */
+/* Deutsch Daily A1 level pack — A1 complete (days 1-42). Append new lessons to this array. */
 window.DD_LESSONS = [
  {
   "day": 1,
@@ -8359,4 +8359,5098 @@ window.DD_LESSONS = [
    ]
   }
  }
+,
+{
+ "day": 27,
+ "dialogue": [
+  {
+   "de": "Guten Abend! Ich habe ein Zimmer für zwei Nächte.",
+   "en": "Good evening! I have a room for two nights.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Guten Abend! Wie ist Ihr Name, bitte?",
+   "en": "Good evening! What is your name, please?",
+   "speaker": "Rezeption"
+  },
+  {
+   "de": "Md Imam Hossain. Hier ist mein Ausweis.",
+   "en": "Md Imam Hossain. Here is my ID card.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Danke. Unterschreiben Sie bitte hier.",
+   "en": "Thank you. Please sign here.",
+   "speaker": "Rezeption"
+  },
+  {
+   "de": "Gern. Ist das Frühstück im Preis?",
+   "en": "Gladly. Is breakfast included in the price?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja, von sieben bis zehn Uhr. Hier ist Ihr Schlüssel.",
+   "en": "Yes, from seven to ten o'clock. Here is your key.",
+   "speaker": "Rezeption"
+  },
+  {
+   "de": "Danke. Wo ist der Aufzug?",
+   "en": "Thank you. Where is the lift?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Dort links. Ihr Zimmer ist im dritten Stock.",
+   "en": "Over there on the left. Your room is on the third floor.",
+   "speaker": "Rezeption"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Das Frühstück ist von sieben bis zehn Uhr.",
+   "en": "Breakfast is from seven to ten o'clock."
+  },
+  {
+   "de": "Der Aufzug ist links.",
+   "en": "The lift is on the left."
+  },
+  {
+   "de": "Ich brauche ein Handtuch.",
+   "en": "I need a towel."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "Warte",
+   "explain": "The du imperative of warten is Warte.",
+   "options": [
+    "Warte",
+    "Wartet",
+    "Warten"
+   ],
+   "q": "___ bitte hier, Ben! (du)",
+   "type": "mcq"
+  },
+  {
+   "answer": "Unterschreiben",
+   "explain": "The Sie imperative is the infinitive plus Sie: Unterschreiben Sie.",
+   "options": [
+    "Unterschreib",
+    "Unterschreibt",
+    "Unterschreiben"
+   ],
+   "q": "Frau Weber, ___ Sie bitte hier.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Wartet",
+   "explain": "The ihr imperative ends in -t: Wartet.",
+   "options": [
+    "Warte",
+    "Wartet",
+    "Warten"
+   ],
+   "q": "Anna und Ben, ___ bitte an der Rezeption! (ihr)",
+   "type": "mcq"
+  },
+  {
+   "answer": "Öffne",
+   "explain": "The du imperative of öffnen is Öffne.",
+   "q": "Anna, ___ bitte die Tür. (öffnen)",
+   "type": "fill"
+  },
+  {
+   "answer": "Geben",
+   "explain": "With Sie, use the infinitive: Geben Sie.",
+   "q": "___ Sie mir bitte den Schlüssel. (geben)",
+   "type": "fill"
+  },
+  {
+   "answer": "Bleibt",
+   "explain": "The ihr imperative of bleiben is Bleibt.",
+   "q": "Ben und Anna, ___ bitte hier. (bleiben, ihr)",
+   "type": "fill"
+  },
+  {
+   "answer": "Bitte unterschreiben Sie hier.",
+   "explain": "In a Sie request, Sie comes right after the verb.",
+   "options": [
+    "hier.",
+    "Sie",
+    "Bitte",
+    "unterschreiben"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Warte bitte an der Rezeption.",
+   "explain": "The imperative verb comes first.",
+   "options": [
+    "Rezeption.",
+    "an",
+    "Warte",
+    "der",
+    "bitte"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Das Zimmer ist im dritten Stock.",
+   "explain": "Listen for Zimmer and dritten Stock.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Geben Sie mir bitte Ihren Ausweis.",
+   "explain": "This is a formal Sie request.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Bleib bitte hier, Ben!",
+    "en": "Please stay here, Ben!"
+   },
+   {
+    "de": "Wartet bitte an der Rezeption!",
+    "en": "Please wait at the reception! (to a group)"
+   },
+   {
+    "de": "Unterschreiben Sie bitte hier.",
+    "en": "Please sign here. (formal)"
+   },
+   {
+    "de": "Öffne bitte die Tür, Anna!",
+    "en": "Please open the door, Anna!"
+   }
+  ],
+  "explanation": "The imperative tells someone to do something. For du, use the verb stem, often with -e: Warte bitte! For ihr, use the ihr form without the pronoun: Wartet bitte! For Sie, use the infinitive plus Sie: Warten Sie bitte! Adding bitte makes every request friendlier.",
+  "title": "Imperative: du, ihr and Sie forms"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Guten Abend! Ich habe ein Zimmer für drei Nächte. Mein Name ist Imam. Ist das Frühstück im Preis? Wo ist der Aufzug, bitte?",
+  "modelEn": "Good evening! I have a room for three nights. My name is Imam. Is breakfast included in the price? Where is the lift, please?",
+  "prompt": "You are at the reception of a Berlin hotel. Say hello, give your name, ask about breakfast and ask where the lift is."
+ },
+ "title": "At the hotel",
+ "topic": "Anna, Ben and Imam check in at a Berlin hotel and use polite requests at the reception.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Schlüssel",
+   "emoji": "🔑",
+   "en": "key",
+   "example": "Hier ist Ihr Schlüssel.",
+   "exampleEn": "Here is your key.",
+   "plural": "die Schlüssel"
+  },
+  {
+   "article": "das",
+   "de": "das Hotel",
+   "emoji": "🏨",
+   "en": "hotel",
+   "example": "Das Hotel ist in Berlin-Mitte.",
+   "exampleEn": "The hotel is in Berlin-Mitte.",
+   "plural": "die Hotels"
+  },
+  {
+   "article": "das",
+   "de": "das Zimmer",
+   "emoji": "🛏️",
+   "en": "room",
+   "example": "Mein Zimmer ist ruhig und hell.",
+   "exampleEn": "My room is quiet and bright.",
+   "plural": "die Zimmer"
+  },
+  {
+   "article": "die",
+   "de": "die Rezeption",
+   "emoji": "🛎️",
+   "en": "reception (desk)",
+   "example": "Die Rezeption ist dort links.",
+   "exampleEn": "The reception is over there on the left.",
+   "plural": "die Rezeptionen"
+  },
+  {
+   "article": "das",
+   "de": "das Frühstück",
+   "emoji": "🥐",
+   "en": "breakfast",
+   "example": "Das Frühstück ist von sieben bis zehn Uhr.",
+   "exampleEn": "Breakfast is from seven to ten o'clock.",
+   "plural": "die Frühstücke"
+  },
+  {
+   "article": "der",
+   "de": "der Aufzug",
+   "emoji": "🛗",
+   "en": "lift / elevator",
+   "example": "Der Aufzug ist neben der Treppe.",
+   "exampleEn": "The lift is next to the stairs.",
+   "plural": "die Aufzüge"
+  },
+  {
+   "article": "die",
+   "de": "die Dusche",
+   "emoji": "🚿",
+   "en": "shower",
+   "example": "Die Dusche ist im Bad.",
+   "exampleEn": "The shower is in the bathroom.",
+   "plural": "die Duschen"
+  },
+  {
+   "article": "das",
+   "de": "das Handtuch",
+   "emoji": "🧺",
+   "en": "towel",
+   "example": "Ich brauche ein sauberes Handtuch.",
+   "exampleEn": "I need a clean towel.",
+   "plural": "die Handtücher"
+  },
+  {
+   "article": "das",
+   "de": "das Formular",
+   "emoji": "📋",
+   "en": "form",
+   "example": "Das Formular liegt auf dem Tisch.",
+   "exampleEn": "The form is on the table.",
+   "plural": "die Formulare"
+  },
+  {
+   "article": "der",
+   "de": "der Ausweis",
+   "emoji": "🪪",
+   "en": "ID card",
+   "example": "Hier ist mein Ausweis.",
+   "exampleEn": "Here is my ID card.",
+   "plural": "die Ausweise"
+  },
+  {
+   "article": null,
+   "de": "unterschreiben",
+   "emoji": "✍️",
+   "en": "to sign",
+   "example": "Unterschreiben Sie bitte hier.",
+   "exampleEn": "Please sign here.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "warten",
+   "emoji": "⏳",
+   "en": "to wait",
+   "example": "Warte bitte einen Moment!",
+   "exampleEn": "Please wait a moment!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "öffnen",
+   "emoji": "🚪",
+   "en": "to open",
+   "example": "Öffne bitte das Fenster!",
+   "exampleEn": "Please open the window!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "bleiben",
+   "emoji": "📍",
+   "en": "to stay / remain",
+   "example": "Wir bleiben drei Nächte in Berlin.",
+   "exampleEn": "We are staying three nights in Berlin.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Say when you arrive.",
+   "Ask for the room you want with bitte.",
+   "Mention breakfast."
+  ],
+  "model": "Guten Tag! Ich komme heute erst um 23 Uhr an. Ich brauche ein ruhiges Zimmer, bitte. Das Frühstück nehme ich gern.",
+  "prompt": "Write a short message to the hotel: you arrive late, you need a quiet room and you want breakfast."
+ }
+},
+{
+ "day": 28,
+ "dialogue": [
+  {
+   "de": "Guten Tag! Wir möchten zwei Fahrräder mieten.",
+   "en": "Hello! We would like to rent two bicycles.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Gern. Für einen Tag oder für zwei Tage?",
+   "en": "Gladly. For one day or for two days?",
+   "speaker": "Verkäufer"
+  },
+  {
+   "de": "Für einen Tag, bitte. Was kostet das?",
+   "en": "For one day, please. What does that cost?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Zwölf Euro pro Fahrrad. Nehmen Sie die Helme mit!",
+   "en": "Twelve euros per bicycle. Take the helmets with you!",
+   "speaker": "Verkäufer"
+  },
+  {
+   "de": "Danke. Und wo ist ein guter Weg zur Spree?",
+   "en": "Thank you. And where is a good way to the Spree?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Fahren Sie durch den Tiergarten. Nehmen Sie die Karte mit!",
+   "en": "Ride through the Tiergarten. Take the map with you!",
+   "speaker": "Verkäufer"
+  },
+  {
+   "de": "Gut. Wann geben wir die Fahrräder ab?",
+   "en": "Good. When do we return the bicycles?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Bringen Sie sie bitte bis 18 Uhr zurück.",
+   "en": "Please bring them back by 6 p.m.",
+   "speaker": "Verkäufer"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Nimm die Karte mit!",
+   "en": "Take the map with you!"
+  },
+  {
+   "de": "Der Reifen ist kaputt.",
+   "en": "The tyre is flat."
+  },
+  {
+   "de": "Wir fahren um zehn Uhr los.",
+   "en": "We set off at ten o'clock."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "mit",
+   "explain": "mitnehmen splits: Nimm ... mit!",
+   "options": [
+    "mit",
+    "auf",
+    "an"
+   ],
+   "q": "Nimm den Helm ___!",
+   "type": "mcq"
+  },
+  {
+   "answer": "Pass",
+   "explain": "The du imperative of aufpassen is Pass ... auf!",
+   "options": [
+    "Pass",
+    "Passt",
+    "Passen"
+   ],
+   "q": "___ auf, Anna! (aufpassen, du)",
+   "type": "mcq"
+  },
+  {
+   "answer": "ab",
+   "explain": "abgeben splits: Geben Sie ... ab.",
+   "options": [
+    "ab",
+    "mit",
+    "auf"
+   ],
+   "q": "Geben Sie das Fahrrad um sechs Uhr ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "mit",
+   "explain": "The prefix mit goes to the end.",
+   "q": "Ben, nimm das Schloss ___ . (mitnehmen)",
+   "type": "fill"
+  },
+  {
+   "answer": "Halten",
+   "explain": "The Sie imperative is Halten Sie ... an.",
+   "q": "___ Sie bitte hier an. (anhalten)",
+   "type": "fill"
+  },
+  {
+   "answer": "Passt",
+   "explain": "The ihr imperative is Passt ... auf!",
+   "q": "Anna und Ben, ___ bitte auf. (aufpassen, ihr)",
+   "type": "fill"
+  },
+  {
+   "answer": "Nimm bitte den Helm mit.",
+   "explain": "The prefix mit stands at the end.",
+   "options": [
+    "mit.",
+    "Helm",
+    "Nimm",
+    "den",
+    "bitte"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Bringen Sie das Fahrrad morgen zurück.",
+   "explain": "zurückbringen splits: Bringen Sie ... zurück.",
+   "options": [
+    "zurück.",
+    "Fahrrad",
+    "Sie",
+    "morgen",
+    "Bringen",
+    "das"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Das Fahrrad kostet zwölf Euro pro Tag.",
+   "explain": "Listen for zwölf Euro pro Tag.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Wir fahren durch den Tiergarten.",
+   "explain": "durch takes the accusative: durch den Tiergarten.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Nimm den Helm mit, Anna!",
+    "en": "Take the helmet with you, Anna!"
+   },
+   {
+    "de": "Nehmt die Karte mit!",
+    "en": "Take the map with you! (to a group)"
+   },
+   {
+    "de": "Geben Sie das Fahrrad um sechs Uhr ab.",
+    "en": "Please return the bike at six o'clock. (formal)"
+   },
+   {
+    "de": "Pass auf, Ben!",
+    "en": "Watch out, Ben!"
+   }
+  ],
+  "explanation": "Separable verbs split in the imperative, just as in normal sentences. The main verb comes first and the prefix goes to the end: Nimm den Helm mit! The same pattern works for ihr and Sie: Nehmt den Helm mit! Nehmen Sie den Helm mit! Watch out for stem changes, for example nehmen becomes nimm for du.",
+  "title": "Imperative with separable verbs"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Guten Tag! Ich möchte ein Fahrrad für einen Tag mieten. Was kostet das? Ist ein Helm im Preis? Und wo ist das Schloss, bitte?",
+  "modelEn": "Hello! I would like to rent a bicycle for one day. What does that cost? Is a helmet included in the price? And where is the lock, please?",
+  "prompt": "You rent a bike in Berlin. Ask for a bike for one day, ask the price and ask about the helmet and the lock."
+ },
+ "title": "Renting a bike",
+ "topic": "Anna and Ben rent bikes in Berlin and learn instructions with separable verbs.",
+ "words": [
+  {
+   "article": "das",
+   "de": "das Fahrrad",
+   "emoji": "🚲",
+   "en": "bicycle",
+   "example": "Das Fahrrad ist neu und schnell.",
+   "exampleEn": "The bicycle is new and fast.",
+   "plural": "die Fahrräder"
+  },
+  {
+   "article": "der",
+   "de": "der Helm",
+   "emoji": "🪖",
+   "en": "helmet",
+   "example": "Nimm den Helm mit!",
+   "exampleEn": "Take the helmet with you!",
+   "plural": "die Helme"
+  },
+  {
+   "article": "das",
+   "de": "das Schloss",
+   "emoji": "🔒",
+   "en": "lock",
+   "example": "Das Schloss ist am Fahrrad.",
+   "exampleEn": "The lock is on the bicycle.",
+   "plural": "die Schlösser"
+  },
+  {
+   "article": "der",
+   "de": "der Reifen",
+   "emoji": "🛞",
+   "en": "tyre",
+   "example": "Der Reifen ist kaputt.",
+   "exampleEn": "The tyre is broken / flat.",
+   "plural": "die Reifen"
+  },
+  {
+   "article": "die",
+   "de": "die Bremse",
+   "emoji": "🛑",
+   "en": "brake",
+   "example": "Die Bremse ist sehr gut.",
+   "exampleEn": "The brake is very good.",
+   "plural": "die Bremsen"
+  },
+  {
+   "article": "die",
+   "de": "die Karte",
+   "emoji": "🗺️",
+   "en": "map",
+   "example": "Die Karte zeigt den Tiergarten.",
+   "exampleEn": "The map shows the Tiergarten.",
+   "plural": "die Karten"
+  },
+  {
+   "article": "der",
+   "de": "der Weg",
+   "emoji": "🛤️",
+   "en": "way / path",
+   "example": "Der Weg zur Spree ist kurz.",
+   "exampleEn": "The way to the Spree is short.",
+   "plural": "die Wege"
+  },
+  {
+   "article": null,
+   "de": "mieten",
+   "emoji": "🔑",
+   "en": "to rent",
+   "example": "Wir mieten zwei Fahrräder für einen Tag.",
+   "exampleEn": "We are renting two bicycles for one day.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "mitnehmen",
+   "emoji": "🎒",
+   "en": "to take along",
+   "example": "Ich nehme Wasser mit.",
+   "exampleEn": "I am taking water along.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "abgeben",
+   "emoji": "↩️",
+   "en": "to return / hand in",
+   "example": "Wir geben die Fahrräder um sechs Uhr ab.",
+   "exampleEn": "We return the bicycles at six o'clock.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "aufpassen",
+   "emoji": "⚠️",
+   "en": "to watch out / be careful",
+   "example": "Pass auf, ein Auto kommt!",
+   "exampleEn": "Watch out, a car is coming!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "anhalten",
+   "emoji": "✋",
+   "en": "to stop",
+   "example": "Halt bitte hier an!",
+   "exampleEn": "Please stop here!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "losfahren",
+   "emoji": "🏁",
+   "en": "to set off / ride off",
+   "example": "Wir fahren um zehn Uhr los.",
+   "exampleEn": "We set off at ten o'clock.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "zurückbringen",
+   "emoji": "🔙",
+   "en": "to bring back",
+   "example": "Bring das Fahrrad morgen zurück!",
+   "exampleEn": "Bring the bicycle back tomorrow!",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Say when you set off (losfahren).",
+   "Use Nimm ... mit! for one thing Ben takes.",
+   "Say when you bring the bikes back."
+  ],
+  "model": "Hallo Ben! Wir fahren morgen um zehn Uhr los. Nimm bitte Wasser und die Karte mit. Wir bringen die Fahrräder um 18 Uhr zurück.",
+  "prompt": "Write a short message to Ben about your bike tour: when you start, what he takes along and when you bring the bikes back."
+ }
+},
+{
+ "day": 29,
+ "dialogue": [
+  {
+   "de": "Hallo Imam! Hast du diese Woche Zeit für einen Kaffee?",
+   "en": "Hi Imam! Do you have time for a coffee this week?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, gern. Ich schlage Donnerstag um elf Uhr vor.",
+   "en": "Yes, gladly. I suggest Thursday at eleven o'clock.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Donnerstag geht leider nicht. Ich arbeite bis zwölf Uhr.",
+   "en": "Thursday doesn't work, unfortunately. I work until twelve o'clock.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Und Freitag um zehn Uhr? Bist du da frei?",
+   "en": "And Friday at ten o'clock? Are you free then?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja, Freitag passt gut. Wo treffen wir uns?",
+   "en": "Yes, Friday works well. Where do we meet?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Am Alexanderplatz. Fahr bis Alexanderplatz und geh dann die Straße entlang.",
+   "en": "At Alexanderplatz. Ride as far as Alexanderplatz and then walk along the street.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Gut, ich bestätige den Termin. Ich bin pünktlich!",
+   "en": "Good, I confirm the appointment. I will be on time!",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Super. Bis Freitag um zehn Uhr!",
+   "en": "Great. See you Friday at ten o'clock!",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Passt dir Montag um elf Uhr?",
+   "en": "Does Monday at eleven o'clock suit you?"
+  },
+  {
+   "de": "Ich arbeite bis zwölf Uhr.",
+   "en": "I work until twelve o'clock."
+  },
+  {
+   "de": "Geh die Straße entlang!",
+   "en": "Walk along the street!"
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "um",
+   "explain": "Clock times for appointments use um ... Uhr.",
+   "options": [
+    "um",
+    "bis",
+    "entlang"
+   ],
+   "q": "Der Termin ist ___ neun Uhr.",
+   "type": "mcq"
+  },
+  {
+   "answer": "entlang",
+   "explain": "entlang means along and comes after the noun here.",
+   "options": [
+    "entlang",
+    "um",
+    "bis"
+   ],
+   "q": "Gehen Sie die Friedrichstraße ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "bis",
+   "explain": "von ... bis ... gives a time span: from nine to twelve.",
+   "options": [
+    "bis",
+    "um",
+    "entlang"
+   ],
+   "q": "Ich arbeite von neun ___ zwölf Uhr.",
+   "type": "mcq"
+  },
+  {
+   "answer": "um",
+   "explain": "Use um with a clock time.",
+   "q": "Wir treffen uns ___ zehn Uhr. (clock time)",
+   "type": "fill"
+  },
+  {
+   "answer": "nächsten",
+   "explain": "Bis + accusative for time: bis nächsten Freitag.",
+   "q": "Der Kurs geht bis ___ Freitag. (next)",
+   "type": "fill"
+  },
+  {
+   "answer": "den",
+   "explain": "entlang takes the accusative: den Fluss entlang.",
+   "q": "Gehen Sie ___ Fluss entlang. (der)",
+   "type": "fill"
+  },
+  {
+   "answer": "Der Termin ist um drei Uhr.",
+   "explain": "um drei Uhr stands at the end.",
+   "options": [
+    "Uhr.",
+    "Termin",
+    "drei",
+    "Der",
+    "um",
+    "ist"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ich habe am Freitag einen Termin.",
+   "explain": "am Freitag comes before the object einen Termin.",
+   "options": [
+    "Termin.",
+    "Freitag",
+    "einen",
+    "Ich",
+    "am",
+    "habe"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Der Deutschkurs beginnt um neun Uhr.",
+   "explain": "Listen for um neun Uhr.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Anna kommt um halb zehn.",
+   "explain": "halb zehn means half past nine.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Der Termin ist um neun Uhr.",
+    "en": "The appointment is at nine o'clock."
+   },
+   {
+    "de": "Ich arbeite von neun bis zwölf Uhr.",
+    "en": "I work from nine to twelve o'clock."
+   },
+   {
+    "de": "Der Kurs geht bis nächsten Freitag.",
+    "en": "The course runs until next Friday."
+   },
+   {
+    "de": "Gehen Sie die Friedrichstraße entlang.",
+    "en": "Walk along Friedrichstraße."
+   }
+  ],
+  "explanation": "Use um plus a clock time for appointments: Der Termin ist um neun Uhr. bis means until or as far as and takes the accusative: Wir fahren bis den Alexanderplatz, and with times simply bis zwölf Uhr. entlang means along and also takes the accusative, usually after the noun: Gehen Sie die Straße entlang. Remember der becomes den in the accusative, while die and das stay the same.",
+  "title": "bis / entlang + accusative, and um … Uhr"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Hallo Ben! Hast du am Samstag Zeit? Ich schlage elf Uhr vor. Wir treffen uns am Alexanderplatz. Fahr bis Alexanderplatz und geh dann die Straße entlang.",
+  "modelEn": "Hi Ben! Do you have time on Saturday? I suggest eleven o'clock. We meet at Alexanderplatz. Ride as far as Alexanderplatz and then walk along the street.",
+  "prompt": "Suggest a meeting with Ben: propose a day and time, say where you meet and how he gets there with bis and entlang."
+ },
+ "title": "Making appointments",
+ "topic": "Imam and Anna arrange a meeting in Berlin and talk about times and the way there.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Termin",
+   "emoji": "📅",
+   "en": "appointment",
+   "example": "Mein Termin ist um neun Uhr.",
+   "exampleEn": "My appointment is at nine o'clock.",
+   "plural": "die Termine"
+  },
+  {
+   "article": "der",
+   "de": "der Kalender",
+   "emoji": "🗓️",
+   "en": "calendar",
+   "example": "Der Termin steht im Kalender.",
+   "exampleEn": "The appointment is in the calendar.",
+   "plural": "die Kalender"
+  },
+  {
+   "article": "die",
+   "de": "die Stunde",
+   "emoji": "🕐",
+   "en": "hour",
+   "example": "Der Kurs dauert eine Stunde.",
+   "exampleEn": "The course lasts one hour.",
+   "plural": "die Stunden"
+  },
+  {
+   "article": "die",
+   "de": "die Minute",
+   "emoji": "⏱️",
+   "en": "minute",
+   "example": "Warte bitte fünf Minuten!",
+   "exampleEn": "Please wait five minutes!",
+   "plural": "die Minuten"
+  },
+  {
+   "article": "der",
+   "de": "der Vorschlag",
+   "emoji": "💡",
+   "en": "suggestion",
+   "example": "Dein Vorschlag ist gut.",
+   "exampleEn": "Your suggestion is good.",
+   "plural": "die Vorschläge"
+  },
+  {
+   "article": "die",
+   "de": "die Woche",
+   "emoji": "📆",
+   "en": "week",
+   "example": "Diese Woche habe ich viel Zeit.",
+   "exampleEn": "This week I have a lot of time.",
+   "plural": "die Wochen"
+  },
+  {
+   "article": null,
+   "de": "treffen",
+   "emoji": "🤝",
+   "en": "to meet",
+   "example": "Wir treffen uns um zehn Uhr.",
+   "exampleEn": "We meet at ten o'clock.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "verschieben",
+   "emoji": "↔️",
+   "en": "to postpone / move (an appointment)",
+   "example": "Wir verschieben den Termin auf Freitag.",
+   "exampleEn": "We are moving the appointment to Friday.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "bestätigen",
+   "emoji": "✅",
+   "en": "to confirm",
+   "example": "Ich bestätige den Termin morgen.",
+   "exampleEn": "I will confirm the appointment tomorrow.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "vorschlagen",
+   "emoji": "🗣️",
+   "en": "to suggest",
+   "example": "Ich schlage Montag um elf Uhr vor.",
+   "exampleEn": "I suggest Monday at eleven o'clock.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "bis",
+   "emoji": "🏁",
+   "en": "until / as far as (+ accusative)",
+   "example": "Ich bleibe bis Freitag in Berlin.",
+   "exampleEn": "I am staying in Berlin until Friday.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "entlang",
+   "emoji": "🚶",
+   "en": "along (+ accusative)",
+   "example": "Gehen Sie die Straße entlang.",
+   "exampleEn": "Walk along the street.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "pünktlich",
+   "emoji": "⏰",
+   "en": "on time / punctual",
+   "example": "Anna ist immer pünktlich.",
+   "exampleEn": "Anna is always on time.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "frei",
+   "emoji": "🟢",
+   "en": "free / available",
+   "example": "Am Montag bin ich frei.",
+   "exampleEn": "On Monday I am free.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Say you must move the appointment (verschieben).",
+   "Suggest a day with um ... Uhr.",
+   "Ask Anna to confirm."
+  ],
+  "model": "Hallo Anna! Ich muss unseren Termin leider verschieben. Passt dir Freitag um zehn Uhr? Bitte bestätige den Termin. Danke!",
+  "prompt": "Write a short message to Anna: you must move your appointment, suggest a new day and time, and ask her to confirm."
+ }
+},
+{
+ "day": 30,
+ "dialogue": [
+  {
+   "de": "Anna, schau mal! Die Anzeige zeigt Verspätung.",
+   "en": "Anna, look! The display shows a delay.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Oh nein! Wie viele Minuten hat der Zug Verspätung?",
+   "en": "Oh no! How many minutes late is the train?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Zwanzig Minuten. Unser Anschluss ist dann weg.",
+   "en": "Twenty minutes. Then our connection is gone.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Hör mal, eine Durchsage! Der Zug fährt von Gleis fünf ab.",
+   "en": "Listen, an announcement! The train leaves from platform five.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Gut. Nimm deine Tasche mit und komm schnell!",
+   "en": "Good. Take your bag along and come quickly!",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Ich komme! Steigen wir in Berlin um?",
+   "en": "I'm coming! Do we change trains in Berlin?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, am Hauptbahnhof. Steig dort bitte schnell aus!",
+   "en": "Yes, at the main station. Please get off quickly there!",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Alles klar. Und kauf bitte Wasser für die Fahrt!",
+   "en": "All right. And please buy water for the journey!",
+   "speaker": "Anna"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Der Zug hat zehn Minuten Verspätung.",
+   "en": "The train is ten minutes late."
+  },
+  {
+   "de": "Steigen Sie bitte schnell ein!",
+   "en": "Please board quickly!"
+  },
+  {
+   "de": "Wir steigen am Hauptbahnhof um.",
+   "en": "We change trains at the main station."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "durch",
+   "explain": "durch den Tunnel means through the tunnel.",
+   "options": [
+    "durch",
+    "für",
+    "ohne"
+   ],
+   "q": "Der Zug fährt ___ den Tunnel.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Steig",
+   "explain": "The du imperative is Steig ... aus!",
+   "options": [
+    "Steig",
+    "Steigt",
+    "Steigen"
+   ],
+   "q": "___ bitte schnell aus, Anna! (aussteigen, du)",
+   "type": "mcq"
+  },
+  {
+   "answer": "Steigt",
+   "explain": "The ihr imperative is Steigt ... um!",
+   "options": [
+    "Steigt",
+    "Steig",
+    "Steigen"
+   ],
+   "q": "Ben und Anna, ___ bitte hier um! (umsteigen, ihr)",
+   "type": "mcq"
+  },
+  {
+   "answer": "aus",
+   "explain": "The prefix aus goes to the end.",
+   "q": "Steigen Sie bitte in Berlin ___ . (aussteigen)",
+   "type": "fill"
+  },
+  {
+   "answer": "den",
+   "explain": "durch takes the accusative: der becomes den.",
+   "q": "Der Zug fährt durch ___ Tunnel. (der)",
+   "type": "fill"
+  },
+  {
+   "answer": "die",
+   "explain": "für takes the accusative, and die stays die.",
+   "q": "Ich kaufe Wasser für ___ Fahrt. (die)",
+   "type": "fill"
+  },
+  {
+   "answer": "Der Zug hat zwanzig Minuten Verspätung.",
+   "explain": "hat is the verb in second position.",
+   "options": [
+    "Verspätung.",
+    "Minuten",
+    "hat",
+    "Der",
+    "zwanzig",
+    "Zug"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Steig bitte am Alexanderplatz aus.",
+   "explain": "The prefix aus stands at the end.",
+   "options": [
+    "aus.",
+    "Alexanderplatz",
+    "Steig",
+    "am",
+    "bitte"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Der nächste Zug kommt um zehn Uhr.",
+   "explain": "Listen for nächste and um zehn Uhr.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Unser Zug fährt von Gleis fünf ab.",
+   "explain": "abfahren splits: fährt ... ab.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Steig bitte am Alexanderplatz aus!",
+    "en": "Please get off at Alexanderplatz!"
+   },
+   {
+    "de": "Der Zug fährt durch den Tunnel.",
+    "en": "The train goes through the tunnel."
+   },
+   {
+    "de": "Das Ticket ist für den Zug nach Hamburg.",
+    "en": "The ticket is for the train to Hamburg."
+   },
+   {
+    "de": "Fahrt ohne mich los!",
+    "en": "Set off without me! (to a group)"
+   }
+  ],
+  "explanation": "This lesson reviews two patterns. For instructions, use the imperative, and put the prefix of a separable verb at the end: Steig bitte hier aus! The prepositions durch, für, gegen, ohne, um, bis and entlang all take the accusative. In the accusative only der changes, to den: durch den Tunnel, für den Zug, ohne den Schlüssel. die, das and plural nouns keep their article.",
+  "title": "Review: imperative and prepositions + accusative"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Hallo Imam! Unser Zug hat zwanzig Minuten Verspätung. Er fährt von Gleis fünf ab. Wir steigen am Hauptbahnhof um. Bis später!",
+  "modelEn": "Hi Imam! Our train is twenty minutes late. It leaves from platform five. We change trains at the main station. See you later!",
+  "prompt": "Your train in Berlin is late. Tell Imam how late it is, from which platform it leaves and where you change trains."
+ },
+ "title": "Delayed trains",
+ "topic": "Anna and Ben wait at Berlin Hauptbahnhof, hear announcements and change trains.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Zug",
+   "emoji": "🚆",
+   "en": "train",
+   "example": "Der Zug nach Hamburg ist schnell.",
+   "exampleEn": "The train to Hamburg is fast.",
+   "plural": "die Züge"
+  },
+  {
+   "article": "die",
+   "de": "die Verspätung",
+   "emoji": "🐌",
+   "en": "delay",
+   "example": "Der Zug hat zwanzig Minuten Verspätung.",
+   "exampleEn": "The train is twenty minutes late.",
+   "plural": "die Verspätungen"
+  },
+  {
+   "article": "das",
+   "de": "das Gleis",
+   "emoji": "🛤️",
+   "en": "platform / track",
+   "example": "Unser Zug fährt von Gleis fünf ab.",
+   "exampleEn": "Our train leaves from platform five.",
+   "plural": "die Gleise"
+  },
+  {
+   "article": "der",
+   "de": "der Bahnsteig",
+   "emoji": "🚉",
+   "en": "platform (where you wait)",
+   "example": "Viele Leute warten auf dem Bahnsteig.",
+   "exampleEn": "Many people are waiting on the platform.",
+   "plural": "die Bahnsteige"
+  },
+  {
+   "article": "die",
+   "de": "die Anzeige",
+   "emoji": "📺",
+   "en": "display / departure board",
+   "example": "Die Anzeige zeigt zehn Minuten Verspätung.",
+   "exampleEn": "The display shows a ten-minute delay.",
+   "plural": "die Anzeigen"
+  },
+  {
+   "article": "der",
+   "de": "der Fahrplan",
+   "emoji": "🕰️",
+   "en": "timetable",
+   "example": "Der Fahrplan hängt an der Wand.",
+   "exampleEn": "The timetable hangs on the wall.",
+   "plural": "die Fahrpläne"
+  },
+  {
+   "article": "der",
+   "de": "der Anschluss",
+   "emoji": "🔗",
+   "en": "connection (train)",
+   "example": "Wir haben in Berlin einen Anschluss.",
+   "exampleEn": "We have a connection in Berlin.",
+   "plural": "die Anschlüsse"
+  },
+  {
+   "article": "die",
+   "de": "die Durchsage",
+   "emoji": "📢",
+   "en": "announcement",
+   "example": "Die Durchsage ist laut und klar.",
+   "exampleEn": "The announcement is loud and clear.",
+   "plural": "die Durchsagen"
+  },
+  {
+   "article": null,
+   "de": "aussteigen",
+   "emoji": "⬇️",
+   "en": "to get off",
+   "example": "Wir steigen am Alexanderplatz aus.",
+   "exampleEn": "We get off at Alexanderplatz.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "einsteigen",
+   "emoji": "⬆️",
+   "en": "to get on / board",
+   "example": "Steigen Sie bitte schnell ein!",
+   "exampleEn": "Please board quickly!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "umsteigen",
+   "emoji": "🔄",
+   "en": "to change (trains)",
+   "example": "In Berlin steigen wir um.",
+   "exampleEn": "In Berlin we change trains.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "durch",
+   "emoji": "🚇",
+   "en": "through (+ accusative)",
+   "example": "Der Zug fährt durch den Tunnel.",
+   "exampleEn": "The train goes through the tunnel.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "ohne",
+   "emoji": "🚫",
+   "en": "without (+ accusative)",
+   "example": "Ich fahre ohne dich los.",
+   "exampleEn": "I am setting off without you.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "für",
+   "emoji": "🎁",
+   "en": "for (+ accusative)",
+   "example": "Das Wasser ist für die Fahrt.",
+   "exampleEn": "The water is for the journey.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Say how many minutes late the train is.",
+   "Give the platform with Gleis.",
+   "Use one imperative, for example Komm bitte ...!"
+  ],
+  "model": "Hallo Anna! Der Zug hat fünfzehn Minuten Verspätung. Er fährt jetzt von Gleis sieben ab. Komm bitte schnell zum Bahnsteig!",
+  "prompt": "Write a short message to Anna about a delayed train: how late it is, the new platform and one instruction with the imperative."
+ }
+},
+{
+ "day": 31,
+ "dialogue": [
+  {
+   "de": "Ben, was tut dir weh? Du läufst langsam.",
+   "en": "Ben, what hurts you? You are walking slowly.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Mein Bein tut mir weh. Fußball im Mauerpark ist toll, aber hart.",
+   "en": "My leg hurts. Football in Mauerpark is great, but hard.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Tut dein Fuß dir auch weh?",
+   "en": "Does your foot hurt too?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja, der Schuh tut dem Fuß weh.",
+   "en": "Yes, the shoe hurts my foot.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Mein Rücken tut mir auch weh.",
+   "en": "My back hurts too.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Und mir tut der Kopf weh. Ich brauche Wasser.",
+   "en": "And my head hurts. I need water.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Hier ist Wasser. Trink langsam, Imam.",
+   "en": "Here is water. Drink slowly, Imam.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Danke, Anna. Morgen machen wir nur einen Spaziergang an der Spree.",
+   "en": "Thanks, Anna. Tomorrow we will only take a walk by the Spree.",
+   "speaker": "Ben"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Mein Bauch tut mir weh.",
+   "en": "My stomach hurts."
+  },
+  {
+   "de": "Die Hand tut der Frau weh.",
+   "en": "The woman's hand hurts."
+  },
+  {
+   "de": "Was tut dir weh?",
+   "en": "What hurts you?"
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "mir",
+   "explain": "With weh tun, the person is in the dative: mir = to me.",
+   "options": [
+    "mich",
+    "mir",
+    "mein"
+   ],
+   "q": "Mein Kopf tut ___ weh. (to me)",
+   "type": "mcq"
+  },
+  {
+   "answer": "dir",
+   "explain": "Dir is the dative form of du: to you.",
+   "options": [
+    "dir",
+    "dich",
+    "dein"
+   ],
+   "q": "Was tut ___ weh, Ben? (to you)",
+   "type": "mcq"
+  },
+  {
+   "answer": "dem",
+   "explain": "Der Fuß is masculine; in the dative der becomes dem.",
+   "options": [
+    "der",
+    "den",
+    "dem"
+   ],
+   "q": "Der Schuh tut ___ Fuß weh.",
+   "type": "mcq"
+  },
+  {
+   "answer": "den",
+   "explain": "Plural die becomes den in the dative, and Füße becomes Füßen.",
+   "q": "Die Schuhe tun ___ Füßen weh. (dative plural article)",
+   "type": "fill"
+  },
+  {
+   "answer": "dem",
+   "explain": "Das becomes dem in the dative.",
+   "q": "Das Ohr tut ___ Kind weh. (dative: das Kind)",
+   "type": "fill"
+  },
+  {
+   "answer": "der",
+   "explain": "Die becomes der in the dative.",
+   "q": "Anna gibt ___ Frau Wasser. (dative: die Frau)",
+   "type": "fill"
+  },
+  {
+   "answer": "Mein Kopf tut mir weh.",
+   "explain": "Subject first, then the verb tut, then mir weh.",
+   "options": [
+    "weh",
+    "Kopf",
+    "mir",
+    "Mein",
+    "tut"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Was tut dir weh?",
+   "explain": "Question word, verb, dative pronoun, then weh.",
+   "options": [
+    "dir",
+    "Was",
+    "weh",
+    "tut"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Mein Rücken tut mir weh.",
+   "explain": "Listen for Rücken and the dative mir.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Tut dein Hals dir weh?",
+   "explain": "Listen for Hals and the dative dir.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Mein Kopf tut mir weh.",
+    "en": "My head hurts."
+   },
+   {
+    "de": "Tut dein Rücken dir weh?",
+    "en": "Does your back hurt?"
+   },
+   {
+    "de": "Der Schuh tut dem Kind weh.",
+    "en": "The ball hurts the child."
+   },
+   {
+    "de": "Die Schuhe tun den Füßen weh.",
+    "en": "The shoes hurt the feet."
+   }
+  ],
+  "explanation": "The dative often shows the person who feels or receives something. In the dative, der becomes dem, die becomes der, das becomes dem, and plural die becomes den, usually with an extra -n on the noun. For people, mir means 'to me' and dir means 'to you' (informal). So 'Mein Kopf tut mir weh' means 'My head hurts me', literally 'My head does pain to me'.",
+  "title": "Dative intro: dem, der, dem, den — mir and dir"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Mein Bein tut mir weh. Mein Fuß tut mir auch weh. Mein Kopf tut mir nicht weh. Was tut dir weh? Tut dein Rücken dir weh?",
+  "modelEn": "My leg hurts. My foot hurts too. My head does not hurt. What hurts you? Does your back hurt?",
+  "prompt": "Say which body parts hurt you after sport and ask a friend what hurts them."
+ },
+ "title": "Parts of the body",
+ "topic": "Anna, Ben and Imam name body parts and say where it hurts after sport in Berlin.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Kopf",
+   "emoji": "🗣️",
+   "en": "head",
+   "example": "Mein Kopf tut mir weh.",
+   "exampleEn": "My head hurts.",
+   "plural": "die Köpfe"
+  },
+  {
+   "article": "das",
+   "de": "das Auge",
+   "emoji": "👁️",
+   "en": "eye",
+   "example": "Mein Auge ist rot.",
+   "exampleEn": "My eye is red.",
+   "plural": "die Augen"
+  },
+  {
+   "article": "das",
+   "de": "das Ohr",
+   "emoji": "👂",
+   "en": "ear",
+   "example": "Das Ohr tut dem Kind weh.",
+   "exampleEn": "The child's ear hurts.",
+   "plural": "die Ohren"
+  },
+  {
+   "article": "die",
+   "de": "die Nase",
+   "emoji": "👃",
+   "en": "nose",
+   "example": "Meine Nase ist kalt.",
+   "exampleEn": "My nose is cold.",
+   "plural": "die Nasen"
+  },
+  {
+   "article": "der",
+   "de": "der Mund",
+   "emoji": "👄",
+   "en": "mouth",
+   "example": "Öffne bitte den Mund.",
+   "exampleEn": "Please open your mouth.",
+   "plural": "die Münder"
+  },
+  {
+   "article": "der",
+   "de": "der Zahn",
+   "emoji": "🦷",
+   "en": "tooth",
+   "example": "Ein Zahn tut mir weh.",
+   "exampleEn": "One tooth hurts me.",
+   "plural": "die Zähne"
+  },
+  {
+   "article": "der",
+   "de": "der Hals",
+   "emoji": "🧣",
+   "en": "neck / throat",
+   "example": "Mein Hals tut mir weh.",
+   "exampleEn": "My throat hurts.",
+   "plural": "die Hälse"
+  },
+  {
+   "article": "die",
+   "de": "die Hand",
+   "emoji": "✋",
+   "en": "hand",
+   "example": "Meine Hand ist warm.",
+   "exampleEn": "My hand is warm.",
+   "plural": "die Hände"
+  },
+  {
+   "article": "der",
+   "de": "der Arm",
+   "emoji": "💪",
+   "en": "arm",
+   "example": "Sein Arm ist stark.",
+   "exampleEn": "His arm is strong.",
+   "plural": "die Arme"
+  },
+  {
+   "article": "das",
+   "de": "das Bein",
+   "emoji": "🦵",
+   "en": "leg",
+   "example": "Mein Bein tut mir weh.",
+   "exampleEn": "My leg hurts.",
+   "plural": "die Beine"
+  },
+  {
+   "article": "der",
+   "de": "der Fuß",
+   "emoji": "🦶",
+   "en": "foot",
+   "example": "Der Schuh tut dem Fuß weh.",
+   "exampleEn": "The shoe hurts the foot.",
+   "plural": "die Füße"
+  },
+  {
+   "article": "der",
+   "de": "der Rücken",
+   "emoji": "🧍",
+   "en": "back",
+   "example": "Ihr Rücken tut ihr weh.",
+   "exampleEn": "Her back hurts.",
+   "plural": "die Rücken"
+  },
+  {
+   "article": "der",
+   "de": "der Bauch",
+   "emoji": "🤰",
+   "en": "stomach / belly",
+   "example": "Mein Bauch tut mir weh.",
+   "exampleEn": "My stomach hurts.",
+   "plural": "die Bäuche"
+  },
+  {
+   "article": null,
+   "de": "weh tun",
+   "emoji": "😖",
+   "en": "to hurt",
+   "example": "Was tut dir weh?",
+   "exampleEn": "What hurts you?",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Name at least three body parts with mein/meine.",
+   "Use mir with weh tun.",
+   "Check der/die/das for each body part."
+  ],
+  "model": "Mein Hals tut mir weh. Meine Augen sind müde. Mein Rücken tut mir nicht weh. Ich trinke Wasser und mache eine Pause.",
+  "prompt": "Write 3-4 sentences about your body today. Use mir at least once."
+ }
+},
+{
+ "day": 32,
+ "dialogue": [
+  {
+   "de": "Guten Morgen. Ich habe einen Termin um zehn Uhr.",
+   "en": "Good morning. I have an appointment at ten o'clock.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Guten Morgen, Imam. Was fehlt Ihnen?",
+   "en": "Good morning, Imam. What is wrong with you?",
+   "speaker": "Ärztin"
+  },
+  {
+   "de": "Mein Hals tut mir weh, und mein Husten ist laut.",
+   "en": "My throat hurts, and my cough is loud.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Haben Sie auch Fieber?",
+   "en": "Do you also have a fever?",
+   "speaker": "Ärztin"
+  },
+  {
+   "de": "Ja, mein Fieber ist hoch. Ich bin müde.",
+   "en": "Yes, my fever is high. I am tired.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ich untersuche Ihren Hals. Öffnen Sie bitte den Mund.",
+   "en": "I will examine your throat. Please open your mouth.",
+   "speaker": "Ärztin"
+  },
+  {
+   "de": "Sie haben eine Erkältung. Hier ist Ihr Rezept.",
+   "en": "You have a cold. Here is your prescription.",
+   "speaker": "Ärztin"
+  },
+  {
+   "de": "Vielen Dank. Ich danke Ihnen für Ihre Hilfe.",
+   "en": "Thank you very much. I thank you for your help.",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Ich danke der Ärztin.",
+   "en": "I thank the doctor."
+  },
+  {
+   "de": "Deine Erkältung ist stark.",
+   "en": "Your cold is bad."
+  },
+  {
+   "de": "Kannst du mir helfen?",
+   "en": "Can you help me?"
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "dem",
+   "explain": "Helfen takes the dative; der Mann becomes dem Mann.",
+   "options": [
+    "den",
+    "dem",
+    "der"
+   ],
+   "q": "Die Ärztin hilft ___ Mann.",
+   "type": "mcq"
+  },
+  {
+   "answer": "dir",
+   "explain": "Danken takes the dative: dir, not dich.",
+   "options": [
+    "dich",
+    "dir",
+    "dein"
+   ],
+   "q": "Ich danke ___ für deine Hilfe. (you, informal)",
+   "type": "mcq"
+  },
+  {
+   "answer": "Ihr",
+   "explain": "Anna is female, so her cough is ihr Husten.",
+   "options": [
+    "Sein",
+    "Ihr",
+    "Dein"
+   ],
+   "q": "Anna ist krank. ___ Husten ist laut.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Sein",
+   "explain": "Sein means his; das Fieber takes sein with no ending.",
+   "q": "Ben ist krank. ___ Fieber ist hoch. (his)",
+   "type": "fill"
+  },
+  {
+   "answer": "Deine",
+   "explain": "Die Nase is feminine, so dein becomes deine.",
+   "q": "___ Nase ist rot, Imam. (your, informal)",
+   "type": "fill"
+  },
+  {
+   "answer": "mir",
+   "explain": "Helfen takes the dative: mir.",
+   "q": "Kannst du ___ helfen? (me)",
+   "type": "fill"
+  },
+  {
+   "answer": "Imam dankt der Ärztin.",
+   "explain": "Danken takes the dative: der Ärztin.",
+   "options": [
+    "Ärztin",
+    "der",
+    "dankt",
+    "Imam"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Mein Husten ist laut.",
+   "explain": "Mein Husten is the subject, then ist laut.",
+   "options": [
+    "laut",
+    "Husten",
+    "ist",
+    "Mein"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Die Ärztin hilft dem Kind.",
+   "explain": "Listen for hilft and the dative dem Kind.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Sein Termin ist heute um zehn Uhr.",
+   "explain": "Listen for sein Termin and the time.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Die Ärztin hilft dem Mann.",
+    "en": "The doctor helps the man."
+   },
+   {
+    "de": "Imam dankt der Ärztin.",
+    "en": "Imam thanks the doctor."
+   },
+   {
+    "de": "Mein Hals tut mir weh, und dein Husten ist laut.",
+    "en": "My throat hurts, and your cough is loud."
+   },
+   {
+    "de": "Sein Fieber ist hoch, aber ihr Schnupfen ist besser.",
+    "en": "His fever is high, but her cold is better."
+   }
+  ],
+  "explanation": "Some verbs always take the dative for the person, especially helfen (to help) and danken (to thank), so you say 'Ich helfe dir' and 'Ich danke dem Arzt'. Possessive words show who something belongs to: mein (my), dein (your, informal), sein (his/its) and ihr (her). They take endings like ein: mein Hals, meine Nase, mein Auge, meine Hände. In 'Ihr Husten ist laut', ihr means her cough, not your cough.",
+  "title": "Dative after helfen and danken; possessives mein, dein, sein, ihr"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Guten Morgen. Mein Hals tut mir weh. Mein Husten ist laut und mein Fieber ist hoch. Ich brauche Hilfe. Ich danke Ihnen.",
+  "modelEn": "Good morning. My throat hurts. My cough is loud and my fever is high. I need help. I thank you.",
+  "prompt": "You are at the doctor in Berlin. Say what is wrong and thank the doctor."
+ },
+ "title": "At the doctor",
+ "topic": "Imam visits a doctor in Charlottenburg with a cough, a cold and a fever.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Arzt",
+   "emoji": "👨‍⚕️",
+   "en": "doctor (male)",
+   "example": "Der Arzt ist freundlich.",
+   "exampleEn": "The doctor is friendly.",
+   "plural": "die Ärzte"
+  },
+  {
+   "article": "die",
+   "de": "die Ärztin",
+   "emoji": "👩‍⚕️",
+   "en": "doctor (female)",
+   "example": "Die Ärztin hilft mir.",
+   "exampleEn": "The doctor helps me.",
+   "plural": "die Ärztinnen"
+  },
+  {
+   "article": "die",
+   "de": "die Praxis",
+   "emoji": "🏥",
+   "en": "doctor's practice / surgery",
+   "example": "Die Praxis ist in Charlottenburg.",
+   "exampleEn": "The practice is in Charlottenburg.",
+   "plural": "die Praxen"
+  },
+  {
+   "article": "der",
+   "de": "der Termin",
+   "emoji": "📅",
+   "en": "appointment",
+   "example": "Mein Termin ist um zehn Uhr.",
+   "exampleEn": "My appointment is at ten o'clock.",
+   "plural": "die Termine"
+  },
+  {
+   "article": "das",
+   "de": "das Rezept",
+   "emoji": "📋",
+   "en": "prescription",
+   "example": "Das Rezept ist für die Apotheke.",
+   "exampleEn": "The prescription is for the pharmacy.",
+   "plural": "die Rezepte"
+  },
+  {
+   "article": "das",
+   "de": "das Fieber",
+   "emoji": "🌡️",
+   "en": "fever",
+   "example": "Sein Fieber ist hoch.",
+   "exampleEn": "His fever is high.",
+   "plural": "die Fieber"
+  },
+  {
+   "article": "der",
+   "de": "der Husten",
+   "emoji": "😷",
+   "en": "cough",
+   "example": "Mein Husten ist laut.",
+   "exampleEn": "My cough is loud.",
+   "plural": "die Husten"
+  },
+  {
+   "article": "der",
+   "de": "der Schnupfen",
+   "emoji": "🤧",
+   "en": "cold (runny nose)",
+   "example": "Ihr Schnupfen ist besser.",
+   "exampleEn": "Her cold is better.",
+   "plural": "die Schnupfen"
+  },
+  {
+   "article": "die",
+   "de": "die Erkältung",
+   "emoji": "🤒",
+   "en": "cold (illness)",
+   "example": "Deine Erkältung ist stark.",
+   "exampleEn": "Your cold is bad.",
+   "plural": "die Erkältungen"
+  },
+  {
+   "article": null,
+   "de": "helfen",
+   "emoji": "🤝",
+   "en": "to help (+ dative)",
+   "example": "Kannst du mir helfen?",
+   "exampleEn": "Can you help me?",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "danken",
+   "emoji": "🙏",
+   "en": "to thank (+ dative)",
+   "example": "Ich danke dir.",
+   "exampleEn": "I thank you.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "untersuchen",
+   "emoji": "🩺",
+   "en": "to examine",
+   "example": "Die Ärztin untersucht meinen Hals.",
+   "exampleEn": "The doctor examines my throat.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "krank",
+   "emoji": "🤢",
+   "en": "ill / sick",
+   "example": "Ben ist heute krank.",
+   "exampleEn": "Ben is ill today.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "gesund",
+   "emoji": "😊",
+   "en": "healthy",
+   "example": "Anna ist gesund.",
+   "exampleEn": "Anna is healthy.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use sein or ihr correctly for your friend.",
+   "Use helfen or danken with the dative.",
+   "Name at least two symptoms, for example Husten or Fieber."
+  ],
+  "model": "Ben ist krank. Sein Husten ist laut und sein Fieber ist hoch. Ich helfe ihm und bringe Wasser. Er dankt mir.",
+  "prompt": "Write 3-4 sentences about a sick friend. Use sein or ihr and helfen or danken."
+ }
+},
+{
+ "day": 33,
+ "dialogue": [
+  {
+   "de": "Guten Tag. Ich habe ein Rezept für meinen Freund Imam.",
+   "en": "Hello. I have a prescription for my friend Imam.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Guten Tag. Zeigen Sie mir bitte sein Rezept.",
+   "en": "Hello. Please show me his prescription.",
+   "speaker": "Apothekerin"
+  },
+  {
+   "de": "Hier ist sein Rezept und seine Versicherungskarte.",
+   "en": "Here is his prescription and his health insurance card.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Danke. Hier sind seine Tabletten und sein Saft.",
+   "en": "Thanks. Here are his tablets and his syrup.",
+   "speaker": "Apothekerin"
+  },
+  {
+   "de": "Wie nimmt er seine Tabletten?",
+   "en": "How does he take his tablets?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Er nimmt eine Tablette am Morgen und eine am Abend.",
+   "en": "He takes one tablet in the morning and one in the evening.",
+   "speaker": "Apothekerin"
+  },
+  {
+   "de": "Ich brauche auch ein Pflaster für meine Hand.",
+   "en": "I also need a plaster for my hand.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Gern. Ihr Pflaster ist hier. Gute Besserung für Imam!",
+   "en": "Gladly. Your plaster is here. Get well soon to Imam!",
+   "speaker": "Apothekerin"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Ich brauche meine Salbe.",
+   "en": "I need my ointment."
+  },
+  {
+   "de": "Sein Thermometer ist neu.",
+   "en": "His thermometer is new."
+  },
+  {
+   "de": "Wir kaufen unsere Tabletten.",
+   "en": "We buy our tablets."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "meinen",
+   "explain": "Der Saft is masculine; in the accusative mein becomes meinen.",
+   "options": [
+    "mein",
+    "meinen",
+    "meine"
+   ],
+   "q": "Ich brauche ___ Saft. (my, accusative)",
+   "type": "mcq"
+  },
+  {
+   "answer": "Meine",
+   "explain": "Die Salbe is feminine, so meine Salbe in the nominative.",
+   "options": [
+    "Mein",
+    "Meinen",
+    "Meine"
+   ],
+   "q": "___ Salbe ist neu. (my, nominative)",
+   "type": "mcq"
+  },
+  {
+   "answer": "sein",
+   "explain": "Das Pflaster is neuter; sein does not change in the accusative.",
+   "options": [
+    "sein",
+    "seinen",
+    "seine"
+   ],
+   "q": "Er sucht ___ Pflaster. (his, accusative)",
+   "type": "mcq"
+  },
+  {
+   "answer": "ihre",
+   "explain": "Tabletten is plural, so ihre Tabletten in nominative and accusative.",
+   "q": "Sie nimmt ___ Tabletten am Abend. (her)",
+   "type": "fill"
+  },
+  {
+   "answer": "Sein",
+   "explain": "Der Verband is masculine nominative: sein Verband.",
+   "q": "___ Verband ist neu. (his, nominative)",
+   "type": "fill"
+  },
+  {
+   "answer": "dein",
+   "explain": "Das Medikament is neuter; dein stays dein in the accusative.",
+   "q": "Ich kaufe ___ Medikament für dich. (your, informal)",
+   "type": "fill"
+  },
+  {
+   "answer": "Sie nimmt ihre Tabletten.",
+   "explain": "Subject, verb, then ihre Tabletten in the accusative plural.",
+   "options": [
+    "Tabletten",
+    "nimmt",
+    "ihre",
+    "Sie"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ich brauche meinen Saft.",
+   "explain": "Brauchen takes the accusative: meinen Saft.",
+   "options": [
+    "meinen",
+    "brauche",
+    "Ich",
+    "Saft"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Meine Versicherungskarte ist hier.",
+   "explain": "Listen for meine and Versicherungskarte.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Er kauft seinen Verband.",
+   "explain": "Listen for seinen, the masculine accusative form.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Mein Saft ist hier. Ich nehme meinen Saft.",
+    "en": "My syrup is here. I take my syrup."
+   },
+   {
+    "de": "Meine Salbe ist neu. Ich brauche meine Salbe.",
+    "en": "My ointment is new. I need my ointment."
+   },
+   {
+    "de": "Sein Pflaster ist klein. Er sucht sein Pflaster.",
+    "en": "His plaster is small. He is looking for his plaster."
+   },
+   {
+    "de": "Ihre Tabletten sind in der Tasche. Sie nimmt ihre Tabletten.",
+    "en": "Her tablets are in the bag. She takes her tablets."
+   }
+  ],
+  "explanation": "Possessive articles like mein, dein, sein, ihr, unser and euer work like ein and change with the noun. In the nominative you say mein Kopf, meine Hand, mein Bein and meine Hände. In the accusative, only the masculine form changes: meinen Kopf, but meine Hand, mein Bein and meine Hände stay the same. So 'Ich brauche meinen Saft' is accusative masculine, while 'Ich brauche meine Tabletten' is accusative plural.",
+  "title": "Possessive articles in nominative and accusative"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Guten Tag. Ich habe mein Rezept hier. Ich brauche meinen Saft und meine Tabletten. Ich brauche auch ein Pflaster für meine Hand. Vielen Dank.",
+  "modelEn": "Hello. I have my prescription here. I need my syrup and my tablets. I also need a plaster for my hand. Thank you very much.",
+  "prompt": "You are in a pharmacy in Berlin. Ask for your medicine and a plaster."
+ },
+ "title": "At the pharmacy",
+ "topic": "Anna buys medicine for Imam at a pharmacy in Neukölln with his prescription.",
+ "words": [
+  {
+   "article": "die",
+   "de": "die Apotheke",
+   "emoji": "💊",
+   "en": "pharmacy",
+   "example": "Die Apotheke ist in Neukölln.",
+   "exampleEn": "The pharmacy is in Neukölln.",
+   "plural": "die Apotheken"
+  },
+  {
+   "article": "das",
+   "de": "das Medikament",
+   "emoji": "💉",
+   "en": "medicine",
+   "example": "Das Medikament hilft gegen Husten.",
+   "exampleEn": "The medicine helps against a cough.",
+   "plural": "die Medikamente"
+  },
+  {
+   "article": "die",
+   "de": "die Tablette",
+   "emoji": "⚪",
+   "en": "tablet",
+   "example": "Ich nehme eine Tablette am Morgen.",
+   "exampleEn": "I take one tablet in the morning.",
+   "plural": "die Tabletten"
+  },
+  {
+   "article": "die",
+   "de": "die Salbe",
+   "emoji": "🧴",
+   "en": "ointment / cream",
+   "example": "Meine Salbe ist für meine Hand.",
+   "exampleEn": "My ointment is for my hand.",
+   "plural": "die Salben"
+  },
+  {
+   "article": "der",
+   "de": "der Saft",
+   "emoji": "🧃",
+   "en": "syrup / juice",
+   "example": "Der Saft ist gegen Husten.",
+   "exampleEn": "The syrup is for a cough.",
+   "plural": "die Säfte"
+  },
+  {
+   "article": "das",
+   "de": "das Pflaster",
+   "emoji": "🩹",
+   "en": "plaster / band-aid",
+   "example": "Ich brauche ein Pflaster für meinen Finger.",
+   "exampleEn": "I need a plaster for my finger.",
+   "plural": "die Pflaster"
+  },
+  {
+   "article": "der",
+   "de": "der Verband",
+   "emoji": "🩻",
+   "en": "bandage",
+   "example": "Sein Verband ist neu.",
+   "exampleEn": "His bandage is new.",
+   "plural": "die Verbände"
+  },
+  {
+   "article": "das",
+   "de": "das Thermometer",
+   "emoji": "🌡️",
+   "en": "thermometer",
+   "example": "Unser Thermometer ist im Bad.",
+   "exampleEn": "Our thermometer is in the bathroom.",
+   "plural": "die Thermometer"
+  },
+  {
+   "article": "der",
+   "de": "der Apotheker",
+   "emoji": "👨‍🔬",
+   "en": "pharmacist (male)",
+   "example": "Der Apotheker hilft mir.",
+   "exampleEn": "The pharmacist helps me.",
+   "plural": "die Apotheker"
+  },
+  {
+   "article": "die",
+   "de": "die Apothekerin",
+   "emoji": "👩‍🔬",
+   "en": "pharmacist (female)",
+   "example": "Die Apothekerin ist freundlich.",
+   "exampleEn": "The pharmacist is friendly.",
+   "plural": "die Apothekerinnen"
+  },
+  {
+   "article": "die",
+   "de": "die Versicherungskarte",
+   "emoji": "💳",
+   "en": "health insurance card",
+   "example": "Meine Versicherungskarte ist in meiner Tasche.",
+   "exampleEn": "My health insurance card is in my bag.",
+   "plural": "die Versicherungskarten"
+  },
+  {
+   "article": null,
+   "de": "kaufen",
+   "emoji": "🛒",
+   "en": "to buy",
+   "example": "Anna kauft seine Tabletten.",
+   "exampleEn": "Anna buys his tablets.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "brauchen",
+   "emoji": "✅",
+   "en": "to need",
+   "example": "Ich brauche meinen Saft.",
+   "exampleEn": "I need my syrup.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "nehmen",
+   "emoji": "🤲",
+   "en": "to take",
+   "example": "Er nimmt seine Tablette.",
+   "exampleEn": "He takes his tablet.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use mein, meine and meinen at least once each if you can.",
+   "Check masculine accusative: meinen Saft.",
+   "Name at least three pharmacy words."
+  ],
+  "model": "Mein Saft ist in der Küche. Meine Tabletten sind in meiner Tasche. Ich nehme meine Tablette am Morgen. Ich brauche mein Thermometer.",
+  "prompt": "Write 3-4 sentences about medicine at home. Use mein/meine/meinen correctly."
+ }
+},
+{
+ "day": 34,
+ "dialogue": [
+  {
+   "de": "Anna, mir ist übel und mir ist kalt.",
+   "en": "Anna, I feel sick and I feel cold.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Oh nein. Ist dir auch schwindelig?",
+   "en": "Oh no. Do you also feel dizzy?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, ein bisschen. Ich bin schwach und müde.",
+   "en": "Yes, a little. I am weak and tired.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Ich bringe dir Tee und eine warme Suppe.",
+   "en": "I will bring you tea and a warm soup.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Und ich helfe dir. Du musst dich ausruhen.",
+   "en": "And I will help you. You must rest.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Danke euch. Ihr seid gute Freunde.",
+   "en": "Thank you both. You are good friends.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Schlaf im Bett. Morgen geht es dir besser.",
+   "en": "Sleep in bed. Tomorrow you will feel better.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja, ich mache eine lange Pause. Gute Nacht!",
+   "en": "Yes, I will take a long rest. Good night!",
+   "speaker": "Ben"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Dir ist heiß.",
+   "en": "You feel hot."
+  },
+  {
+   "de": "Sie hilft ihnen.",
+   "en": "She helps them."
+  },
+  {
+   "de": "Mir geht es besser.",
+   "en": "I feel better."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "Ihr",
+   "explain": "Ihr is the dative pronoun for her: to her.",
+   "options": [
+    "Ihm",
+    "Ihr",
+    "Ihnen"
+   ],
+   "q": "Anna ist krank. ___ ist übel. (to her)",
+   "type": "mcq"
+  },
+  {
+   "answer": "ihm",
+   "explain": "Bringing something to a person uses the dative: ihm.",
+   "options": [
+    "ihn",
+    "ihm",
+    "sein"
+   ],
+   "q": "Ben ist müde. Ich bringe ___ Tee. (to him)",
+   "type": "mcq"
+  },
+  {
+   "answer": "uns",
+   "explain": "Helfen takes the dative; uns means to us.",
+   "options": [
+    "uns",
+    "euch",
+    "mir"
+   ],
+   "q": "Wir sind krank. Anna hilft ___. (us)",
+   "type": "mcq"
+  },
+  {
+   "answer": "Mir",
+   "explain": "Mir ist kalt means I feel cold.",
+   "q": "___ ist kalt. Ich brauche eine Decke. (to me)",
+   "type": "fill"
+  },
+  {
+   "answer": "euch",
+   "explain": "Euch is the dative pronoun for you all (informal).",
+   "q": "Ich danke ___ für eure Hilfe. (you all, informal)",
+   "type": "fill"
+  },
+  {
+   "answer": "ihnen",
+   "explain": "Ihnen with a small i means to them.",
+   "q": "Die Kinder sind krank. Ich bringe ___ Suppe. (them)",
+   "type": "fill"
+  },
+  {
+   "answer": "Mir ist kalt.",
+   "explain": "Dative pronoun first, then ist, then the feeling.",
+   "options": [
+    "kalt",
+    "ist",
+    "Mir"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ich bringe dir Tee.",
+   "explain": "Subject, verb, dative pronoun dir, then Tee.",
+   "options": [
+    "Tee",
+    "dir",
+    "bringe",
+    "Ich"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ihm ist schwindelig.",
+   "explain": "Listen for ihm and schwindelig.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Uns geht es besser.",
+   "explain": "Listen for uns at the start of the sentence.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Mir ist kalt, aber dir ist heiß.",
+    "en": "I feel cold, but you feel hot."
+   },
+   {
+    "de": "Ihm ist übel und ihr ist schwindelig.",
+    "en": "He feels sick and she feels dizzy."
+   },
+   {
+    "de": "Anna hilft uns und Ben dankt euch.",
+    "en": "Anna helps us and Ben thanks you all."
+   },
+   {
+    "de": "Ich bringe ihnen Tee.",
+    "en": "I bring them tea."
+   }
+  ],
+  "explanation": "Dative pronouns replace a person in the dative: mir (to me), dir (to you, informal), ihm (to him/it), ihr (to her), uns (to us), euch (to you, plural informal) and ihnen (to them). You use them after helfen and danken and with feelings like 'Mir ist kalt' (I feel cold) and 'Ihm ist übel' (He feels sick). Note that ihr here means 'to her', while Ihnen with a capital I means 'to you' formal. The pronoun usually comes early in the sentence: 'Uns geht es gut' means 'We are well'.",
+  "title": "Dative pronouns: mir, dir, ihm, ihr, uns, euch, ihnen"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Mir ist kalt und ich bin müde. Mein Kopf tut mir weh. Ich brauche Tee und eine Pause. Ich schlafe im Bett. Morgen geht es mir besser.",
+  "modelEn": "I feel cold and I am tired. My head hurts. I need tea and a break. I sleep in bed. Tomorrow I will feel better.",
+  "prompt": "Say how you feel today and what you need to feel better."
+ },
+ "title": "Feeling ill",
+ "topic": "Ben feels ill at home in Kreuzberg and his friends help him rest and feel better.",
+ "words": [
+  {
+   "article": null,
+   "de": "müde",
+   "emoji": "😴",
+   "en": "tired",
+   "example": "Ich bin sehr müde.",
+   "exampleEn": "I am very tired.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "schwach",
+   "emoji": "🥱",
+   "en": "weak",
+   "example": "Ben ist heute schwach.",
+   "exampleEn": "Ben is weak today.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "Mir ist schwindelig",
+   "emoji": "😵",
+   "en": "I feel dizzy",
+   "example": "Mir ist schwindelig. Ich sitze kurz.",
+   "exampleEn": "I feel dizzy. I will sit for a moment.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "Mir ist übel",
+   "emoji": "🤢",
+   "en": "I feel sick / nauseous",
+   "example": "Ihm ist übel. Er trinkt Wasser.",
+   "exampleEn": "He feels sick. He drinks water.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "Mir ist heiß",
+   "emoji": "🥵",
+   "en": "I feel hot",
+   "example": "Mir ist heiß. Das Fenster ist offen.",
+   "exampleEn": "I feel hot. The window is open.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "Mir ist kalt",
+   "emoji": "🥶",
+   "en": "I feel cold",
+   "example": "Dir ist kalt. Hier ist eine Decke.",
+   "exampleEn": "You feel cold. Here is a blanket.",
+   "plural": null
+  },
+  {
+   "article": "der",
+   "de": "der Schmerz",
+   "emoji": "😖",
+   "en": "pain",
+   "example": "Der Schmerz ist im Rücken.",
+   "exampleEn": "The pain is in my back.",
+   "plural": "die Schmerzen"
+  },
+  {
+   "article": "die",
+   "de": "die Pause",
+   "emoji": "⏸️",
+   "en": "break / rest",
+   "example": "Ich mache eine Pause.",
+   "exampleEn": "I am taking a break.",
+   "plural": "die Pausen"
+  },
+  {
+   "article": "das",
+   "de": "das Bett",
+   "emoji": "🛏️",
+   "en": "bed",
+   "example": "Ben ist im Bett.",
+   "exampleEn": "Ben is in bed.",
+   "plural": "die Betten"
+  },
+  {
+   "article": "der",
+   "de": "der Tee",
+   "emoji": "🍵",
+   "en": "tea",
+   "example": "Ich bringe dir Tee.",
+   "exampleEn": "I bring you tea.",
+   "plural": "die Tees"
+  },
+  {
+   "article": "die",
+   "de": "die Suppe",
+   "emoji": "🍲",
+   "en": "soup",
+   "example": "Die Suppe ist warm.",
+   "exampleEn": "The soup is warm.",
+   "plural": "die Suppen"
+  },
+  {
+   "article": null,
+   "de": "sich ausruhen",
+   "emoji": "🛋️",
+   "en": "to rest",
+   "example": "Du musst dich ausruhen.",
+   "exampleEn": "You must rest.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "schlafen",
+   "emoji": "💤",
+   "en": "to sleep",
+   "example": "Sie schläft im Bett.",
+   "exampleEn": "She sleeps in bed.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "besser",
+   "emoji": "🌤️",
+   "en": "better",
+   "example": "Mir geht es besser.",
+   "exampleEn": "I feel better.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use ihm or ihr at least twice.",
+   "Say how your friend feels, for example übel or kalt.",
+   "Use helfen, danken or bringen with the dative."
+  ],
+  "model": "Anna ist krank. Ihr ist übel und ihr ist kalt. Ich bringe ihr Tee und Suppe. Sie muss sich ausruhen.",
+  "prompt": "Write 3-4 sentences about a sick friend and how you help them. Use ihm or ihr."
+ }
+},
+{
+ "day": 35,
+ "dialogue": [
+  {
+   "de": "Guten Morgen! Unser Spaziergang im Park ist eine gute Gewohnheit.",
+   "en": "Good morning! Our walk in the park is a good habit.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, Bewegung hilft mir. Aber heute bin ich müde.",
+   "en": "Yes, exercise helps me. But today I am tired.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Wie ist euer Schlaf? Schlaft ihr genug?",
+   "en": "How is your sleep? Do you sleep enough?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Ich schlafe acht Stunden. Mir geht es gut.",
+   "en": "I sleep for eight hours. I am well.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ich trinke jetzt mehr Wasser und esse mehr Gemüse.",
+   "en": "I now drink more water and eat more vegetables.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Das ist gesund. Ich esse täglich Obst.",
+   "en": "That is healthy. I eat fruit every day.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Machen wir eine Pause? Hier ist Wasser für euch.",
+   "en": "Shall we take a break? Here is water for you.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Gern. Unsere Gesundheit ist wichtig.",
+   "en": "Gladly. Our health is important.",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Unsere Gesundheit ist wichtig.",
+   "en": "Our health is important."
+  },
+  {
+   "de": "Ben ist heute müde.",
+   "en": "Ben is tired today."
+  },
+  {
+   "de": "Ein Spaziergang hilft uns.",
+   "en": "A walk helps us."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "Unsere",
+   "explain": "Gesundheit is feminine (die), so the possessive is unsere.",
+   "options": [
+    "Unsere",
+    "Unser",
+    "Unseren"
+   ],
+   "q": "___ Gesundheit ist wichtig.",
+   "type": "mcq"
+  },
+  {
+   "answer": "euer",
+   "explain": "Fahrrad is neuter (das), so use euer with no ending here.",
+   "options": [
+    "euer",
+    "eure",
+    "euren"
+   ],
+   "q": "Ist das ___ Fahrrad?",
+   "type": "mcq"
+  },
+  {
+   "answer": "mir",
+   "explain": "Helfen takes the dative: mir.",
+   "options": [
+    "mir",
+    "mich",
+    "ich"
+   ],
+   "q": "Das Wasser hilft ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "unser",
+   "explain": "Wasser is neuter, so unser has no ending in the accusative.",
+   "q": "Wir trinken ___ Wasser. (our)",
+   "type": "fill"
+  },
+  {
+   "answer": "Eure",
+   "explain": "Kinder is plural, so euer becomes eure.",
+   "q": "___ Kinder spielen im Park. (your, speaking to a group)",
+   "type": "fill"
+  },
+  {
+   "answer": "dir",
+   "explain": "In the dative, du becomes dir.",
+   "q": "Geht es ___ gut? (to you, singular)",
+   "type": "fill"
+  },
+  {
+   "answer": "Wir machen jeden Tag einen Spaziergang.",
+   "explain": "Subject first, then the verb: Wir machen ...",
+   "options": [
+    "Spaziergang",
+    "Wir",
+    "Tag",
+    "einen",
+    "machen",
+    "jeden"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Eure Gewohnheiten sind gesund.",
+   "explain": "Gewohnheiten is plural, so use eure.",
+   "options": [
+    "gesund",
+    "Eure",
+    "sind",
+    "Gewohnheiten"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ich trinke viel Wasser.",
+   "explain": "Ich trinke viel Wasser.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Wir schlafen acht Stunden.",
+   "explain": "Wir schlafen acht Stunden.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Unsere Gewohnheiten sind gesund.",
+    "en": "Our habits are healthy."
+   },
+   {
+    "de": "Euer Schlaf ist wichtig.",
+    "en": "Your sleep is important."
+   },
+   {
+    "de": "Mir geht es heute gut.",
+    "en": "I am well today."
+   },
+   {
+    "de": "Ein Spaziergang hilft uns.",
+    "en": "A walk helps us."
+   }
+  ],
+  "explanation": "Unser (our) and euer (your, for a group) take endings like ein: unser Schlaf, unsere Gesundheit, unsere Gewohnheiten, euer Wasser, eure Pause. Before an ending, euer usually loses its second e, so we say eure and euren, not euere. In the dative, personal pronouns change: ich becomes mir, du becomes dir, wir becomes uns and ihr becomes euch. Use the dative after verbs like helfen and in phrases like Mir geht es gut.",
+  "title": "Possessives unser/euer and dative review"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Ich trinke jeden Tag viel Wasser. Ich esse Obst und Gemüse. Am Abend mache ich einen Spaziergang in Berlin. Ich schlafe acht Stunden. So bleibe ich gesund.",
+  "modelEn": "I drink a lot of water every day. I eat fruit and vegetables. In the evening I take a walk in Berlin. I sleep for eight hours. That is how I stay healthy.",
+  "prompt": "Talk about your healthy habits. What do you eat, drink and do every day?"
+ },
+ "title": "Healthy habits",
+ "topic": "Anna, Ben and Imam talk about healthy daily habits in a Berlin park.",
+ "words": [
+  {
+   "article": "die",
+   "de": "die Gesundheit",
+   "emoji": "💚",
+   "en": "health",
+   "example": "Unsere Gesundheit ist wichtig.",
+   "exampleEn": "Our health is important.",
+   "plural": null
+  },
+  {
+   "article": "die",
+   "de": "die Gewohnheit",
+   "emoji": "🔁",
+   "en": "habit",
+   "example": "Das ist eine gute Gewohnheit.",
+   "exampleEn": "That is a good habit.",
+   "plural": "die Gewohnheiten"
+  },
+  {
+   "article": "das",
+   "de": "das Wasser",
+   "emoji": "💧",
+   "en": "water",
+   "example": "Ich trinke viel Wasser.",
+   "exampleEn": "I drink a lot of water.",
+   "plural": null
+  },
+  {
+   "article": "der",
+   "de": "der Schlaf",
+   "emoji": "😴",
+   "en": "sleep",
+   "example": "Guter Schlaf hilft mir.",
+   "exampleEn": "Good sleep helps me.",
+   "plural": null
+  },
+  {
+   "article": "die",
+   "de": "die Bewegung",
+   "emoji": "🏃",
+   "en": "movement, exercise",
+   "example": "Bewegung ist gesund.",
+   "exampleEn": "Exercise is healthy.",
+   "plural": "die Bewegungen"
+  },
+  {
+   "article": "das",
+   "de": "das Gemüse",
+   "emoji": "🥦",
+   "en": "vegetables",
+   "example": "Wir essen jeden Tag Gemüse.",
+   "exampleEn": "We eat vegetables every day.",
+   "plural": null
+  },
+  {
+   "article": "das",
+   "de": "das Obst",
+   "emoji": "🍎",
+   "en": "fruit",
+   "example": "Obst ist gut für dich.",
+   "exampleEn": "Fruit is good for you.",
+   "plural": null
+  },
+  {
+   "article": "der",
+   "de": "der Spaziergang",
+   "emoji": "🚶",
+   "en": "walk",
+   "example": "Wir machen einen Spaziergang im Park.",
+   "exampleEn": "We are taking a walk in the park.",
+   "plural": "die Spaziergänge"
+  },
+  {
+   "article": "die",
+   "de": "die Pause",
+   "emoji": "⏸️",
+   "en": "break",
+   "example": "Ich mache eine Pause.",
+   "exampleEn": "I am taking a break.",
+   "plural": "die Pausen"
+  },
+  {
+   "article": null,
+   "de": "gesund",
+   "emoji": "🥗",
+   "en": "healthy",
+   "example": "Anna isst gesund.",
+   "exampleEn": "Anna eats healthily.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "müde",
+   "emoji": "🥱",
+   "en": "tired",
+   "example": "Ben ist heute müde.",
+   "exampleEn": "Ben is tired today.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "täglich",
+   "emoji": "📅",
+   "en": "daily, every day",
+   "example": "Ich laufe täglich im Park.",
+   "exampleEn": "I run in the park every day.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "schlafen",
+   "emoji": "🛏️",
+   "en": "to sleep",
+   "example": "Wir schlafen acht Stunden.",
+   "exampleEn": "We sleep for eight hours.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "trinken",
+   "emoji": "🥤",
+   "en": "to drink",
+   "example": "Trinkst du genug Wasser?",
+   "exampleEn": "Do you drink enough water?",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use unser or unsere with the right ending.",
+   "Name one food and one drink.",
+   "Write full sentences with a verb in second position."
+  ],
+  "model": "Unsere Gewohnheiten sind gesund. Wir trinken viel Wasser und essen Gemüse. Am Sonntag machen wir einen Spaziergang. Unser Schlaf ist auch wichtig.",
+  "prompt": "Write 3-4 sentences about healthy habits in your family. Use unser or unsere."
+ }
+},
+{
+ "day": 36,
+ "dialogue": [
+  {
+   "de": "Mir geht es nicht gut. Mir tut der Kopf weh.",
+   "en": "I do not feel well. My head hurts.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Hast du auch Fieber?",
+   "en": "Do you also have a fever?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, und die Beine tun mir weh.",
+   "en": "Yes, and my legs hurt.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Du bist krank. Du musst zum Arzt gehen.",
+   "en": "You are ill. You must go to the doctor.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Die Ärztin in unserer Straße ist sehr gut.",
+   "en": "The doctor in our street is very good.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Gut. Brauche ich ein Medikament?",
+   "en": "Good. Do I need a medicine?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Die Ärztin sagt es dir. Die Apotheke ist in der Nähe.",
+   "en": "The doctor will tell you. The pharmacy is nearby.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Im Notfall rufen wir einen Krankenwagen.",
+   "en": "In an emergency we call an ambulance.",
+   "speaker": "Anna"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Mir tut der Kopf weh.",
+   "en": "My head hurts."
+  },
+  {
+   "de": "Ben ist krank.",
+   "en": "Ben is ill."
+  },
+  {
+   "de": "Du musst zum Arzt gehen.",
+   "en": "You must go to the doctor."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "tut",
+   "explain": "Der Kopf is singular, so use tut.",
+   "options": [
+    "tut",
+    "tun",
+    "ist"
+   ],
+   "q": "Mir ___ der Kopf weh.",
+   "type": "mcq"
+  },
+  {
+   "answer": "tun",
+   "explain": "Die Beine is plural, so use tun.",
+   "options": [
+    "tun",
+    "tut",
+    "hat"
+   ],
+   "q": "Die Beine ___ mir weh.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Arzt",
+   "explain": "Einen is masculine accusative, so Arzt fits.",
+   "options": [
+    "Arzt",
+    "Ärztin",
+    "Apotheke"
+   ],
+   "q": "Ich brauche einen ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Mir",
+   "explain": "The dative of ich is mir.",
+   "q": "___ tut der Bauch weh. (to me)",
+   "type": "fill"
+  },
+  {
+   "answer": "Ihm",
+   "explain": "The dative of er is ihm.",
+   "q": "___ tut der Zahn weh. (to him)",
+   "type": "fill"
+  },
+  {
+   "answer": "Krankenwagen",
+   "explain": "Der Krankenwagen means ambulance.",
+   "q": "Wir rufen einen ___. (ambulance)",
+   "type": "fill"
+  },
+  {
+   "answer": "Mir tut der Rücken weh.",
+   "explain": "Dative person first, then tut, then the body part and weh.",
+   "options": [
+    "weh",
+    "Mir",
+    "Rücken",
+    "der",
+    "tut"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Du musst zum Arzt gehen.",
+   "explain": "The modal musst is conjugated and gehen goes to the end.",
+   "options": [
+    "gehen",
+    "Du",
+    "Arzt",
+    "zum",
+    "musst"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ich habe Fieber.",
+   "explain": "Ich habe Fieber.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Die Apotheke ist in der Nähe.",
+   "explain": "Die Apotheke ist in der Nähe.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Mir tut der Kopf weh.",
+    "en": "My head hurts."
+   },
+   {
+    "de": "Die Beine tun mir weh.",
+    "en": "My legs hurt."
+   },
+   {
+    "de": "Ihm tut der Zahn weh.",
+    "en": "His tooth hurts."
+   },
+   {
+    "de": "Du musst zum Arzt gehen.",
+    "en": "You must go to the doctor."
+   }
+  ],
+  "explanation": "To say something hurts, German uses the dative person plus weh tun: Mir tut der Kopf weh (my head hurts). The body part is the subject, so a singular body part takes tut and a plural body part takes tun: Die Beine tun mir weh. The dative pronouns are mir, dir, ihm, ihr, uns, euch and ihnen. Advice often uses müssen or sollen with the infinitive at the end: Du musst zum Arzt gehen.",
+  "title": "Dative with weh tun"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Mir geht es nicht gut. Mir tut der Kopf weh und ich habe Fieber. Ich muss zum Arzt gehen. Die Apotheke ist in der Nähe von meiner Wohnung in Berlin.",
+  "modelEn": "I do not feel well. My head hurts and I have a fever. I must go to the doctor. The pharmacy is near my flat in Berlin.",
+  "prompt": "You feel ill. Say what hurts and what you must do."
+ },
+ "title": "Emergency & advice",
+ "topic": "Ben feels ill in Berlin and Anna and Imam give him advice.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Notfall",
+   "emoji": "🚨",
+   "en": "emergency",
+   "example": "Im Notfall rufen wir Hilfe.",
+   "exampleEn": "In an emergency we call for help.",
+   "plural": "die Notfälle"
+  },
+  {
+   "article": "der",
+   "de": "der Schmerz",
+   "emoji": "😖",
+   "en": "pain",
+   "example": "Ich habe Schmerzen im Rücken.",
+   "exampleEn": "I have pain in my back.",
+   "plural": "die Schmerzen"
+  },
+  {
+   "article": "der",
+   "de": "der Kopf",
+   "emoji": "🗣️",
+   "en": "head",
+   "example": "Mir tut der Kopf weh.",
+   "exampleEn": "My head hurts.",
+   "plural": "die Köpfe"
+  },
+  {
+   "article": "der",
+   "de": "der Rücken",
+   "emoji": "🧍",
+   "en": "back",
+   "example": "Mein Rücken tut weh.",
+   "exampleEn": "My back hurts.",
+   "plural": "die Rücken"
+  },
+  {
+   "article": "der",
+   "de": "der Bauch",
+   "emoji": "🤰",
+   "en": "stomach, belly",
+   "example": "Dir tut der Bauch weh.",
+   "exampleEn": "Your stomach hurts.",
+   "plural": "die Bäuche"
+  },
+  {
+   "article": "das",
+   "de": "das Bein",
+   "emoji": "🦵",
+   "en": "leg",
+   "example": "Die Beine tun mir weh.",
+   "exampleEn": "My legs hurt.",
+   "plural": "die Beine"
+  },
+  {
+   "article": "der",
+   "de": "der Zahn",
+   "emoji": "🦷",
+   "en": "tooth",
+   "example": "Ihm tut der Zahn weh.",
+   "exampleEn": "His tooth hurts.",
+   "plural": "die Zähne"
+  },
+  {
+   "article": "das",
+   "de": "das Fieber",
+   "emoji": "🌡️",
+   "en": "fever",
+   "example": "Anna hat Fieber.",
+   "exampleEn": "Anna has a fever.",
+   "plural": null
+  },
+  {
+   "article": "der",
+   "de": "der Arzt",
+   "emoji": "👨‍⚕️",
+   "en": "doctor (male)",
+   "example": "Der Arzt ist in Berlin.",
+   "exampleEn": "The doctor is in Berlin.",
+   "plural": "die Ärzte"
+  },
+  {
+   "article": "die",
+   "de": "die Ärztin",
+   "emoji": "👩‍⚕️",
+   "en": "doctor (female)",
+   "example": "Die Ärztin hilft mir.",
+   "exampleEn": "The doctor helps me.",
+   "plural": "die Ärztinnen"
+  },
+  {
+   "article": "die",
+   "de": "die Apotheke",
+   "emoji": "💊",
+   "en": "pharmacy",
+   "example": "Die Apotheke ist in der Nähe.",
+   "exampleEn": "The pharmacy is nearby.",
+   "plural": "die Apotheken"
+  },
+  {
+   "article": "das",
+   "de": "das Medikament",
+   "emoji": "💊",
+   "en": "medicine",
+   "example": "Ich brauche ein Medikament.",
+   "exampleEn": "I need a medicine.",
+   "plural": "die Medikamente"
+  },
+  {
+   "article": "der",
+   "de": "der Krankenwagen",
+   "emoji": "🚑",
+   "en": "ambulance",
+   "example": "Der Krankenwagen kommt schnell.",
+   "exampleEn": "The ambulance is coming quickly.",
+   "plural": "die Krankenwagen"
+  },
+  {
+   "article": null,
+   "de": "weh tun",
+   "emoji": "🤕",
+   "en": "to hurt",
+   "example": "Mir tut der Kopf weh.",
+   "exampleEn": "My head hurts.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "krank",
+   "emoji": "🤒",
+   "en": "ill, sick",
+   "example": "Ben ist krank.",
+   "exampleEn": "Ben is ill.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use mir, dir, ihm or ihr with weh tun.",
+   "Use tut for one body part and tun for plural body parts.",
+   "Put the infinitive at the end after musst."
+  ],
+  "model": "Anna ist krank. Ihr tut der Bauch weh. Sie muss zum Arzt gehen und viel Wasser trinken. Im Notfall rufe ich einen Krankenwagen.",
+  "prompt": "Write 3-4 sentences: a friend is ill. Say what hurts and give advice."
+ }
+},
+{
+ "day": 37,
+ "dialogue": [
+  {
+   "de": "Hallo, ich bin Imam. Ich wohne in Berlin.",
+   "en": "Hello, I am Imam. I live in Berlin.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ich bin Anna. Hast du eine Schwester?",
+   "en": "I am Anna. Do you have a sister?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Nein, ich habe einen Bruder. Er lernt Deutsch.",
+   "en": "No, I have a brother. He is learning German.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Meine Familie wohnt in Hamburg, aber ich arbeite in Berlin.",
+   "en": "My family lives in Hamburg, but I work in Berlin.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Wann stehst du am Morgen auf, Ben?",
+   "en": "When do you get up in the morning, Ben?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ich stehe um sieben Uhr auf und frühstücke mit meiner Freundin.",
+   "en": "I get up at seven o'clock and have breakfast with my girlfriend.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Wir lernen am Abend zusammen Deutsch.",
+   "en": "We learn German together in the evening.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja, wir sind Freunde und wir haben viel Spaß.",
+   "en": "Yes, we are friends and we have a lot of fun.",
+   "speaker": "Anna"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Wir sind Freunde.",
+   "en": "We are friends."
+  },
+  {
+   "de": "Anna hat eine Schwester.",
+   "en": "Anna has a sister."
+  },
+  {
+   "de": "Ich stehe um sechs Uhr auf.",
+   "en": "I get up at six o'clock."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "bin",
+   "explain": "With ich, sein becomes bin.",
+   "options": [
+    "bin",
+    "bist",
+    "ist"
+   ],
+   "q": "Ich ___ Imam.",
+   "type": "mcq"
+  },
+  {
+   "answer": "hat",
+   "explain": "With sie (Anna), haben becomes hat.",
+   "options": [
+    "hat",
+    "habe",
+    "haben"
+   ],
+   "q": "Anna ___ eine Schwester.",
+   "type": "mcq"
+  },
+  {
+   "answer": "wohnen",
+   "explain": "With wir, the verb ends in -en: wohnen.",
+   "options": [
+    "wohnen",
+    "wohne",
+    "wohnt"
+   ],
+   "q": "Wir ___ in Berlin.",
+   "type": "mcq"
+  },
+  {
+   "answer": "steht",
+   "explain": "Aufstehen is separable: Ben steht ... auf.",
+   "q": "Ben ___ um sieben Uhr auf. (gets up)",
+   "type": "fill"
+  },
+  {
+   "answer": "lernt",
+   "explain": "With ihr, the verb ends in -t: lernt.",
+   "q": "Ihr ___ Deutsch. (learn)",
+   "type": "fill"
+  },
+  {
+   "answer": "wohnen",
+   "explain": "With sie (they), the verb ends in -en: wohnen.",
+   "q": "Sie ___ zusammen in Berlin. (live, they)",
+   "type": "fill"
+  },
+  {
+   "answer": "Meine Schwester arbeitet in Berlin.",
+   "explain": "Subject first, then the verb arbeitet.",
+   "options": [
+    "Berlin",
+    "Meine",
+    "arbeitet",
+    "in",
+    "Schwester"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Wir frühstücken jeden Morgen zusammen.",
+   "explain": "Wir frühstücken jeden Morgen zusammen.",
+   "options": [
+    "zusammen",
+    "Wir",
+    "Morgen",
+    "frühstücken",
+    "jeden"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Ich heiße Anna.",
+   "explain": "Ich heiße Anna.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Mein Bruder lernt Deutsch.",
+   "explain": "Mein Bruder lernt Deutsch.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Ich bin Imam und ich wohne in Berlin.",
+    "en": "I am Imam and I live in Berlin."
+   },
+   {
+    "de": "Anna hat eine Schwester.",
+    "en": "Anna has a sister."
+   },
+   {
+    "de": "Wir arbeiten jeden Tag zusammen.",
+    "en": "We work together every day."
+   },
+   {
+    "de": "Ihr lernt Deutsch.",
+    "en": "You (plural) are learning German."
+   }
+  ],
+  "explanation": "Sein (to be) is irregular: ich bin, du bist, er/sie ist, wir sind, ihr seid, sie sind. Haben (to have) goes: ich habe, du hast, er/sie hat, wir haben, ihr habt, sie haben. Most present-tense verbs add -e, -st, -t, -en, -t, -en to the stem, as in ich wohne, du wohnst, er wohnt, wir wohnen. The subject pronouns are ich, du, er, sie, es, wir, ihr and sie, and the verb must match the pronoun.",
+  "title": "Review: sein/haben, present tense, pronouns"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Ich heiße Imam und ich wohne in Berlin. Ich habe einen Bruder. Am Morgen stehe ich um sieben Uhr auf und frühstücke. Dann arbeite ich. Am Abend lerne ich Deutsch.",
+  "modelEn": "My name is Imam and I live in Berlin. I have a brother. In the morning I get up at seven o'clock and have breakfast. Then I work. In the evening I learn German.",
+  "prompt": "Introduce yourself: your name, your family, where you live and your daily routine."
+ },
+ "title": "A1 review: people & routine",
+ "topic": "Anna, Ben and Imam review family, friends and daily routines in Berlin.",
+ "words": [
+  {
+   "article": "die",
+   "de": "die Familie",
+   "emoji": "👨‍👩‍👧",
+   "en": "family",
+   "example": "Meine Familie ist groß.",
+   "exampleEn": "My family is big.",
+   "plural": "die Familien"
+  },
+  {
+   "article": "der",
+   "de": "der Bruder",
+   "emoji": "👦",
+   "en": "brother",
+   "example": "Mein Bruder lernt Deutsch.",
+   "exampleEn": "My brother is learning German.",
+   "plural": "die Brüder"
+  },
+  {
+   "article": "die",
+   "de": "die Schwester",
+   "emoji": "👧",
+   "en": "sister",
+   "example": "Anna hat eine Schwester.",
+   "exampleEn": "Anna has a sister.",
+   "plural": "die Schwestern"
+  },
+  {
+   "article": "der",
+   "de": "der Freund",
+   "emoji": "🧑",
+   "en": "friend (male)",
+   "example": "Ben ist mein Freund.",
+   "exampleEn": "Ben is my friend.",
+   "plural": "die Freunde"
+  },
+  {
+   "article": "die",
+   "de": "die Freundin",
+   "emoji": "👩",
+   "en": "friend (female)",
+   "example": "Meine Freundin wohnt in Berlin.",
+   "exampleEn": "My friend lives in Berlin.",
+   "plural": "die Freundinnen"
+  },
+  {
+   "article": "der",
+   "de": "der Morgen",
+   "emoji": "🌅",
+   "en": "morning",
+   "example": "Am Morgen trinke ich Kaffee.",
+   "exampleEn": "In the morning I drink coffee.",
+   "plural": "die Morgen"
+  },
+  {
+   "article": "der",
+   "de": "der Abend",
+   "emoji": "🌆",
+   "en": "evening",
+   "example": "Am Abend lerne ich Deutsch.",
+   "exampleEn": "In the evening I learn German.",
+   "plural": "die Abende"
+  },
+  {
+   "article": "die",
+   "de": "die Arbeit",
+   "emoji": "💼",
+   "en": "work",
+   "example": "Meine Arbeit beginnt um neun Uhr.",
+   "exampleEn": "My work begins at nine o'clock.",
+   "plural": "die Arbeiten"
+  },
+  {
+   "article": "das",
+   "de": "das Frühstück",
+   "emoji": "🥐",
+   "en": "breakfast",
+   "example": "Das Frühstück ist um sieben Uhr.",
+   "exampleEn": "Breakfast is at seven o'clock.",
+   "plural": "die Frühstücke"
+  },
+  {
+   "article": null,
+   "de": "aufstehen",
+   "emoji": "⏰",
+   "en": "to get up",
+   "example": "Ich stehe um sechs Uhr auf.",
+   "exampleEn": "I get up at six o'clock.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "arbeiten",
+   "emoji": "🧑‍💻",
+   "en": "to work",
+   "example": "Wir arbeiten in Berlin.",
+   "exampleEn": "We work in Berlin.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "lernen",
+   "emoji": "📚",
+   "en": "to learn",
+   "example": "Imam lernt jeden Tag Deutsch.",
+   "exampleEn": "Imam learns German every day.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "wohnen",
+   "emoji": "🏠",
+   "en": "to live",
+   "example": "Anna wohnt in Berlin.",
+   "exampleEn": "Anna lives in Berlin.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "zusammen",
+   "emoji": "🤝",
+   "en": "together",
+   "example": "Wir frühstücken zusammen.",
+   "exampleEn": "We have breakfast together.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Match the verb to er or sie (er wohnt, sie arbeitet).",
+   "Use bin, ist or sind correctly.",
+   "Name a time of day, for example am Morgen."
+  ],
+  "model": "Mein Freund heißt Ben. Er wohnt in Berlin und arbeitet am Tag. Am Morgen steht er um sieben Uhr auf. Am Abend lernt er Deutsch.",
+  "prompt": "Write 3-4 sentences about a friend and his or her routine. Use er or sie."
+ }
+},
+{
+ "day": 38,
+ "dialogue": [
+  {
+   "de": "Wir müssen einkaufen. Ich brauche Brot und Milch.",
+   "en": "We must go shopping. I need bread and milk.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Der Supermarkt in unserer Straße ist groß.",
+   "en": "The supermarket in our street is big.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ich möchte einen Apfel und Käse kaufen.",
+   "en": "I would like to buy an apple and cheese.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Die Tomaten kosten drei Euro. Der Preis ist gut.",
+   "en": "The tomatoes cost three euros. The price is good.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Hast du Geld, Ben?",
+   "en": "Do you have money, Ben?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja. Dann müssen wir zum Bahnhof gehen.",
+   "en": "Yes. Then we must go to the train station.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Wir können mit dem Bus oder mit der U-Bahn fahren.",
+   "en": "We can travel by bus or by underground.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Die U-Bahn ist schnell. Gehen wir!",
+   "en": "The underground is fast. Let's go!",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Ich kaufe einen Apfel.",
+   "en": "I am buying an apple."
+  },
+  {
+   "de": "Wir fahren mit der U-Bahn.",
+   "en": "We travel by underground."
+  },
+  {
+   "de": "Der Preis ist gut.",
+   "en": "The price is good."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "einen",
+   "explain": "Apfel is masculine and in the accusative, so einen.",
+   "options": [
+    "einen",
+    "ein",
+    "eine"
+   ],
+   "q": "Ich kaufe ___ Apfel.",
+   "type": "mcq"
+  },
+  {
+   "answer": "ein",
+   "explain": "Brot is neuter, so ein stays ein in the accusative.",
+   "options": [
+    "ein",
+    "einen",
+    "eine"
+   ],
+   "q": "Wir möchten ___ Brot kaufen.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Bahnhof",
+   "explain": "Zum Bahnhof means to the train station.",
+   "options": [
+    "Bahnhof",
+    "Brot",
+    "Milch"
+   ],
+   "q": "Anna muss zum ___ gehen.",
+   "type": "mcq"
+  },
+  {
+   "answer": "die",
+   "explain": "Milch is feminine, and die does not change in the accusative.",
+   "q": "Ich brauche ___ Milch. (the)",
+   "type": "fill"
+  },
+  {
+   "answer": "Bus",
+   "explain": "Mit dem Bus means by bus.",
+   "q": "Du kannst mit dem ___ fahren. (bus)",
+   "type": "fill"
+  },
+  {
+   "answer": "Euro",
+   "explain": "Prices use Euro: drei Euro.",
+   "q": "Die Tomaten kosten drei ___. (euros)",
+   "type": "fill"
+  },
+  {
+   "answer": "Ich möchte einen Apfel kaufen.",
+   "explain": "Möchte is conjugated and kaufen goes to the end.",
+   "options": [
+    "kaufen",
+    "Ich",
+    "Apfel",
+    "einen",
+    "möchte"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Wir müssen zum Bahnhof gehen.",
+   "explain": "Müssen is conjugated and gehen goes to the end.",
+   "options": [
+    "gehen",
+    "Wir",
+    "Bahnhof",
+    "zum",
+    "müssen"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Der Supermarkt ist groß.",
+   "explain": "Der Supermarkt ist groß.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Ich brauche Brot und Käse.",
+   "explain": "Ich brauche Brot und Käse.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Ich kaufe einen Apfel.",
+    "en": "I am buying an apple."
+   },
+   {
+    "de": "Anna braucht die Milch.",
+    "en": "Anna needs the milk."
+   },
+   {
+    "de": "Wir möchten Brot kaufen.",
+    "en": "We would like to buy bread."
+   },
+   {
+    "de": "Du kannst mit dem Bus fahren.",
+    "en": "You can travel by bus."
+   }
+  ],
+  "explanation": "The articles are der (masculine), die (feminine), das (neuter) and die (plural). In the accusative, only the masculine article changes: der becomes den and ein becomes einen, as in Ich kaufe einen Apfel. Die, das, eine and ein stay the same in the accusative. Modal verbs like können, müssen, wollen and möchten are conjugated in second position and the main verb goes to the end as an infinitive: Wir möchten Brot kaufen.",
+  "title": "Review: articles, accusative, modal verbs"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Ich brauche Brot, Milch und Tomaten. Ich möchte auch einen Apfel kaufen. Der Käse kostet vier Euro. Dann fahre ich mit der U-Bahn nach Hause.",
+  "modelEn": "I need bread, milk and tomatoes. I would also like to buy an apple. The cheese costs four euros. Then I travel home by underground.",
+  "prompt": "You are in a Berlin supermarket. Say what you need and what you would like to buy."
+ },
+ "title": "A1 review: shopping & city",
+ "topic": "Anna, Ben and Imam shop for food and travel around Berlin.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Supermarkt",
+   "emoji": "🛒",
+   "en": "supermarket",
+   "example": "Der Supermarkt ist groß.",
+   "exampleEn": "The supermarket is big.",
+   "plural": "die Supermärkte"
+  },
+  {
+   "article": "das",
+   "de": "das Brot",
+   "emoji": "🍞",
+   "en": "bread",
+   "example": "Ich brauche Brot.",
+   "exampleEn": "I need bread.",
+   "plural": "die Brote"
+  },
+  {
+   "article": "die",
+   "de": "die Milch",
+   "emoji": "🥛",
+   "en": "milk",
+   "example": "Die Milch ist im Supermarkt.",
+   "exampleEn": "The milk is in the supermarket.",
+   "plural": null
+  },
+  {
+   "article": "der",
+   "de": "der Käse",
+   "emoji": "🧀",
+   "en": "cheese",
+   "example": "Ben kauft Käse.",
+   "exampleEn": "Ben is buying cheese.",
+   "plural": "die Käse"
+  },
+  {
+   "article": "der",
+   "de": "der Apfel",
+   "emoji": "🍏",
+   "en": "apple",
+   "example": "Ich kaufe einen Apfel.",
+   "exampleEn": "I am buying an apple.",
+   "plural": "die Äpfel"
+  },
+  {
+   "article": "die",
+   "de": "die Tomate",
+   "emoji": "🍅",
+   "en": "tomato",
+   "example": "Die Tomaten sind rot.",
+   "exampleEn": "The tomatoes are red.",
+   "plural": "die Tomaten"
+  },
+  {
+   "article": "der",
+   "de": "der Preis",
+   "emoji": "🏷️",
+   "en": "price",
+   "example": "Der Preis ist gut.",
+   "exampleEn": "The price is good.",
+   "plural": "die Preise"
+  },
+  {
+   "article": "das",
+   "de": "das Geld",
+   "emoji": "💶",
+   "en": "money",
+   "example": "Ich habe Geld.",
+   "exampleEn": "I have money.",
+   "plural": null
+  },
+  {
+   "article": "die",
+   "de": "die Straße",
+   "emoji": "🛣️",
+   "en": "street",
+   "example": "Unsere Straße ist in Berlin.",
+   "exampleEn": "Our street is in Berlin.",
+   "plural": "die Straßen"
+  },
+  {
+   "article": "der",
+   "de": "der Bahnhof",
+   "emoji": "🚉",
+   "en": "train station",
+   "example": "Der Bahnhof ist in der Nähe.",
+   "exampleEn": "The train station is nearby.",
+   "plural": "die Bahnhöfe"
+  },
+  {
+   "article": "der",
+   "de": "der Bus",
+   "emoji": "🚌",
+   "en": "bus",
+   "example": "Der Bus kommt um acht Uhr.",
+   "exampleEn": "The bus comes at eight o'clock.",
+   "plural": "die Busse"
+  },
+  {
+   "article": "die",
+   "de": "die U-Bahn",
+   "emoji": "🚇",
+   "en": "underground, metro",
+   "example": "Wir fahren mit der U-Bahn.",
+   "exampleEn": "We travel by underground.",
+   "plural": "die U-Bahnen"
+  },
+  {
+   "article": null,
+   "de": "kaufen",
+   "emoji": "🛍️",
+   "en": "to buy",
+   "example": "Anna kauft Tomaten.",
+   "exampleEn": "Anna is buying tomatoes.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "brauchen",
+   "emoji": "✅",
+   "en": "to need",
+   "example": "Wir brauchen Milch.",
+   "exampleEn": "We need milk.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "möchten",
+   "emoji": "🙏",
+   "en": "would like",
+   "example": "Ich möchte einen Apfel kaufen.",
+   "exampleEn": "I would like to buy an apple.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use einen for a masculine noun in the accusative.",
+   "Put the infinitive at the end after möchten, müssen or können.",
+   "Name one place in the city, for example der Bahnhof."
+  ],
+  "model": "Ich kaufe in einem Supermarkt in Berlin ein. Ich brauche eine Tomate und einen Apfel. Wir möchten auch Brot kaufen. Dann fahren wir mit dem Bus nach Hause.",
+  "prompt": "Write 3-4 sentences about shopping in your city. Use einen or eine and a modal verb."
+ }
+},
+{
+ "day": 39,
+ "dialogue": [
+  {
+   "de": "Imam, wie ist deine neue Wohnung in Berlin?",
+   "en": "Imam, what is your new flat in Berlin like?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Sie ist klein, aber schön. Ich habe ein Zimmer, eine Küche und ein Bad.",
+   "en": "It is small but nice. I have a room, a kitchen and a bathroom.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Und was machst du am Wochenende?",
+   "en": "And what do you do at the weekend?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Am Samstag stehe ich spät auf und kaufe im Supermarkt ein.",
+   "en": "On Saturday I get up late and shop at the supermarket.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Möchtest du am Sonntag mit uns in den Park kommen?",
+   "en": "Would you like to come to the park with us on Sunday?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, gern! Am Sonntag spiele ich gern Fußball.",
+   "en": "Yes, gladly! On Sunday I like playing football.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Am Abend möchten wir einen Film sehen. Kommst du auch?",
+   "en": "In the evening we would like to watch a film. Are you coming too?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Ja, aber zuerst räume ich meine Küche auf.",
+   "en": "Yes, but first I will tidy my kitchen.",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Meine Wohnung hat eine kleine Küche.",
+   "en": "My flat has a small kitchen."
+  },
+  {
+   "de": "Am Wochenende möchten wir im Park spielen.",
+   "en": "At the weekend we would like to play in the park."
+  },
+  {
+   "de": "Ben steht am Sonntag um zehn Uhr auf.",
+   "en": "Ben gets up at ten o'clock on Sunday."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "ein",
+   "explain": "Einkaufen is separable: the prefix 'ein' goes to the end.",
+   "options": [
+    "ein",
+    "auf",
+    "an"
+   ],
+   "q": "Ich kaufe am Samstag im Supermarkt ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "möchten",
+   "explain": "With 'wir' the form is 'möchten'.",
+   "options": [
+    "möchte",
+    "möchten",
+    "möchtest"
+   ],
+   "q": "Wir ___ am Abend einen Film sehen.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Am Sonntag",
+   "explain": "The time expression comes first and the verb stays in second position.",
+   "options": [
+    "Am Sonntag",
+    "Sonntag am",
+    "Ich Sonntag"
+   ],
+   "q": "___ spiele ich im Park Fußball.",
+   "type": "mcq"
+  },
+  {
+   "answer": "auf",
+   "explain": "The separable prefix 'auf' goes to the end of the sentence.",
+   "q": "Anna steht um sieben Uhr ___. (aufstehen)",
+   "type": "fill"
+  },
+  {
+   "answer": "möchte",
+   "explain": "With 'er' the form is 'möchte'.",
+   "q": "Er ___ einen Tee trinken. (möchten)",
+   "type": "fill"
+  },
+  {
+   "answer": "fern",
+   "explain": "Fernsehen splits into 'sieht ... fern'.",
+   "q": "Ben sieht am Abend ___. (fernsehen)",
+   "type": "fill"
+  },
+  {
+   "answer": "Ich stehe um sieben Uhr auf.",
+   "explain": "Subject, verb, time, then the separable prefix at the end.",
+   "options": [
+    "auf.",
+    "sieben",
+    "Ich",
+    "Uhr",
+    "um",
+    "stehe"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Am Wochenende möchten wir einen Film sehen.",
+   "explain": "Time first, verb second, infinitive 'sehen' at the end.",
+   "options": [
+    "sehen.",
+    "einen",
+    "Am",
+    "wir",
+    "Film",
+    "Wochenende",
+    "möchten"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Wir kaufen am Freitag im Supermarkt ein.",
+   "explain": "Listen for the separable prefix 'ein' at the end.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Anna räumt ihr Zimmer am Sonntag auf.",
+   "explain": "Aufräumen splits into 'räumt ... auf'.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Ich stehe am Samstag um neun Uhr auf.",
+    "en": "I get up at nine o'clock on Saturday."
+   },
+   {
+    "de": "Ben kauft im Supermarkt ein und räumt dann die Küche auf.",
+    "en": "Ben shops at the supermarket and then tidies the kitchen."
+   },
+   {
+    "de": "Wir möchten am Abend einen Film sehen.",
+    "en": "We would like to watch a film in the evening."
+   },
+   {
+    "de": "Am Wochenende spielt Anna im Park Fußball.",
+    "en": "At the weekend Anna plays football in the park."
+   }
+  ],
+  "explanation": "With separable verbs such as aufstehen, einkaufen and fernsehen, the prefix goes to the end of the sentence: 'Ich stehe um sieben Uhr auf.' The verb möchten means 'would like' and is conjugated as ich möchte, du möchtest, er/sie möchte, wir möchten, ihr möchtet, sie möchten, usually followed by an infinitive at the end. In a normal statement the conjugated verb is always in second position, even when the sentence starts with a time expression. So we say 'Am Sonntag spiele ich Fußball', not 'Am Sonntag ich spiele Fußball'.",
+  "title": "Review: separable verbs, möchten and word order"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Ich wohne in Berlin. Meine Wohnung ist klein, aber schön. Ich habe ein Zimmer, eine Küche und ein Bad. Am Wochenende stehe ich spät auf und kaufe im Supermarkt ein. Am Sonntag spiele ich im Park Fußball oder sehe einen Film.",
+  "modelEn": "I live in Berlin. My flat is small but nice. I have a room, a kitchen and a bathroom. At the weekend I get up late and shop at the supermarket. On Sunday I play football in the park or watch a film.",
+  "prompt": "Talk about your home and your weekend. What rooms do you have, and what do you like to do in your free time?"
+ },
+ "title": "A1 review: home & free time",
+ "topic": "Anna, Ben and Imam talk about their homes in Berlin and what they like to do at the weekend.",
+ "words": [
+  {
+   "article": "die",
+   "de": "die Wohnung",
+   "emoji": "🏠",
+   "en": "flat / apartment",
+   "example": "Meine Wohnung in Berlin ist klein, aber hell.",
+   "exampleEn": "My flat in Berlin is small but bright.",
+   "plural": "die Wohnungen"
+  },
+  {
+   "article": "das",
+   "de": "das Zimmer",
+   "emoji": "🚪",
+   "en": "room",
+   "example": "Mein Zimmer hat ein großes Fenster.",
+   "exampleEn": "My room has a big window.",
+   "plural": "die Zimmer"
+  },
+  {
+   "article": "die",
+   "de": "die Küche",
+   "emoji": "🍳",
+   "en": "kitchen",
+   "example": "Wir kochen zusammen in der Küche.",
+   "exampleEn": "We cook together in the kitchen.",
+   "plural": "die Küchen"
+  },
+  {
+   "article": "das",
+   "de": "das Sofa",
+   "emoji": "🛋️",
+   "en": "sofa",
+   "example": "Ben liest auf dem Sofa ein Buch.",
+   "exampleEn": "Ben is reading a book on the sofa.",
+   "plural": "die Sofas"
+  },
+  {
+   "article": "das",
+   "de": "das Bett",
+   "emoji": "🛏️",
+   "en": "bed",
+   "example": "Das Bett steht neben dem Fenster.",
+   "exampleEn": "The bed is next to the window.",
+   "plural": "die Betten"
+  },
+  {
+   "article": "der",
+   "de": "der Tisch",
+   "emoji": "🍽️",
+   "en": "table",
+   "example": "Die Tassen stehen auf dem Tisch.",
+   "exampleEn": "The cups are on the table.",
+   "plural": "die Tische"
+  },
+  {
+   "article": "das",
+   "de": "das Wochenende",
+   "emoji": "🌤️",
+   "en": "weekend",
+   "example": "Am Wochenende habe ich viel Zeit.",
+   "exampleEn": "At the weekend I have a lot of time.",
+   "plural": "die Wochenenden"
+  },
+  {
+   "article": "der",
+   "de": "der Park",
+   "emoji": "🌳",
+   "en": "park",
+   "example": "Der Park ist in der Nähe von meiner Wohnung.",
+   "exampleEn": "The park is near my flat.",
+   "plural": "die Parks"
+  },
+  {
+   "article": "der",
+   "de": "der Film",
+   "emoji": "🎬",
+   "en": "film",
+   "example": "Der Film beginnt um acht Uhr.",
+   "exampleEn": "The film starts at eight o'clock.",
+   "plural": "die Filme"
+  },
+  {
+   "article": null,
+   "de": "aufstehen",
+   "emoji": "⏰",
+   "en": "to get up",
+   "example": "Anna steht jeden Tag um sieben Uhr auf.",
+   "exampleEn": "Anna gets up at seven o'clock every day.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "aufräumen",
+   "emoji": "🧹",
+   "en": "to tidy up",
+   "example": "Ich räume mein Zimmer am Samstag auf.",
+   "exampleEn": "I tidy my room on Saturday.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "einkaufen",
+   "emoji": "🛒",
+   "en": "to shop / buy groceries",
+   "example": "Imam kauft am Freitag im Supermarkt ein.",
+   "exampleEn": "Imam shops at the supermarket on Friday.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "fernsehen",
+   "emoji": "📺",
+   "en": "to watch TV",
+   "example": "Wir sehen am Abend zusammen fern.",
+   "exampleEn": "We watch TV together in the evening.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "möchten",
+   "emoji": "💭",
+   "en": "would like",
+   "example": "Möchtest du einen Tee trinken?",
+   "exampleEn": "Would you like to drink a tea?",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Use möchten + infinitive at the end",
+   "Put the verb in second position after a time expression",
+   "Use at least one separable verb with the prefix at the end"
+  ],
+  "model": "Hallo Anna, möchtest du am Samstag zu mir kommen? Meine Wohnung ist in der Nähe vom Park. Wir können zusammen kochen und einen Film sehen. Am Sonntag möchten wir im Park spazieren gehen. Viele Grüße, Imam",
+  "prompt": "Write a short message to a friend. Invite them to your home at the weekend and say what you would like to do together."
+ }
+},
+{
+ "day": 40,
+ "dialogue": [
+  {
+   "de": "Imam, woher kommst du?",
+   "en": "Imam, where do you come from?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ich komme aus Bangladesch, aber ich wohne jetzt in Berlin.",
+   "en": "I come from Bangladesh, but I live in Berlin now.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Sprichst du schon gut Deutsch?",
+   "en": "Do you already speak German well?",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Nein, noch nicht gut. Ich lerne jeden Tag ein bisschen.",
+   "en": "No, not well yet. I learn a little every day.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ist das dein Schlüssel auf dem Tisch?",
+   "en": "Is that your key on the table?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Nein, das ist nicht mein Schlüssel. Mein Schlüssel ist in meiner Tasche.",
+   "en": "No, that is not my key. Mine is in my bag.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Hast du heute Zeit? Wir möchten zusammen Deutsch üben.",
+   "en": "Do you have time today? We would like to practise German together.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Ja, gern. Aber bitte sprecht langsam, ich verstehe nicht alles.",
+   "en": "Yes, gladly. But please speak slowly, I don't understand everything.",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Wo wohnt deine Familie?",
+   "en": "Where does your family live?"
+  },
+  {
+   "de": "Ich spreche kein Französisch.",
+   "en": "I don't speak French."
+  },
+  {
+   "de": "Können Sie das bitte langsam wiederholen?",
+   "en": "Can you please repeat that slowly?"
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "aus",
+   "explain": "Use 'aus' for the place you come from.",
+   "options": [
+    "aus",
+    "nach",
+    "zu"
+   ],
+   "q": "Woher kommst du? – Ich komme ___ Berlin.",
+   "type": "mcq"
+  },
+  {
+   "answer": "nicht mein",
+   "explain": "Negate a possessive with 'nicht': nicht mein Schlüssel.",
+   "options": [
+    "nicht mein",
+    "kein mein",
+    "mein nicht"
+   ],
+   "q": "Ist das dein Schlüssel? – Nein, das ist ___ Schlüssel.",
+   "type": "mcq"
+  },
+  {
+   "answer": "kein",
+   "explain": "Negate a noun with 'kein': kein Handy (das Handy).",
+   "options": [
+    "kein",
+    "keine",
+    "nicht"
+   ],
+   "q": "Hast du ein Handy? – Nein, ich habe ___ Handy.",
+   "type": "mcq"
+  },
+  {
+   "answer": "heißt",
+   "explain": "With 'du' the form of heißen is 'heißt'.",
+   "q": "Wie ___ du? (heißen)",
+   "type": "fill"
+  },
+  {
+   "answer": "meine",
+   "explain": "Die Tasche is feminine, so 'meine Tasche'.",
+   "q": "Das ist ___ Tasche. (ich, possessive)",
+   "type": "fill"
+  },
+  {
+   "answer": "nicht",
+   "explain": "Negate the verb with 'nicht' at the end.",
+   "q": "Ich verstehe dich ___. (negation)",
+   "type": "fill"
+  },
+  {
+   "answer": "Wo wohnst du in Berlin?",
+   "explain": "Question word, verb, subject: Wo wohnst du ...?",
+   "options": [
+    "Berlin?",
+    "du",
+    "Wo",
+    "in",
+    "wohnst"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Das ist nicht mein Handy.",
+   "explain": "'Nicht' comes before the possessive 'mein'.",
+   "options": [
+    "Handy.",
+    "mein",
+    "Das",
+    "nicht",
+    "ist"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Wie heißt deine Freundin?",
+   "explain": "A W-question: question word, verb, subject.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Ich habe keinen Schlüssel.",
+   "explain": "Masculine accusative: keinen Schlüssel.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Woher kommst du und wo wohnst du jetzt?",
+    "en": "Where do you come from and where do you live now?"
+   },
+   {
+    "de": "Sprichst du Deutsch? – Ja, aber nur ein bisschen.",
+    "en": "Do you speak German? – Yes, but only a little."
+   },
+   {
+    "de": "Ich habe keinen Schlüssel, aber meine Tasche ist hier.",
+    "en": "I don't have a key, but my bag is here."
+   },
+   {
+    "de": "Das ist nicht mein Handy, das ist Bens Handy.",
+    "en": "That is not my phone, that is Ben's phone."
+   }
+  ],
+  "explanation": "In a W-question the question word comes first, then the verb, then the subject: 'Wo wohnst du?' In a yes/no question the verb comes first: 'Sprichst du Deutsch?' Use 'kein' to negate a noun with an indefinite or no article ('Ich habe kein Handy'), and 'nicht' to negate verbs, adjectives and possessives ('Das ist nicht mein Schlüssel'). Possessive articles change with gender: mein Schlüssel (der), meine Tasche (die), mein Handy (das), and in the accusative masculine becomes meinen / keinen.",
+  "title": "Review: questions, negation and possessives"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Hallo, mein Name ist Imam. Ich komme aus Bangladesch und wohne jetzt in Berlin. Ich spreche Englisch und ein bisschen Deutsch, aber ich spreche kein Französisch. Meine Familie wohnt nicht in Berlin. Und du, woher kommst du?",
+  "modelEn": "Hello, my name is Imam. I come from Bangladesh and I live in Berlin now. I speak English and a little German, but I don't speak French. My family does not live in Berlin. And you, where do you come from?",
+  "prompt": "Introduce yourself and ask your partner three questions. Say where you come from, where you live, and what languages you speak or do not speak."
+ },
+ "title": "A1 speaking practice",
+ "topic": "Anna, Ben and Imam practise asking and answering questions, saying no, and talking about their things and families.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Name",
+   "emoji": "🏷️",
+   "en": "name",
+   "example": "Wie ist dein Name?",
+   "exampleEn": "What is your name?",
+   "plural": "die Namen"
+  },
+  {
+   "article": "der",
+   "de": "der Schlüssel",
+   "emoji": "🔑",
+   "en": "key",
+   "example": "Mein Schlüssel ist in meiner Tasche.",
+   "exampleEn": "My key is in my bag.",
+   "plural": "die Schlüssel"
+  },
+  {
+   "article": "die",
+   "de": "die Tasche",
+   "emoji": "👜",
+   "en": "bag",
+   "example": "Annas Tasche ist rot.",
+   "exampleEn": "Anna's bag is red.",
+   "plural": "die Taschen"
+  },
+  {
+   "article": "das",
+   "de": "das Handy",
+   "emoji": "📱",
+   "en": "mobile phone",
+   "example": "Ist das dein Handy?",
+   "exampleEn": "Is that your mobile phone?",
+   "plural": "die Handys"
+  },
+  {
+   "article": "der",
+   "de": "der Freund",
+   "emoji": "🧑",
+   "en": "friend (male)",
+   "example": "Ben ist mein Freund.",
+   "exampleEn": "Ben is my friend.",
+   "plural": "die Freunde"
+  },
+  {
+   "article": "die",
+   "de": "die Freundin",
+   "emoji": "👩",
+   "en": "friend (female)",
+   "example": "Anna ist meine Freundin.",
+   "exampleEn": "Anna is my friend.",
+   "plural": "die Freundinnen"
+  },
+  {
+   "article": "die",
+   "de": "die Familie",
+   "emoji": "👨‍👩‍👧",
+   "en": "family",
+   "example": "Meine Familie wohnt nicht in Berlin.",
+   "exampleEn": "My family does not live in Berlin.",
+   "plural": "die Familien"
+  },
+  {
+   "article": "das",
+   "de": "das Kind",
+   "emoji": "🧒",
+   "en": "child",
+   "example": "Das Kind spielt im Park.",
+   "exampleEn": "The child is playing in the park.",
+   "plural": "die Kinder"
+  },
+  {
+   "article": "die",
+   "de": "die Frage",
+   "emoji": "❓",
+   "en": "question",
+   "example": "Ich habe eine Frage.",
+   "exampleEn": "I have a question.",
+   "plural": "die Fragen"
+  },
+  {
+   "article": "die",
+   "de": "die Antwort",
+   "emoji": "💬",
+   "en": "answer",
+   "example": "Deine Antwort ist richtig.",
+   "exampleEn": "Your answer is correct.",
+   "plural": "die Antworten"
+  },
+  {
+   "article": null,
+   "de": "verstehen",
+   "emoji": "🧠",
+   "en": "to understand",
+   "example": "Ich verstehe die Frage nicht.",
+   "exampleEn": "I don't understand the question.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "sprechen",
+   "emoji": "🗣️",
+   "en": "to speak",
+   "example": "Sprichst du Englisch?",
+   "exampleEn": "Do you speak English?",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "wiederholen",
+   "emoji": "🔁",
+   "en": "to repeat",
+   "example": "Können Sie das bitte wiederholen?",
+   "exampleEn": "Can you repeat that, please?",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "langsam",
+   "emoji": "🐌",
+   "en": "slowly",
+   "example": "Bitte sprechen Sie langsam.",
+   "exampleEn": "Please speak slowly.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "W-questions: question word, verb, subject",
+   "Use kein for nouns and nicht for verbs/possessives",
+   "Check mein/meine with the gender of the noun"
+  ],
+  "model": "Wie heißt du? – Ich heiße Ben. Wo wohnst du? – Ich wohne in Berlin, aber meine Familie wohnt in Hamburg. Sprichst du Spanisch? – Nein, ich spreche kein Spanisch. Ist das deine Tasche? – Nein, das ist nicht meine Tasche.",
+  "prompt": "Write a short dialogue with four questions and answers about name, home, family and languages. Use kein and nicht at least once each."
+ }
+},
+{
+ "day": 41,
+ "dialogue": [
+  {
+   "de": "Anna, ich schreibe eine E-Mail an meinen Lehrer. Kannst du mir helfen?",
+   "en": "Anna, I am writing an email to my teacher. Can you help me?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja, gern. Zeig mir bitte die Nachricht!",
+   "en": "Yes, gladly. Please show me the message!",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Hier ist sie. Ist der Termin am Dienstag um zehn Uhr richtig?",
+   "en": "Here it is. Is the appointment on Tuesday at ten o'clock correct?",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Ja. Schreib auch deine Adresse in die E-Mail!",
+   "en": "Yes. Also write your address in the email!",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Und die Einladung für Samstag, ist sie für Ben und mich?",
+   "en": "And the invitation for Saturday, is it for Ben and me?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Ja, für euch beide. Kommt bitte um sieben Uhr zu mir!",
+   "en": "Yes, for both of you. Please come to my place at seven o'clock!",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Gern. Ich bringe einen Kuchen für dich mit.",
+   "en": "Gladly. I will bring a cake for you.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Dann schick uns bitte noch deine Adresse!",
+   "en": "Then please send us your address as well!",
+   "speaker": "Anna"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Schick mir bitte deine Adresse.",
+   "en": "Please send me your address."
+  },
+  {
+   "de": "Wir gehen durch den Park.",
+   "en": "We walk through the park."
+  },
+  {
+   "de": "Ich gebe dir das Buch morgen.",
+   "en": "I will give you the book tomorrow."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "mich",
+   "explain": "Für takes the accusative: für mich.",
+   "options": [
+    "mich",
+    "ich",
+    "mir"
+   ],
+   "q": "Ich habe ein Geschenk für ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "Hilf",
+   "explain": "The du-imperative of helfen is 'Hilf!' and helfen takes the dative 'mir'.",
+   "options": [
+    "Hilf",
+    "Hilfst",
+    "Helfe"
+   ],
+   "q": "___ mir bitte mit der Tasche!",
+   "type": "mcq"
+  },
+  {
+   "answer": "meiner",
+   "explain": "Helfen takes the dative: meiner Freundin (die Freundin).",
+   "options": [
+    "meiner",
+    "meine",
+    "mein"
+   ],
+   "q": "Ich helfe ___ Freundin.",
+   "type": "mcq"
+  },
+  {
+   "answer": "um",
+   "explain": "Use 'um' for clock times: um acht Uhr.",
+   "q": "Komm bitte ___ acht Uhr. (time preposition)",
+   "type": "fill"
+  },
+  {
+   "answer": "mir",
+   "explain": "The dative pronoun for 'ich' is 'mir'.",
+   "q": "Schreib ___ bitte eine Nachricht! (ich, dative)",
+   "type": "fill"
+  },
+  {
+   "answer": "ohne",
+   "explain": "Ohne means 'without' and takes the accusative.",
+   "q": "Der Kaffee ist ___ Zucker. (without)",
+   "type": "fill"
+  },
+  {
+   "answer": "Ich schicke dir eine E-Mail.",
+   "explain": "Dative pronoun 'dir' comes before the accusative object.",
+   "options": [
+    "E-Mail.",
+    "dir",
+    "eine",
+    "Ich",
+    "schicke"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Bitte kommen Sie um neun Uhr.",
+   "explain": "Formal imperative: verb + Sie, here after 'Bitte'.",
+   "options": [
+    "Uhr.",
+    "Sie",
+    "neun",
+    "Bitte",
+    "um",
+    "kommen"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Hilf mir bitte mit der Tasche.",
+   "explain": "Imperative 'Hilf' with dative 'mir'.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Die Nachricht ist für meinen Bruder.",
+   "explain": "Für + accusative masculine: für meinen Bruder.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Das Geschenk ist für dich, nicht für mich.",
+    "en": "The present is for you, not for me."
+   },
+   {
+    "de": "Wir gehen durch den Park und ohne das Auto.",
+    "en": "We walk through the park and without the car."
+   },
+   {
+    "de": "Komm bitte um acht Uhr und bring dein Buch mit!",
+    "en": "Please come at eight o'clock and bring your book with you!"
+   },
+   {
+    "de": "Ich helfe meiner Freundin und gebe ihr die Tasche.",
+    "en": "I help my friend and give her the bag."
+   }
+  ],
+  "explanation": "The prepositions für, ohne, durch, um and gegen always take the accusative: 'für mich', 'ohne dich', 'durch den Park'. The imperative gives instructions: 'Komm bitte!' to one friend, 'Kommt bitte!' to several friends, and 'Kommen Sie bitte!' formally. Some verbs and pronouns use the dative, especially helfen and geben: 'Ich helfe dir' and 'Ich gebe dir das Buch'. Remember the dative pronouns mir, dir, ihm, ihr, uns, euch, Ihnen.",
+  "title": "Review: prepositions + accusative, imperative and dative intro"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Hallo Ben, komm bitte am Samstag um sieben Uhr zu mir! Meine Wohnung ist in Berlin-Kreuzberg, in der Nähe vom Park. Bring bitte einen Kuchen mit! Ich koche für dich und Anna. Ich schicke dir meine Adresse per Nachricht.",
+  "modelEn": "Hello Ben, please come to my place on Saturday at seven o'clock! My flat is in Berlin-Kreuzberg, near the park. Please bring a cake with you! I am cooking for you and Anna. I will send you my address by message.",
+  "prompt": "Invite a friend to your home. Say when, give your address area in Berlin, and ask them to bring something. Use the imperative once."
+ },
+ "title": "A1 writing practice",
+ "topic": "Anna, Ben and Imam write messages and invitations, give instructions, and help each other in Berlin.",
+ "words": [
+  {
+   "article": "der",
+   "de": "der Brief",
+   "emoji": "✉️",
+   "en": "letter",
+   "example": "Der Brief ist für meine Mutter.",
+   "exampleEn": "The letter is for my mother.",
+   "plural": "die Briefe"
+  },
+  {
+   "article": "die",
+   "de": "die E-Mail",
+   "emoji": "📧",
+   "en": "email",
+   "example": "Ich schreibe dir eine E-Mail.",
+   "exampleEn": "I am writing you an email.",
+   "plural": "die E-Mails"
+  },
+  {
+   "article": "die",
+   "de": "die Nachricht",
+   "emoji": "💬",
+   "en": "message",
+   "example": "Hast du meine Nachricht gelesen?",
+   "exampleEn": "Have you read my message?",
+   "plural": "die Nachrichten"
+  },
+  {
+   "article": "der",
+   "de": "der Termin",
+   "emoji": "📅",
+   "en": "appointment",
+   "example": "Mein Termin ist am Montag um neun Uhr.",
+   "exampleEn": "My appointment is on Monday at nine o'clock.",
+   "plural": "die Termine"
+  },
+  {
+   "article": "die",
+   "de": "die Einladung",
+   "emoji": "🎉",
+   "en": "invitation",
+   "example": "Danke für die Einladung!",
+   "exampleEn": "Thank you for the invitation!",
+   "plural": "die Einladungen"
+  },
+  {
+   "article": "die",
+   "de": "die Adresse",
+   "emoji": "📍",
+   "en": "address",
+   "example": "Wie ist deine Adresse in Berlin?",
+   "exampleEn": "What is your address in Berlin?",
+   "plural": "die Adressen"
+  },
+  {
+   "article": "der",
+   "de": "der Gruß",
+   "emoji": "👋",
+   "en": "greeting / regards",
+   "example": "Viele Grüße aus Berlin!",
+   "exampleEn": "Best regards from Berlin!",
+   "plural": "die Grüße"
+  },
+  {
+   "article": null,
+   "de": "für (+ Akkusativ)",
+   "emoji": "🎁",
+   "en": "for",
+   "example": "Die Blumen sind für Anna.",
+   "exampleEn": "The flowers are for Anna.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "ohne (+ Akkusativ)",
+   "emoji": "🚫",
+   "en": "without",
+   "example": "Ich trinke den Kaffee ohne Zucker.",
+   "exampleEn": "I drink the coffee without sugar.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "helfen (+ Dativ)",
+   "emoji": "🤝",
+   "en": "to help",
+   "example": "Kannst du mir bitte helfen?",
+   "exampleEn": "Can you help me, please?",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "geben",
+   "emoji": "🎁",
+   "en": "to give",
+   "example": "Ben gibt mir das Buch.",
+   "exampleEn": "Ben gives me the book.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "schreiben",
+   "emoji": "✍️",
+   "en": "to write",
+   "example": "Anna schreibt eine Nachricht an Imam.",
+   "exampleEn": "Anna is writing a message to Imam.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "schicken",
+   "emoji": "📤",
+   "en": "to send",
+   "example": "Ich schicke dir die Adresse.",
+   "exampleEn": "I will send you the address.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "bitte",
+   "emoji": "🙏",
+   "en": "please",
+   "example": "Hilf mir bitte mit der Tasche!",
+   "exampleEn": "Please help me with the bag!",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Start with a polite greeting and end with a closing",
+   "Give the day and time of the appointment",
+   "Use bitte and a dative pronoun such as mir correctly"
+  ],
+  "model": "Sehr geehrte Frau Müller, ich kann am Montag um neun Uhr leider nicht kommen. Haben Sie am Dienstag Zeit für einen neuen Termin? Bitte schicken Sie mir eine Nachricht. Vielen Dank für Ihre Hilfe. Mit freundlichen Grüßen, Imam Hossain",
+  "prompt": "Write a short, polite email to your German teacher. Say you cannot come to the appointment on Monday, ask for a new appointment, and thank them."
+ }
+},
+{
+ "day": 42,
+ "dialogue": [
+  {
+   "de": "Morgen machen wir eine A1-Probeprüfung. Bist du bereit, Imam?",
+   "en": "Tomorrow we are doing an A1 mock exam. Are you ready, Imam?",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Fast. Ich übe heute viele Aufgaben.",
+   "en": "Almost. I did many exercises yesterday.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Der erste Teil ist Hören. Du hörst jeden Text zweimal.",
+   "en": "The first part is listening. You hear each text twice.",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Dann kommt Lesen. Lies zuerst die Fragen!",
+   "en": "Then comes reading. Read the questions first!",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Und beim Schreiben? Ich schreibe oft zu lange Sätze.",
+   "en": "And in writing? I often write sentences that are too long.",
+   "speaker": "Imam"
+  },
+  {
+   "de": "Schreib kurze Sätze und prüfe die Verben und Artikel!",
+   "en": "Write short sentences and check the verbs and articles!",
+   "speaker": "Ben"
+  },
+  {
+   "de": "Beim Sprechen stellst du dich vor und sprichst über ein Bild.",
+   "en": "In speaking you introduce yourself and talk about a picture.",
+   "speaker": "Anna"
+  },
+  {
+   "de": "Gut. Dann üben wir heute zusammen in Berlin.",
+   "en": "Good. Then we will practise together in Berlin today.",
+   "speaker": "Imam"
+  }
+ ],
+ "dictation": [
+  {
+   "de": "Der Zug nach Hamburg fährt um zehn Uhr ab.",
+   "en": "The train to Hamburg leaves at ten o'clock."
+  },
+  {
+   "de": "Meine Schwester arbeitet in einem Krankenhaus.",
+   "en": "My sister works in a hospital."
+  },
+  {
+   "de": "Am Wochenende sind wir in den Park gegangen.",
+   "en": "At the weekend we went to the park."
+  }
+ ],
+ "exercises": [
+  {
+   "answer": "auf",
+   "explain": "Aufstehen is separable: ich stehe ... auf.",
+   "options": [
+    "auf",
+    "an",
+    "ein"
+   ],
+   "q": "Ich stehe jeden Morgen um sieben Uhr ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "weh",
+   "explain": "Weh tun: Mir tut der Kopf weh.",
+   "options": [
+    "weh",
+    "auf",
+    "mit"
+   ],
+   "q": "Mir tut der Kopf ___.",
+   "type": "mcq"
+  },
+  {
+   "answer": "muss",
+   "explain": "With 'ich' the modal verb is 'muss'; the infinitive goes to the end.",
+   "options": [
+    "muss",
+    "musst",
+    "müssen"
+   ],
+   "q": "Ich ___ heute arbeiten.",
+   "type": "mcq"
+  },
+  {
+   "answer": "in",
+   "explain": "Use 'in' for the city you live in.",
+   "q": "Ich wohne ___ Berlin. (in)",
+   "type": "fill"
+  },
+  {
+   "answer": "für",
+   "explain": "Für + accusative: für Anna.",
+   "q": "Das Geschenk ist ___ Anna. (for)",
+   "type": "fill"
+  },
+  {
+   "answer": "Bus",
+   "explain": "Mit + dative: mit dem Bus; nouns are capitalised.",
+   "q": "Wir fahren mit dem ___. (bus)",
+   "type": "fill"
+  },
+  {
+   "answer": "Mein Name ist Imam und ich komme aus Bangladesch.",
+   "explain": "Two main clauses joined by 'und', verb in second position in each.",
+   "options": [
+    "Bangladesch.",
+    "ist",
+    "und",
+    "aus",
+    "Mein",
+    "ich",
+    "Imam",
+    "komme",
+    "Name"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Können Sie das bitte wiederholen?",
+   "explain": "Yes/no question: modal verb first, infinitive at the end.",
+   "options": [
+    "wiederholen?",
+    "bitte",
+    "Sie",
+    "das",
+    "Können"
+   ],
+   "q": "Put the words in order.",
+   "type": "order"
+  },
+  {
+   "answer": "Die Prüfung beginnt um neun Uhr.",
+   "explain": "Listen for the time: um neun Uhr.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  },
+  {
+   "answer": "Ich lese jeden Tag einen deutschen Text.",
+   "explain": "Accusative masculine: einen deutschen Text.",
+   "q": "Type what you hear.",
+   "type": "dictation"
+  }
+ ],
+ "grammar": {
+  "examples": [
+   {
+    "de": "Mein Name ist Imam, ich komme aus Bangladesch und wohne in Berlin.",
+    "en": "My name is Imam, I come from Bangladesh and I live in Berlin."
+   },
+   {
+    "de": "Auf dem Bild sehe ich eine Frau und ein Kind im Park.",
+    "en": "In the picture I see a woman and a child in the park."
+   },
+   {
+    "de": "Die Prüfung beginnt um neun Uhr und dauert zwei Stunden.",
+    "en": "The exam starts at nine o'clock and lasts two hours."
+   },
+   {
+    "de": "Können Sie die Frage bitte wiederholen?",
+    "en": "Can you repeat the question, please?"
+   }
+  ],
+  "explanation": "In the A1 exam you have four parts: listening, reading, writing and speaking, so read every task first and look for key words like names, times and prices. In listening, you often hear the text twice, so use the first time for the main idea and the second time for details. In writing, keep sentences short and correct, and check verb position, articles and capital letters for nouns. In speaking, introduce yourself with name, origin, home, languages, job or studies and hobbies, then describe a picture with simple sentences such as 'Auf dem Bild sehe ich ...'.",
+  "title": "Full A1 mock: listening, reading, writing, speaking"
+ },
+ "level": "A1",
+ "speaking": {
+  "model": "Mein Name ist Imam Hossain. Ich komme aus Bangladesch und wohne seit zwei Jahren in Berlin. Ich spreche Englisch und ein bisschen Deutsch. Ich arbeite als Softwareentwickler und spiele am Wochenende gern Fußball. Auf dem Bild sehe ich eine Familie im Park. Die Kinder spielen und die Eltern sitzen auf einer Bank.",
+  "modelEn": "My name is Imam Hossain. I come from Bangladesh and have lived in Berlin for two years. I speak English and a little German. I work as a software developer and like playing football at the weekend. In the picture I see a family in the park. The children are playing and the parents are sitting on a bench.",
+  "prompt": "Mock speaking part 1 and 2: introduce yourself (name, origin, home, languages, work or studies, hobbies), then describe a picture of a family in a Berlin park: who, where, what are they doing?"
+ },
+ "title": "A1 mock exam",
+ "topic": "Anna, Ben and Imam prepare for a full A1 mock exam with listening, reading, writing and speaking practice in Berlin.",
+ "words": [
+  {
+   "article": "die",
+   "de": "die Prüfung",
+   "emoji": "📝",
+   "en": "exam",
+   "example": "Die A1-Prüfung ist am Samstag.",
+   "exampleEn": "The A1 exam is on Saturday.",
+   "plural": "die Prüfungen"
+  },
+  {
+   "article": "die",
+   "de": "die Aufgabe",
+   "emoji": "📌",
+   "en": "task / exercise",
+   "example": "Die erste Aufgabe ist leicht.",
+   "exampleEn": "The first task is easy.",
+   "plural": "die Aufgaben"
+  },
+  {
+   "article": "der",
+   "de": "der Teil",
+   "emoji": "🧩",
+   "en": "part",
+   "example": "Der erste Teil ist Hören.",
+   "exampleEn": "The first part is listening.",
+   "plural": "die Teile"
+  },
+  {
+   "article": "das",
+   "de": "das Beispiel",
+   "emoji": "💡",
+   "en": "example",
+   "example": "Das Beispiel hilft mir.",
+   "exampleEn": "The example helps me.",
+   "plural": "die Beispiele"
+  },
+  {
+   "article": "die",
+   "de": "die Zeit",
+   "emoji": "⏳",
+   "en": "time",
+   "example": "Wir haben noch zehn Minuten Zeit.",
+   "exampleEn": "We still have ten minutes of time.",
+   "plural": "die Zeiten"
+  },
+  {
+   "article": "die",
+   "de": "die Minute",
+   "emoji": "⏱️",
+   "en": "minute",
+   "example": "Der Test dauert sechzig Minuten.",
+   "exampleEn": "The test lasts sixty minutes.",
+   "plural": "die Minuten"
+  },
+  {
+   "article": "das",
+   "de": "das Bild",
+   "emoji": "🖼️",
+   "en": "picture",
+   "example": "Auf dem Bild sind drei Personen.",
+   "exampleEn": "There are three people in the picture.",
+   "plural": "die Bilder"
+  },
+  {
+   "article": "die",
+   "de": "die Person",
+   "emoji": "🧍",
+   "en": "person",
+   "example": "Die Person auf dem Bild trägt eine rote Tasche.",
+   "exampleEn": "The person in the picture is carrying a red bag.",
+   "plural": "die Personen"
+  },
+  {
+   "article": "der",
+   "de": "der Satz",
+   "emoji": "✏️",
+   "en": "sentence",
+   "example": "Schreiben Sie einen kurzen Satz!",
+   "exampleEn": "Write a short sentence!",
+   "plural": "die Sätze"
+  },
+  {
+   "article": null,
+   "de": "antworten",
+   "emoji": "💬",
+   "en": "to answer",
+   "example": "Antworten Sie bitte auf die Frage!",
+   "exampleEn": "Please answer the question!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "hören",
+   "emoji": "👂",
+   "en": "to hear / listen",
+   "example": "Hören Sie den Text zweimal!",
+   "exampleEn": "Listen to the text twice!",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "richtig",
+   "emoji": "✅",
+   "en": "correct / right",
+   "example": "Ist die Antwort richtig oder falsch?",
+   "exampleEn": "Is the answer right or wrong?",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "falsch",
+   "emoji": "❌",
+   "en": "wrong / false",
+   "example": "Dieser Satz ist falsch.",
+   "exampleEn": "This sentence is wrong.",
+   "plural": null
+  },
+  {
+   "article": null,
+   "de": "zusammen",
+   "emoji": "👥",
+   "en": "together",
+   "example": "Wir lernen zusammen für die Prüfung.",
+   "exampleEn": "We are studying together for the exam.",
+   "plural": null
+  }
+ ],
+ "writing": {
+  "checklist": [
+   "Formal greeting and closing (Sehr geehrte ..., Mit freundlichen Grüßen)",
+   "Ask all three questions: start, price, registration",
+   "Short sentences with the verb in second position"
+  ],
+  "model": "Sehr geehrte Damen und Herren, ich möchte einen A1-Kurs in Ihrer Schule machen. Wann beginnt der nächste Kurs und wie viel kostet er? Wie kann ich mich anmelden? Bitte schicken Sie mir eine E-Mail. Mit freundlichen Grüßen, Imam Hossain",
+  "prompt": "Mock writing: write a short, formal-ish email to a language school in Berlin. Ask about an A1 course: when it starts, how much it costs, and how you can register."
+ }
+}
 ];

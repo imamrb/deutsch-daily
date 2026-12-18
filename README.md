@@ -163,4 +163,6 @@ it must not look AI-generated. Dark theme available in settings.
 
 ## Status
 
-Step 2 live (18 Dec 2026): full app + A1 lessons 1–26. Step 3 in progress: weekly content batches A1 rest → A2 → B1, tests/mocks engine already built. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
+Step 2 live (18 Dec 2026): full app. **A1 complete: 42 lessons, 601 words, 407 exercises**
+(lessons 27–42 added 18 Dec 2026). Step 3 in progress: weekly content batches A2 → B1 → exam,
+tests/mocks engine already built. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
