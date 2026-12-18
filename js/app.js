@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v63";
+  var APP_VERSION = "v64";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -404,7 +404,7 @@
   }
   var THEMES = [["system", "System"], ["light", "Light cream"], ["dark", "Dark soft"],
     ["sepia", "Sepia reading"], ["deutschland", "Deutschland"],
-    ["deutschland-nacht", "Deutschland Nacht"], ["contrast", "High contrast"]];
+    ["deutschland-nacht", "Deutschland Nacht (default)"], ["contrast", "High contrast"]];
   var THEME_BG = { light: "#FAF6EE", dark: "#1E1C19", sepia: "#F4ECD8", deutschland: "#FBF6EC", "deutschland-nacht": "#12100E", contrast: "#FFFFFF" };
   function themePref() {
     var t = S.settings.theme;
@@ -420,8 +420,9 @@
   function applySettings() {
     if (!themeInitDone) {
       themeInitDone = true;
-      /* New users default to System; existing light/dark choices are kept. */
-      if (!S.user || !S.user.id) S.settings.theme = "system";
+      /* New/reset users default to Deutschland Nacht (owner); an explicit
+         picker choice is always preserved. */
+      if ((!S.user || !S.user.id) && !S.settings.themeExplicit) S.settings.theme = "deutschland-nacht";
     }
     var pref = themePref(), resolved = resolvedTheme();
     document.documentElement.dataset.theme = resolved;
@@ -436,7 +437,7 @@
       btn.setAttribute("aria-label", "Theme: " + name + ". Tap to change theme");
     }
   }
-  function setTheme(t) { S.settings.theme = t; save(); applySettings(); }
+  function setTheme(t) { S.settings.theme = t; S.settings.themeExplicit = true; save(); applySettings(); }
   var FONTS = [["system", "System"], ["humanist", "Humanist"],
     ["serif", "Serif reading"], ["rounded", "Rounded"]];
   function fontPref() {

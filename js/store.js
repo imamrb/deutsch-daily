@@ -25,7 +25,7 @@
       user: { id: null, name: null, email: null, guest: false, signedIn: false, createdAt: null, updatedAt: null },
       sync: { provider: null, lastSyncedAt: null },
       plan: { preset: "intensive", currentLevel: "basic", targetLevel: "B1", durationWeeks: 26, endDate: "", useEndDate: false, minutesPerDay: 120, daysPerWeek: 6, startDate: "2026-12-21" },
-      settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "light", fontFamily: "system" }, designV2: true,
+      settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "deutschland-nacht", themeExplicit: false, fontFamily: "system" }, designV2: true,
       completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
       mistakes: [], testScores: [], examResults: [], speakingSessions: [], journal: [], studyLog: {}, achievements: [],
@@ -44,7 +44,12 @@
     var hadDesignV2 = !!s.designV2;
     Object.keys(d).forEach(function (k) { if (s[k] == null) s[k] = d[k]; });
     s.plan = Object.assign(d.plan, s.plan || {});
+    var hadTheme = !!(s.settings && s.settings.theme);
+    var hadExplicit = !!(s.settings && s.settings.themeExplicit != null);
     s.settings = Object.assign(d.settings, s.settings || {});
+    /* v64: Deutschland Nacht is the default for new/reset users. Existing
+       states keep whatever theme they have (explicit choice preserved). */
+    if (hadTheme && !hadExplicit) s.settings.themeExplicit = true;
     s.streak = Object.assign(d.streak, s.streak || {});
     s.reviews = Object.assign(d.reviews, s.reviews || {});
     s.user = Object.assign(d.user, s.user || {});
