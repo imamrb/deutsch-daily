@@ -1740,3 +1740,27 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 .emoji-btn{width:76px;height:80px;padding:8px 4px 10px;overflow:visible}
 .emoji-btn span{font-size:1.75rem}
 .emoji-btn small{line-height:1.15;padding-bottom:1px}
+
+/* ===== v50 compact lesson header + fit-viewport card (owner screenshot) ===== */
+:root{--topbar-h:calc(49px + env(safe-area-inset-top))}
+.lesson-steps{top:var(--topbar-h);padding:6px 4px 8px;margin-top:0}
+.step-head{min-height:36px}
+.step-back{min-height:36px;padding:.28rem .8rem;font-size:.9rem}
+.step-back .arr-badge{width:22px;height:22px}
+.step-head-label{margin-left:auto;padding:.24rem .75rem;font-size:.95rem;line-height:1.25}
+.step-subbar{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px;row-gap:6px;margin-top:8px;min-height:0}
+.step-count{grid-column:1;justify-self:start}
+.step-toggle-slot{grid-column:2;justify-self:end}
+.step-toggle-slot .btn{min-height:32px;padding:.2rem .85rem;font-size:.88rem}
+.step-subbar .step-progress{grid-column:1/-1;width:100%;height:5px;margin:0}
+/* empty word-bar (toggle moved to subbar, search hidden in swipe) ate 44px */
+.lesson-step:not(:has(.words-list)) .word-bar{display:none}
+.lesson-step .flip-scene{height:clamp(240px,36dvh,330px);min-height:240px;margin:var(--s2) 0}
+/* Know/Learning: rectangular wide pills, emoji + label side by side */
+.emoji-grade-row{display:flex;gap:12px;justify-content:center;margin-top:12px}
+.emoji-grade-row .emoji-btn{flex:1 1 0;max-width:176px;width:auto;height:56px;border-radius:999px;
+  flex-direction:row;gap:8px;padding:0 18px}
+.emoji-grade-row .emoji-btn span{font-size:1.35rem}
+.emoji-grade-row .emoji-btn small{font-size:.95rem;color:var(--text);padding:0}
+.undo-row{margin-top:10px}
+@media(max-height:700px){.lesson-step .flip-scene{height:clamp(210px,34dvh,280px);min-height:210px}}
