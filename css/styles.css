@@ -82,6 +82,26 @@ html[data-theme="deutschland"]{
   --skill-reading:#B30F24; --skill-reading-bg:#F9E4E0;
   --shadow:0 1px 2px rgba(23,19,14,.07);
 }
+/* Deutschland Nacht: German flag at night — near-black base, cream ink,
+   deep-red primary (bright enough for dark-surface contrast, dark text on
+   it), gold headings/highlights; article colours stay blue/rose/teal. */
+html[data-theme="deutschland-nacht"]{
+  --bg:#12100E; --surface:#1C1915; --surface2:#2A251E;
+  --text:#F7EFDD; --muted:#C9B99B; --border:#4A4033;
+  --accent:#EA5257; --accent-hover:#F06A5E; --accent-text:#200607;
+  --der:#8FB8E8; --die:#E88AC0; --das:#4FC2B2;
+  --red:#F08A7A; --green:#6FCF97; --amber:#E8B33C; --blue:#8FB8E8;
+  --ok-bg:#1E3325; --bad-bg:#3A201B; --warn-bg:#38300F;
+  --grammar-tint:#3A3414; --vocab-tint:#33201C; --example-tint:#262019;
+  --skill-listening:#B9A8E8; --skill-listening-bg:#2A2340;
+  --skill-speaking:#F0A0B8; --skill-speaking-bg:#3A222C;
+  --skill-writing:#6FC7BC; --skill-writing-bg:#1C322E;
+  --skill-reading:#E8B33C; --skill-reading-bg:#38300F;
+  --shadow:none;
+}
+html[data-theme="deutschland-nacht"] h2,
+html[data-theme="deutschland-nacht"] .section-title,
+html[data-theme="deutschland-nacht"] .eyebrow{color:#E8B33C}
 *{box-sizing:border-box}
 html{font-size:var(--font)}
 body{margin:0;background:var(--bg);color:var(--text);
@@ -551,6 +571,8 @@ html[data-theme="contrast"] .btn,html[data-theme="contrast"] .option{border:1.5p
 .theme-preview[data-t="contrast"]{--p-bg:#FFFFFF;--p-text:#000000;--p-border:#595959;--p-accent:#003E8A;--p-der:#003E8A;--p-die:#9E0050;--p-das:#005C4D}
 .theme-preview[data-t="deutschland"]{--p-bg:#FBF6EC;--p-text:#17130E;--p-border:#D9C49A;--p-accent:#B30F24;--p-der:#1D5FA8;--p-die:#9E2A6B;--p-das:#0F6B5C;
   background:linear-gradient(to bottom,#17130E 0 4px,#DD0000 4px 8px,#FFCC00 8px 12px,var(--p-bg) 12px)}
+.theme-preview[data-t="deutschland-nacht"]{--p-bg:#12100E;--p-text:#F7EFDD;--p-border:#4A4033;--p-accent:#EA5257;--p-der:#8FB8E8;--p-die:#E88AC0;--p-das:#4FC2B2;
+  background:linear-gradient(to bottom,#000000 0 4px,#DD0000 4px 8px,#FFCC00 8px 12px,var(--p-bg) 12px)}
 .theme-preview[data-t="system"]{--p-bg:#FAF6EE;--p-text:#1C1A17;--p-border:#DDD3BF;--p-accent:#1D4E89;--p-der:#1D5FA8;--p-die:#B03060;--p-das:#0F766E;
 }
 .theme-preview[data-t="system"] .p-accent{box-shadow:14px 0 0 #1E1C19}
@@ -562,6 +584,7 @@ html[data-theme="dark"]{--heat1:#2A3646;--heat2:#3D5878;--heat3:#6B97C4;--heat4:
 html[data-theme="sepia"]{--heat1:#E8DDBE;--heat2:#C9B078;--heat3:#8A6D3B;--heat4:#5C4517}
 html[data-theme="contrast"]{--heat1:#DCE9F7;--heat2:#7FA8D9;--heat3:#2E6DB4;--heat4:#003E8A}
 html[data-theme="deutschland"]{--heat1:#F3E8CF;--heat2:#E3C878;--heat3:#B8860B;--heat4:#7A5200}
+html[data-theme="deutschland-nacht"]{--heat1:#33291A;--heat2:#6E5518;--heat3:#B8860B;--heat4:#FFCC00}
 .heat-cell.l1{background:var(--heat1);border-color:var(--heat1)}
 .heat-cell.l2{background:var(--heat2);border-color:var(--heat2)}
 .heat-cell.l3{background:var(--heat3);border-color:var(--heat3)}
@@ -1243,6 +1266,8 @@ a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
 html[data-theme="dark"]{--card-border:#7A7060;
   --card-shadow:0 2px 6px rgba(0,0,0,.45),0 18px 42px rgba(0,0,0,.50)}
 html[data-theme="sepia"]{--card-border:#B39B6B}
+html[data-theme="deutschland-nacht"]{--card-border:#8A7648;
+  --card-shadow:0 2px 6px rgba(0,0,0,.50),0 18px 42px rgba(0,0,0,.55)}
 html[data-theme="contrast"]{--card-border:#595959}
 .flip-scene .flip-back{transform:rotateY(180deg)}
 .flip-face{border:1.5px solid var(--card-border);box-shadow:var(--card-shadow)}

@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v38";
+  var APP_VERSION = "v39";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -298,8 +298,9 @@
     safety = setTimeout(done, 30000);
   }
   var THEMES = [["system", "System"], ["light", "Light cream"], ["dark", "Dark soft"],
-    ["sepia", "Sepia reading"], ["deutschland", "Deutschland"], ["contrast", "High contrast"]];
-  var THEME_BG = { light: "#FAF6EE", dark: "#1E1C19", sepia: "#F4ECD8", deutschland: "#FBF6EC", contrast: "#FFFFFF" };
+    ["sepia", "Sepia reading"], ["deutschland", "Deutschland"],
+    ["deutschland-nacht", "Deutschland Nacht"], ["contrast", "High contrast"]];
+  var THEME_BG = { light: "#FAF6EE", dark: "#1E1C19", sepia: "#F4ECD8", deutschland: "#FBF6EC", "deutschland-nacht": "#12100E", contrast: "#FFFFFF" };
   function themePref() {
     var t = S.settings.theme;
     if (!THEMES.some(function (x) { return x[0] === t; })) t = "system"; /* migrate unknown/legacy */

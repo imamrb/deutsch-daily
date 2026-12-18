@@ -188,3 +188,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - Safety net: `node tests/smoke.js` (schema guard + cloud merge + SRS) + contrast check incl. deutschland. Store defaults/migrate + cloud merge/ensureShape cover lessonStepsDone/lessonStep/stepEvidence/viewPrefs/lightDays/knownWords/exerciseIndex/selfRating.
 - Button system: primary filled pill, secondary outlined pill, tertiary `.quiet-btn` subtle filled (never bare text), icon buttons circular filled, nav icon+label active pill, toggles segmented, arrows only inside proper buttons. `--accent-tint` was undefined — use `--vocab-tint`.
 - Deutschland theme: cream/black ink/deep-red primary/gold accents, flag-stripe preview swatch, article colours unchanged family, WCAG pass in contrast script.
+- Deutschland Nacht theme (v39): near-black base, cream ink, red primary (#EA5257, dark text on it for contrast), gold headings/heat, flag-stripe preview, in contrast script.
