@@ -87,7 +87,7 @@ Deployed by GitHub Actions to GitHub Pages on every push to `main`.
 ## Design
 
 Professional education-product design (owner rule, 18 Dec 2026): clean light theme by default,
-one restrained accent, SVG icons, no emoji as UI icons, no gradients or decorative effects —
+one restrained accent, SVG icons, no emoji as UI icons (vocabulary words carry a mnemonic emoji as a learning aid — owner request), no gradients or decorative effects —
 it must not look AI-generated. Dark theme available in settings.
 
 ## Quality bar: interactive, responsive, bug-free, usable, easily extendable

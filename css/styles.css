@@ -124,6 +124,8 @@ label{font-weight:600;display:block;margin-top:.6rem}
 .flashcard{min-height:290px;display:flex;flex-direction:column;align-items:center;
   justify-content:center;text-align:center;gap:.7rem;cursor:pointer}
 .flashcard .front{font-size:1.9rem;font-weight:650;letter-spacing:-.01em}
+.word-emoji{margin-right:.45rem;font-size:1.05em}
+.fc-emoji{font-size:4rem;line-height:1.15}
 .grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
 
 /* Tables / lists */

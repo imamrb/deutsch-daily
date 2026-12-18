@@ -20,7 +20,8 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
    If a feature seems to need a library, first try to do it in vanilla JS.
 
 7. **Professional design, no AI vibe** (owner rule, 18 Dec 2026): light theme default, restrained
-   palette (one accent), SVG icons only — never emoji as UI icons, no flag emoji, no gradients,
+   palette (one accent), SVG icons only — never emoji as UI icons (vocabulary `emoji` field is a
+   learning visual, required on every word), no flag emoji, no gradients,
    glow or excessive pills. Plain professional copy. Think Goethe-Institut / DW, not an AI app.
 
 ## Roles

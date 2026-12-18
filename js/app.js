@@ -145,9 +145,10 @@
   }
 
   /* ---------- Shared UI ---------- */
+  function emojiHtml(w) { return w.emoji ? '<span class="word-emoji" aria-hidden="true">' + esc(w.emoji) + "</span>" : ""; }
   function articleHtml(w) {
-    if (w.article) return '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, ""));
-    return esc(w.de);
+    if (w.article) return emojiHtml(w) + '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, ""));
+    return emojiHtml(w) + esc(w.de);
   }
   function tappable(text) {
     return esc(text).split(/(\s+)/).map(function (tok) {
@@ -562,6 +563,7 @@
       '<label>Plural (optional)<input type="text" id="custom-plural" placeholder="die Bahnhöfe"></label>' +
       '<label>English<input type="text" id="custom-en" placeholder="train station"></label>' +
       '<label>Example sentence<input type="text" id="custom-example" placeholder="Der Bahnhof ist groß."></label>' +
+      '<label>Emoji (optional, memory aid)<input type="text" id="custom-emoji" placeholder="🚉" maxlength="8"></label>' +
       '<button class="btn primary block" id="custom-add">Add flashcard</button></div>';
     function draw() {
       var area = $("#card-area", el);
@@ -575,6 +577,7 @@
       var note = S.notes["word:" + key];
       area.innerHTML = '<p class="muted small">Card ' + (idx + 1) + " / " + queue.length + (S.cards[key].isNew ? " · new" : " · review") + "</p>" +
         '<div class="card flashcard" id="fc" role="button" tabindex="0" aria-label="Flashcard, tap to flip">' +
+        (w.emoji ? '<div class="fc-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
         '<div class="front">' + articleHtml(w) + "</div>" +
         (flipped
           ? "<p><b>" + esc(w.en) + "</b>" + (w.plural ? " · plural " + esc(w.plural) : "") + "</p>" +
@@ -606,7 +609,7 @@
       var de = $("#custom-de", el).value.trim(), en = $("#custom-en", el).value.trim();
       if (!de || !en) { toast("German + English needed"); return; }
       var m = de.match(/^(der|die|das)\s+/i);
-      var w = { de: de, article: m ? m[1].toLowerCase() : null, plural: $("#custom-plural", el).value.trim() || null, en: en, example: $("#custom-example", el).value.trim(), exampleEn: "" };
+      var w = { de: de, article: m ? m[1].toLowerCase() : null, plural: $("#custom-plural", el).value.trim() || null, en: en, emoji: $("#custom-emoji", el).value.trim(), example: $("#custom-example", el).value.trim(), exampleEn: "" };
       S.customCards.push(w); addWordsToSrs([w]); save(); toast("Card added"); render();
     });
   }

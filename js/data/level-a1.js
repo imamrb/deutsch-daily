@@ -33,6 +33,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Namen",
     "en": "name",
+    "emoji": "🏷️",
     "example": "Mein Name ist Imam.",
     "exampleEn": "My name is Imam."
    },
@@ -41,6 +42,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Morgen",
     "en": "morning",
+    "emoji": "🌅",
     "example": "Guten Morgen, Anna!",
     "exampleEn": "Good morning, Anna!"
    },
@@ -49,6 +51,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tage",
     "en": "day",
+    "emoji": "☀️",
     "example": "Guten Tag, Ben!",
     "exampleEn": "Good day, Ben!"
    },
@@ -57,6 +60,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Abende",
     "en": "evening",
+    "emoji": "🌆",
     "example": "Guten Abend!",
     "exampleEn": "Good evening!"
    },
@@ -65,6 +69,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Nächte",
     "en": "night",
+    "emoji": "🌙",
     "example": "Gute Nacht, Anna!",
     "exampleEn": "Good night, Anna!"
    },
@@ -73,6 +78,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Frauen",
     "en": "woman / Ms (title)",
+    "emoji": "👩",
     "example": "Frau Weber ist hier.",
     "exampleEn": "Ms Weber is here."
    },
@@ -81,6 +87,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Männer",
     "en": "man / Mr (title)",
+    "emoji": "👨",
     "example": "Herr Weber ist hier.",
     "exampleEn": "Mr Weber is here."
    },
@@ -89,6 +96,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Freunde",
     "en": "male friend",
+    "emoji": "🧑‍🤝‍🧑",
     "example": "Ben ist mein Freund.",
     "exampleEn": "Ben is my friend."
    },
@@ -97,6 +105,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Freundinnen",
     "en": "female friend",
+    "emoji": "👭",
     "example": "Anna ist meine Freundin.",
     "exampleEn": "Anna is my friend."
    },
@@ -105,6 +114,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Städte",
     "en": "city",
+    "emoji": "🏙️",
     "example": "Berlin ist eine große Stadt.",
     "exampleEn": "Berlin is a big city."
    },
@@ -113,6 +123,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Länder",
     "en": "country",
+    "emoji": "🗺️",
     "example": "Bangladesch ist mein Land.",
     "exampleEn": "Bangladesh is my country."
    },
@@ -121,6 +132,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Häuser",
     "en": "house",
+    "emoji": "🏠",
     "example": "Das Haus ist in Berlin.",
     "exampleEn": "The house is in Berlin."
    },
@@ -129,6 +141,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to be called",
+    "emoji": "💬",
     "example": "Ich heiße Imam.",
     "exampleEn": "My name is Imam."
    },
@@ -137,6 +150,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to come",
+    "emoji": "🚶",
     "example": "Ich komme aus Bangladesch.",
     "exampleEn": "I come from Bangladesh."
    },
@@ -145,6 +159,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to live (reside)",
+    "emoji": "🛋️",
     "example": "Ich wohne in Berlin.",
     "exampleEn": "I live in Berlin."
    }
@@ -338,6 +353,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Familien",
     "en": "family",
+    "emoji": "👨‍👩‍👧",
     "example": "Meine Familie ist groß.",
     "exampleEn": "My family is big."
    },
@@ -346,6 +362,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Mütter",
     "en": "mother",
+    "emoji": "👩‍👧",
     "example": "Meine Mutter heißt Fatema.",
     "exampleEn": "My mother is called Fatema."
    },
@@ -354,6 +371,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Väter",
     "en": "father",
+    "emoji": "👨‍👦",
     "example": "Mein Vater ist in Bangladesch.",
     "exampleEn": "My father is in Bangladesh."
    },
@@ -362,6 +380,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Schwestern",
     "en": "sister",
+    "emoji": "👧",
     "example": "Ich habe eine Schwester.",
     "exampleEn": "I have a sister."
    },
@@ -370,6 +389,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Brüder",
     "en": "brother",
+    "emoji": "👦",
     "example": "Hast du einen Bruder?",
     "exampleEn": "Do you have a brother?"
    },
@@ -378,6 +398,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Kinder",
     "en": "child",
+    "emoji": "🧒",
     "example": "Das Kind ist fünf Jahre alt.",
     "exampleEn": "The child is five years old."
    },
@@ -386,6 +407,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Töchter",
     "en": "daughter",
+    "emoji": "👧",
     "example": "Ihre Tochter ist Anna.",
     "exampleEn": "Her daughter is Anna."
    },
@@ -394,6 +416,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Söhne",
     "en": "son",
+    "emoji": "👦",
     "example": "Ihr Sohn ist Ben.",
     "exampleEn": "Her son is Ben."
    },
@@ -402,6 +425,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Omas",
     "en": "grandmother / grandma",
+    "emoji": "👵",
     "example": "Meine Oma wohnt in Berlin.",
     "exampleEn": "My grandma lives in Berlin."
    },
@@ -410,6 +434,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Opas",
     "en": "grandfather / grandpa",
+    "emoji": "👴",
     "example": "Mein Opa ist nett.",
     "exampleEn": "My grandpa is nice."
    },
@@ -418,6 +443,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Tanten",
     "en": "aunt",
+    "emoji": "👩",
     "example": "Meine Tante wohnt in Hamburg.",
     "exampleEn": "My aunt lives in Hamburg."
    },
@@ -426,6 +452,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Onkel",
     "en": "uncle",
+    "emoji": "👨",
     "example": "Mein Onkel ist in Berlin.",
     "exampleEn": "My uncle is in Berlin."
    },
@@ -434,6 +461,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Babys",
     "en": "baby",
+    "emoji": "👶",
     "example": "Das Baby ist klein.",
     "exampleEn": "The baby is small."
    },
@@ -442,6 +470,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to have",
+    "emoji": "✋",
     "example": "Ich habe einen Bruder.",
     "exampleEn": "I have a brother."
    }
@@ -636,6 +665,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Jahre",
     "en": "year",
+    "emoji": "📅",
     "example": "Ein Jahr hat zwölf Monate.",
     "exampleEn": "A year has twelve months."
    },
@@ -644,6 +674,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Monate",
     "en": "month",
+    "emoji": "🗓️",
     "example": "Ein Monat ist lang.",
     "exampleEn": "A month is long."
    },
@@ -652,6 +683,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Wochen",
     "en": "week",
+    "emoji": "📆",
     "example": "Eine Woche hat sieben Tage.",
     "exampleEn": "A week has seven days."
    },
@@ -660,6 +692,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Nummern",
     "en": "number",
+    "emoji": "🔢",
     "example": "Meine Nummer ist 0176.",
     "exampleEn": "My number is 0176."
    },
@@ -668,6 +701,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Telefone",
     "en": "telephone",
+    "emoji": "☎️",
     "example": "Das Telefon ist neu.",
     "exampleEn": "The telephone is new."
    },
@@ -676,6 +710,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Handys",
     "en": "mobile phone",
+    "emoji": "📱",
     "example": "Mein Handy ist hier.",
     "exampleEn": "My mobile phone is here."
    },
@@ -684,6 +719,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Adressen",
     "en": "address",
+    "emoji": "📍",
     "example": "Meine Adresse ist in Berlin.",
     "exampleEn": "My address is in Berlin."
    },
@@ -692,6 +728,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Straßen",
     "en": "street",
+    "emoji": "🛣️",
     "example": "Die Straße ist lang.",
     "exampleEn": "The street is long."
    },
@@ -700,6 +737,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Euro",
     "en": "euro",
+    "emoji": "💶",
     "example": "Das Buch kostet zehn Euro.",
     "exampleEn": "The book costs ten euros."
    },
@@ -708,6 +746,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Bücher",
     "en": "book",
+    "emoji": "📖",
     "example": "Ich habe drei Bücher.",
     "exampleEn": "I have three books."
    },
@@ -716,6 +755,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Stifte",
     "en": "pen",
+    "emoji": "🖊️",
     "example": "Der Stift ist blau.",
     "exampleEn": "The pen is blue."
    },
@@ -724,6 +764,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Schlüssel",
     "en": "key",
+    "emoji": "🔑",
     "example": "Mein Schlüssel ist hier.",
     "exampleEn": "My key is here."
    },
@@ -732,6 +773,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Taschen",
     "en": "bag",
+    "emoji": "👜",
     "example": "Die Tasche ist groß.",
     "exampleEn": "The bag is big."
    },
@@ -740,6 +782,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Tickets",
     "en": "ticket",
+    "emoji": "🎫",
     "example": "Zwei Tickets, bitte!",
     "exampleEn": "Two tickets, please!"
    },
@@ -748,6 +791,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Blumen",
     "en": "flower",
+    "emoji": "🌸",
     "example": "Die Blumen sind schön.",
     "exampleEn": "The flowers are beautiful."
    }
@@ -943,6 +987,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Uhren",
     "en": "clock / o'clock",
+    "emoji": "🕐",
     "example": "Es ist neun Uhr.",
     "exampleEn": "It is nine o'clock."
    },
@@ -951,6 +996,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Stunden",
     "en": "hour",
+    "emoji": "⏳",
     "example": "Eine Stunde hat sechzig Minuten.",
     "exampleEn": "An hour has sixty minutes."
    },
@@ -959,6 +1005,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Minuten",
     "en": "minute",
+    "emoji": "⏱️",
     "example": "Fünf Minuten, bitte!",
     "exampleEn": "Five minutes, please!"
    },
@@ -967,6 +1014,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Termine",
     "en": "appointment",
+    "emoji": "📌",
     "example": "Mein Termin ist am Dienstag.",
     "exampleEn": "My appointment is on Tuesday."
    },
@@ -975,6 +1023,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Wochenenden",
     "en": "weekend",
+    "emoji": "🎉",
     "example": "Am Wochenende bin ich zu Hause.",
     "exampleEn": "At the weekend I am at home."
    },
@@ -983,6 +1032,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Montage",
     "en": "Monday",
+    "emoji": "1️⃣",
     "example": "Am Montag lerne ich Deutsch.",
     "exampleEn": "On Monday I learn German."
    },
@@ -991,6 +1041,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Mittwoche",
     "en": "Wednesday",
+    "emoji": "3️⃣",
     "example": "Am Mittwoch arbeite ich.",
     "exampleEn": "On Wednesday I work."
    },
@@ -999,6 +1050,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Freitage",
     "en": "Friday",
+    "emoji": "5️⃣",
     "example": "Am Freitag ist der Kurs.",
     "exampleEn": "On Friday is the course."
    },
@@ -1007,6 +1059,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Sonntage",
     "en": "Sunday",
+    "emoji": "7️⃣",
     "example": "Am Sonntag bin ich zu Hause.",
     "exampleEn": "On Sunday I am at home."
    },
@@ -1015,6 +1068,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Kurse",
     "en": "course",
+    "emoji": "🎓",
     "example": "Der Kurs beginnt um neun Uhr.",
     "exampleEn": "The course starts at nine o'clock."
    },
@@ -1023,6 +1077,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to learn / study",
+    "emoji": "📚",
     "example": "Ich lerne Deutsch.",
     "exampleEn": "I learn German."
    },
@@ -1031,6 +1086,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to work",
+    "emoji": "💼",
     "example": "Anna arbeitet in Berlin.",
     "exampleEn": "Anna works in Berlin."
    },
@@ -1039,6 +1095,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to do / make",
+    "emoji": "🛠️",
     "example": "Was machst du am Sonntag?",
     "exampleEn": "What do you do on Sunday?"
    },
@@ -1047,6 +1104,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to play",
+    "emoji": "🎮",
     "example": "Ben spielt Fußball.",
     "exampleEn": "Ben plays football."
    },
@@ -1055,6 +1113,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to hear / listen",
+    "emoji": "👂",
     "example": "Ich höre Musik.",
     "exampleEn": "I listen to music."
    }
@@ -1252,6 +1311,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Lehrer",
     "en": "male teacher",
+    "emoji": "👨‍🏫",
     "example": "Ben ist Lehrer.",
     "exampleEn": "Ben is a teacher."
    },
@@ -1260,6 +1320,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Lehrerinnen",
     "en": "female teacher",
+    "emoji": "👩‍🏫",
     "example": "Anna ist Lehrerin.",
     "exampleEn": "Anna is a teacher."
    },
@@ -1268,6 +1329,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Ärzte",
     "en": "male doctor",
+    "emoji": "👨‍⚕️",
     "example": "Der Arzt ist nett.",
     "exampleEn": "The doctor is nice."
    },
@@ -1276,6 +1338,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Ärztinnen",
     "en": "female doctor",
+    "emoji": "👩‍⚕️",
     "example": "Die Ärztin arbeitet in Berlin.",
     "exampleEn": "The doctor works in Berlin."
    },
@@ -1284,6 +1347,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Ingenieure",
     "en": "male engineer",
+    "emoji": "👨‍💻",
     "example": "Imam ist Ingenieur.",
     "exampleEn": "Imam is an engineer."
    },
@@ -1292,6 +1356,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Ingenieurinnen",
     "en": "female engineer",
+    "emoji": "👩‍💻",
     "example": "Sie ist Ingenieurin.",
     "exampleEn": "She is an engineer."
    },
@@ -1300,6 +1365,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Studenten",
     "en": "male student",
+    "emoji": "👨‍🎓",
     "example": "Er ist Student in Berlin.",
     "exampleEn": "He is a student in Berlin."
    },
@@ -1308,6 +1374,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Studentinnen",
     "en": "female student",
+    "emoji": "👩‍🎓",
     "example": "Die Studentin lernt Deutsch.",
     "exampleEn": "The student learns German."
    },
@@ -1316,6 +1383,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Verkäufer",
     "en": "male salesperson",
+    "emoji": "🧑‍💼",
     "example": "Der Verkäufer ist freundlich.",
     "exampleEn": "The salesperson is friendly."
    },
@@ -1324,6 +1392,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Verkäuferinnen",
     "en": "female salesperson",
+    "emoji": "👩‍💼",
     "example": "Die Verkäuferin arbeitet hier.",
     "exampleEn": "The salesperson works here."
    },
@@ -1332,6 +1401,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Köche",
     "en": "male cook / chef",
+    "emoji": "👨‍🍳",
     "example": "Ben ist Koch.",
     "exampleEn": "Ben is a cook."
    },
@@ -1340,6 +1410,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Köchinnen",
     "en": "female cook / chef",
+    "emoji": "👩‍🍳",
     "example": "Anna ist Köchin.",
     "exampleEn": "Anna is a cook."
    },
@@ -1348,6 +1419,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Büros",
     "en": "office",
+    "emoji": "🏢",
     "example": "Das Büro ist in Berlin.",
     "exampleEn": "The office is in Berlin."
    },
@@ -1356,6 +1428,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Arbeiten",
     "en": "work / job",
+    "emoji": "💼",
     "example": "Meine Arbeit beginnt um neun Uhr.",
     "exampleEn": "My work starts at nine o'clock."
    },
@@ -1364,6 +1437,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Jobs",
     "en": "job",
+    "emoji": "🧑‍💻",
     "example": "Mein Job ist interessant.",
     "exampleEn": "My job is interesting."
    }
@@ -1560,6 +1634,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Wecker",
     "en": "alarm clock",
+    "emoji": "⏰",
     "example": "Mein Wecker ist laut.",
     "exampleEn": "My alarm clock is loud."
    },
@@ -1568,6 +1643,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Frühstücke",
     "en": "breakfast",
+    "emoji": "🥐",
     "example": "Das Frühstück ist um sieben Uhr.",
     "exampleEn": "Breakfast is at seven o'clock."
    },
@@ -1576,6 +1652,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Duschen",
     "en": "shower",
+    "emoji": "🚿",
     "example": "Die Dusche ist warm.",
     "exampleEn": "The shower is warm."
    },
@@ -1584,6 +1661,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Betten",
     "en": "bed",
+    "emoji": "🛏️",
     "example": "Mein Bett ist groß.",
     "exampleEn": "My bed is big."
    },
@@ -1592,6 +1670,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Busse",
     "en": "bus",
+    "emoji": "🚌",
     "example": "Der Bus kommt um acht Uhr.",
     "exampleEn": "The bus comes at eight o'clock."
    },
@@ -1600,6 +1679,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die U-Bahnen",
     "en": "underground / subway",
+    "emoji": "🚇",
     "example": "Die U-Bahn ist schnell.",
     "exampleEn": "The underground is fast."
    },
@@ -1608,6 +1688,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Mittage",
     "en": "midday / noon",
+    "emoji": "🌞",
     "example": "Am Mittag esse ich zu Hause.",
     "exampleEn": "At midday I eat at home."
    },
@@ -1616,6 +1697,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Pausen",
     "en": "break",
+    "emoji": "☕",
     "example": "Die Pause ist um zwölf Uhr.",
     "exampleEn": "The break is at twelve o'clock."
    },
@@ -1624,6 +1706,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to get up",
+    "emoji": "🌄",
     "example": "Ich stehe um sechs Uhr auf.",
     "exampleEn": "I get up at six o'clock."
    },
@@ -1632,6 +1715,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to have breakfast",
+    "emoji": "🍳",
     "example": "Wir frühstücken um sieben Uhr.",
     "exampleEn": "We have breakfast at seven o'clock."
    },
@@ -1640,6 +1724,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to shower",
+    "emoji": "🚿",
     "example": "Ich dusche am Morgen.",
     "exampleEn": "I shower in the morning."
    },
@@ -1648,6 +1733,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to cook",
+    "emoji": "🍳",
     "example": "Anna kocht am Abend.",
     "exampleEn": "Anna cooks in the evening."
    },
@@ -1656,6 +1742,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to sleep",
+    "emoji": "😴",
     "example": "Ich schlafe acht Stunden.",
     "exampleEn": "I sleep eight hours."
    },
@@ -1664,6 +1751,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to go / travel (by vehicle)",
+    "emoji": "🚗",
     "example": "Ich fahre mit der U-Bahn zur Arbeit.",
     "exampleEn": "I go to work by underground."
    }
@@ -1859,6 +1947,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Kaffees",
     "en": "coffee",
+    "emoji": "☕",
     "example": "Ich trinke gern Kaffee.",
     "exampleEn": "I like drinking coffee."
    },
@@ -1867,6 +1956,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tees",
     "en": "tea",
+    "emoji": "🍵",
     "example": "Ben trinkt gern Tee.",
     "exampleEn": "Ben likes drinking tea."
    },
@@ -1875,6 +1965,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Wasser",
     "en": "water",
+    "emoji": "💧",
     "example": "Das Wasser ist kalt.",
     "exampleEn": "The water is cold."
    },
@@ -1883,6 +1974,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": null,
     "en": "milk",
+    "emoji": "🥛",
     "example": "Wir haben keine Milch.",
     "exampleEn": "We have no milk."
    },
@@ -1891,6 +1983,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Brote",
     "en": "bread",
+    "emoji": "🍞",
     "example": "Das Brot ist frisch.",
     "exampleEn": "The bread is fresh."
    },
@@ -1899,6 +1992,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Brötchen",
     "en": "bread roll",
+    "emoji": "🥖",
     "example": "Ich esse ein Brötchen.",
     "exampleEn": "I eat a bread roll."
    },
@@ -1907,6 +2001,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Äpfel",
     "en": "apple",
+    "emoji": "🍎",
     "example": "Der Apfel ist rot.",
     "exampleEn": "The apple is red."
    },
@@ -1915,6 +2010,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Bananen",
     "en": "banana",
+    "emoji": "🍌",
     "example": "Anna isst gern Bananen.",
     "exampleEn": "Anna likes eating bananas."
    },
@@ -1923,6 +2019,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Eier",
     "en": "egg",
+    "emoji": "🥚",
     "example": "Ich esse zwei Eier.",
     "exampleEn": "I eat two eggs."
    },
@@ -1931,6 +2028,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Käse",
     "en": "cheese",
+    "emoji": "🧀",
     "example": "Der Käse ist gut.",
     "exampleEn": "The cheese is good."
    },
@@ -1939,6 +2037,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Suppen",
     "en": "soup",
+    "emoji": "🍲",
     "example": "Die Suppe ist warm.",
     "exampleEn": "The soup is warm."
    },
@@ -1947,6 +2046,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Salate",
     "en": "salad",
+    "emoji": "🥗",
     "example": "Ben isst gern Salat.",
     "exampleEn": "Ben likes eating salad."
    },
@@ -1955,6 +2055,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Säfte",
     "en": "juice",
+    "emoji": "🧃",
     "example": "Ich trinke gern Saft.",
     "exampleEn": "I like drinking juice."
    },
@@ -1963,6 +2064,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to eat",
+    "emoji": "🍽️",
     "example": "Ich esse gern Pizza.",
     "exampleEn": "I like eating pizza."
    },
@@ -1971,6 +2073,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to drink",
+    "emoji": "🥤",
     "example": "Was trinkst du gern?",
     "exampleEn": "What do you like drinking?"
    }
@@ -2165,6 +2268,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Restaurants",
     "en": "restaurant",
+    "emoji": "🍴",
     "example": "Das Restaurant ist in Marzahn.",
     "exampleEn": "The restaurant is in Marzahn."
    },
@@ -2173,6 +2277,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Speisekarten",
     "en": "menu",
+    "emoji": "📋",
     "example": "Die Speisekarte ist auf dem Tisch.",
     "exampleEn": "The menu is on the table."
    },
@@ -2181,6 +2286,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Kellner",
     "en": "waiter",
+    "emoji": "🤵",
     "example": "Der Kellner ist freundlich.",
     "exampleEn": "The waiter is friendly."
    },
@@ -2189,6 +2295,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Kellnerinnen",
     "en": "waitress",
+    "emoji": "🤵‍♀️",
     "example": "Die Kellnerin bringt das Essen.",
     "exampleEn": "The waitress brings the food."
    },
@@ -2197,6 +2304,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Wasser",
     "en": "water",
+    "emoji": "💧",
     "example": "Ich möchte ein Wasser, bitte.",
     "exampleEn": "I would like a water, please."
    },
@@ -2205,6 +2313,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Kaffees",
     "en": "coffee",
+    "emoji": "☕",
     "example": "Ben trinkt einen Kaffee.",
     "exampleEn": "Ben is drinking a coffee."
    },
@@ -2213,6 +2322,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tees",
     "en": "tea",
+    "emoji": "🍵",
     "example": "Anna möchte einen Tee mit Zucker.",
     "exampleEn": "Anna would like a tea with sugar."
    },
@@ -2221,6 +2331,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Biere",
     "en": "beer",
+    "emoji": "🍺",
     "example": "Imam trinkt kein Bier.",
     "exampleEn": "Imam does not drink beer."
    },
@@ -2229,6 +2340,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Suppen",
     "en": "soup",
+    "emoji": "🍲",
     "example": "Die Suppe ist heiß und lecker.",
     "exampleEn": "The soup is hot and tasty."
    },
@@ -2237,6 +2349,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Salate",
     "en": "salad",
+    "emoji": "🥗",
     "example": "Wir bestellen einen Salat.",
     "exampleEn": "We are ordering a salad."
    },
@@ -2245,6 +2358,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Hähnchen",
     "en": "chicken (dish)",
+    "emoji": "🍗",
     "example": "Das Hähnchen kommt mit Reis.",
     "exampleEn": "The chicken comes with rice."
    },
@@ -2253,6 +2367,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Kuchen",
     "en": "cake",
+    "emoji": "🍰",
     "example": "Zum Kaffee gibt es einen Kuchen.",
     "exampleEn": "There is cake with the coffee."
    },
@@ -2261,6 +2376,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Rechnungen",
     "en": "bill / check",
+    "emoji": "🧾",
     "example": "Die Rechnung, bitte!",
     "exampleEn": "The bill, please!"
    },
@@ -2269,6 +2385,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "would like",
+    "emoji": "💭",
     "example": "Ich möchte eine Suppe.",
     "exampleEn": "I would like a soup."
    },
@@ -2277,6 +2394,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to order",
+    "emoji": "🛎️",
     "example": "Wir bestellen jetzt das Essen.",
     "exampleEn": "We are ordering the food now."
    }
@@ -2477,6 +2595,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Preise",
     "en": "price",
+    "emoji": "🏷️",
     "example": "Der Preis ist gut.",
     "exampleEn": "The price is good."
    },
@@ -2485,6 +2604,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Euros",
     "en": "euro",
+    "emoji": "💶",
     "example": "Das Hemd kostet zwanzig Euro.",
     "exampleEn": "The shirt costs twenty euros."
    },
@@ -2493,6 +2613,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Cents",
     "en": "cent",
+    "emoji": "🪙",
     "example": "Der Kuchen kostet drei Euro fünfzig.",
     "exampleEn": "The cake costs three euros fifty."
    },
@@ -2501,6 +2622,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Kassen",
     "en": "checkout / till",
+    "emoji": "🧮",
     "example": "Die Kasse ist dort drüben.",
     "exampleEn": "The checkout is over there."
    },
@@ -2509,6 +2631,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Märkte",
     "en": "market",
+    "emoji": "🧺",
     "example": "Der Markt ist am Samstag offen.",
     "exampleEn": "The market is open on Saturday."
    },
@@ -2517,6 +2640,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Geschäfte",
     "en": "shop / store",
+    "emoji": "🏪",
     "example": "Das Geschäft ist in der Nähe vom Bahnhof.",
     "exampleEn": "The shop is near the station."
    },
@@ -2525,6 +2649,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Taschen",
     "en": "bag",
+    "emoji": "👜",
     "example": "Anna kauft die Tasche.",
     "exampleEn": "Anna is buying the bag."
    },
@@ -2533,6 +2658,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Hemden",
     "en": "shirt",
+    "emoji": "👔",
     "example": "Das Hemd ist blau.",
     "exampleEn": "The shirt is blue."
    },
@@ -2541,6 +2667,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Hosen",
     "en": "trousers / pants",
+    "emoji": "👖",
     "example": "Die Hose kostet vierzig Euro.",
     "exampleEn": "The trousers cost forty euros."
    },
@@ -2549,6 +2676,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Schuhe",
     "en": "shoe",
+    "emoji": "👟",
     "example": "Der Schuh ist zu klein.",
     "exampleEn": "The shoe is too small."
    },
@@ -2557,6 +2685,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Kleider",
     "en": "dress",
+    "emoji": "👗",
     "example": "Das Kleid ist sehr schön.",
     "exampleEn": "The dress is very beautiful."
    },
@@ -2565,6 +2694,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "cheap",
+    "emoji": "💸",
     "example": "Auf dem Markt ist alles billig.",
     "exampleEn": "Everything is cheap at the market."
    },
@@ -2573,6 +2703,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "expensive",
+    "emoji": "💰",
     "example": "Die Schuhe sind teuer.",
     "exampleEn": "The shoes are expensive."
    },
@@ -2581,6 +2712,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to buy",
+    "emoji": "🛒",
     "example": "Ich kaufe das Hemd.",
     "exampleEn": "I am buying the shirt."
    },
@@ -2589,6 +2721,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to pay",
+    "emoji": "💳",
     "example": "Wir bezahlen an der Kasse.",
     "exampleEn": "We pay at the checkout."
    }
@@ -2793,6 +2926,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Straßen",
     "en": "street",
+    "emoji": "🛣️",
     "example": "Die Straße ist lang.",
     "exampleEn": "The street is long."
    },
@@ -2801,6 +2935,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Plätze",
     "en": "square / place",
+    "emoji": "⛲",
     "example": "Der Platz ist groß und schön.",
     "exampleEn": "The square is big and beautiful."
    },
@@ -2809,6 +2944,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Bahnhöfe",
     "en": "train station",
+    "emoji": "🚉",
     "example": "Der Bahnhof ist in der Nähe.",
     "exampleEn": "The station is nearby."
    },
@@ -2817,6 +2953,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Haltestellen",
     "en": "(bus/tram) stop",
+    "emoji": "🚏",
     "example": "Die Haltestelle ist dort drüben.",
     "exampleEn": "The stop is over there."
    },
@@ -2825,6 +2962,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Brücken",
     "en": "bridge",
+    "emoji": "🌉",
     "example": "Die Brücke ist über dem Fluss.",
     "exampleEn": "The bridge is over the river."
    },
@@ -2833,6 +2971,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Parks",
     "en": "park",
+    "emoji": "🌳",
     "example": "Wir gehen in den Park.",
     "exampleEn": "We are going into the park."
    },
@@ -2841,6 +2980,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Museen",
     "en": "museum",
+    "emoji": "🏛️",
     "example": "Das Museum ist heute offen.",
     "exampleEn": "The museum is open today."
    },
@@ -2849,6 +2989,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Apotheken",
     "en": "pharmacy",
+    "emoji": "💊",
     "example": "Die Apotheke ist in dieser Straße.",
     "exampleEn": "The pharmacy is in this street."
    },
@@ -2857,6 +2998,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Banken",
     "en": "bank",
+    "emoji": "🏦",
     "example": "Ich gehe zur Bank.",
     "exampleEn": "I am going to the bank."
    },
@@ -2865,6 +3007,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Supermärkte",
     "en": "supermarket",
+    "emoji": "🛒",
     "example": "Der Supermarkt ist neben dem Bahnhof.",
     "exampleEn": "The supermarket is next to the station."
    },
@@ -2873,6 +3016,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "left / on the left",
+    "emoji": "⬅️",
     "example": "Die Bank ist links.",
     "exampleEn": "The bank is on the left."
    },
@@ -2881,6 +3025,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "right / on the right",
+    "emoji": "➡️",
     "example": "Die Apotheke ist rechts.",
     "exampleEn": "The pharmacy is on the right."
    },
@@ -2889,6 +3034,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "straight ahead",
+    "emoji": "⬆️",
     "example": "Gehen Sie geradeaus!",
     "exampleEn": "Go straight ahead!"
    },
@@ -2897,6 +3043,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to go (on foot)",
+    "emoji": "🚶",
     "example": "Ich gehe zum Bahnhof.",
     "exampleEn": "I am going to the station on foot."
    },
@@ -2905,6 +3052,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to go / travel (by vehicle)",
+    "emoji": "🚗",
     "example": "Wir fahren nach Berlin.",
     "exampleEn": "We are travelling to Berlin."
    }
@@ -3106,6 +3254,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Zimmer",
     "en": "room",
+    "emoji": "🚪",
     "example": "Die Wohnung hat drei Zimmer.",
     "exampleEn": "The flat has three rooms."
    },
@@ -3114,6 +3263,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Küchen",
     "en": "kitchen",
+    "emoji": "🍳",
     "example": "Die Küche ist klein, aber schön.",
     "exampleEn": "The kitchen is small but nice."
    },
@@ -3122,6 +3272,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Bäder",
     "en": "bathroom",
+    "emoji": "🛁",
     "example": "Das Bad ist neben der Küche.",
     "exampleEn": "The bathroom is next to the kitchen."
    },
@@ -3130,6 +3281,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Wohnzimmer",
     "en": "living room",
+    "emoji": "🛋️",
     "example": "Im Wohnzimmer gibt es ein Sofa.",
     "exampleEn": "In the living room there is a sofa."
    },
@@ -3138,6 +3290,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Schlafzimmer",
     "en": "bedroom",
+    "emoji": "🛏️",
     "example": "Das Schlafzimmer ist ruhig.",
     "exampleEn": "The bedroom is quiet."
    },
@@ -3146,6 +3299,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tische",
     "en": "table",
+    "emoji": "🪑",
     "example": "Der Tisch ist groß.",
     "exampleEn": "The table is big."
    },
@@ -3154,6 +3308,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Stühle",
     "en": "chair",
+    "emoji": "🪑",
     "example": "Es gibt vier Stühle am Tisch.",
     "exampleEn": "There are four chairs at the table."
    },
@@ -3162,6 +3317,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Betten",
     "en": "bed",
+    "emoji": "🛏️",
     "example": "Das Bett ist neu.",
     "exampleEn": "The bed is new."
    },
@@ -3170,6 +3326,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Schränke",
     "en": "cupboard / wardrobe",
+    "emoji": "🗄️",
     "example": "Der Schrank ist im Schlafzimmer.",
     "exampleEn": "The wardrobe is in the bedroom."
    },
@@ -3178,6 +3335,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Sofas",
     "en": "sofa",
+    "emoji": "🛋️",
     "example": "Das Sofa ist sehr bequem.",
     "exampleEn": "The sofa is very comfortable."
    },
@@ -3186,6 +3344,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Lampen",
     "en": "lamp",
+    "emoji": "💡",
     "example": "Die Lampe ist auf dem Tisch.",
     "exampleEn": "The lamp is on the table."
    },
@@ -3194,6 +3353,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Fenster",
     "en": "window",
+    "emoji": "🪟",
     "example": "Das Fenster ist offen.",
     "exampleEn": "The window is open."
    },
@@ -3202,6 +3362,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Türen",
     "en": "door",
+    "emoji": "🚪",
     "example": "Die Tür ist zu.",
     "exampleEn": "The door is closed."
    },
@@ -3210,6 +3371,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to live (reside)",
+    "emoji": "🛋️",
     "example": "Imam wohnt in Berlin.",
     "exampleEn": "Imam lives in Berlin."
    },
@@ -3218,6 +3380,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to rent",
+    "emoji": "🔑",
     "example": "Wir mieten eine Wohnung in Marzahn.",
     "exampleEn": "We are renting a flat in Marzahn."
    }
@@ -3420,6 +3583,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Wetter",
     "en": "weather",
+    "emoji": "🌤️",
     "example": "Das Wetter ist heute gut.",
     "exampleEn": "The weather is good today."
    },
@@ -3428,6 +3592,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Sonnen",
     "en": "sun",
+    "emoji": "☀️",
     "example": "Die Sonne scheint.",
     "exampleEn": "The sun is shining."
    },
@@ -3436,6 +3601,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Regen",
     "en": "rain",
+    "emoji": "🌧️",
     "example": "Der Regen ist kalt.",
     "exampleEn": "The rain is cold."
    },
@@ -3444,6 +3610,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Schnee",
     "en": "snow",
+    "emoji": "❄️",
     "example": "Im Winter gibt es Schnee in Berlin.",
     "exampleEn": "In winter there is snow in Berlin."
    },
@@ -3452,6 +3619,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Winde",
     "en": "wind",
+    "emoji": "🌬️",
     "example": "Der Wind ist stark heute.",
     "exampleEn": "The wind is strong today."
    },
@@ -3460,6 +3628,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Wolken",
     "en": "cloud",
+    "emoji": "☁️",
     "example": "Die Wolken sind grau.",
     "exampleEn": "The clouds are grey."
    },
@@ -3468,6 +3637,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Frühlinge",
     "en": "spring",
+    "emoji": "🌷",
     "example": "Im Frühling ist es warm.",
     "exampleEn": "In spring it is warm."
    },
@@ -3476,6 +3646,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Sommer",
     "en": "summer",
+    "emoji": "🏖️",
     "example": "Der Sommer in Berlin ist schön.",
     "exampleEn": "Summer in Berlin is beautiful."
    },
@@ -3484,6 +3655,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Herbste",
     "en": "autumn / fall",
+    "emoji": "🍂",
     "example": "Im Herbst regnet es oft.",
     "exampleEn": "In autumn it often rains."
    },
@@ -3492,6 +3664,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Winter",
     "en": "winter",
+    "emoji": "⛄",
     "example": "Der Winter ist kalt und dunkel.",
     "exampleEn": "Winter is cold and dark."
    },
@@ -3500,6 +3673,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "warm",
+    "emoji": "🌡️",
     "example": "Es ist heute warm.",
     "exampleEn": "It is warm today."
    },
@@ -3508,6 +3682,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "cold",
+    "emoji": "🥶",
     "example": "Im Winter ist es kalt.",
     "exampleEn": "In winter it is cold."
    },
@@ -3516,6 +3691,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "sunny",
+    "emoji": "😎",
     "example": "Morgen ist es sonnig.",
     "exampleEn": "Tomorrow it will be sunny."
    },
@@ -3524,6 +3700,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to rain",
+    "emoji": "🌧️",
     "example": "Es regnet heute.",
     "exampleEn": "It is raining today."
    },
@@ -3532,6 +3709,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to shine",
+    "emoji": "✨",
     "example": "Die Sonne scheint im Sommer.",
     "exampleEn": "The sun shines in summer."
    }
@@ -3733,6 +3911,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Hobbys",
     "en": "hobby",
+    "emoji": "🎨",
     "example": "Mein Hobby ist Fußball.",
     "exampleEn": "My hobby is football."
    },
@@ -3741,6 +3920,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Sportarten",
     "en": "sport",
+    "emoji": "🏃",
     "example": "Sport ist gesund.",
     "exampleEn": "Sport is healthy."
    },
@@ -3749,6 +3929,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Filme",
     "en": "film / movie",
+    "emoji": "🎬",
     "example": "Der Film ist interessant.",
     "exampleEn": "The film is interesting."
    },
@@ -3757,6 +3938,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Bücher",
     "en": "book",
+    "emoji": "📖",
     "example": "Anna liest ein Buch.",
     "exampleEn": "Anna is reading a book."
    },
@@ -3765,6 +3947,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Musiken",
     "en": "music",
+    "emoji": "🎵",
     "example": "Ben hört gern Musik.",
     "exampleEn": "Ben likes listening to music."
    },
@@ -3773,6 +3956,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Fahrräder",
     "en": "bicycle",
+    "emoji": "🚲",
     "example": "Mein Fahrrad ist neu.",
     "exampleEn": "My bicycle is new."
    },
@@ -3781,6 +3965,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Fußbälle",
     "en": "football / soccer",
+    "emoji": "⚽",
     "example": "Wir spielen Fußball im Park.",
     "exampleEn": "We play football in the park."
    },
@@ -3789,6 +3974,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Schwimmbäder",
     "en": "swimming pool",
+    "emoji": "🏊",
     "example": "Das Schwimmbad ist in der Nähe.",
     "exampleEn": "The swimming pool is nearby."
    },
@@ -3797,6 +3983,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "can / to be able to",
+    "emoji": "💪",
     "example": "Ich kann Deutsch sprechen.",
     "exampleEn": "I can speak German."
    },
@@ -3805,6 +3992,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to watch TV",
+    "emoji": "📺",
     "example": "Am Abend sehe ich fern.",
     "exampleEn": "In the evening I watch TV."
    },
@@ -3813,6 +4001,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to shop / go shopping",
+    "emoji": "🛍️",
     "example": "Samstags kaufen wir ein.",
     "exampleEn": "On Saturdays we go shopping."
    },
@@ -3821,6 +4010,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to play",
+    "emoji": "🎮",
     "example": "Die Kinder spielen im Park.",
     "exampleEn": "The children are playing in the park."
    },
@@ -3829,6 +4019,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to read",
+    "emoji": "📖",
     "example": "Imam liest ein deutsches Buch.",
     "exampleEn": "Imam is reading a German book."
    },
@@ -3837,6 +4028,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to swim",
+    "emoji": "🏊",
     "example": "Anna kann sehr gut schwimmen.",
     "exampleEn": "Anna can swim very well."
    },
@@ -3845,6 +4037,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to dance",
+    "emoji": "💃",
     "example": "Wir tanzen gern zusammen.",
     "exampleEn": "We like dancing together."
    }
@@ -4046,6 +4239,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Termine",
     "en": "appointment",
+    "emoji": "📌",
     "example": "Ich habe einen Termin beim Arzt.",
     "exampleEn": "I have an appointment at the doctor's."
    },
@@ -4054,6 +4248,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tage",
     "en": "day",
+    "emoji": "☀️",
     "example": "Der Tag ist lang.",
     "exampleEn": "The day is long."
    },
@@ -4062,6 +4257,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Wochen",
     "en": "week",
+    "emoji": "📆",
     "example": "Diese Woche habe ich viel Arbeit.",
     "exampleEn": "This week I have a lot of work."
    },
@@ -4070,6 +4266,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Monate",
     "en": "month",
+    "emoji": "🗓️",
     "example": "Ein Monat hat vier Wochen.",
     "exampleEn": "A month has four weeks."
    },
@@ -4078,6 +4275,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Jahre",
     "en": "year",
+    "emoji": "📅",
     "example": "Ein Jahr hat zwölf Monate.",
     "exampleEn": "A year has twelve months."
    },
@@ -4086,6 +4284,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Uhren",
     "en": "clock / watch; o'clock",
+    "emoji": "🕐",
     "example": "Es ist neun Uhr.",
     "exampleEn": "It is nine o'clock."
    },
@@ -4094,6 +4293,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Stunden",
     "en": "hour",
+    "emoji": "⏳",
     "example": "Der Kurs dauert zwei Stunden.",
     "exampleEn": "The course lasts two hours."
    },
@@ -4102,6 +4302,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Morgen",
     "en": "morning",
+    "emoji": "🌅",
     "example": "Am Morgen trinke ich Kaffee.",
     "exampleEn": "In the morning I drink coffee."
    },
@@ -4110,6 +4311,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Abende",
     "en": "evening",
+    "emoji": "🌆",
     "example": "Am Abend sehe ich fern.",
     "exampleEn": "In the evening I watch TV."
    },
@@ -4118,6 +4320,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Nächte",
     "en": "night",
+    "emoji": "🌙",
     "example": "Gute Nacht, Anna!",
     "exampleEn": "Good night, Anna!"
    },
@@ -4126,6 +4329,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "must / to have to",
+    "emoji": "⚠️",
     "example": "Ich muss heute lernen.",
     "exampleEn": "I have to study today."
    },
@@ -4134,6 +4338,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to begin / start",
+    "emoji": "▶️",
     "example": "Der Kurs fängt um neun Uhr an.",
     "exampleEn": "The course starts at nine o'clock."
    },
@@ -4142,6 +4347,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to wait",
+    "emoji": "⏳",
     "example": "Wir warten am Bahnhof.",
     "exampleEn": "We are waiting at the station."
    },
@@ -4150,6 +4356,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "today",
+    "emoji": "📍",
     "example": "Heute habe ich einen Termin.",
     "exampleEn": "Today I have an appointment."
    },
@@ -4158,6 +4365,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "tomorrow",
+    "emoji": "🌅",
     "example": "Morgen ist Samstag.",
     "exampleEn": "Tomorrow is Saturday."
    }
@@ -4362,6 +4570,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Märkte",
     "en": "market",
+    "emoji": "🧺",
     "example": "Der Markt ist am Samstag in Berlin.",
     "exampleEn": "The market is in Berlin on Saturday."
    },
@@ -4370,6 +4579,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Äpfel",
     "en": "apple",
+    "emoji": "🍎",
     "example": "Ich kaufe einen Apfel.",
     "exampleEn": "I am buying an apple."
    },
@@ -4378,6 +4588,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Bananen",
     "en": "banana",
+    "emoji": "🍌",
     "example": "Die Banane ist gelb.",
     "exampleEn": "The banana is yellow."
    },
@@ -4386,6 +4597,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Tomaten",
     "en": "tomato",
+    "emoji": "🍅",
     "example": "Ich nehme die Tomaten.",
     "exampleEn": "I will take the tomatoes."
    },
@@ -4394,6 +4606,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Kartoffeln",
     "en": "potato",
+    "emoji": "🥔",
     "example": "Wir kaufen ein Kilo Kartoffeln.",
     "exampleEn": "We are buying a kilo of potatoes."
    },
@@ -4402,6 +4615,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Zwiebeln",
     "en": "onion",
+    "emoji": "🧅",
     "example": "Die Zwiebel kostet fünfzig Cent.",
     "exampleEn": "The onion costs fifty cents."
    },
@@ -4410,6 +4624,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Brote",
     "en": "bread / loaf",
+    "emoji": "🍞",
     "example": "Ich möchte ein Brot.",
     "exampleEn": "I would like a loaf of bread."
    },
@@ -4418,6 +4633,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Käse",
     "en": "cheese",
+    "emoji": "🧀",
     "example": "Ben isst den Käse gern.",
     "exampleEn": "Ben likes eating the cheese."
    },
@@ -4426,6 +4642,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Eier",
     "en": "egg",
+    "emoji": "🥚",
     "example": "Wir haben sechs Eier.",
     "exampleEn": "We have six eggs."
    },
@@ -4434,6 +4651,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Kilo",
     "en": "kilo",
+    "emoji": "⚖️",
     "example": "Ein Kilo Äpfel kostet drei Euro.",
     "exampleEn": "A kilo of apples costs three euros."
    },
@@ -4442,6 +4660,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Preise",
     "en": "price",
+    "emoji": "🏷️",
     "example": "Der Preis ist gut.",
     "exampleEn": "The price is good."
    },
@@ -4450,6 +4669,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Verkäuferinnen",
     "en": "saleswoman / seller (female)",
+    "emoji": "👩‍💼",
     "example": "Die Verkäuferin ist freundlich.",
     "exampleEn": "The saleswoman is friendly."
    },
@@ -4458,6 +4678,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to buy",
+    "emoji": "🛒",
     "example": "Imam kauft Gemüse auf dem Markt.",
     "exampleEn": "Imam buys vegetables at the market."
    },
@@ -4466,6 +4687,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to cost",
+    "emoji": "💶",
     "example": "Was kostet das Brot?",
     "exampleEn": "How much does the bread cost?"
    },
@@ -4474,6 +4696,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "fresh",
+    "emoji": "🌿",
     "example": "Die Tomaten sind frisch.",
     "exampleEn": "The tomatoes are fresh."
    }
@@ -4680,6 +4903,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Jacken",
     "en": "jacket",
+    "emoji": "🧥",
     "example": "Die Jacke ist blau.",
     "exampleEn": "The jacket is blue."
    },
@@ -4688,6 +4912,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Hosen",
     "en": "trousers",
+    "emoji": "👖",
     "example": "Ich probiere die Hose an.",
     "exampleEn": "I am trying on the trousers."
    },
@@ -4696,6 +4921,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Hemden",
     "en": "shirt",
+    "emoji": "👔",
     "example": "Das Hemd ist weiß.",
     "exampleEn": "The shirt is white."
    },
@@ -4704,6 +4930,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Kleider",
     "en": "dress",
+    "emoji": "👗",
     "example": "Anna kauft ein Kleid.",
     "exampleEn": "Anna is buying a dress."
    },
@@ -4712,6 +4939,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Pullover",
     "en": "jumper / sweater",
+    "emoji": "🧶",
     "example": "Der Pullover ist warm.",
     "exampleEn": "The jumper is warm."
    },
@@ -4720,6 +4948,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die T-Shirts",
     "en": "T-shirt",
+    "emoji": "👕",
     "example": "Das T-Shirt ist neu.",
     "exampleEn": "The T-shirt is new."
    },
@@ -4728,6 +4957,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Schuhe",
     "en": "shoe",
+    "emoji": "👟",
     "example": "Die Schuhe sind schwarz.",
     "exampleEn": "The shoes are black."
    },
@@ -4736,6 +4966,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Größen",
     "en": "size",
+    "emoji": "📏",
     "example": "Welche Größe hast du?",
     "exampleEn": "What size are you?"
    },
@@ -4744,6 +4975,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Farben",
     "en": "colour",
+    "emoji": "🎨",
     "example": "Die Farbe ist schön.",
     "exampleEn": "The colour is nice."
    },
@@ -4752,6 +4984,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to try on",
+    "emoji": "👗",
     "example": "Ich probiere die Jacke an.",
     "exampleEn": "I am trying on the jacket."
    },
@@ -4760,6 +4993,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to fit",
+    "emoji": "👌",
     "example": "Die Hose passt gut.",
     "exampleEn": "The trousers fit well."
    },
@@ -4768,6 +5002,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to wear (er trägt)",
+    "emoji": "👕",
     "example": "Ben trägt einen Pullover.",
     "exampleEn": "Ben is wearing a jumper."
    },
@@ -4776,6 +5011,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "tight / narrow",
+    "emoji": "🤏",
     "example": "Die Hose ist zu eng.",
     "exampleEn": "The trousers are too tight."
    },
@@ -4784,6 +5020,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "wide / loose",
+    "emoji": "↔️",
     "example": "Das Hemd ist zu weit.",
     "exampleEn": "The shirt is too loose."
    }
@@ -4989,6 +5226,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Straßen",
     "en": "street",
+    "emoji": "🛣️",
     "example": "Die Straße ist lang.",
     "exampleEn": "The street is long."
    },
@@ -4997,6 +5235,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Kreuzungen",
     "en": "crossroads / junction",
+    "emoji": "✖️",
     "example": "An der Kreuzung musst du links abbiegen.",
     "exampleEn": "At the crossroads you have to turn left."
    },
@@ -5005,6 +5244,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Ampeln",
     "en": "traffic light",
+    "emoji": "🚦",
     "example": "Die Ampel ist rot.",
     "exampleEn": "The traffic light is red."
    },
@@ -5013,6 +5253,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Bahnhöfe",
     "en": "train station",
+    "emoji": "🚉",
     "example": "Der Bahnhof ist nicht weit.",
     "exampleEn": "The station is not far."
    },
@@ -5021,6 +5262,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Brücken",
     "en": "bridge",
+    "emoji": "🌉",
     "example": "Die Brücke ist über der Spree.",
     "exampleEn": "The bridge is over the Spree."
    },
@@ -5029,6 +5271,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Plätze",
     "en": "square / plaza",
+    "emoji": "⛲",
     "example": "Der Alexanderplatz ist in Berlin-Mitte.",
     "exampleEn": "Alexanderplatz is in central Berlin."
    },
@@ -5037,6 +5280,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Ecken",
     "en": "corner",
+    "emoji": "📐",
     "example": "Das Café ist an der Ecke.",
     "exampleEn": "The café is on the corner."
    },
@@ -5045,6 +5289,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Wege",
     "en": "way / path",
+    "emoji": "🧭",
     "example": "Der Weg zum Bahnhof ist kurz.",
     "exampleEn": "The way to the station is short."
    },
@@ -5053,6 +5298,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to be allowed to / may (ich darf, du darfst)",
+    "emoji": "✅",
     "example": "Hier dürfen wir nicht parken.",
     "exampleEn": "We are not allowed to park here."
    },
@@ -5061,6 +5307,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "should / to be supposed to (ich soll, du sollst)",
+    "emoji": "📝",
     "example": "Du sollst heute lernen.",
     "exampleEn": "You should study today."
    },
@@ -5069,6 +5316,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to turn (left/right)",
+    "emoji": "↩️",
     "example": "An der Ampel biegen wir rechts ab.",
     "exampleEn": "At the traffic light we turn right."
    },
@@ -5077,6 +5325,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "straight on",
+    "emoji": "⬆️",
     "example": "Geh geradeaus bis zur Brücke.",
     "exampleEn": "Go straight on as far as the bridge."
    },
@@ -5085,6 +5334,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "left / on the left",
+    "emoji": "⬅️",
     "example": "Das Museum ist links.",
     "exampleEn": "The museum is on the left."
    },
@@ -5093,6 +5343,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "right / on the right",
+    "emoji": "➡️",
     "example": "Die Bank ist rechts.",
     "exampleEn": "The bank is on the right."
    }
@@ -5302,6 +5553,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Fahrkarten",
     "en": "ticket (for travel)",
+    "emoji": "🎫",
     "example": "Die Fahrkarte kostet drei Euro.",
     "exampleEn": "The ticket costs three euros."
    },
@@ -5310,6 +5562,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Fahrscheine",
     "en": "ticket (for bus/train)",
+    "emoji": "🎟️",
     "example": "Ich habe einen Fahrschein.",
     "exampleEn": "I have a ticket."
    },
@@ -5318,6 +5571,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Züge",
     "en": "train",
+    "emoji": "🚆",
     "example": "Der Zug fährt um zehn Uhr ab.",
     "exampleEn": "The train leaves at ten o'clock."
    },
@@ -5326,6 +5580,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die S-Bahnen",
     "en": "S-Bahn (city train)",
+    "emoji": "🚈",
     "example": "Die S-Bahn ist schnell.",
     "exampleEn": "The S-Bahn is fast."
    },
@@ -5334,6 +5589,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die U-Bahnen",
     "en": "underground / metro",
+    "emoji": "🚇",
     "example": "Wir fahren mit der U-Bahn.",
     "exampleEn": "We are travelling by underground."
    },
@@ -5342,6 +5598,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Busse",
     "en": "bus",
+    "emoji": "🚌",
     "example": "Der Bus kommt gleich.",
     "exampleEn": "The bus is coming soon."
    },
@@ -5350,6 +5607,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Haltestellen",
     "en": "stop (bus/tram)",
+    "emoji": "🚏",
     "example": "Die Haltestelle ist an der Ecke.",
     "exampleEn": "The stop is on the corner."
    },
@@ -5358,6 +5616,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Fahrpläne",
     "en": "timetable",
+    "emoji": "🕐",
     "example": "Der Fahrplan hängt am Bahnhof.",
     "exampleEn": "The timetable is posted at the station."
    },
@@ -5366,6 +5625,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to travel / drive (er fährt)",
+    "emoji": "🚗",
     "example": "Imam fährt mit dem Zug nach Potsdam.",
     "exampleEn": "Imam travels to Potsdam by train."
    },
@@ -5374,6 +5634,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to change (trains)",
+    "emoji": "🔀",
     "example": "Am Alexanderplatz steigen wir um.",
     "exampleEn": "We change at Alexanderplatz."
    },
@@ -5382,6 +5643,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to depart / leave (er fährt ab)",
+    "emoji": "🚉",
     "example": "Der Bus fährt um acht Uhr ab.",
     "exampleEn": "The bus leaves at eight o'clock."
    },
@@ -5390,6 +5652,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to arrive",
+    "emoji": "🏁",
     "example": "Der Zug kommt um elf Uhr an.",
     "exampleEn": "The train arrives at eleven o'clock."
    },
@@ -5398,6 +5661,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "for (+ accusative)",
+    "emoji": "🎁",
     "example": "Das Ticket ist für Ben.",
     "exampleEn": "The ticket is for Ben."
    },
@@ -5406,6 +5670,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "without (+ accusative)",
+    "emoji": "🚫",
     "example": "Ohne Fahrkarte darfst du nicht fahren.",
     "exampleEn": "Without a ticket you are not allowed to travel."
    },
@@ -5414,6 +5679,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "on time / punctual",
+    "emoji": "⏰",
     "example": "Die S-Bahn ist heute pünktlich.",
     "exampleEn": "The S-Bahn is on time today."
    }
@@ -5630,6 +5896,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Wohnungen",
     "en": "flat / apartment",
+    "emoji": "🏢",
     "example": "Die Wohnung ist in Berlin-Marzahn.",
     "exampleEn": "The flat is in Berlin-Marzahn."
    },
@@ -5638,6 +5905,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Zimmer",
     "en": "room",
+    "emoji": "🚪",
     "example": "Das Zimmer ist hell.",
     "exampleEn": "The room is bright."
    },
@@ -5646,6 +5914,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Küchen",
     "en": "kitchen",
+    "emoji": "🍳",
     "example": "Die Küche ist klein, aber neu.",
     "exampleEn": "The kitchen is small but new."
    },
@@ -5654,6 +5923,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Badezimmer",
     "en": "bathroom",
+    "emoji": "🛁",
     "example": "Das Badezimmer hat ein Fenster.",
     "exampleEn": "The bathroom has a window."
    },
@@ -5662,6 +5932,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tische",
     "en": "table",
+    "emoji": "🪑",
     "example": "Der Tisch steht in der Küche.",
     "exampleEn": "The table is in the kitchen."
    },
@@ -5670,6 +5941,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Stühle",
     "en": "chair",
+    "emoji": "🪑",
     "example": "Wir haben vier Stühle.",
     "exampleEn": "We have four chairs."
    },
@@ -5678,6 +5950,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Betten",
     "en": "bed",
+    "emoji": "🛏️",
     "example": "Das Bett ist groß und bequem.",
     "exampleEn": "The bed is big and comfortable."
    },
@@ -5686,6 +5959,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Schränke",
     "en": "wardrobe / cupboard",
+    "emoji": "🗄️",
     "example": "Der Schrank ist im Zimmer.",
     "exampleEn": "The wardrobe is in the room."
    },
@@ -5694,6 +5968,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Sofas",
     "en": "sofa",
+    "emoji": "🛋️",
     "example": "Das Sofa ist grau.",
     "exampleEn": "The sofa is grey."
    },
@@ -5702,6 +5977,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Lampen",
     "en": "lamp",
+    "emoji": "💡",
     "example": "Die Lampe steht auf dem Tisch.",
     "exampleEn": "The lamp is on the table."
    },
@@ -5710,6 +5986,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to move in (separable)",
+    "emoji": "📦",
     "example": "Ben zieht morgen in die Wohnung ein.",
     "exampleEn": "Ben moves into the flat tomorrow."
    },
@@ -5718,6 +5995,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to tidy up (separable)",
+    "emoji": "🧹",
     "example": "Ich räume mein Zimmer auf.",
     "exampleEn": "I tidy up my room."
    },
@@ -5726,6 +6004,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "bright / light",
+    "emoji": "💡",
     "example": "Die Wohnung ist hell.",
     "exampleEn": "The flat is bright."
    },
@@ -5734,6 +6013,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "cosy / comfortable",
+    "emoji": "🛋️",
     "example": "Das Sofa ist gemütlich.",
     "exampleEn": "The sofa is cosy."
    }
@@ -5942,6 +6222,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Mülltonnen",
     "en": "rubbish bin",
+    "emoji": "🗑️",
     "example": "Die Mülltonne steht vor dem Haus.",
     "exampleEn": "The rubbish bin is in front of the house."
    },
@@ -5950,6 +6231,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Geschirre",
     "en": "dishes / crockery",
+    "emoji": "🍽️",
     "example": "Das Geschirr ist schmutzig.",
     "exampleEn": "The dishes are dirty."
    },
@@ -5958,6 +6240,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Eimer",
     "en": "bucket",
+    "emoji": "🪣",
     "example": "Der Eimer ist im Badezimmer.",
     "exampleEn": "The bucket is in the bathroom."
    },
@@ -5966,6 +6249,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Staubsauger",
     "en": "vacuum cleaner",
+    "emoji": "🧹",
     "example": "Der Staubsauger ist neu.",
     "exampleEn": "The vacuum cleaner is new."
    },
@@ -5974,6 +6258,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Besen",
     "en": "broom",
+    "emoji": "🧹",
     "example": "Der Besen steht in der Küche.",
     "exampleEn": "The broom is in the kitchen."
    },
@@ -5982,6 +6267,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Fenster",
     "en": "window",
+    "emoji": "🪟",
     "example": "Ich mache das Fenster auf.",
     "exampleEn": "I open the window."
    },
@@ -5990,6 +6276,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Böden",
     "en": "floor",
+    "emoji": "🟫",
     "example": "Der Boden ist sauber.",
     "exampleEn": "The floor is clean."
    },
@@ -5998,6 +6285,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Aufgaben",
     "en": "task / chore",
+    "emoji": "📋",
     "example": "Das ist meine Aufgabe heute.",
     "exampleEn": "That is my task today."
    },
@@ -6006,6 +6294,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to wash up (separable, er wäscht ab)",
+    "emoji": "🧽",
     "example": "Ich wasche das Geschirr ab.",
     "exampleEn": "I wash up the dishes."
    },
@@ -6014,6 +6303,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to take away / take out (separable)",
+    "emoji": "🗑️",
     "example": "Ben bringt den Müll weg.",
     "exampleEn": "Ben takes out the rubbish."
    },
@@ -6022,6 +6312,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to go shopping (separable)",
+    "emoji": "🛍️",
     "example": "Am Samstag kaufen wir ein.",
     "exampleEn": "On Saturday we go shopping."
    },
@@ -6030,6 +6321,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to turn on (separable)",
+    "emoji": "🔛",
     "example": "Mach bitte das Licht an.",
     "exampleEn": "Please turn on the light."
    },
@@ -6038,6 +6330,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to turn off (separable)",
+    "emoji": "🔌",
     "example": "Ich mache den Computer aus.",
     "exampleEn": "I turn off the computer."
    },
@@ -6046,6 +6339,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to clean",
+    "emoji": "🧼",
     "example": "Wir putzen das Badezimmer.",
     "exampleEn": "We clean the bathroom."
    },
@@ -6054,6 +6348,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "clean",
+    "emoji": "✨",
     "example": "Die Küche ist jetzt sauber.",
     "exampleEn": "The kitchen is clean now."
    }
@@ -6263,6 +6558,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Regen",
     "en": "rain",
+    "emoji": "🌧️",
     "example": "Der Regen ist kalt.",
     "exampleEn": "The rain is cold."
    },
@@ -6271,6 +6567,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Sonnen",
     "en": "sun",
+    "emoji": "☀️",
     "example": "Die Sonne scheint heute.",
     "exampleEn": "The sun is shining today."
    },
@@ -6279,6 +6576,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Winde",
     "en": "wind",
+    "emoji": "🌬️",
     "example": "Der Wind ist stark.",
     "exampleEn": "The wind is strong."
    },
@@ -6287,6 +6585,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Wolken",
     "en": "cloud",
+    "emoji": "☁️",
     "example": "Viele Wolken sind am Himmel.",
     "exampleEn": "There are many clouds in the sky."
    },
@@ -6295,6 +6594,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": null,
     "en": "snow",
+    "emoji": "❄️",
     "example": "Im Winter gibt es Schnee in Berlin.",
     "exampleEn": "In winter there is snow in Berlin."
    },
@@ -6303,6 +6603,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": null,
     "en": "weather",
+    "emoji": "🌤️",
     "example": "Das Wetter ist heute schön.",
     "exampleEn": "The weather is nice today."
    },
@@ -6311,6 +6612,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Jacken",
     "en": "jacket",
+    "emoji": "🧥",
     "example": "Ich ziehe eine Jacke an.",
     "exampleEn": "I am putting on a jacket."
    },
@@ -6319,6 +6621,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Regenschirme",
     "en": "umbrella",
+    "emoji": "☂️",
     "example": "Imam nimmt einen Regenschirm mit.",
     "exampleEn": "Imam is taking an umbrella with him."
    },
@@ -6327,6 +6630,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Temperaturen",
     "en": "temperature",
+    "emoji": "🌡️",
     "example": "Die Temperatur ist zehn Grad.",
     "exampleEn": "The temperature is ten degrees."
    },
@@ -6335,6 +6639,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to put on (clothes)",
+    "emoji": "🧥",
     "example": "Wir ziehen unsere Jacken an.",
     "exampleEn": "We are putting on our jackets."
    },
@@ -6343,6 +6648,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to take along (du nimmst, er nimmt)",
+    "emoji": "🎒",
     "example": "Nimmst du deine Tasche mit?",
     "exampleEn": "Are you taking your bag with you?"
    },
@@ -6351,6 +6657,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to rain",
+    "emoji": "🌧️",
     "example": "Es regnet am Nachmittag.",
     "exampleEn": "It is raining in the afternoon."
    },
@@ -6359,6 +6666,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to shine",
+    "emoji": "✨",
     "example": "Die Sonne scheint am Morgen.",
     "exampleEn": "The sun shines in the morning."
    }
@@ -6552,6 +6860,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": null,
     "en": "sport",
+    "emoji": "🏃",
     "example": "Sport ist gesund.",
     "exampleEn": "Sport is healthy."
    },
@@ -6560,6 +6869,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Fußbälle",
     "en": "football (soccer)",
+    "emoji": "⚽",
     "example": "Wir spielen am Samstag Fußball.",
     "exampleEn": "We play football on Saturday."
    },
@@ -6568,6 +6878,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": null,
     "en": "swimming",
+    "emoji": "🏊",
     "example": "Schwimmen macht Spaß.",
     "exampleEn": "Swimming is fun."
    },
@@ -6576,6 +6887,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Vereine",
     "en": "club (sports club)",
+    "emoji": "🏟️",
     "example": "Der Verein hat ein Training am Montag.",
     "exampleEn": "The club has a training session on Monday."
    },
@@ -6584,6 +6896,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Trainings",
     "en": "training session",
+    "emoji": "🏋️",
     "example": "Das Training ist am Montag abends.",
     "exampleEn": "The training session is on Monday evening."
    },
@@ -6592,6 +6905,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Mannschaften",
     "en": "team",
+    "emoji": "👥",
     "example": "Unsere Mannschaft spielt heute.",
     "exampleEn": "Our team is playing today."
    },
@@ -6600,6 +6914,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Spieler",
     "en": "player (male)",
+    "emoji": "🏃‍♂️",
     "example": "Der Spieler läuft schnell.",
     "exampleEn": "The player runs fast."
    },
@@ -6608,6 +6923,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Spielerinnen",
     "en": "player (female)",
+    "emoji": "🏃‍♀️",
     "example": "Die Spielerin trainiert jeden Dienstag.",
     "exampleEn": "The player trains every Tuesday."
    },
@@ -6616,6 +6932,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Fahrräder",
     "en": "bicycle",
+    "emoji": "🚲",
     "example": "Ben fährt gern Fahrrad.",
     "exampleEn": "Ben likes riding a bicycle."
    },
@@ -6624,6 +6941,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Bälle",
     "en": "ball",
+    "emoji": "⚽",
     "example": "Der Ball ist neu.",
     "exampleEn": "The ball is new."
    },
@@ -6632,6 +6950,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to run (du läufst, er läuft)",
+    "emoji": "🏃",
     "example": "Anna läuft morgens gern.",
     "exampleEn": "Anna likes running in the morning."
    },
@@ -6640,6 +6959,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to swim",
+    "emoji": "🏊",
     "example": "Wir schwimmen am Wochenende.",
     "exampleEn": "We swim at the weekend."
    },
@@ -6648,6 +6968,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to train",
+    "emoji": "🏋️",
     "example": "Ich trainiere zweimal pro Woche.",
     "exampleEn": "I train twice a week."
    },
@@ -6656,6 +6977,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to win",
+    "emoji": "🏆",
     "example": "Unsere Mannschaft gewinnt das Spiel.",
     "exampleEn": "Our team is winning the game."
    }
@@ -6849,6 +7171,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Wochenenden",
     "en": "weekend",
+    "emoji": "🎉",
     "example": "Das Wochenende ist kurz.",
     "exampleEn": "The weekend is short."
    },
@@ -6857,6 +7180,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Pläne",
     "en": "plan",
+    "emoji": "🗓️",
     "example": "Unser Plan ist gut.",
     "exampleEn": "Our plan is good."
    },
@@ -6865,6 +7189,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Ausflüge",
     "en": "trip, outing",
+    "emoji": "🧭",
     "example": "Wir machen am Sonntag einen Ausflug.",
     "exampleEn": "We are going on a trip on Sunday."
    },
@@ -6873,6 +7198,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Picknicks",
     "en": "picnic",
+    "emoji": "🧺",
     "example": "Anna plant ein Picknick.",
     "exampleEn": "Anna is planning a picnic."
    },
@@ -6881,6 +7207,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Märkte",
     "en": "market",
+    "emoji": "🧺",
     "example": "Der Markt ist am Samstag offen.",
     "exampleEn": "The market is open on Saturday."
    },
@@ -6889,6 +7216,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Museen",
     "en": "museum",
+    "emoji": "🏛️",
     "example": "Ich besuche am Sonntag ein Museum.",
     "exampleEn": "I am visiting a museum on Sunday."
    },
@@ -6897,6 +7225,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Kinos",
     "en": "cinema",
+    "emoji": "🎬",
     "example": "Wir gehen am Abend ins Kino.",
     "exampleEn": "We are going to the cinema in the evening."
    },
@@ -6905,6 +7234,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Seen",
     "en": "lake",
+    "emoji": "🏞️",
     "example": "Der See ist schön.",
     "exampleEn": "The lake is beautiful."
    },
@@ -6913,6 +7243,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Samstage",
     "en": "Saturday",
+    "emoji": "6️⃣",
     "example": "Am Samstag habe ich Zeit.",
     "exampleEn": "I have time on Saturday."
    },
@@ -6921,6 +7252,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Sonntage",
     "en": "Sunday",
+    "emoji": "7️⃣",
     "example": "Am Sonntag schlafe ich lange.",
     "exampleEn": "On Sunday I sleep for a long time."
    },
@@ -6929,6 +7261,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to visit",
+    "emoji": "👋",
     "example": "Ben besucht am Wochenende seine Freundin.",
     "exampleEn": "Ben is visiting his girlfriend at the weekend."
    },
@@ -6937,6 +7270,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to plan",
+    "emoji": "📝",
     "example": "Wir planen einen Ausflug.",
     "exampleEn": "We are planning a trip."
    },
@@ -6945,6 +7279,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to meet (du triffst, er trifft)",
+    "emoji": "🤝",
     "example": "Ich treffe Anna am Nachmittag.",
     "exampleEn": "I am meeting Anna in the afternoon."
    },
@@ -6953,6 +7288,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to travel, to drive (du fährst, er fährt)",
+    "emoji": "🚗",
     "example": "Imam fährt am Samstag nach Potsdam.",
     "exampleEn": "Imam is travelling to Potsdam on Saturday."
    }
@@ -7148,6 +7484,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Einladungen",
     "en": "invitation",
+    "emoji": "✉️",
     "example": "Die Einladung ist schön.",
     "exampleEn": "The invitation is nice."
    },
@@ -7156,6 +7493,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Partys",
     "en": "party",
+    "emoji": "🎉",
     "example": "Die Party ist am Samstag.",
     "exampleEn": "The party is on Saturday."
    },
@@ -7164,6 +7502,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Geburtstage",
     "en": "birthday",
+    "emoji": "🎂",
     "example": "Anna hat am Samstag Geburtstag.",
     "exampleEn": "Anna's birthday is on Saturday."
    },
@@ -7172,6 +7511,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Freunde",
     "en": "friend (male)",
+    "emoji": "🧑‍🤝‍🧑",
     "example": "Ben ist mein Freund.",
     "exampleEn": "Ben is my friend."
    },
@@ -7180,6 +7520,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Freundinnen",
     "en": "friend (female)",
+    "emoji": "👭",
     "example": "Anna ist meine Freundin.",
     "exampleEn": "Anna is my friend."
    },
@@ -7188,6 +7529,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Kuchen",
     "en": "cake",
+    "emoji": "🍰",
     "example": "Ich bringe einen Kuchen mit.",
     "exampleEn": "I am bringing a cake."
    },
@@ -7196,6 +7538,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Geschenke",
     "en": "present, gift",
+    "emoji": "🎁",
     "example": "Das Geschenk ist für Anna.",
     "exampleEn": "The present is for Anna."
    },
@@ -7204,6 +7547,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Wohnungen",
     "en": "flat, apartment",
+    "emoji": "🏢",
     "example": "Meine Wohnung ist groß.",
     "exampleEn": "My flat is big."
    },
@@ -7212,6 +7556,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": null,
     "en": "music",
+    "emoji": "🎵",
     "example": "Die Musik ist laut.",
     "exampleEn": "The music is loud."
    },
@@ -7220,6 +7565,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to call (on the phone)",
+    "emoji": "📞",
     "example": "Ich rufe Ben am Abend an.",
     "exampleEn": "I am calling Ben in the evening."
    },
@@ -7228,6 +7574,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to invite (du lädst ein, er lädt ein)",
+    "emoji": "✉️",
     "example": "Anna lädt Imam ein.",
     "exampleEn": "Anna is inviting Imam."
    },
@@ -7236,6 +7583,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to celebrate",
+    "emoji": "🥳",
     "example": "Wir feiern am Samstag.",
     "exampleEn": "We are celebrating on Saturday."
    },
@@ -7244,6 +7592,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to bring along",
+    "emoji": "🎒",
     "example": "Bringst du einen Kuchen mit?",
     "exampleEn": "Are you bringing a cake?"
    }
@@ -7436,6 +7785,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Bahnhöfe",
     "en": "station",
+    "emoji": "🚉",
     "example": "Der Bahnhof ist groß.",
     "exampleEn": "The station is big."
    },
@@ -7444,6 +7794,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Züge",
     "en": "train",
+    "emoji": "🚆",
     "example": "Der Zug fährt um neun Uhr.",
     "exampleEn": "The train leaves at nine o'clock."
    },
@@ -7452,6 +7803,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Gleise",
     "en": "platform, track",
+    "emoji": "🛤️",
     "example": "Unser Zug ist auf Gleis drei.",
     "exampleEn": "Our train is on platform three."
    },
@@ -7460,6 +7812,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Fahrkarten",
     "en": "ticket",
+    "emoji": "🎫",
     "example": "Ich habe eine Fahrkarte für Berlin.",
     "exampleEn": "I have a ticket for Berlin."
    },
@@ -7468,6 +7821,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Fahrpläne",
     "en": "timetable",
+    "emoji": "🕐",
     "example": "Der Fahrplan ist neu.",
     "exampleEn": "The timetable is new."
    },
@@ -7476,6 +7830,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Eingänge",
     "en": "entrance",
+    "emoji": "🚪",
     "example": "Der Eingang ist dort.",
     "exampleEn": "The entrance is over there."
    },
@@ -7484,6 +7839,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Ausgänge",
     "en": "exit",
+    "emoji": "🚪",
     "example": "Wir suchen den Ausgang.",
     "exampleEn": "We are looking for the exit."
    },
@@ -7492,6 +7848,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tunnel",
     "en": "tunnel",
+    "emoji": "🚇",
     "example": "Wir gehen durch den Tunnel.",
     "exampleEn": "We are walking through the tunnel."
    },
@@ -7500,6 +7857,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Türen",
     "en": "door",
+    "emoji": "🚪",
     "example": "Die Tür ist offen.",
     "exampleEn": "The door is open."
    },
@@ -7508,6 +7866,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Automaten",
     "en": "ticket machine",
+    "emoji": "🎟️",
     "example": "Der Automat ist neu.",
     "exampleEn": "The ticket machine is new."
    },
@@ -7516,6 +7875,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to get on (a train)",
+    "emoji": "🚆",
     "example": "Wir steigen in den Zug ein.",
     "exampleEn": "We are getting on the train."
    },
@@ -7524,6 +7884,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to get off",
+    "emoji": "🚉",
     "example": "Anna steigt hier aus.",
     "exampleEn": "Anna is getting off here."
    },
@@ -7532,6 +7893,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to wait",
+    "emoji": "⏳",
     "example": "Wir warten auf den Zug.",
     "exampleEn": "We are waiting for the train."
    }
@@ -7728,6 +8090,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Tagesausflüge",
     "en": "day trip",
+    "emoji": "🧭",
     "example": "Unser Tagesausflug ist am Sonntag.",
     "exampleEn": "Our day trip is on Sunday."
    },
@@ -7736,6 +8099,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Schlösser",
     "en": "palace, castle",
+    "emoji": "🏰",
     "example": "Das Schloss Sanssouci ist in Potsdam.",
     "exampleEn": "Sanssouci Palace is in Potsdam."
    },
@@ -7744,6 +8108,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Parks",
     "en": "park",
+    "emoji": "🌳",
     "example": "Wir gehen durch den Park.",
     "exampleEn": "We are walking through the park."
    },
@@ -7752,6 +8117,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Seen",
     "en": "lake",
+    "emoji": "🏞️",
     "example": "Ben läuft um den See.",
     "exampleEn": "Ben is running around the lake."
    },
@@ -7760,6 +8126,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Städte",
     "en": "city, town",
+    "emoji": "🏙️",
     "example": "Potsdam ist eine Stadt bei Berlin.",
     "exampleEn": "Potsdam is a city near Berlin."
    },
@@ -7768,6 +8135,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Karten",
     "en": "map (also: card, ticket)",
+    "emoji": "🗺️",
     "example": "Ich habe eine Karte für Potsdam.",
     "exampleEn": "I have a map of Potsdam."
    },
@@ -7776,6 +8144,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Wege",
     "en": "path, way",
+    "emoji": "🧭",
     "example": "Der Weg ist lang.",
     "exampleEn": "The path is long."
    },
@@ -7784,6 +8153,7 @@ window.DD_LESSONS = [
     "article": "die",
     "plural": "die Pausen",
     "en": "break",
+    "emoji": "☕",
     "example": "Wir machen gegen Mittag eine Pause.",
     "exampleEn": "We are taking a break around midday."
    },
@@ -7792,6 +8162,7 @@ window.DD_LESSONS = [
     "article": "das",
     "plural": "die Fotos",
     "en": "photo",
+    "emoji": "📷",
     "example": "Anna macht ein Foto für ihre Freundin.",
     "exampleEn": "Anna is taking a photo for her friend."
    },
@@ -7800,6 +8171,7 @@ window.DD_LESSONS = [
     "article": "der",
     "plural": "die Mittage",
     "en": "midday, noon",
+    "emoji": "🌞",
     "example": "Gegen Mittag essen wir.",
     "exampleEn": "Around midday we eat."
    },
@@ -7808,6 +8180,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to photograph",
+    "emoji": "📸",
     "example": "Ben fotografiert das Schloss.",
     "exampleEn": "Ben is photographing the palace."
    },
@@ -7816,6 +8189,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to hike",
+    "emoji": "🥾",
     "example": "Wir wandern durch den Park.",
     "exampleEn": "We are hiking through the park."
    },
@@ -7824,6 +8198,7 @@ window.DD_LESSONS = [
     "article": null,
     "plural": null,
     "en": "to rent, to hire",
+    "emoji": "🔑",
     "example": "Imam mietet ein Fahrrad für einen Tag.",
     "exampleEn": "Imam is renting a bicycle for one day."
    }
