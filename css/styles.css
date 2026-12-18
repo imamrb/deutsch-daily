@@ -184,3 +184,32 @@ th{background:var(--surface2);font-weight:650;font-size:.8rem;letter-spacing:.06
 .cal-dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);background:var(--surface2)}
 .cal-dot.on{background:var(--accent);border-color:var(--accent)}
 .cal-dot.today{outline:2px solid var(--muted);outline-offset:1px}
+
+/* Curriculum complete/redo + activity heatmap + profile */
+.lesson-main{display:flex;justify-content:space-between;gap:.8rem;align-items:center;flex:1;min-width:0;color:var(--text);text-decoration:none;min-height:44px}
+.done-chip{background:var(--ok-bg);color:var(--green);font-weight:650}
+.toast{pointer-events:none}
+.toast.show{pointer-events:auto}
+.toast-undo{margin-left:.7rem;background:transparent;border:1px solid currentColor;color:inherit;
+  border-radius:7px;padding:.25rem .7rem;font-weight:700;cursor:pointer;min-height:36px}
+.heat-scroll{overflow-x:auto;padding-bottom:.35rem;-webkit-overflow-scrolling:touch}
+.heat-months{display:flex;gap:3px;margin-left:34px;min-width:max-content}
+.heat-month{width:13px;flex:0 0 13px;font-size:.68rem;color:var(--muted);white-space:nowrap}
+.heat-body{display:flex;gap:6px;min-width:max-content}
+.heat-days{display:flex;flex-direction:column;gap:3px;width:28px;flex:0 0 28px}
+.heat-days span{height:13px;font-size:.68rem;line-height:13px;color:var(--muted)}
+.heat-grid{display:flex;gap:3px}
+.heat-col{display:flex;flex-direction:column;gap:3px}
+.heat-cell{width:13px;height:13px;flex:0 0 13px;border-radius:3px;background:var(--surface2);
+  border:1px solid var(--border);display:inline-block}
+.heat-cell.l1{background:#bfe3dd;border-color:#bfe3dd}
+.heat-cell.l2{background:#7fc9bd;border-color:#7fc9bd}
+.heat-cell.l3{background:#2f9e8f;border-color:#2f9e8f}
+.heat-cell.l4{background:#0f766e;border-color:#0f766e}
+html[data-theme="dark"] .heat-cell.l1{background:#1d3a36;border-color:#1d3a36}
+html[data-theme="dark"] .heat-cell.l2{background:#24544d;border-color:#24544d}
+html[data-theme="dark"] .heat-cell.l3{background:#2f7d71;border-color:#2f7d71}
+html[data-theme="dark"] .heat-cell.l4{background:#5fb3a8;border-color:#5fb3a8}
+.heat-cell.future{visibility:hidden}
+.heat-cell.today{outline:2px solid var(--muted);outline-offset:1px}
+.heat-legend{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);margin-top:.45rem}

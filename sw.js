@@ -1,5 +1,5 @@
 /* Deutsch Daily service worker — bump CACHE on every content push. */
-var CACHE = "deutsch-daily-v8";
+var CACHE = "deutsch-daily-v9";
 var ASSETS = ["./", "index.html", "css/styles.css", "js/app.js", "js/store.js", "js/cloud.js", "js/firebase-config.js", "js/srs.js", "js/audio.js",
   "js/data/curriculum.js", "js/data/level-a1.js", "js/data/level-a2.js", "manifest.webmanifest", "icon.svg"];
 self.addEventListener("install", function (e) {

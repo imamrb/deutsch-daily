@@ -62,7 +62,72 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
-  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); setTimeout(function () { t.classList.remove("show"); }, 2600); }
+  var toastTimer = null;
+  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600); }
+  function toastUndo(msg, undoFn) {
+    var t = $("#toast");
+    t.innerHTML = esc(msg) + ' <button type="button" class="toast-undo" id="toast-undo">Undo</button>';
+    t.classList.add("show"); clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 6000);
+    var b = document.getElementById("toast-undo");
+    if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
+  }
+  /* Daily activity log (sync-ready): state.activity[date] = {minutes,lessons,cards,exercises} */
+  function activityDay(date) {
+    if (!S.activity) S.activity = {};
+    var d = date || today();
+    if (!S.activity[d]) S.activity[d] = { minutes: 0, lessons: 0, cards: 0, exercises: 0 };
+    return S.activity[d];
+  }
+  function logActivity(field, n) { var a = activityDay(); a[field] = (a[field] || 0) + (n || 1); }
+  function recordHistory(day, action) {
+    if (!S.lessonHistory) S.lessonHistory = [];
+    S.lessonHistory.push(STORE.stamp({ day: day, action: action, at: today() }));
+  }
+  function completeLesson(day, opts) {
+    opts = opts || {};
+    var wasDone = S.completedDays.indexOf(day) >= 0;
+    var added = LESSONS[day] ? addWordsToSrs(LESSONS[day].words) : 0;
+    if (!wasDone) { S.completedDays.push(day); S.completedDays.sort(function (a, b) { return a - b; }); }
+    S.blocks[day] = S.blocks[day] || {};
+    ["core", "cards", "listen", "speak"].forEach(function (b) { S.blocks[day][b] = true; });
+    recordHistory(day, "completed");
+    logActivity("lessons", 1);
+    touchStreak(); checkAchievements(); save();
+    if (!opts.quiet) {
+      toastUndo("Day " + day + " complete" + (added ? " — " + added + " new flashcards" : ""), function () {
+        redoLesson(day, { quiet: true, undoOfComplete: true }); render();
+      });
+    }
+    return added;
+  }
+  function redoLesson(day, opts) {
+    opts = opts || {};
+    var snapshot = {
+      wasDone: S.completedDays.indexOf(day) >= 0,
+      blocks: JSON.parse(JSON.stringify(S.blocks[day] || {})),
+      attempts: S.exerciseAttempts && S.exerciseAttempts[day] ? JSON.parse(JSON.stringify(S.exerciseAttempts[day])) : null,
+      mistakes: S.mistakes.filter(function (m) { return m.day === day; })
+    };
+    S.completedDays = S.completedDays.filter(function (d) { return d !== day; });
+    S.blocks[day] = {};
+    if (S.exerciseAttempts) delete S.exerciseAttempts[day];
+    S.mistakes = S.mistakes.filter(function (m) { return m.day !== day; });
+    recordHistory(day, "redone");
+    save();
+    if (!opts.quiet) {
+      toastUndo("Day " + day + " reset — ready to redo (notes kept)", function () {
+        if (snapshot.wasDone && S.completedDays.indexOf(day) < 0) {
+          S.completedDays.push(day); S.completedDays.sort(function (a, b) { return a - b; });
+        }
+        S.blocks[day] = snapshot.blocks;
+        if (snapshot.attempts) { S.exerciseAttempts = S.exerciseAttempts || {}; S.exerciseAttempts[day] = snapshot.attempts; }
+        snapshot.mistakes.forEach(function (m) { S.mistakes.push(m); });
+        recordHistory(day, "completed");
+        save(); render();
+      });
+    }
+  }
   function today() { return SRS.todayStr(); }
   function fmtDate(s) { if (!s) return "—"; var p = s.split("-"); return p[2] + "." + p[1] + "." + p[0]; }
   function addDaysStr(s, n) { return SRS.addDays(s, n); }
@@ -120,7 +185,7 @@
     return added;
   }
   function logMinutes(min) {
-    var t = today(); S.studyLog[t] = (S.studyLog[t] || 0) + min; save();
+    var t = today(); S.studyLog[t] = (S.studyLog[t] || 0) + min; logActivity("minutes", min); save();
   }
   function touchStreak() {
     var t = today(), st = S.streak;
@@ -329,14 +394,24 @@
     DATA.curriculum.forEach(function (d) {
       if (d.phase !== lastPhase) { html += "<h2>" + esc(d.phase) + "</h2>"; lastPhase = d.phase; }
       var done = S.completedDays.indexOf(d.day) >= 0, written = !!LESSONS[d.day];
-      html += '<a class="lesson-row' + (done ? " done" : written ? "" : " locked") + '" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> · " + esc(d.title) +
-        '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>" + (done ? ICON.check : written ? ICON.chevron : '<span class="chip">Soon</span>') + "</span></a>";
+      html += '<div class="lesson-row' + (done ? " done" : written ? "" : " locked") + '">' +
+        '<a class="lesson-main" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> · " + esc(d.title) +
+        (done ? ' <span class="chip done-chip">Completed</span>' : "") +
+        '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>" + (done ? ICON.check : written ? ICON.chevron : '<span class="chip">Soon</span>') + "</span></a>" +
+        (written ? '<button type="button" class="btn small" data-' + (done ? "redo" : "complete") + '="' + d.day + '">' + (done ? "Redo" : "Mark complete") + "</button>" : "") +
+        "</div>";
     });
     el.innerHTML = html;
+    $all("[data-complete]", el).forEach(function (b) {
+      b.addEventListener("click", function () { completeLesson(+b.dataset.complete); render(); });
+    });
+    $all("[data-redo]", el).forEach(function (b) {
+      b.addEventListener("click", function () { redoLesson(+b.dataset.redo); render(); });
+    });
   }
 
   function viewMore(el) {
-    var items = [["#/progress", "chart", "Progress"], ["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"], ["#/bookmarks", "bookmark", "Bookmarks"],
+    var items = [["#/profile", "journal", "Profile"], ["#/progress", "chart", "Progress"], ["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"], ["#/bookmarks", "bookmark", "Bookmarks"],
       ["#/search", "search", "Search"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verb trainer"],
       ["#/stats", "chart", "Stats"], ["#/journal", "journal", "Journal"], ["#/settings", "sliders", "Settings"]];
     el.innerHTML = "<h1>More</h1><div class='menu-grid'>" + items.map(function (i) {
@@ -373,7 +448,13 @@
         var ok = normAnswer(given) === normAnswer(ex.answer);
         if (!answered) {
           answered = true; score.done++; if (ok) score.right++;
-          if (!ok && ctx.day) { S.mistakes.push(STORE.stamp({ day: ctx.day, q: ex.q, given: given, correct: ex.answer, date: today() })); save(); }
+          logActivity("exercises", 1);
+          if (ctx.day) {
+            S.exerciseAttempts = S.exerciseAttempts || {};
+            S.exerciseAttempts[ctx.day] = { done: score.done, right: score.right, total: exercises.length, updatedAt: STORE.nowIso() };
+          }
+          if (!ok && ctx.day) S.mistakes.push(STORE.stamp({ day: ctx.day, q: ex.q, given: given, correct: ex.answer, date: today() }));
+          save();
         }
         fb.textContent = ok ? "✓ Richtig! " + (ex.explain || "") : "✗ Not quite — correct: " + ex.answer + (ex.explain ? " · " + ex.explain : "");
         fb.className = "feedback " + (ok ? "ok" : "bad");
@@ -474,7 +555,11 @@
       '<button class="btn" id="note-save">Save note</button>' +
       '<label>Ask about this lesson<textarea id="lesson-q" placeholder="e.g. Why is it den and not der here?"></textarea></label>' +
       '<button class="btn" id="q-save">Add to questions list</button></div>' +
-      '<button class="btn primary block" id="lesson-complete">' + (done ? "✓ Completed — tap to review-complete again" : "Mark day " + day + " complete") + "</button>" +
+      (done
+        ? '<div class="card okbox"><p><b>Completed</b> — nice work. Redo resets completion and exercise attempts; your notes and bookmarks stay.</p>' +
+          '<div class="row"><button class="btn" id="lesson-redo">Redo lesson</button>' +
+          '<button class="btn" id="lesson-complete-again">Mark complete again</button></div></div>'
+        : '<button class="btn primary block" id="lesson-complete">Mark day ' + day + ' complete</button>') +
       '<div class="row between">' + (day > 1 ? '<a class="btn" href="#/lesson/' + (day - 1) + '">← Day ' + (day - 1) + "</a>" : "<span></span>") +
       '<a class="btn" href="#/lesson/' + (day + 1) + '">Day ' + (day + 1) + " →</a></div>";
 
@@ -495,6 +580,7 @@
       var d = lesson.dictation[+box.dataset.dict], fb = $("[data-dict-fb]", box);
       $("[data-dict-check]", box).addEventListener("click", function () {
         var ok = normAnswer($("input", box).value) === normAnswer(d.de);
+        if (!box.dataset.counted) { box.dataset.counted = "1"; logActivity("exercises", 1); save(); }
         fb.textContent = ok ? "✓ Genau richtig!" : "✗ Listen again — or tap Show.";
         fb.className = "feedback " + (ok ? "ok" : "bad");
         if (!ok) { S.mistakes.push(STORE.stamp({ day: day, q: "Dictation", given: $("input", box).value, correct: d.de, date: today() })); save(); }
@@ -543,15 +629,10 @@
       S.questions.push(STORE.stamp({ day: day, context: "Day " + day + ": " + lesson.title, text: v, askedAt: today(), answered: false }));
       $("#lesson-q", el).value = ""; save(); toast("Question added See More → Questions");
     });
-    $("#lesson-complete", el).addEventListener("click", function () {
-      var added = addWordsToSrs(lesson.words);
-      if (S.completedDays.indexOf(day) < 0) S.completedDays.push(day);
-      S.completedDays.sort(function (a, b) { return a - b; });
-      ["core", "cards", "listen", "speak"].forEach(function (b) { S.blocks[day][b] = true; });
-      touchStreak(); checkAchievements(); save();
-      toast("Day " + day + " complete — " + added + " new flashcards");
-      location.hash = "#/";
-    });
+    var completeBtn = $("#lesson-complete", el) || $("#lesson-complete-again", el);
+    if (completeBtn) completeBtn.addEventListener("click", function () { completeLesson(day); render(); });
+    var redoBtn = $("#lesson-redo", el);
+    if (redoBtn) redoBtn.addEventListener("click", function () { redoLesson(day); render(); });
   }
 
   /* ---------- Flashcards ---------- */
@@ -600,6 +681,7 @@
           var g = +b.dataset.grade;
           S.cards[key] = SRS.grade(S.cards[key], g, today());
           S.reviews.total++; if (g > 0) S.reviews.correct++;
+          logActivity("cards", 1);
           if (g === 0) queue.push(key); // relearn at end of session
           touchStreak(); save(); idx++; flipped = false; draw();
         });
@@ -876,18 +958,63 @@
     });
   }
 
-  /* ---------- Progress ---------- */
-  function viewProgress(el) {
-    var c = planCalc(), pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
-    var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
-    var days = [], max = 1, i, d, m;
-    for (i = 13; i >= 0; i--) { d = addDaysStr(today(), -i); m = S.studyLog[d] || 0; days.push({ d: d, m: m }); if (m > max) max = m; }
-    var cal = "";
-    for (i = 34; i >= 0; i--) {
-      d = addDaysStr(today(), -i); m = S.studyLog[d] || 0;
-      cal += '<span class="cal-dot' + (m > 0 ? " on" : "") + (i === 0 ? " today" : "") + '" title="' + d + ": " + m + ' min"></span>';
+
+  /* ---------- Activity calendar (GitHub-style heatmap) ---------- */
+  function activityScore(a) {
+    if (!a) return 0;
+    return (a.minutes || 0) + (a.lessons || 0) * 30 + (a.cards || 0) * 2 + (a.exercises || 0) * 3;
+  }
+  function activityLevel(a) {
+    var s = activityScore(a);
+    return s <= 0 ? 0 : s < 15 ? 1 : s < 45 ? 2 : s < 90 ? 3 : 4;
+  }
+  function activitySummary(date, a) {
+    if (!a || activityScore(a) === 0) return fmtDate(date) + ": no study activity";
+    var parts = [];
+    if (a.lessons) parts.push(a.lessons + (a.lessons === 1 ? " lesson" : " lessons"));
+    if (a.minutes) parts.push(a.minutes + " min");
+    if (a.cards) parts.push(a.cards + " cards");
+    if (a.exercises) parts.push(a.exercises + " exercises");
+    return fmtDate(date) + ": " + parts.join(", ");
+  }
+  function heatmapHtml(weeks) {
+    weeks = weeks || 26;
+    var end = today();
+    var endDate = new Date(end + "T12:00:00");
+    var startOffset = (weeks - 1) * 7 + ((endDate.getDay() + 6) % 7); /* back to Monday */
+    var start = addDaysStr(end, -startOffset);
+    var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var monthRow = "", cols = "", lastMonth = -1, totalActive = 0;
+    for (var wI = 0; wI < weeks; wI++) {
+      var monday = addDaysStr(start, wI * 7);
+      var m = +monday.split("-")[1] - 1;
+      monthRow += '<span class="heat-month">' + (m !== lastMonth ? months[m] : "") + "</span>";
+      lastMonth = m;
+      cols += '<span class="heat-col">';
+      for (var dI = 0; dI < 7; dI++) {
+        var date = addDaysStr(monday, dI);
+        if (date > end) { cols += '<span class="heat-cell future"></span>'; continue; }
+        var a = (S.activity || {})[date];
+        if (!a && S.studyLog[date]) a = { minutes: S.studyLog[date], lessons: 0, cards: 0, exercises: 0 };
+        var lvl = activityLevel(a);
+        if (lvl > 0) totalActive++;
+        cols += '<span class="heat-cell l' + lvl + (date === end ? " today" : "") + '" title="' + esc(activitySummary(date, a)) + '"></span>';
+      }
+      cols += "</span>";
     }
-    var levelRows = c.levelsInRange.map(function (lv) {
+    return '<p><b>' + totalActive + " active days</b> <span class=\"muted small\">in the last " + weeks + " weeks · streak " +
+      S.streak.count + " days (" + S.streak.freezes + ' freezes left)</span></p>' +
+      '<div class="heat-scroll"><div class="heat-months">' + monthRow + "</div>" +
+      '<div class="heat-body"><div class="heat-days"><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span><span></span></div>' +
+      '<div class="heat-grid">' + cols + "</div></div></div>" +
+      '<div class="heat-legend"><span>Less</span>' +
+      [0, 1, 2, 3, 4].map(function (l) { return '<span class="heat-cell l' + l + '"></span>'; }).join("") +
+      "<span>More</span></div>" +
+      '<p class="small muted">Each square is a day: lessons, minutes, flashcards and exercises combined. Hover or long-press for details.</p>';
+  }
+  function levelProgressRows() {
+    var c = planCalc();
+    return c.levelsInRange.map(function (lv) {
       var total = levelLessons(lv), startAt = 0;
       LEVEL_ORDER.slice(1, LEVEL_ORDER.indexOf(lv)).forEach(function (x) { startAt += levelLessons(x); });
       var doneIn = Math.max(0, Math.min(total, S.completedDays.filter(function (x) { return x > startAt && x <= startAt + total; }).length));
@@ -895,6 +1022,56 @@
       return '<div class="row between"><span><b>' + lv + '</b> <span class="muted small">' + doneIn + " / " + total + ' lessons</span></span><span class="muted small">' + lp + '%</span></div>' +
         '<div class="progress"><i style="width:' + lp + '%"></i></div>';
     }).join("");
+  }
+  function recentActivityHtml(limit) {
+    var items = [];
+    (S.lessonHistory || []).forEach(function (h) {
+      var cd = curriculumDay(h.day);
+      items.push({ at: h.updatedAt || h.at || "", date: h.at || String(h.updatedAt || "").slice(0, 10),
+        text: "Day " + h.day + (cd ? " · " + cd.title : "") + (h.action === "redone" ? " — reset to redo" : " — completed") });
+    });
+    (S.testScores || []).forEach(function (t) {
+      items.push({ at: t.updatedAt || t.date || "", date: t.date || String(t.updatedAt || "").slice(0, 10),
+        text: t.label + " — " + t.score + "%" });
+    });
+    items.sort(function (a, b) { return String(b.at) < String(a.at) ? -1 : 1; });
+    if (!items.length) return '<p class="muted">No activity yet — complete a lesson and it will show up here.</p>';
+    return items.slice(0, limit || 10).map(function (i) {
+      return "<p>" + esc(i.text) + ' <span class="muted small">' + fmtDate(i.date) + "</span></p>";
+    }).join("");
+  }
+
+  /* ---------- Profile ---------- */
+  function viewProfile(el) {
+    var u = S.user || {}, c = planCalc();
+    var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
+    var totalMin = Object.keys(S.studyLog || {}).reduce(function (a, d) { return a + (S.studyLog[d] || 0); }, 0);
+    var completions = (S.lessonHistory || []).filter(function (h) { return h.action === "completed"; }).length;
+    el.innerHTML = "<h1>Profile</h1>" +
+      '<div class="card"><div class="row"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
+      "<span><b>" + esc(u.name || "Guest") + "</b>" + (u.email ? '<br><span class="muted small">' + esc(u.email) + "</span>" : "") +
+      '<br><span class="muted small">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " +
+      S.plan.minutesPerDay + " min/day, " + S.plan.daysPerWeek + " days/week · finish ~" + fmtDate(c.projectedFinish) + "</span></span></div>" +
+      '<div class="row"><a class="btn" href="#/plan">Study plan</a><a class="btn" href="#/settings">Account &amp; settings</a><a class="btn" href="#/progress">Progress</a></div></div>' +
+      '<div class="grid">' +
+      '<div class="stat"><b>' + S.streak.count + '</b><span>day streak</span></div>' +
+      '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons completed</span></div>' +
+      '<div class="stat"><b>' + Object.keys(S.cards).length + '</b><span>words in deck</span></div>' +
+      '<div class="stat"><b>' + totalMin + '′</b><span>total study minutes</span></div>' +
+      '<div class="stat"><b>' + retention + '%</b><span>SRS retention (' + S.reviews.total + ' reviews)</span></div>' +
+      '<div class="stat"><b>' + completions + '</b><span>lesson completions (incl. redos)</span></div></div>' +
+      '<div class="card"><h2>Activity</h2>' + heatmapHtml(26) + "</div>" +
+      '<div class="card"><h2>Level progress</h2>' + levelProgressRows() + "</div>" +
+      '<div class="card"><h2>Recent activity</h2>' + recentActivityHtml(12) + "</div>";
+  }
+
+  /* ---------- Progress ---------- */
+  function viewProgress(el) {
+    var c = planCalc(), pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
+    var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
+    var days = [], max = 1, i, d, m;
+    for (i = 13; i >= 0; i--) { d = addDaysStr(today(), -i); m = S.studyLog[d] || 0; days.push({ d: d, m: m }); if (m > max) max = m; }
+    var levelRows = levelProgressRows();
     var milestones = [[1, "First lesson"], [42, "A1 complete · A1 mock"], [84, "A2 complete · A2 mock"],
       [132, "B1 lessons complete · B1 mock"], [156, "Exam prep complete"]];
     el.innerHTML = "<h1>Progress</h1>" +
@@ -907,9 +1084,7 @@
       '<div class="stat"><b>' + Object.keys(S.cards).length + '</b><span>words learned</span></div>' +
       '<div class="stat"><b>' + retention + '%</b><span>SRS retention (' + S.reviews.total + ' reviews)</span></div></div>' +
       '<div class="card"><h2>Level progress</h2>' + levelRows + "</div>" +
-      '<div class="card"><h2>Streak — last 5 weeks</h2><p><b>' + S.streak.count + " day streak</b> " +
-      '<span class="muted small">(' + S.streak.freezes + ' freezes left)</span></p><div class="cal">' + cal + "</div>" +
-      '<p class="small muted">Each dot is a day; filled = studied. Outlined = today.</p></div>' +
+      '<div class="card"><h2>Activity — last 26 weeks</h2>' + heatmapHtml(26) + "</div>" +
       '<div class="card"><h2>Study minutes — last 14 days</h2><div class="bars">' +
       days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min"><span>' + x.m + "</span></div>"; }).join("") +
       '</div><p class="small muted">Target ' + S.plan.minutesPerDay + ' min/day</p></div>' +
@@ -1075,6 +1250,7 @@
       else if (route === "verbs") viewVerbs(el);
       else if (route === "stats") viewStats(el);
       else if (route === "progress") viewProgress(el);
+      else if (route === "profile") viewProfile(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
       else if (route === "more") viewMore(el);

@@ -55,7 +55,8 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
   `js/data/curriculum.js`, `js/data/level-a1.js` … `level-c2.js`, `sw.js`, `manifest.webmanifest`.
 - Hash routing (`#/`, `#/lesson/:id`, `#/flashcards`, `#/curriculum`, `#/notes`, `#/stats`, `#/settings`).
 - State: via `js/store.js` adapter, localStorage key `deutschdaily.v1`, schema v2 sync-ready
-  (`user`, `updatedAt`, per-record `id`+`updatedAt`); migrate, never wipe.
+  (`user`, `updatedAt`, per-record `id`+`updatedAt`); schema v3 adds `activity`,
+  `lessonHistory`, `exerciseAttempts`; migrate, never wipe.
   Recordings in IndexedDB. Backup export includes notes/questions/journal/custom cards.
 - SRS: SM-2, caps 15 new + 120 reviews per day.
 - Audio: `speechSynthesis` de-DE with rate setting; recorder via MediaRecorder with graceful fallback.
@@ -96,4 +97,4 @@ Live 18 Dec 2026: app + **A1 complete + A2 lessons 43–54 (54 lessons, 781 word
 527 exercises)**, professional
 redesign, vocabulary emojis, local profile, progress page, store adapter + Firebase-ready sync
 (config pending owner setup). Step 3: content batches +12 lessons/week (A2, B1, exam),
-bump sw.js CACHE each push.
+bump sw.js CACHE each push. Mark-complete/redo + activity heatmap + profile live 18 Dec 2026.

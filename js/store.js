@@ -20,7 +20,7 @@
 
   function defaults() {
     return {
-      version: 2,
+      version: 3,
       updatedAt: nowIso(),
       user: { id: null, name: null, email: null, guest: false, signedIn: false, createdAt: null, updatedAt: null },
       sync: { provider: null, lastSyncedAt: null },
@@ -29,6 +29,7 @@
       completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
       mistakes: [], testScores: [], journal: [], studyLog: {}, achievements: [],
+      activity: {}, lessonHistory: [], exerciseAttempts: {},
       reviews: { total: 0, correct: 0 }
     };
   }
@@ -47,7 +48,7 @@
     s.sync = Object.assign(d.sync, s.sync || {});
     if (!hadDesignV2) { s.settings.theme = "light"; s.designV2 = true; } /* professional redesign: light default, once */
     /* sync-ready records: stable ids + updatedAt (deterministic legacy ids) */
-    ["questions", "journal", "customCards", "testScores", "mistakes"].forEach(function (list) {
+    ["questions", "journal", "customCards", "testScores", "mistakes", "lessonHistory"].forEach(function (list) {
       if (!Array.isArray(s[list])) s[list] = [];
       s[list].forEach(function (rec, i) {
         if (!rec.id) rec.id = "legacy-" + list + "-" + i + "-" + String(rec.date || rec.askedAt || "");
@@ -58,7 +59,19 @@
     Object.keys(s.notes || {}).forEach(function (k) {
       if (!s.notesMeta[k]) s.notesMeta[k] = "1970-01-01T00:00:00.000Z";
     });
-    s.version = 2;
+    /* v3: daily activity + lesson history; backfill minutes from studyLog */
+    if (!s.activity || typeof s.activity !== "object") s.activity = {};
+    if (!s.exerciseAttempts || typeof s.exerciseAttempts !== "object") s.exerciseAttempts = {};
+    Object.keys(s.studyLog || {}).forEach(function (d) {
+      var a = s.activity[d] || (s.activity[d] = { minutes: 0, lessons: 0, cards: 0, exercises: 0 });
+      a.minutes = Math.max(a.minutes || 0, s.studyLog[d] || 0);
+      ["lessons", "cards", "exercises"].forEach(function (k) { if (typeof a[k] !== "number") a[k] = 0; });
+    });
+    Object.keys(s.activity).forEach(function (d) {
+      var a = s.activity[d];
+      ["minutes", "lessons", "cards", "exercises"].forEach(function (k) { if (typeof a[k] !== "number") a[k] = 0; });
+    });
+    s.version = 3;
     if (!s.updatedAt) s.updatedAt = nowIso();
     return s;
   }

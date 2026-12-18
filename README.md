@@ -41,6 +41,8 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - Grammar cheat sheets, verb conjugation trainer (~120 core verbs)
 - Audio for every word/sentence (German TTS), speaking recorder + log, writing journal
 - Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
+- **Mark complete / Redo** any lesson (lesson page + curriculum, with undo; redo keeps notes/bookmarks)
+- **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
 - Installable PWA, works offline, progress stored only in your browser, export/import backup
 - Local profile (name/email, no password) + optional Firebase sign-in/sync; guest mode works fully offline. Repo is public for free GitHub Pages; it contains no personal data or secrets.
@@ -63,7 +65,10 @@ Deployed to GitHub Pages from the `main` branch (root folder) on every push.
   (`load / save / exportState / importState / migrate`). State schema v2 is sync-ready:
   `state.version`, `state.user`, `state.updatedAt`, and per-record `id` + `updatedAt`
   (notes via `notesMeta`, questions, journal, custom cards, test scores, mistakes).
-  Old `deutschdaily.v1` data migrates without loss.
+  Old `deutschdaily.v1` data migrates without loss. Schema v3 adds `activity`
+  (per-day minutes/lessons/cards/exercises, backfilled from the study log), `lessonHistory`
+  (completed/redone events) and `exerciseAttempts` — all included in backup export and
+  Firebase merge (activity by daily max, history by id, latest action wins for redo).
 - **Cloud sync (optional):** Firebase Auth + Firestore via `js/cloud.js`. On sign-in, remote
   progress merges with local (completed days union, cards by reps/due, records by id+updatedAt,
   plan/settings newest), then pushes; changes auto-push (debounced) while signed in.
@@ -166,4 +171,5 @@ it must not look AI-generated. Dark theme available in settings.
 Step 2 live (18 Dec 2026): full app. **A1 complete (42 lessons) + A2 lessons 43–54:
 54 lessons, 781 words, 527 exercises** (A2 batch 43–54 added 18 Dec 2026: Perfekt,
 housing, two-way prepositions). Step 3 in progress: weekly content batches A2 → B1 → exam,
-tests/mocks engine already built. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
+tests/mocks engine already built. Mark-complete/redo, activity calendar and profile page
+added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.

@@ -48,8 +48,36 @@
         if (!(k in out.notes) || t > (out.notesMeta[k] || "")) { out.notes[k] = s.notes[k]; out.notesMeta[k] = t; }
       });
     });
-    ["questions", "journal", "customCards", "testScores", "mistakes"].forEach(function (list) {
+    ["questions", "journal", "customCards", "testScores", "mistakes", "lessonHistory"].forEach(function (list) {
       out[list] = mergeRecords(local[list], remote[list]);
+    });
+    /* redo-aware completion: latest history action per day wins over union */
+    var latestHist = {};
+    (out.lessonHistory || []).forEach(function (h) {
+      if (!latestHist[h.day] || String(h.updatedAt || h.at || "") >= String(latestHist[h.day].updatedAt || latestHist[h.day].at || "")) latestHist[h.day] = h;
+    });
+    out.completedDays = out.completedDays.filter(function (d) {
+      return !latestHist[d] || latestHist[d].action === "completed";
+    });
+    Object.keys(latestHist).forEach(function (d) {
+      if (latestHist[d].action === "completed" && out.completedDays.indexOf(+d) < 0) out.completedDays.push(+d);
+    });
+    out.completedDays.sort(function (a, b) { return a - b; });
+    out.activity = {};
+    [local.activity || {}, remote.activity || {}].forEach(function (act) {
+      Object.keys(act).forEach(function (d) {
+        var cur = out.activity[d] || (out.activity[d] = { minutes: 0, lessons: 0, cards: 0, exercises: 0 });
+        ["minutes", "lessons", "cards", "exercises"].forEach(function (k) {
+          cur[k] = Math.max(cur[k] || 0, (act[d] || {})[k] || 0);
+        });
+      });
+    });
+    out.exerciseAttempts = {};
+    [local.exerciseAttempts || {}, remote.exerciseAttempts || {}].forEach(function (att) {
+      Object.keys(att).forEach(function (d) {
+        var cur = out.exerciseAttempts[d], cand = att[d];
+        if (!cur || String(cand.updatedAt || "") >= String(cur.updatedAt || "")) out.exerciseAttempts[d] = cand;
+      });
     });
     out.studyLog = {};
     [local.studyLog || {}, remote.studyLog || {}].forEach(function (log) {
