@@ -175,3 +175,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 ## Word list rows (v36, owner urgent bug 18 Dec)
 - Root cause of mirrored words list: v35 `.flip-scene .flip-back{rotateY(180deg)}` outranked list-mode un-flip. **Never render list view by un-flipping swipe cards.** Lesson Words list, flashcards list, Vocabulary and Search use dedicated `.word-row` markup: emoji anchor, article-colour word + plural, English muted, example collapsed, 44px icon actions right, Know/Learning state, lesson search/filter, desktop 2-column grid.
 - `S.knownWords` (array of `de`) backs Know state; Learning = queued in `S.cards`.
+
+## Navigation/desktop (v37, 18 Dec)
+- Done/auto-complete **auto-advances to next step** (owner correction; supersedes return-to-tree). Finish → Home. Tree = lesson-open navigation + ‹ Lesson back. All 8 paths tested headless.
+- Desktop ≥1024px: left sidebar nav (incl. Speaking/Exam/Progress/Settings, `.side-only` hidden <1024), content 1120px, lesson measure 860px, 2–3 col grids (curriculum/settings/help/grammar/words/cards/home units), hover + visible focus. `#app[data-route]` hooks layout.
+- Nav audit baseline: 5,215 controls inventoried (984 unique route-controls), 0 console errors; tap targets ≥44px (header, toggles, icon actions, tap-word hit area), one primary per screen, unknown route = Page not found.

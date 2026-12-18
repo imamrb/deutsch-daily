@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v36";
+  var APP_VERSION = "v37";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -664,7 +664,7 @@
       '<div class="word-note-editor" data-note-editor="' + esc(w.de) + '" hidden>' +
       '<label class="small">Note · ' + esc(w.de) +
       '<textarea data-word-note="' + esc(w.de) + '" placeholder="Mnemonic, example…">' + esc(S.notes[k] || "") + "</textarea></label>" +
-      '<div class="row"><button type="button" class="btn small primary" data-note-save-word="' + esc(w.de) + '">Save</button>' +
+      '<div class="row"><button type="button" class="btn small" data-note-save-word="' + esc(w.de) + '">Save</button>' +
       (has ? '<button type="button" class="btn small danger" data-note-del-word="' + esc(w.de) + '">Delete</button>' : "") +
       "</div></div>";
   }
@@ -862,15 +862,16 @@
       }).join("") + "</ol>";
   }
   /* Step/lesson completion celebration, shown where the user lands:
-     lesson tree after a step, Home after Finish. */
+     next step after Done, Home after Finish. */
   function celebrateToast(day) {
     var c = window.__ddCelebrate;
     if (!c) return false;
-    if (day == null ? !c.lessonComplete : c.day !== day || c.lessonComplete) return false;
+    if (day == null ? !c.lessonComplete : c.day !== day) return false;
     window.__ddCelebrate = null;
     toast(c.lessonComplete
       ? "🎉 Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
-      : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") + " — pick NEXT", 3600);
+      : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") +
+        (c.next ? " — next: " + c.next : ""), 3600);
     if (c.xp) confetti();
     return true;
   }
@@ -1010,7 +1011,7 @@
     el.innerHTML = "<h1>Plan</h1>" +
       '<div class="row" role="group" aria-label="Preset">' +
       [["intensive", "Intensive · 2h"], ["steady", "Steady · 1h"], ["light", "Light · 30m"], ["custom", "Custom"]].map(function (x) {
-        return '<button class="btn small' + (p.preset === x[0] ? " primary" : "") + '" data-preset="' + x[0] + '" aria-pressed="' + (p.preset === x[0]) + '">' + x[1] + "</button>";
+        return '<button class="btn small preset-btn' + (p.preset === x[0] ? " selected" : "") + '" data-preset="' + x[0] + '" aria-pressed="' + (p.preset === x[0]) + '">' + x[1] + "</button>";
       }).join("") +
       infoBtn("Intensive reaches B1 in about 6 months, steady in about a year. Changing anything re-plans around finished lessons — progress is never lost.", "Presets") + "</div>" +
       '<label>Now<select id="plan-current">' + opts(LEVEL_ORDER.slice(0, 6), p.currentLevel) + "</select></label>" +
@@ -1126,7 +1127,7 @@
         "<p>Open today's lesson — its <b>tree</b> shows every part (Intro, Words, Grammar, " +
         "Dialogue, Exercises, Listening, Speaking, Finish): ✓ done, <b>NEXT</b> highlighted. " +
         "Switch to <b>List</b> view if you prefer rows. Each part shows only its own content " +
-        "and progress; tap <b>✓ Done</b> and you return to the tree to pick NEXT. " +
+        "and progress; tap <b>✓ Done</b> and the next part opens automatically. " +
         "‹ Lesson leaves without marking done.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
@@ -1138,7 +1139,7 @@
         "<li><b>Good</b> — normal recall.</li><li><b>Easy</b> — instant; longest interval.</li></ul>" +
         '<p class="muted">Caps: 15 new, 120 reviews/day.</p><a class="btn" href="#/flashcards">Cards</a>') +
       acc("Notes &amp; questions",
-        "<p>Note icon on any word adds a mnemonic (dot = note saved). <b>•••</b> in a lesson: note, ask, save. " +
+        "<p>Note icon on any word adds a mnemonic (dot = note saved). Lesson note/question: Finish → Note &amp; question. " +
         "Copy questions from More → Questions for correction. Tap a German word for its dictionary entry.</p>") +
       acc("Audio",
         "<p>Speaker buttons read German aloud; voice/speed in Settings → Audio. No sound on iPhone: " +
@@ -1501,7 +1502,7 @@
         '<span class="muted">' + esc(lesson.grammar.examples[0].en) + "</span></p>" +
         '<details class="why"><summary>Common mistake</summary><p class="small">Translating word-for-word from English. ' +
         "Say the pattern out loud 3 times, then swap one word.</p></details>" +
-        '<button type="button" class="btn small quiet-btn" id="grammar-quick">Quick check ✓</button>';
+        '<button type="button" class="btn small quiet-btn" id="grammar-quick">Quick check done ✓</button>';
       var gh = gCard.querySelector("h2");
       gh.parentNode.insertBefore(pat, gh.nextSibling);
       pat.querySelector("#grammar-quick").addEventListener("click", function () { doneStep(2); });
@@ -1555,7 +1556,7 @@
       exs.forEach(function (x, i) { x.hidden = i !== cur; });
       var nav = document.createElement("div");
       nav.className = "row";
-      nav.innerHTML = '<button type="button" class="btn small primary" id="ex-next" aria-label="Next exercise">›</button>' +
+      nav.innerHTML = '<button type="button" class="btn small" id="ex-next" aria-label="Next question">Next ›</button>' +
         '<button type="button" class="btn small" id="ex-all" aria-label="Show all exercises">All</button>' +
         '<button type="button" class="btn small" id="ex-retry" aria-label="Retry wrong exercises">Retry wrong</button>';
       eCard.appendChild(nav);
@@ -1660,6 +1661,7 @@
       '<button type="button" data-tree-view="tree" aria-pressed="' + (mode === "tree") + '">Tree</button>' +
       '<button type="button" data-tree-view="list" aria-pressed="' + (mode === "list") + '">List</button>' +
       "</div></div>" +
+      '<h1 class="sr-only">Day ' + day + " · " + esc(cd.title) + "</h1>" +
       unitCardHtml(day, false) +
       (mode === "tree" ? lessonPathHtml(day) : lessonListHtml(day)) +
       (st.lessonDone
@@ -1694,7 +1696,7 @@
         '<p class="muted">Coming soon <span class="chip">Soon</span></p>' +
         '<details class="accordion"><summary>Details</summary><p class="small muted">Grammar: ' + esc(cd.grammar) +
         ". Projected finish " + fmtDate(c.projectedFinish) + ". New batches land weekly, ahead of pace.</p></details>" +
-        '<a class="btn primary block" href="#/lesson/' + nextLessonDay() + '">Continue · Day ' + nextLessonDay() + "</a>";
+        '<a class="btn primary block" href="#/lesson/' + nextLessonDay() + '">Today’s lesson · Day ' + nextLessonDay() + "</a>";
       return;
     }
     var blockMin = Math.max(5, Math.round(S.plan.minutesPerDay / 4));
@@ -1739,18 +1741,18 @@
       lesson.dictation.map(function (d, i) {
         return '<div class="exercise" data-dict="' + i + '"><button class="btn" data-speak="' + esc(d.de) + '" aria-label="Listen to sentence ' + (i + 1) + '">' + ICON.speaker + " " + (i + 1) + "</button>" +
           '<label>Type it<input type="text" autocomplete="off" autocapitalize="off" aria-label="Type what you hear"></label>' +
-          '<button class="btn small primary" data-dict-check>Check</button> <button class="btn small" data-dict-show>Show</button>' +
+          '<button class="btn small" data-dict-check>Check</button> <button class="btn small" data-dict-show>Show</button>' +
           '<p class="feedback" data-dict-fb></p></div>';
       }).join("") + "</div>" +
       '<div class="card"><h2>Speaking</h2><p>' + esc(lesson.speaking.prompt) + '</p>' +
-      '<div class="row"><button class="btn primary" id="rec-start">Record</button><button class="btn" id="rec-stop" disabled>Stop</button></div>' +
+      '<div class="row"><button class="btn" id="rec-start">Record</button><button class="btn" id="rec-stop" disabled>Stop</button></div>' +
       '<p id="rec-status" class="muted" aria-live="polite"></p><div id="rec-play"></div>' +
       '<button class="btn" id="speak-model-btn" aria-label="Show model answer">Model</button><div id="speak-model" hidden><p>' + tappable(lesson.speaking.model) +
       ' <button class="btn small" data-speak="' + esc(lesson.speaking.model) + '">' + ICON.speaker + '</button></p><p class="muted">' + esc(lesson.speaking.modelEn || "") + "</p></div></div>" +
       '<div class="card"><h2>Writing</h2><p>' + esc(lesson.writing.prompt) + '</p>' +
       '<label>Your text<textarea id="write-text" placeholder="Schreib hier…"></textarea></label>' +
       '<p class="small muted"><span id="write-count">0</span> words</p>' +
-      '<div class="row"><button class="btn primary" id="write-save" aria-label="Save writing to journal">Save</button><button class="btn" id="write-check" aria-label="Check my text">Check</button><button class="btn" id="write-export" aria-label="Copy text for correction">Copy</button><button class="btn" id="write-model-btn" aria-label="Show model text">Model</button></div>' +
+      '<div class="row"><button class="btn" id="write-save" aria-label="Save writing to journal">Save writing</button><button class="btn" id="write-check" aria-label="Check my text">Check</button><button class="btn" id="write-export" aria-label="Copy text for correction">Copy</button><button class="btn" id="write-model-btn" aria-label="Show model text">Model</button></div>' +
       '<p class="feedback" id="write-feedback" aria-live="polite"></p>' +
       '<div id="write-model" hidden><p>' + tappable(lesson.writing.model) + "</p><h3>Check</h3><ul>" +
       lesson.writing.checklist.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>" +
@@ -1763,7 +1765,7 @@
         ? '<div class="card okbox"><p><b>Completed</b> <span class="chip done-chip">Done</span></p>' +
           '<div class="row"><button class="btn" id="lesson-redo" aria-label="Redo lesson — resets completion and attempts, keeps notes">Redo</button>' +
           '<button class="btn" id="lesson-complete-again">Complete again</button></div></div>'
-        : '<button class="btn primary block" id="lesson-complete" aria-label="Mark day ' + day + ' complete">Complete · Day ' + day + "</button>") +
+        : '<button class="btn block" id="lesson-complete" aria-label="Mark day ' + day + ' complete without finishing every step">Mark complete · Day ' + day + "</button>") +
       "";
 
     enhanceLesson(el, lesson, day);
@@ -1837,7 +1839,7 @@
         var doneBar = document.createElement("div");
         doneBar.className = "step-done-bar";
         doneBar.innerHTML = '<button type="button" class="btn primary step-done" data-step-done="' + i +
-          '" aria-label="Mark ' + esc(n) + ' done and return to lesson tree">' +
+          '" aria-label="Mark ' + esc(n) + (i === 7 ? ' done and finish lesson' : ' done and go to next step') + '">' +
           (i === 7 ? "✓ Finish lesson" : "✓ Done") + "</button>";
         sec.appendChild(doneBar);
         bar.parentNode.insertBefore(sec, bar.nextSibling);
@@ -1890,8 +1892,10 @@
           window.__ddCelebrate = { day: day, xp: xp, lessonComplete: true };
           location.hash = "#/"; /* celebration + next lesson on Home */
         } else {
-          window.__ddCelebrate = { day: day, step: STEP_NAMES[i], xp: xp };
-          location.hash = "#/lesson/" + day; /* back to tree, NEXT advanced */
+          /* Owner correction 18 Dec: Done auto-advances into the next step.
+             Tree remains navigation on lesson open / via ‹ Lesson back. */
+          window.__ddCelebrate = { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1], xp: xp };
+          location.hash = "#/lesson/" + day + "/step/" + (i + 1);
         }
       }
       function show(i, focus) {
@@ -1917,6 +1921,7 @@
       show(current, true);
     })();
     bindCommon(el);
+    celebrateToast(day);
     $all("[data-block]", el).forEach(function (cb) { cb.addEventListener("change", function () { S.blocks[day][cb.dataset.block] = cb.checked; save(); }); });
     $all("[data-trans]", el).forEach(function (b) {
       b.addEventListener("click", function () { var t = $('[data-trans-text="' + b.dataset.trans + '"]', el);
@@ -2118,7 +2123,7 @@
         meta.textContent = queue.length ? queue.length + "/" + queue.length : "";
         area.innerHTML = '<div class="empty"><p class="empty-line">' +
           (queue.length ? "Session complete ✓" : "No cards due") + "</p>" +
-          '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Continue · Day ' + nextLessonDay() + "</a>" +
+          '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today’s lesson · Day ' + nextLessonDay() + "</a>" +
           (lastGrade ? ' <button type="button" class="btn" data-fc-undo>↩ Undo grade</button>' : "") + "</div>";
         var ub = $("[data-fc-undo]", area);
         if (ub) ub.addEventListener("click", function () {
@@ -2223,9 +2228,9 @@
           '<p class="note-text">' + esc(S.notes[k]) + '</p>' +
           '<details class="why"><summary>Edit</summary>' +
           '<textarea data-note="' + esc(k) + '" aria-label="Edit note">' + esc(S.notes[k]) + '</textarea>' +
-          '<div class="row"><button class="btn small primary" data-note-save="' + esc(k) + '">Save</button>' +
+          '<div class="row"><button class="btn small" data-note-save="' + esc(k) + '">Save</button>' +
           '<button class="btn small quiet-btn danger-text" data-note-del="' + esc(k) + '">Delete</button></div></details></div>';
-      }).join("") : emptyState("No notes yet", "Tap the note icon on any word in a lesson. A dot marks words with notes.", "#/lesson/" + nextLessonDay(), "Continue");
+      }).join("") : emptyState("No notes yet",  "Tap the note icon on any word in a lesson. A dot marks words with notes.", "#/lesson/" + nextLessonDay(), "Today's lesson");
       $all("[data-note-save]", el).forEach(function (b) { b.addEventListener("click", function () {
         var ta = $('textarea[data-note="' + CSS.escape(b.dataset.noteSave) + '"]', el);
         setNote(b.dataset.noteSave, ta.value.trim());
@@ -2247,7 +2252,7 @@
         return '<div class="card"><p>' + (q.context ? '<b>' + esc(q.context) + '</b> ' : '') + '<span class="muted small">' + fmtDate(q.askedAt || q.date) + "</span></p><p>" + esc(q.text) + "</p>" +
           '<label class="check"><input type="checkbox" data-q-done="' + i + '"' + (q.answered ? " checked" : "") + "><span>Answered</span></label>" +
           '<button class="btn small quiet-btn danger-text" data-q-del="' + i + '">Delete</button></div>';
-      }).join("") : emptyState("No questions yet", "Use ••• → Ask inside any lesson.", "#/lesson/" + nextLessonDay(), "Continue")) +
+      }).join("") : emptyState("No questions yet", "Open a lesson, then Finish → Note & question to add one.", "#/lesson/" + nextLessonDay(), "Today's lesson")) +
       (S.questions.length ? '<div class="row"><button class="btn primary" id="q-copy" aria-label="Copy all questions for chat">Copy</button><button class="btn" id="q-export" aria-label="Export questions as Markdown">Export</button></div>' : '');
     $all("[data-q-done]", el).forEach(function (cb) { cb.addEventListener("change", function () { var q = S.questions[+cb.dataset.qDone]; q.answered = cb.checked; q.updatedAt = STORE.nowIso(); save(); }); });
     $all("[data-q-del]", el).forEach(function (b) { b.addEventListener("click", function () { S.questions.splice(+b.dataset.qDel, 1); save(); render(); }); });
@@ -2893,7 +2898,7 @@
             return '<div class="card teil-card"><h3>' + esc(p.title) + "</h3>" +
               '<div class="row between teil-row"><p class="chip-row"><span class="chip">' + ICON.clock + " Prep " + Math.round(p.prepSeconds / 60 * 10) / 10 +
               " min</span><span class=\"chip\">Speak " + Math.round(p.speakSeconds / 60 * 10) / 10 + ' min</span></p>' +
-              '<button type="button" class="btn primary" data-sp-start="' + i + '" aria-label="Start ' + esc(p.title) + '">Start</button></div></div>';
+              '<button type="button" class="btn' + (i === 0 ? " primary" : "") + '" data-sp-start="' + i + '" aria-label="Start ' + esc(p.title) + '">Start</button></div></div>';
           }).join("");
       } else {
         var day = Math.min(nextLessonDay(), 156), lesson = LESSONS[day];
@@ -3232,7 +3237,7 @@
     var written = Object.keys(LESSONS).map(Number).filter(function (d) { return d >= fromDay && d <= toDay; });
     if (!written.length) {
       el.innerHTML = "<h1>" + esc(label) + "</h1>" +
-        emptyState("Not unlocked yet", "Days " + fromDay + "–" + toDay + " unlock as content lands.", "#/lesson/" + nextLessonDay(), "Continue · Day " + nextLessonDay());
+        emptyState("Not unlocked yet", "Days " + fromDay + "–" + toDay + " unlock as content lands.", "#/lesson/" + nextLessonDay(), "Today's lesson · Day " + nextLessonDay());
       return;
     }
     var qs = buildTest(fromDay, toDay, count, fromDay * 31 + count);
@@ -3774,11 +3779,16 @@
       else if (route === "speaking") viewSpeaking(el);
       else if (route === "test") { var w = Math.max(1, +parts[1] || 1); viewTest(el, "Weekly test " + w, (w - 1) * 6 + 1, w * 6, 18); }
       else if (route === "mock") { var m = +parts[1] || 42; viewTest(el, (m === 42 ? "A1" : m === 84 ? "A2" : "B1") + " mock exam", Math.max(1, m - 41), m, 30); }
-      else viewHome(el);
+      else if (route === "") viewHome(el);
+      else el.innerHTML = "<h1>Page not found</h1><p class='muted'>That link does not exist.</p>" +
+        '<div class="row"><a class="btn primary" href="#/">Home</a>' +
+        '<a class="btn" href="#/curriculum">Lessons</a></div>';
     } catch (err) {
       el.innerHTML = "<h1>Something went wrong</h1><p class='muted'>" + esc(err.message) + "</p><a class='btn primary' href='#/'>Back home</a>";
     }
-    var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards", notes: "notes" };
+    el.dataset.route = route || "home";
+    var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
+      notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings" };
     var active = navMap[route] || "more";
     $all(".bottom-nav a").forEach(function (a) {
       if (a.dataset.nav === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
