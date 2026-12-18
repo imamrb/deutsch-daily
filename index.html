@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deutsch Daily — German A1 to C2</title>
+<meta name="description" content="Mobile-first German study for all CEFR levels A1-C2 with a customizable study plan.">
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#/" aria-label="Deutsch Daily home"><span class="flag" aria-hidden="true"><i></i><i></i><i></i></span> Deutsch Daily</a>
+  <div class="top-actions">
+    <a class="icon-btn" href="#/search" aria-label="Search">⌕</a>
+    <a class="icon-btn" href="#/settings" aria-label="Settings">⚙</a>
+  </div>
+</header>
+<main id="app" class="app" tabindex="-1"><p class="loading">Loading your German…</p></main>
+<nav class="bottom-nav" aria-label="Main">
+  <a href="#/" data-nav="home"><span aria-hidden="true">⌂</span>Home</a>
+  <a href="#/curriculum" data-nav="curriculum"><span aria-hidden="true">☰</span>Lessons</a>
+  <a href="#/flashcards" data-nav="flashcards"><span aria-hidden="true">▦</span>Cards</a>
+  <a href="#/notes" data-nav="notes"><span aria-hidden="true">✎</span>Notes</a>
+  <a href="#/more" data-nav="more"><span aria-hidden="true">•••</span>More</a>
+</nav>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modal-root"></div>
+<script src="js/data/curriculum.js"></script>
+<script src="js/data/level-a1.js"></script>
+<script src="js/srs.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

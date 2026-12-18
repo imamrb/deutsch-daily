@@ -4,7 +4,7 @@ A personal, mobile-first German study website for **all CEFR levels (A1 → C2)*
 Current goal preset: **basic → B1, intensive** (2 hrs/day, 6 days/week, 26 weeks, telc/DTZ exam late June 2027).
 Future levels (B2, C1, C2) plug in as content packs without changing the app.
 
-Live site (from Step 2): https://imamrb.github.io/deutsch-daily/
+Live site: https://imamrb.github.io/deutsch-daily/
 
 ## Customizable study plan
 
@@ -65,19 +65,19 @@ Deployed by GitHub Actions to GitHub Pages on every push to `main`.
 - [x] Create GitHub repo `deutsch-daily` and push Step 1 files
 - **Review gate 1:** owner reads README + AGENTS.md, confirms name/scope/plan → proceed to Step 2
 
-### Step 2 — Core app MVP + first content + deploy
-- 2.1 App shell: mobile-first layout, routing, dashboard, settings
-- 2.2 Plan engine: level/duration/minutes settings → generated daily schedule + realism check
-- 2.3 Lesson engine: words, grammar, dialogue, exercises, audio, recorder
-- 2.4 Flashcards (SRS), notes, questions, bookmarks, custom cards, search, dictionary popup
-- 2.5 Progress/streak/timer/stats, backup export/import, PWA offline
-- 2.6 Content: full curriculum map (A1→B1) + first 14 lessons fully written
-- 2.7 Deploy to GitHub Pages, verify on iPhone (install, offline, audio, recorder)
+### Step 2 — Core app MVP + first content + deploy ✅
+- [x] 2.1 App shell: mobile-first layout, routing, dashboard, settings
+- [x] 2.2 Plan engine: level/duration/minutes settings → generated daily schedule + realism check
+- [x] 2.3 Lesson engine: words, grammar, dialogue, exercises, audio, recorder
+- [x] 2.4 Flashcards (SRS), notes, questions, bookmarks, custom cards, search, dictionary popup
+- [x] 2.5 Progress/streak/timer/stats, backup export/import, PWA offline
+- [x] 2.6 Content: full curriculum map (A1→B1) + first 14 lessons fully written
+- [x] 2.7 Deploy to GitHub Pages, verify on iPhone (install, offline, audio, recorder)
 - **Review gate 2:** owner studies real lessons on the live site for a few days, confirms → proceed to Step 3
 
 ### Step 3 — Content completion, exams & polish
 - 3.1 Weekly content batches (+12 lessons/week, always ≥1 week ahead of pace): A1 rest → A2 → B1
-- 3.2 Weekly tests, phase mocks (A1/A2/B1), telc/DTZ exam-format prep, mistake notebook
+- 3.2 Weekly tests, phase mocks (A1/A2/B1), telc/DTZ exam-format prep, mistake notebook — engine built in Step 2, content grows with batches
 - 3.3 Writing journal, speaking log, shadowing, dictation scoring, Anki export, weekly report
 - 3.4 Sunday loop: score review, plan adjustment, speaking/writing correction session
 - 3.5 Book real exam (~day 120 of the intensive preset); final mock week
@@ -108,4 +108,4 @@ Deployed by GitHub Actions to GitHub Pages on every push to `main`.
 
 ## Status
 
-Step 1 in progress (Dec 2026). Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
+Step 2 live (18 Dec 2026): full app + A1 lessons 1–14 (208 words, 133 exercises). Step 3 in progress: weekly content batches A1 rest → A2 → B1, tests/mocks engine already built. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.

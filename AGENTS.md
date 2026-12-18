@@ -70,9 +70,12 @@ review gate with known bugs, dead buttons, placeholder screens or broken layouts
 - [ ] Progress persists across reload; backup export → clear → import restores
 - [ ] Offline reload opens app + today's lesson (from Step 2)
 - [ ] Audio plays German voice; recorder records/plays or fails gracefully
+- [ ] Tested in a local browser before pushing: served locally, key routes clicked through
+      (dashboard, lesson, exercise, flashcard, plan/settings), console clean, 375px layout checked;
+      bugs fixed and re-tested before push (owner rule, 18 Dec 2026)
 - [ ] GitHub Actions deploy green; live URL verified after push
 - [ ] README status/checkboxes updated to match reality
 
 ## Current status
 
-Step 1 (foundation & plan) — awaiting owner review before Step 2 (core app MVP).
+Step 2 live 18 Dec 2026 (owner said continue all steps): app + A1 lessons 1–14 deployed to GitHub Pages. Step 3: content batches +12 lessons/week (A1 15–42, then A2, B1, exam), bump sw.js CACHE each push.
