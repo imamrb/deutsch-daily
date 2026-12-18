@@ -45,7 +45,7 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
   option, tap-again-to-stop, test audio + voice status; speaking recorder + log, writing journal
 - **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
   group/level filters, bookmark, add to flashcards, notes + verb forms
-- Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), mistake notebook, stats & pace check
+- Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), **speaking loop** (`#/speaking`: timed Teil 1–3, shadowing, speech-recognition check, rubric history), mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
 - **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + step dots, sticky Back/Continue, place remembered per lesson; secondary actions (note/ask/save) in a ••• bottom sheet; word notes via compact note icon (dot when a note exists)
 - **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
@@ -270,8 +270,11 @@ self-check + one-tap correction export, keyboard shortcuts, print stylesheet
 *(shipped 18 Dec 2026)*. Exam simulator v1 shipped 18 Dec 2026 (`#/exam`: telc + DTZ modes, section
 timers, TTS listening with replay count, writing timer + self-check, speaking
 Teil timers + recorder + rubric, real scoring/pass prediction, results in
-Progress). Next in Now: speaking loop (timed Teil 1–3 tasks, rubric self-score, shadowing mode,
-speech-recognition check with graceful fallback).
+Progress). Speaking loop shipped 18 Dec 2026 (`#/speaking`: timed telc/DTZ
+Teil 1–3 tasks with prep/speak timers + sentence starters, recorder saved to
+the speaking log, dialogue shadowing line-by-line, German speech-recognition
+check with word-match % where supported + graceful iOS/Android/HyperOS
+fallback, 1–5 rubric self-score, session history in Progress).
 
 **Next (P1)** — real-audio listening page (DW Top-Thema / slow news / Nicos
 Weg deep links + minutes log), grammar drills generated from mistake history

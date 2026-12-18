@@ -725,3 +725,32 @@ input[type=range]{min-height:44px;width:100%;accent-color:var(--accent)}
 details.accordion th{font-size:.7rem;letter-spacing:.02em}
 h1+p a,details.accordion p a{display:inline-block;padding:10px 2px}
 details.accordion td:first-child{width:36%}
+
+/* Speaking loop: Teil cards, starters, transcript, recorder */
+.teil-card h3{margin:0;font-size:1rem}
+.sp-actions{flex-wrap:wrap;gap:var(--s2)}
+.sp-actions .btn{min-height:48px}
+.sp-day-label{flex:0 0 92px;margin:0}
+.sp-day-label input{width:100%}
+.starter-chip{white-space:normal;text-align:left}
+.transcript{background:var(--example-tint);border:1px solid var(--border);border-radius:var(--radius);
+  padding:var(--s3);font-size:1.05rem;line-height:1.55;overflow-wrap:anywhere}
+.shadow-line{font-size:1.3rem;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+.shadow-card .row{gap:var(--s2);flex-wrap:wrap}
+#sp-play audio{width:100%;margin:var(--s2) 0}
+.rec-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--red);
+  margin-right:8px;vertical-align:baseline;animation:rec-pulse 1.2s ease-in-out infinite}
+@keyframes rec-pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.rec-dot{animation:none}}
+#sp-save{min-height:44px;padding:.55rem 1.15rem;border-radius:999px;width:auto;flex:none;
+  font-size:.98rem;box-shadow:0 8px 24px rgba(24,20,14,.28)}
+.teil-row{align-items:center;gap:var(--s2)}
+.teil-row .chip-row{margin:0}
+.teil-row .btn{flex:0 0 auto}
+.sp-timer{text-align:left;font-size:2rem;padding:var(--s1) 0}
+.sp-rubric .exercise{padding:var(--s2) 0}
+.sp-rubric .exercise p{margin:0 0 var(--s2)}
+.teil-row{flex-wrap:nowrap}
+.teil-row .chip-row{flex-wrap:nowrap;gap:var(--s1)}
+.teil-row .chip{font-size:.72rem;padding:.22rem .45rem;white-space:nowrap}
+@media(max-width:360px){.teil-row .chip{font-size:.66rem}}

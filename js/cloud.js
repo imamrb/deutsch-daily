@@ -48,7 +48,7 @@
         if (!(k in out.notes) || t > (out.notesMeta[k] || "")) { out.notes[k] = s.notes[k]; out.notesMeta[k] = t; }
       });
     });
-    ["questions", "journal", "customCards", "testScores", "mistakes", "lessonHistory"].forEach(function (list) {
+    ["questions", "journal", "customCards", "testScores", "examResults", "speakingSessions", "mistakes", "lessonHistory"].forEach(function (list) {
       out[list] = mergeRecords(local[list], remote[list]);
     });
     /* redo-aware completion: latest history action per day wins over union */

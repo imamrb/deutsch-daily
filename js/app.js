@@ -33,7 +33,8 @@
     sliders: ic('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>'),
     info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".4" fill="currentColor"/>'),
     dots: ic('<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>'),
-    clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>')
+    clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
+    mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')
   };
   /* Declutter patterns (owner rule): explanations live behind an (i)
      popover / <details>, status is a badge, secondary actions in a sheet. */
@@ -574,7 +575,7 @@
       '<div class="menu-list">' +
       '<a href="#/test/' + week + '">Weekly test ' + week + ICON.chevron + "</a>" +
       '<a href="#/mock/42">A1 mock' + ICON.chevron + '</a><a href="#/mock/84">A2 mock' + ICON.chevron + "</a>" +
-      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/exam">Exam simulator' + ICON.chevron + '</a><a href="#/progress">Progress' + ICON.chevron + "</a></div>" +
+      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/exam">Exam simulator' + ICON.chevron + '</a><a href="#/speaking">Speaking' + ICON.chevron + '</a><a href="#/progress">Progress' + ICON.chevron + "</a></div>" +
       '<p class="small muted">' + (c.done >= 100
         ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
         : "Exam booking reminder appears around day 100.") + "</p></details>";
@@ -726,7 +727,7 @@
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>More</h1>" +
-      group("Learn", [["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
+      group("Learn", [["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/profile", "journal", "Profile"], ["#/progress", "chart", "Progress"],
         ["#/journal", "journal", "Journal"]]) +
@@ -2133,6 +2134,381 @@
     window.scrollTo(0, 0);
   }
 
+  /* ---------- Speaking loop (#/speaking) ----------
+     Timed telc/DTZ Teil 1–3 tasks (data: js/data/exam.js) + dialogue
+     shadowing, recorder saved to the speaking log (IndexedDB), Web Speech
+     recognition check (de-DE) where supported, rubric self-score 1–5,
+     history in state.speakingSessions (Progress). */
+  var speakTimer = null, speakRecog = null, speakRecorder = null;
+  function stopSpeakingLoop() {
+    if (speakTimer) { clearInterval(speakTimer); speakTimer = null; }
+    if (speakRecog) { try { speakRecog.abort(); } catch (e) {} speakRecog = null; }
+    speakRecorder = null;
+  }
+  function recogCtor() { return window.SpeechRecognition || window.webkitSpeechRecognition || null; }
+  function recogFallback() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "Speech check is not available in this iOS browser. Record and compare by ear, or try Safari with dictation enabled (Settings → General → Keyboard → Enable Dictation, German).";
+    if (/Android/i.test(ua)) return "Speech check is not available here. On Xiaomi/HyperOS use Chrome with the Google app + German voice typing installed, microphone permission allowed, then reload. Recording still works.";
+    return "Speech check is not supported in this browser. Try Chrome or Edge; recording still works everywhere.";
+  }
+  function normWords(s) {
+    return String(s || "").toLowerCase()
+      .replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss")
+      .replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+  }
+  /* Word match: longest common subsequence of words / target words. */
+  function wordMatchPct(target, heard) {
+    var a = normWords(target), b = normWords(heard);
+    if (!a.length || !b.length) return 0;
+    var dp = [], i, j;
+    for (i = 0; i <= a.length; i++) dp.push(new Array(b.length + 1).fill(0));
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+      dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);
+    return Math.round(dp[a.length][b.length] / a.length * 100);
+  }
+  var SPEAK_STARTERS = {
+    planning: ["Was hältst du von …?", "Ich schlage vor, dass …", "Einverstanden. Und wer …?", "Dann machen wir es so: …"],
+    present: ["Zuerst möchte ich über … sprechen.", "Ein Vorteil ist …, ein Nachteil dagegen …", "In meinem Heimatland …", "Zum Schluss möchte ich sagen, dass …"],
+    discuss: ["Meiner Meinung nach …", "Dafür spricht, dass …", "Man könnte aber auch sagen, dass …", "Ein Beispiel dafür ist …"],
+    intro: ["Ich heiße … und komme aus …", "Ich spreche …", "Von Beruf bin ich …", "In meiner Freizeit …", "Ich lerne Deutsch, weil …"],
+    picture: ["Auf dem Bild sehe ich …", "Im Vordergrund … / Im Hintergrund …", "Bei mir ist das so: …", "Mir ist … wichtig, weil …"]
+  };
+  function startersFor(modeId, teil) {
+    if (modeId === "dtz") return SPEAK_STARTERS[teil === 1 ? "intro" : teil === 2 ? "picture" : "planning"];
+    return SPEAK_STARTERS[teil === 1 ? "planning" : teil === 2 ? "present" : "discuss"];
+  }
+  function viewSpeaking(el) {
+    stopSpeakingLoop();
+    el.innerHTML = "<h1>Speaking</h1><p class=\"muted\">Loading…</p>";
+    loadExamData().then(function (X) {
+      if ((location.hash || "") !== "#/speaking") return;
+      if (!X) { el.innerHTML = "<h1>Speaking</h1>" + emptyState("Could not load", "Check connection, then retry.", "#/speaking", "Retry"); return; }
+      speakingPicker(el, X);
+    });
+  }
+  function speakingPicker(el, X) {
+    stopSpeakingLoop(); document.body.classList.remove("focus-mode");
+    var tab = "exam", modeId = "telc";
+    var sessions = S.speakingSessions || [];
+    var last = sessions.slice(-1)[0];
+    function draw() {
+      var mode = X.modes[modeId];
+      var sec = mode.sections.filter(function (s) { return s.id === "speaking"; })[0];
+      var body = "";
+      if (tab === "exam") {
+        body = '<div class="filter-row" role="group" aria-label="Exam type">' +
+          Object.keys(X.modes).map(function (k) {
+            return '<button type="button" class="filter-chip' + (k === modeId ? " active" : "") +
+              '" data-sp-mode="' + k + '" aria-pressed="' + (k === modeId) + '" aria-label="' + esc(X.modes[k].label) + '">' + (k === "dtz" ? "DTZ" : "telc B1") + "</button>";
+          }).join("") + "</div>" +
+          sec.parts.map(function (p, i) {
+            return '<div class="card teil-card"><h3>' + esc(p.title) + "</h3>" +
+              '<div class="row between teil-row"><p class="chip-row"><span class="chip">' + ICON.clock + " Prep " + Math.round(p.prepSeconds / 60 * 10) / 10 +
+              " min</span><span class=\"chip\">Speak " + Math.round(p.speakSeconds / 60 * 10) / 10 + ' min</span></p>' +
+              '<button type="button" class="btn primary" data-sp-start="' + i + '" aria-label="Start ' + esc(p.title) + '">Start</button></div></div>';
+          }).join("");
+      } else {
+        var day = Math.min(nextLessonDay(), 156), lesson = LESSONS[day];
+        body = '<div class="card teil-card"><h3>Shadow a dialogue</h3>' +
+          '<p class="chip-row"><span class="chip">Day ' + day + "</span>" +
+          (lesson ? '<span class="chip">' + lesson.dialogue.length + " lines</span>" : "") + "</p>" +
+          '<p class="small muted">Listen → record → compare. ' + (lesson ? esc(lesson.title) : "") + "</p>" +
+          '<div class="row"><label class="sp-day-label">Day<input type="number" inputmode="numeric" id="sp-shadow-day" min="1" max="156" value="' + day + '" aria-label="Lesson day for shadowing"></label>' +
+          '<button type="button" class="btn primary" id="sp-shadow-start">Start shadowing</button></div></div>';
+      }
+      el.innerHTML = "<h1>Speaking</h1>" +
+        '<p class="chip-row"><span class="chip skill-chip skill-speaking">speaking</span>' +
+        '<span class="chip">' + sessions.length + (sessions.length === 1 ? " session" : " sessions") + "</span>" +
+        (recogCtor() ? '<span class="chip done-chip">Speech check ready</span>' : '<span class="chip warn-chip">No speech check</span>') +
+        infoBtn("Timed telc/DTZ Teil 1–3 with prep + speaking timers, sentence starters, recording saved to your speaking log, optional German speech-recognition check, and a 1–5 rubric. Shadowing: repeat dialogue lines and compare. " +
+          (recogCtor() ? "" : recogFallback()), "Speaking") + "</p>" +
+        '<div class="filter-row" role="group" aria-label="Speaking mode">' +
+        '<button type="button" class="filter-chip' + (tab === "exam" ? " active" : "") + '" data-sp-tab="exam" aria-pressed="' + (tab === "exam") + '">Exam tasks</button>' +
+        '<button type="button" class="filter-chip' + (tab === "shadow" ? " active" : "") + '" data-sp-tab="shadow" aria-pressed="' + (tab === "shadow") + '">Shadowing</button></div>' +
+        body +
+        (last ? '<p class="quiet-line">Last: <b>' + esc(last.title) + "</b>" +
+          (last.scorePct != null ? " · " + last.scorePct + "%" : "") +
+          ' <span class="muted small">' + fmtDate(last.date) + '</span> · <a href="#/progress">History</a></p>' : "");
+      bindCommon(el);
+      $all("[data-sp-tab]", el).forEach(function (b) {
+        b.addEventListener("click", function () { tab = b.dataset.spTab; draw(); });
+      });
+      $all("[data-sp-mode]", el).forEach(function (b) {
+        b.addEventListener("click", function () { modeId = b.dataset.spMode; draw(); });
+      });
+      $all("[data-sp-start]", el).forEach(function (b) {
+        b.addEventListener("click", function () { speakingSession(el, X, modeId, +b.dataset.spStart); });
+      });
+      var sh = $("#sp-shadow-start", el);
+      if (sh) sh.addEventListener("click", function () {
+        var d = Math.max(1, Math.min(156, +$("#sp-shadow-day", el).value || nextLessonDay()));
+        if (!LESSONS[d] || !LESSONS[d].dialogue) { toast("No dialogue for day " + d); return; }
+        shadowingSession(el, X, d);
+      });
+    }
+    draw();
+  }
+  /* Shared recorder + recognition + rubric wiring for both modes.
+     opts: {targetText():string|null, promptLabel, onSave(record)} */
+  function bindSpeakTools(el, X, sess, opts) {
+    var clock = $("#sp-clock", el), status = $("#sp-status", el);
+    function countdown(seconds, doneMsg) {
+      if (speakTimer) clearInterval(speakTimer);
+      var left = seconds;
+      function show() { if (clock) clock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); }
+      show();
+      speakTimer = setInterval(function () {
+        left--; show();
+        if (left <= 0) {
+          clearInterval(speakTimer); speakTimer = null; toast(doneMsg);
+          try { navigator.vibrate && navigator.vibrate(200); } catch (e) {}
+        }
+      }, 1000);
+    }
+    sess.countdown = countdown;
+    var prep = $("#sp-prep", el);
+    if (prep) prep.addEventListener("click", function () {
+      status.textContent = "Prep — notes only, no speaking.";
+      countdown(opts.prepSeconds, "Prep done — speak now");
+    });
+    var recBtn = $("#sp-rec", el);
+    if (recBtn) recBtn.addEventListener("click", function () {
+      if (!speakRecorder) {
+        status.textContent = "Starting microphone…";
+        AUD.startRecorder().then(function (r) {
+          speakRecorder = r; sess.recStartedAt = Date.now();
+          recBtn.innerHTML = '<span class="rec-dot" aria-hidden="true"></span>Stop';
+          recBtn.setAttribute("aria-pressed", "true");
+          status.textContent = "Recording — speak now.";
+          if (opts.speakSeconds) countdown(opts.speakSeconds, "Speaking time done — finish your sentence");
+        }).catch(function (e) { status.textContent = e.message; });
+      } else {
+        speakRecorder.stop().then(function (blob) {
+          speakRecorder = null;
+          sess.durationSec = Math.max(1, Math.round((Date.now() - (sess.recStartedAt || Date.now())) / 1000));
+          recBtn.textContent = "Record again"; recBtn.setAttribute("aria-pressed", "false");
+          $("#sp-play", el).innerHTML = '<audio controls src="' + URL.createObjectURL(blob) + '" aria-label="Your recording"></audio>';
+          status.textContent = "Saved to your speaking log ✓ " + sess.durationSec + "s";
+          AUD.saveRecording(blob, { day: sess.lessonDay || 0, prompt: opts.promptLabel }).catch(function () {
+            status.textContent = "Playback ready (storage unavailable in this browser).";
+          });
+        });
+      }
+    });
+    var recogBtn = $("#sp-recog", el);
+    if (recogBtn) recogBtn.addEventListener("click", function () {
+      var out = $("#sp-transcript", el);
+      if (speakRecog) { try { speakRecog.stop(); } catch (e) {} return; }
+      var Ctor = recogCtor();
+      if (!Ctor) { out.innerHTML = '<p class="small muted">' + esc(recogFallback()) + "</p>"; return; }
+      var rec = new Ctor();
+      rec.lang = "de-DE"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+      var finalText = "";
+      speakRecog = rec;
+      recogBtn.textContent = "Stop check"; recogBtn.setAttribute("aria-pressed", "true");
+      status.textContent = "Listening (German) — speak now.";
+      rec.onresult = function (ev) {
+        var interim = "";
+        for (var i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalText += ev.results[i][0].transcript + " ";
+          else interim += ev.results[i][0].transcript;
+        }
+        var heard = (finalText + interim).trim();
+        sess.transcript = heard;
+        var target = opts.targetText ? opts.targetText() : null;
+        sess.matchPct = target ? wordMatchPct(target, heard) : null;
+        out.innerHTML = '<p class="transcript" lang="de">' + esc(heard || "…") + "</p>" +
+          '<p class="chip-row">' + (target
+            ? '<span class="chip ' + (sess.matchPct >= 80 ? "done-chip" : sess.matchPct >= 50 ? "" : "warn-chip") + '">Word match ' + sess.matchPct + "%</span>"
+            : '<span class="chip">' + normWords(heard).length + " words spoken</span>") + "</p>";
+      };
+      rec.onerror = function (ev) {
+        var msg = {
+          "not-allowed": "Microphone permission denied — allow it in browser settings, then retry.",
+          "service-not-allowed": "Speech service blocked. " + recogFallback(),
+          "language-not-supported": "German speech recognition is not installed on this device. " + recogFallback(),
+          "no-speech": "No speech heard — tap Check and speak closer to the microphone.",
+          "network": "Speech check needs a network connection on this device. Recording still works.",
+          "aborted": ""
+        }[ev.error] || ("Speech check error: " + ev.error);
+        if (msg) status.textContent = msg;
+      };
+      rec.onend = function () {
+        speakRecog = null;
+        recogBtn.textContent = "Speech check"; recogBtn.setAttribute("aria-pressed", "false");
+        if (sess.transcript) status.textContent = "Speech check done ✓";
+      };
+      try { rec.start(); } catch (e) { speakRecog = null; status.textContent = recogFallback(); }
+    });
+    $all("[data-sp-rate]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        sess.ratings[b.dataset.spRate] = +b.dataset.value;
+        $all("[data-sp-rate]", el).forEach(function (x) {
+          if (x.dataset.spRate === b.dataset.spRate) {
+            var on = x === b; x.classList.toggle("active", on); x.setAttribute("aria-pressed", on);
+          }
+        });
+        var avg = rubricAvg(X, sess.ratings);
+        var node = $("#sp-rubric-avg", el);
+        if (node) { node.textContent = avg == null ? "" : "Rubric " + avg + "%"; node.hidden = avg == null; }
+      });
+    });
+  }
+  function rubricAvg(X, ratings) {
+    var vals = X.rubric.map(function (r) { return ratings[r.id]; }).filter(Boolean);
+    if (!vals.length) return null;
+    return Math.round(vals.reduce(function (a, b) { return a + b; }, 0) / (vals.length * 5) * 100);
+  }
+  function rubricHtml(X, sess) {
+    return '<details class="accordion sp-rubric" open><summary>Rate yourself <span class="chip" id="sp-rubric-avg"' +
+      (rubricAvg(X, sess.ratings) == null ? " hidden" : "") + ">" +
+      (rubricAvg(X, sess.ratings) == null ? "" : "Rubric " + rubricAvg(X, sess.ratings) + "%") + "</span></summary>" +
+      X.rubric.map(function (r) {
+        return '<div class="exercise"><p><b>' + esc(r.label) + '</b> <span class="muted small">' + esc(r.labelDe) + "</span>" +
+          infoBtn("1: " + r.anchors[1] + " 3: " + r.anchors[3] + " 5: " + r.anchors[5], r.label) +
+          '</p><div class="filter-row" role="group" aria-label="' + esc(r.label) + ' rating">' +
+          [1, 2, 3, 4, 5].map(function (n) {
+            return '<button type="button" class="filter-chip' + (sess.ratings[r.id] === n ? " active" : "") +
+              '" data-sp-rate="' + r.id + '" data-value="' + n + '" aria-pressed="' + (sess.ratings[r.id] === n) +
+              '" aria-label="' + esc(r.label) + " " + n + ' of 5">' + n + "</button>";
+          }).join("") + "</div></div>";
+      }).join("") + "</details>";
+  }
+  function saveSpeakingSession(X, sess, record) {
+    record.scorePct = rubricAvg(X, sess.ratings);
+    record.rubric = sess.ratings;
+    record.durationSec = sess.durationSec || 0;
+    record.transcript = sess.transcript || "";
+    record.matchPct = sess.matchPct != null ? sess.matchPct : null;
+    record.date = today();
+    S.speakingSessions = S.speakingSessions || [];
+    S.speakingSessions.push(STORE.stamp(record));
+    if (record.durationSec >= 30) logMinutes(Math.max(1, Math.round(record.durationSec / 60)));
+    logActivity("exercises", 1); touchStreak(); save();
+    return record;
+  }
+  function speakingSession(el, X, modeId, partIdx) {
+    stopSpeakingLoop();
+    var mode = X.modes[modeId];
+    var sec = mode.sections.filter(function (s) { return s.id === "speaking"; })[0];
+    var p = sec.parts[partIdx];
+    var sess = { ratings: {}, transcript: "", matchPct: null, durationSec: 0, saved: false };
+    document.body.classList.add("focus-mode");
+    el.innerHTML =
+      '<div class="row between exam-head">' +
+      '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">‹ Back</button>' +
+      "<h1>Teil " + p.teil + "</h1>" +
+      '<span class="chip skill-chip skill-speaking">' + esc(mode.label) + "</span></div>" +
+      '<div class="progress" role="progressbar" aria-label="Speaking parts" aria-valuemin="0" aria-valuemax="' +
+      sec.parts.length + '" aria-valuenow="' + (partIdx + 1) + '"><i style="width:' +
+      Math.round((partIdx + 1) / sec.parts.length * 100) + '%"></i></div>' +
+      '<div class="card"><h3>' + esc(p.title) + "</h3><p lang=\"de\">" + esc(p.task) + "</p>" +
+      (p.pictureDescription ? '<p lang="de">' + esc(p.pictureDescription) + "</p>" : "") +
+      (p.points && p.points.length ? '<ul lang="de">' + p.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+      (p.partnerNote ? '<p class="small muted">' + esc(p.partnerNote) + "</p>" : "") + "</div>" +
+      '<details class="accordion"><summary>Sentence starters</summary><p class="chip-row" lang="de">' +
+      startersFor(modeId, p.teil).map(function (s) { return '<span class="chip starter-chip">' + esc(s) + "</span>"; }).join("") +
+      "</p></details>" +
+      '<p class="chip-row"><span class="chip">' + ICON.clock + " Prep " + Math.round(p.prepSeconds / 60 * 10) / 10 +
+      ' min</span><span class="chip">Speak ' + Math.round(p.speakSeconds / 60 * 10) / 10 + " min</span></p>" +
+      '<div class="timer sp-timer" id="sp-clock" aria-label="Timer">0:00</div>' +
+      '<div class="row sp-actions"><button type="button" class="btn" id="sp-prep">Prep timer</button>' +
+      '<button type="button" class="btn primary" id="sp-rec" aria-pressed="false">' + ICON.mic + "Record</button>" +
+      '<button type="button" class="btn" id="sp-recog" aria-pressed="false">Speech check</button></div>' +
+      '<p class="small muted" id="sp-status" role="status"></p><div id="sp-play"></div><div id="sp-transcript"></div>' +
+      rubricHtml(X, sess) +
+      '<div class="exam-nav"><button type="button" class="btn primary" id="sp-save">Save session ✓</button></div>';
+    bindCommon(el);
+    bindSpeakTools(el, X, sess, { prepSeconds: p.prepSeconds, speakSeconds: p.speakSeconds,
+      promptLabel: mode.label + " " + p.title, targetText: null });
+    focusNav($(".exam-nav", el));
+    $("#sp-back", el).addEventListener("click", function () { speakingPicker(el, X); });
+    $("#sp-save", el).addEventListener("click", function () {
+      if (sess.saved) return;
+      sess.saved = true; stopSpeakingLoop();
+      var rec = saveSpeakingSession(X, sess, { mode: modeId, teil: p.teil, title: mode.label + " · " + p.title });
+      document.body.classList.remove("focus-mode");
+      el.innerHTML = "<h1>Saved ✓</h1>" +
+        '<p class="chip-row"><span class="chip skill-chip skill-speaking">speaking</span>' +
+        (rec.scorePct != null ? '<span class="chip">Rubric ' + rec.scorePct + "%</span>" : "") +
+        (rec.durationSec ? '<span class="chip">' + rec.durationSec + "s recorded</span>" : "") + "</p>" +
+        "<p><b>" + esc(rec.title) + "</b></p>" +
+        (partIdx < sec.parts.length - 1
+          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + " →</button>" : "") +
+        '<a class="btn block" href="#/progress">Progress</a>' +
+        '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
+      bindCommon(el);
+      var nx = $("#sp-next", el);
+      if (nx) nx.addEventListener("click", function () { speakingSession(el, X, modeId, partIdx + 1); });
+      $("#sp-again", el).addEventListener("click", function () { speakingPicker(el, X); });
+      window.scrollTo(0, 0);
+    });
+    window.scrollTo(0, 0);
+  }
+  function shadowingSession(el, X, day) {
+    stopSpeakingLoop();
+    var lesson = LESSONS[day], lines = lesson.dialogue || [];
+    var sess = { ratings: {}, transcript: "", matchPct: null, durationSec: 0, saved: false, lessonDay: day };
+    var idx = 0, matches = [], showEn = false;
+    document.body.classList.add("focus-mode");
+    function draw() {
+      var line = lines[idx];
+      el.innerHTML =
+        '<div class="row between exam-head">' +
+        '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">‹ Back</button>' +
+        "<h1>Shadowing</h1>" +
+        '<span class="chip skill-chip skill-speaking">Day ' + day + "</span></div>" +
+        '<div class="progress" role="progressbar" aria-label="Dialogue lines" aria-valuemin="0" aria-valuemax="' +
+        lines.length + '" aria-valuenow="' + (idx + 1) + '"><i style="width:' +
+        Math.round((idx + 1) / lines.length * 100) + '%"></i></div>' +
+        '<p class="chip-row"><span class="chip">Line ' + (idx + 1) + "/" + lines.length + "</span>" +
+        (matches.length ? '<span class="chip">Match avg ' + Math.round(matches.reduce(function (a, b) { return a + b; }, 0) / matches.length) + "%</span>" : "") + "</p>" +
+        '<div class="card shadow-card"><p class="small muted">' + esc(line.speaker) + '</p>' +
+        '<p class="shadow-line" lang="de">' + esc(line.de) + "</p>" +
+        (showEn ? '<p class="muted">' + esc(line.en) + "</p>" : "") +
+        '<div class="row"><button type="button" class="btn" data-speak="' + esc(line.de) + '" aria-label="Listen to line">' + ICON.speaker + "Listen</button>" +
+        '<button type="button" class="btn quiet-btn" id="sp-en" aria-pressed="' + showEn + '">' + (showEn ? "Hide" : "English") + "</button></div></div>" +
+        '<div class="timer" id="sp-clock" aria-label="Timer" hidden>0:00</div>' +
+        '<div class="row sp-actions"><button type="button" class="btn primary" id="sp-rec" aria-pressed="false">' + ICON.mic + "Record</button>" +
+        '<button type="button" class="btn" id="sp-recog" aria-pressed="false">Speech check</button></div>' +
+        '<p class="small muted" id="sp-status" role="status"></p><div id="sp-play"></div><div id="sp-transcript"></div>' +
+        (idx === lines.length - 1 ? rubricHtml(X, sess) : "") +
+        '<div class="exam-nav"><button type="button" class="btn primary" id="sp-next">' +
+        (idx < lines.length - 1 ? "Next line →" : "Save session ✓") + "</button></div>";
+      bindCommon(el);
+      bindSpeakTools(el, X, sess, { prepSeconds: 0, speakSeconds: 0,
+        promptLabel: "Shadowing Day " + day + " line " + (idx + 1),
+        targetText: function () { return lines[idx].de; } });
+      focusNav($(".exam-nav", el));
+      $("#sp-back", el).addEventListener("click", function () { speakingPicker(el, X); });
+      $("#sp-en", el).addEventListener("click", function () { showEn = !showEn; draw(); });
+      $("#sp-next", el).addEventListener("click", function () {
+        if (sess.matchPct != null) { matches.push(sess.matchPct); sess.matchPct = null; sess.transcript = ""; }
+        stopSpeakingLoop();
+        if (idx < lines.length - 1) { idx++; draw(); window.scrollTo(0, 0); return; }
+        if (sess.saved) return;
+        sess.saved = true;
+        var avgMatch = matches.length ? Math.round(matches.reduce(function (a, b) { return a + b; }, 0) / matches.length) : null;
+        var rec = saveSpeakingSession(X, sess, { mode: "shadow", teil: 0, lessonDay: day,
+          title: "Shadowing · Day " + day + " " + lesson.title });
+        rec.matchPct = avgMatch; save();
+        document.body.classList.remove("focus-mode");
+        el.innerHTML = "<h1>Saved ✓</h1>" +
+          '<p class="chip-row"><span class="chip skill-chip skill-speaking">shadowing</span>' +
+          (avgMatch != null ? '<span class="chip">Word match ' + avgMatch + "%</span>" : "") +
+          (rec.scorePct != null ? '<span class="chip">Rubric ' + rec.scorePct + "%</span>" : "") + "</p>" +
+          "<p><b>" + esc(rec.title) + "</b></p>" +
+          '<a class="btn primary block" href="#/progress">Progress</a>' +
+          '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
+        bindCommon(el);
+        $("#sp-again", el).addEventListener("click", function () { speakingPicker(el, X); });
+        window.scrollTo(0, 0);
+      });
+    }
+    draw();
+  }
+
   /* ---------- Tests & mocks (generated from written lessons) ---------- */
   function seededShuffle(arr, seed) {
     var a = arr.slice(), s = seed || 42;
@@ -2375,6 +2751,19 @@
               ' <span class="muted small">written ' + r.writtenPct + "% · oral " + r.oralPct + "% · " + fmtDate(r.date) + "</span></p>";
           }).join("")
         : "") +
+      ((S.speakingSessions || []).length
+        ? '<h2 class="section-title">Speaking</h2><p>' + S.speakingSessions.length + " sessions" +
+          (function () { var sc = S.speakingSessions.map(function (r) { return r.scorePct; }).filter(function (v) { return v != null; });
+            return sc.length ? " · rubric avg " + Math.round(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length) + "%" : ""; })() +
+          ' · <a href="#/speaking">Practice</a></p>' +
+          S.speakingSessions.slice().reverse().slice(0, 5).map(function (r) {
+            return "<p><b>" + esc(r.title) + "</b>" +
+              (r.scorePct != null ? " · rubric " + r.scorePct + "%" : "") +
+              (r.matchPct != null ? " · match " + r.matchPct + "%" : "") +
+              (r.durationSec ? " · " + r.durationSec + "s" : "") +
+              ' <span class="muted small">' + fmtDate(r.date) + "</span></p>";
+          }).join("")
+        : '<h2 class="section-title">Speaking</h2>' + emptyState("No speaking yet", "Timed Teil 1–3 tasks and shadowing, with rubric history.", "#/speaking", "Speaking")) +
       '<h2 class="section-title">Scores</h2>' + (S.testScores.length
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
         : emptyState("No scores yet", "Weekly tests and mocks live on Home.", "#/", "Home")) +
@@ -2650,8 +3039,9 @@
     var routeChanged = hash !== lastHash;
     lastHash = hash;
     var el = $("#app"), route = parts[0] || "";
-    if (route !== "exam") document.body.classList.toggle("focus-mode", route === "lesson");
+    if (route !== "exam" && route !== "speaking") document.body.classList.toggle("focus-mode", route === "lesson");
     if (routeChanged && route !== "exam") stopExamTimer();
+    if (routeChanged && route !== "speaking") stopSpeakingLoop();
     closeModal();
     try {
       if ((!S.user || !S.user.signedIn) && route !== "welcome") viewWelcome(el);
@@ -2676,6 +3066,7 @@
       else if (route === "more") viewMore(el);
       else if (route === "help") viewHelp(el);
       else if (route === "exam") viewExam(el);
+      else if (route === "speaking") viewSpeaking(el);
       else if (route === "test") { var w = Math.max(1, +parts[1] || 1); viewTest(el, "Weekly test " + w, (w - 1) * 6 + 1, w * 6, 18); }
       else if (route === "mock") { var m = +parts[1] || 42; viewTest(el, (m === 42 ? "A1" : m === 84 ? "A2" : "B1") + " mock exam", Math.max(1, m - 41), m, 30); }
       else viewHome(el);
