@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v62";
+  var APP_VERSION = "v63";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -1075,29 +1075,29 @@
     if (c.xp) confetti();
     return true;
   }
-  /* Home (debate P0): ONE truthful Resume, 1 tap deep-links to the next
-     incomplete step. Neighbours collapsed; no duplicate NEXT labels. */
+  /* Home: ONE Resume card opens the LESSON TREE (owner 18 Dec) with NEXT
+     highlighted + fully visible; tap NEXT there to enter the step. */
   function resumeHtml(day) {
     var st = lessonStepState(day), cd = curriculumDay(day);
     if (st.lessonDone || st.nextIdx < 0) {
       var nd = Math.min(DATA.curriculum.length, day + 1), ncd = curriculumDay(nd);
       return '<a class="unit-card resume-card" data-phase="' + esc(ncd ? ncd.phase : "") +
-        '" href="#/lesson/' + nd + '/step/0" aria-label="Start Day ' + nd + " " +
-        esc(ncd ? ncd.title : "") + ', Intro">' +
+        '" href="#/lesson/' + nd + '" aria-label="Start Day ' + nd + " " +
+        esc(ncd ? ncd.title : "") + ', open lesson tree">' +
         '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + ' complete ✓ · Start Day ' + nd +
         '</span><span class="unit-title">' + esc(ncd ? ncd.title : "Lesson") + "</span>" +
-        '<span class="unit-goal">Intro · 0/8 done</span></span>' +
+        '<span class="unit-goal">Next: Intro · 0/8 done</span></span>' +
         '<span class="resume-cta" aria-hidden="true">Start' + '</span></a>';
     }
     var started = st.doneCount > 0;
     return '<a class="unit-card resume-card" data-phase="' + esc(cd ? cd.phase : "") +
-      '" href="#/lesson/' + day + "/step/" + st.nextIdx + '" aria-label="' +
+      '" href="#/lesson/' + day + '" aria-label="' +
       (started ? "Resume" : "Start") + " Day " + day + " " + esc(cd ? cd.title : "") +
-      ", " + HOME_STEP_NAMES[st.nextIdx] + '">' +
+      ", open lesson tree, next " + HOME_STEP_NAMES[st.nextIdx] + '">' +
       '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
       " · " + st.doneCount + '/8 done</span>' +
       '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
-      '<span class="unit-goal">' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
+      '<span class="unit-goal">Next: ' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
       '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + "</span></a>";
   }
   function neighboursHtml(day) {
@@ -1348,7 +1348,7 @@
     }
     el.innerHTML = "<h1>Help</h1>" +
       acc("Daily routine",
-        "<p>Open today's lesson — its <b>tree</b> shows every part (Intro, Words, Grammar, " +
+        "<p><b>Resume</b> on Home opens today's lesson <b>tree</b> — it shows every part (Intro, Words, Grammar, " +
         "Dialogue, Exercises, Listening, Speaking, Finish): ✓ done, <b>NEXT</b> highlighted. " +
         "Switch to <b>List</b> view if you prefer rows. Each part shows only its own content " +
         "and progress; do the work in each part, tap <b>✓ Done</b> and the next part opens automatically. <b>Skip</b> moves on with no XP and the part stays to do. " +

@@ -183,7 +183,7 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 
 ## Debate P0 + buttons + Deutschland theme (v38, 18 Dec)
 - Completion integrity: Done auto-next stays, but evidence-gated (words all marked, grammar real MCQ attempted, dialogue all revealed, exercises all answered, dictation all attempted, speaking recorded + writing saved; Intro/Finish exempt). Skip = advance, no XP, no complete mark (stays NEXT). Undo toast unmarks + refunds XP + drops XP events. Evidence persisted `state.stepEvidence`.
-- Home: one Resume card deep-linking to next incomplete step (1 tap), Today checklist directly under it (Lesson first), neighbours collapsed in "Other lessons", one progress bar, no duplicate NEXT.
+- Home: one Resume card opening the lesson tree with NEXT highlighted/fully visible (owner 18 Dec; not directly into the step), Today checklist directly under it (Lesson first), neighbours collapsed in "Other lessons", one progress bar, no duplicate NEXT.
 - Cards list: grades hidden until Reveal; 4 grades + interval labels; article colour edge + audio.
 - Safety net: `node tests/smoke.js` (schema guard + cloud merge + SRS) + contrast check incl. deutschland. Store defaults/migrate + cloud merge/ensureShape cover lessonStepsDone/lessonStep/stepEvidence/viewPrefs/lightDays/knownWords/exerciseIndex/selfRating.
 - Button system: primary filled pill, secondary outlined pill, tertiary `.quiet-btn` subtle filled (never bare text), icon buttons circular filled, nav icon+label active pill, toggles segmented, arrows only inside proper buttons. `--accent-tint` was undefined — use `--vocab-tint`.
