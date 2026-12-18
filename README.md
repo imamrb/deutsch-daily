@@ -190,9 +190,10 @@ Daily flashcards. New words are added once, to the canonical set, with emoji + e
 
 ## Status
 
-Step 2 live (18 Dec 2026): full app. **A1 complete (42 lessons) + A2 lessons 43–78:
-78 lessons, 1,141 words, 767 exercises** (A2 batches added 18 Dec 2026: Perfekt,
+Step 2 live (18 Dec 2026): full app. **A1 complete (42 lessons) + A2 complete (43–84) + B1 lessons 85–90:
+90 lessons, 1,321 words, 887 exercises** (batches added 18 Dec 2026: Perfekt,
 housing, jobs/applications, media/phone/internet, holidays/nature/environment,
-services/bank/post/authorities). Step 3 in progress: weekly content batches A2 → B1 → exam,
+services/bank/post/authorities, A2 consolidation + mock, B1 opinions/society/news
+with Konjunktiv II). Canonical word bank: 2,920 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
 tests/mocks engine already built. Mark-complete/redo, activity calendar and profile page
 added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
