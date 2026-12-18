@@ -66,6 +66,9 @@ const PAIRS = [
   ["skill reading", "--skill-reading", "--skill-reading-bg", 4.5],
   ["error text/bad-bg", "--red", "--bad-bg", 4.5],
   ["success text/ok-bg", "--green", "--ok-bg", 4.5],
+  ["swipe Know ind", "--green", "--ok-bg", 4.5],
+  ["swipe Again ind", "--amber", "--warn-bg", 4.5],
+  ["text/surface2 (card back)", "--text", "--surface2", 7],
   ["step dot active/bg", "--accent", "--bg", 3], ["step dot done/bg", "--green", "--bg", 3],
   ["heat4/bg", "--heat4", "--bg", 3],
 ];

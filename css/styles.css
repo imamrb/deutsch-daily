@@ -768,7 +768,7 @@ table th,table td{word-break:normal;overflow-wrap:normal}
 .swipe-card{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform;transform:none}
 .swipe-ind{position:absolute;top:16px;z-index:5;padding:.4rem .7rem;border-radius:10px;font-weight:900;opacity:0;pointer-events:none;background:var(--surface)}
 .swipe-ind.right{left:14px;color:var(--das);border:2px solid var(--das);transform:rotate(-8deg)}
-.swipe-ind.left{right:14px;color:var(--warn);border:2px solid var(--warn);transform:rotate(8deg)}
+.swipe-ind.left{right:14px;color:var(--amber);border:2px solid var(--amber);transform:rotate(8deg)}
 .card-nav{align-items:center;margin-top:var(--s2)}
 
 /* ===== Card design system + no-Continue navigation (owner, 18 Dec) =====
@@ -1211,3 +1211,39 @@ a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
 @media print{.view-toggle,.tree-head{display:none!important}}
 .tree-list>li{min-width:0}
 .tree-row{width:100%}
+
+/* v35: swipe-card visibility fix (owner: not visible dark / PC).
+   Root cause: the v33 "straight resting cards" rule
+   .swipe-card,.flip-scene,.flip-face{transform:none} also hit
+   .flip-back, cancelling its rotateY(180deg); with backface-visibility
+   hidden the flipped card faced away = invisible (dark surface on dark
+   bg made it vanish entirely). Restore the back-face rotation, give
+   faces a stronger theme border + distinct back surface, filled drag
+   indicators (left used undefined --warn), desktop card max-width. */
+:root,html[data-theme="light"]{--card-border:#C9B995}
+html[data-theme="dark"]{--card-border:#7A7060;
+  --card-shadow:0 2px 6px rgba(0,0,0,.45),0 18px 42px rgba(0,0,0,.50)}
+html[data-theme="sepia"]{--card-border:#B39B6B}
+html[data-theme="contrast"]{--card-border:#595959}
+.flip-scene .flip-back{transform:rotateY(180deg)}
+.flip-face{border:1.5px solid var(--card-border);box-shadow:var(--card-shadow)}
+.flip-back{background:var(--surface2)}
+.words-list .flip-face{border:0;box-shadow:none}
+.swipe-ind{box-shadow:0 4px 14px rgba(0,0,0,.25);font-size:1rem}
+.swipe-ind.right{background:var(--ok-bg);color:var(--green);border:2px solid var(--green)}
+.swipe-ind.left{background:var(--warn-bg);color:var(--amber);border:2px solid var(--amber)}
+@media(hover:hover) and (pointer:fine){
+  .swipe-card{cursor:grab}
+  .swipe-card:active{cursor:grabbing}
+}
+@media(min-width:700px){
+  .flip-scene{max-width:560px;margin-left:auto;margin-right:auto}
+  .grade-grid,.card-nav,.word-nav{max-width:560px;margin-left:auto;margin-right:auto}
+  .words-list .flip-scene{max-width:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .flip-scene .flip-back{transform:none}
+}
+@media print{
+  .flip-scene .flip-back{transform:none}
+}

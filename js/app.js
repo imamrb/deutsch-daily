@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v34";
+  var APP_VERSION = "v35";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -463,7 +463,7 @@
       var p = document.createElement("i");
       p.style.left = (Math.random() * 100) + "%";
       p.style.animationDelay = (Math.random() * 0.35) + "s";
-      p.style.background = ["var(--accent)","var(--das)","var(--die)","var(--warn)"][i % 4];
+      p.style.background = ["var(--accent)","var(--das)","var(--die)","var(--amber)"][i % 4];
       box.appendChild(p);
     }
     document.body.appendChild(box);
@@ -2061,7 +2061,7 @@
       var nav = document.createElement("div"); nav.className = "row card-nav";
       nav.innerHTML = '<button type="button" class="btn small" data-fc-prev ' + (idx===0?"disabled":"") + '>← Prev</button>' +
         '<button type="button" class="btn small" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
-        '<span class="small muted">Swipe → Know · ← Again · ↑ Easy</span>';
+        '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span>';
       area.appendChild(nav);
       nav.querySelector("[data-fc-prev]").addEventListener("click", function () { if (idx>0){idx--;flipped=false;draw();} });
       nav.querySelector("[data-fc-undo]").addEventListener("click", function () {
