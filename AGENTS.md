@@ -85,6 +85,12 @@ review gate with known bugs, dead buttons, placeholder screens or broken layouts
 - [ ] Progress persists across reload; backup export → clear → import restores
 - [ ] Offline reload opens app + today's lesson (from Step 2)
 - [ ] Audio plays German voice; recorder records/plays or fails gracefully
+- [ ] Visual/experiential review (owner rule, 18 Dec 2026 — functional tests alone missed
+      audio, one-page lesson and note-field clutter): walk every screen as a first-time phone
+      user and critique what looks wrong/cluttered/confusing — screen density, repeated
+      controls/fields, scroll length, hierarchy, first-time-user clarity (one obvious next
+      action), thumb-zone primary actions; iOS Safari specifics (TTS actually speaks,
+      tap targets, viewport/safe-area, input zoom); empty/loading/error/offline states
 - [ ] Tested in a local browser before pushing: served locally, key routes clicked through
       (dashboard, lesson, exercise, flashcard, plan/settings), console clean, 375px layout checked;
       bugs fixed and re-tested before push (owner rule, 18 Dec 2026)

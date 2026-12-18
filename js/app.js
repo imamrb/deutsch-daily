@@ -29,6 +29,7 @@
     repeat: ic('<path d="m17 3.5 3.5 3.5L17 10.5"/><path d="M20.5 7H8a4 4 0 0 0-4 4"/><path d="m7 20.5-3.5-3.5L7 13.5"/><path d="M3.5 17H16a4 4 0 0 0 4-4"/>'),
     chart: ic('<path d="M4 4v16h16"/><path d="M8.5 16v-5M12.5 16V8M16.5 16v-8"/>'),
     journal: ic('<path d="M6 3.5h13v17H6z"/><path d="M6 3.5v17M9.5 8h6M9.5 12h6"/>'),
+    note: ic('<path d="M12 20h8"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/>'),
     sliders: ic('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/>')
   };
 
@@ -239,8 +240,52 @@
     var on = S.bookmarks.indexOf(key) >= 0;
     return '<button type="button" class="btn small" data-star="' + esc(key) + '" aria-label="Bookmark ' + esc(label || key) + '" aria-pressed="' + on + '">' + (on ? ICON.starFill + " Saved" : ICON.star + " Save") + "</button>";
   }
+  function wordNoteHtml(w) {
+    var k = "word:" + w.de, has = !!(S.notes[k] && S.notes[k].trim());
+    return '<button type="button" class="btn small note-btn' + (has ? " has-note" : "") + '" data-note-toggle="' + esc(w.de) +
+      '" aria-expanded="false" aria-label="' + (has ? "Edit note for " : "Add note for ") + esc(w.de) + '">' + ICON.note +
+      (has ? ' Note<span class="note-dot" aria-hidden="true"></span>' : " Note") + "</button>" +
+      '<div class="word-note-editor" data-note-editor="' + esc(w.de) + '" hidden>' +
+      '<label class="small">Your note for ' + esc(w.de) +
+      '<textarea data-word-note="' + esc(w.de) + '" placeholder="Mnemonic, confusion, your own example…">' + esc(S.notes[k] || "") + "</textarea></label>" +
+      '<div class="row"><button type="button" class="btn small primary" data-note-save-word="' + esc(w.de) + '">Save note</button>' +
+      (has ? '<button type="button" class="btn small danger" data-note-del-word="' + esc(w.de) + '">Delete</button>' : "") +
+      "</div></div>";
+  }
+  function bindWordNotes(root) {
+    $all("[data-note-toggle]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var ed = null;
+        $all("[data-note-editor]", root).forEach(function (x) { if (x.dataset.noteEditor === b.dataset.noteToggle) ed = x; });
+        if (!ed) return;
+        ed.hidden = !ed.hidden;
+        b.setAttribute("aria-expanded", String(!ed.hidden));
+        if (!ed.hidden) { var ta = $("textarea", ed); if (ta) ta.focus(); }
+      });
+    });
+    $all("[data-note-save-word]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var ta = null;
+        $all("[data-word-note]", root).forEach(function (x) { if (x.dataset.wordNote === b.dataset.noteSaveWord) ta = x; });
+        setNote("word:" + b.dataset.noteSaveWord, ta ? ta.value.trim() : "");
+        save(); toast("Note saved"); render();
+      });
+    });
+    $all("[data-note-del-word]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        setNote("word:" + b.dataset.noteDelWord, ""); save(); toast("Note deleted"); render();
+      });
+    });
+  }
+  function emptyState(title, text, href, cta) {
+    return '<div class="card empty"><h2>' + esc(title) + '</h2><p class="muted">' + esc(text) + "</p>" +
+      (href ? '<a class="btn primary" href="' + href + '">' + esc(cta) + "</a>" : "") + "</div>";
+  }
   function bindCommon(root) {
-    $all("[data-speak]", root).forEach(function (b) { b.addEventListener("click", function () { speak(b.dataset.speak, b); }); });
+    $all("[data-speak]", root).forEach(function (b) {
+      if (!b.getAttribute("aria-label") && !b.textContent.trim()) b.setAttribute("aria-label", "Listen: " + b.dataset.speak);
+      b.addEventListener("click", function () { speak(b.dataset.speak, b); });
+    });
     $all("[data-star]", root).forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.dataset.star, i = S.bookmarks.indexOf(k);
@@ -249,10 +294,13 @@
       });
     });
     $all("[data-tap]", root).forEach(function (b) { b.addEventListener("click", function () { wordPopup(b.dataset.tap); }); });
+    bindWordNotes(root);
   }
   function modal(html) {
     $("#modal-root").innerHTML = '<div class="modal-back" id="modal-back"><div class="modal" role="dialog" aria-modal="true">' + html + '<button class="btn block" id="modal-close">Close</button></div></div>';
     $("#modal-close").addEventListener("click", closeModal);
+    var first = $("#modal-root textarea, #modal-root input, #modal-root button:not(#modal-close)") || $("#modal-close");
+    if (first) first.focus();
     $("#modal-back").addEventListener("click", function (e) { if (e.target.id === "modal-back") closeModal(); });
   }
   function closeModal() { $("#modal-root").innerHTML = ""; }
@@ -296,19 +344,21 @@
     var minsToday = S.studyLog[today()] || 0;
     el.innerHTML =
       '<section class="hero"><span class="chip">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " + c.weeks + ' weeks</span>' +
-      "<h1>" + (c.done === 0 ? "Your study plan" : "Continue your plan") + "</h1>" +
+      "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Your study plan") + "</h1>" +
+      '<p class="muted">One lesson a day keeps the plan on track. Start here:</p>' +
       '<p class="muted">Day ' + Math.min(c.done + 1, c.totalLessons) + " of " + c.totalLessons + " · projected finish " + fmtDate(c.projectedFinish) + "</p>" +
       '<div class="progress" aria-label="Progress ' + pct + '%"><i style="width:' + pct + '%"></i></div><p class="small muted">' + pct + "% to " + esc(S.plan.targetLevel) +
       (milestone ? " · next milestone: day " + milestone : "") + "</p>" +
-      days.map(function (d) { var cd = curriculumDay(d); return '<a class="btn primary block" href="#/lesson/' + d + '">Day ' + d + ": " + esc(cd ? cd.title : "") + "</a>"; }).join("") +
-      '<div class="row"><a class="btn" href="#/flashcards">Cards due: ' + due.queue.length + '</a><a class="btn" href="#/plan">Customize plan</a></div></section>' +
+      days.map(function (d, i) { var cd = curriculumDay(d); return '<a class="btn primary block next-lesson" href="#/lesson/' + d + '">' + (i === 0 ? (S.lessonStep && S.lessonStep[d] ? "Continue" : "Start") : "Also today") + " · Day " + d + ": " + esc(cd ? cd.title : "") + "</a>"; }).join("") +
+      '<div class="row">' + (due.queue.length ? '<a class="btn" href="#/flashcards">Review ' + due.queue.length + " flashcards</a>" : '<a class="btn" href="#/flashcards">Flashcards</a>') +
+      '<a class="btn" href="#/curriculum">All lessons</a><a class="btn" href="#/help">How it works</a></div></section>' +
       '<div class="grid">' +
       '<div class="stat"><b>' + S.streak.count + "</b><span>day streak (" + S.streak.freezes + " freezes)</span></div>" +
       '<div class="stat"><b>' + Object.keys(S.cards).length + "</b><span>words in deck</span></div>" +
       '<div class="stat"><b>' + minsToday + "′</b><span>studied today / " + S.plan.minutesPerDay + "′</span></div>" +
       '<div class="stat"><b>' + S.completedDays.length + "</b><span>lessons done</span></div></div>" +
       timerHtml() +
-      '<div class="card"><h2>Weekly test</h2><p class="muted">Test yourself on the last 6 lessons, or take a phase mock.</p><div class="row">' +
+      '<div class="card"><h2>Check yourself</h2><p class="muted">A short weekly test after every 6 lessons. Phase mocks unlock as you finish each level.</p><div class="row">' +
       '<a class="btn" href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test</a>' +
       '<a class="btn" href="#/mock/42">A1 mock</a><a class="btn" href="#/mock/84">A2 mock</a><a class="btn" href="#/mock/132">B1 mock</a><a class="btn" href="#/progress">Progress</a></div></div>';
     bindTimer(el);
@@ -317,7 +367,7 @@
   function timerHtml() {
     var block = Math.max(5, Math.round(S.plan.minutesPerDay / 4));
     return '<div class="card"><h2>Study timer</h2><div class="timer" id="timer-display">' + String(block).padStart(2, "0") + ':00</div>' +
-      '<label>Block length (minutes)<input type="number" id="timer-min" min="1" max="180" value="' + block + '"></label>' +
+      '<label>Block length (minutes)<input type="number" inputmode="numeric" id="timer-min" min="1" max="180" value="' + block + '"></label>' +
       '<div class="row"><button class="btn primary" id="timer-start">Start</button><button class="btn" id="timer-pause">Pause &amp; log</button><button class="btn" id="timer-reset">Reset</button></div></div>';
   }
   function bindTimer(el) {
@@ -353,16 +403,16 @@
     function opts(list, cur) { return list.map(function (x) { return '<option value="' + x + '"' + (x === cur ? " selected" : "") + ">" + x + "</option>"; }).join(""); }
     el.innerHTML = "<h1>Customize study plan</h1><p class='muted'>Change anything — progress is never lost. The schedule re-plans around what you already finished.</p>" +
       '<div class="card"><h2>Preset</h2><div class="row">' +
-      [["intensive", "Intensive 2h"], ["steady", "Steady 1h"], ["light", "Light 30′"], ["custom", "Custom"]].map(function (x) {
+      [["intensive", "Intensive · 2h/day"], ["steady", "Steady · 1h/day"], ["light", "Light · 30 min/day"], ["custom", "Custom"]].map(function (x) {
         return '<button class="btn' + (p.preset === x[0] ? " primary" : "") + '" data-preset="' + x[0] + '">' + x[1] + "</button>";
-      }).join("") + "</div>" +
-      '<label>Current level<select id="plan-current">' + opts(LEVEL_ORDER.slice(0, 6), p.currentLevel) + "</select></label>" +
-      '<label>Target level<select id="plan-target">' + opts(LEVEL_ORDER.slice(1), p.targetLevel) + "</select></label>" +
-      '<label>Duration (weeks)<input type="number" id="plan-weeks" min="1" max="156" value="' + p.durationWeeks + '"></label>' +
+      }).join("") + '</div><p class="small muted">Intensive reaches B1 in about 6 months. Steady takes about a year. Light keeps German alive but reaches B1 much later — the maths below is honest either way.</p>' +
+      '<label>Where are you now?<select id="plan-current">' + opts(LEVEL_ORDER.slice(0, 6), p.currentLevel) + "</select></label>" +
+      '<label>Target level — where do you want to get to?<select id="plan-target">' + opts(LEVEL_ORDER.slice(1), p.targetLevel) + "</select></label>" +
+      '<label>How many weeks do you have?<input type="number" inputmode="numeric" id="plan-weeks" min="1" max="156" value="' + p.durationWeeks + '"></label>' +
       '<label class="check"><input type="checkbox" id="plan-use-end"' + (p.useEndDate ? " checked" : "") + "><span>Use an end date instead</span></label>" +
       '<label>End date<input type="date" id="plan-end" value="' + esc(p.endDate) + '"></label>' +
-      '<label>Minutes per day<input type="number" id="plan-min" min="5" max="480" step="5" value="' + p.minutesPerDay + '"></label>' +
-      '<label>Study days per week<input type="number" id="plan-days" min="1" max="7" value="' + p.daysPerWeek + '"></label>' +
+      '<label>Minutes per study day<input type="number" inputmode="numeric" id="plan-min" min="5" max="480" step="5" value="' + p.minutesPerDay + '"></label>' +
+      '<label>Study days per week (6 = one rest day)<input type="number" inputmode="numeric" id="plan-days" min="1" max="7" value="' + p.daysPerWeek + '"></label>' +
       '<label>Start date<input type="date" id="plan-start" value="' + esc(p.startDate) + '"></label>' +
       '<button class="btn primary block" id="plan-save">Save plan</button></div>' +
       '<div class="card ' + (c.realistic ? "okbox" : "warn") + '"><h2>Your plan maths</h2>' +
@@ -370,7 +420,7 @@
       "<p>Hours planned: <b>" + c.hoursPlanned + "h</b> (incl. 1h weekly test) · hours typically needed: <b>" + c.hoursNeeded + "h</b></p>" +
       "<p>Projected finish: <b>" + fmtDate(c.projectedFinish) + "</b></p>" +
       (c.realistic ? '<p class="feedback ok">Realistic pace for ' + esc(p.targetLevel) + ".</p>"
-        : '<p class="feedback bad">This pace is likely too light for ' + esc(p.targetLevel) + ". Add minutes/day or weeks — or accept a later finish. The app will still work; the exam date is what moves.</p>") +
+        : '<p class="feedback bad">Friendly warning: this pace is probably too light for ' + esc(p.targetLevel) + " by that date. Nothing breaks — just add minutes or weeks, or plan the exam a little later.</p>") +
       '<p class="small muted">Hours per level used: ' + Object.keys(LEVEL_HOURS).map(function (k) { return k + " " + LEVEL_HOURS[k] + "h"; }).join(" · ") + ".</p></div>";
     $all("[data-preset]", el).forEach(function (b) { b.addEventListener("click", function () {
       var pr = b.dataset.preset; S.plan.preset = pr;
@@ -397,24 +447,41 @@
     });
   }
 
+  var curriculumFilter = "all";
   function viewCurriculum(el) {
-    var html = "<h1>Curriculum</h1><p class='muted'>A1 → B1 + exam prep now; B2/C1/C2 packs plug in later. Lessons unlock in order, finished ones stay open for review.</p>";
+    var todayDay = nextLessonDay();
+    var filters = [["all", "All"], ["today", "Today"], ["todo", "To do"], ["done", "Completed"], ["soon", "Coming soon"]];
+    var html = "<h1>Lessons</h1><p class='muted'>A1 → B1 + exam prep now; B2/C1/C2 packs plug in later. Finished lessons stay open for review — redo any time.</p>" +
+      '<div class="row"><a class="btn primary" href="#/lesson/' + todayDay + '">Go to today · Day ' + todayDay + '</a></div>' +
+      '<div class="filter-row" role="group" aria-label="Filter lessons">' + filters.map(function (f) {
+        return '<button type="button" class="filter-chip' + (curriculumFilter === f[0] ? " active" : "") + '" data-filter="' + f[0] + '" aria-pressed="' + (curriculumFilter === f[0]) + '">' + f[1] + "</button>";
+      }).join("") + "</div>";
     DATA.levels.forEach(function (lv) {
       html += '<div class="card"><div class="row between"><h2 style="margin:0">' + lv.id + "</h2><span class='chip'>" + lv.lessons + " lessons · " + lv.hours + "h</span></div>" +
         (lv.available ? "" : '<p class="muted">Coming soon — the plan engine already counts it; content pack lands when you reach it.</p>') + "</div>";
     });
-    var lastPhase = "";
+    var lastPhase = "", shown = 0;
     DATA.curriculum.forEach(function (d) {
+      var done0 = S.completedDays.indexOf(d.day) >= 0, written0 = !!LESSONS[d.day];
+      var show = curriculumFilter === "all" || (curriculumFilter === "today" && d.day === todayDay) ||
+        (curriculumFilter === "todo" && written0 && !done0) || (curriculumFilter === "done" && done0) ||
+        (curriculumFilter === "soon" && !written0);
+      if (!show) return;
+      shown++;
       if (d.phase !== lastPhase) { html += "<h2>" + esc(d.phase) + "</h2>"; lastPhase = d.phase; }
-      var done = S.completedDays.indexOf(d.day) >= 0, written = !!LESSONS[d.day];
+      var done = done0, written = written0;
       html += '<div class="lesson-row' + (done ? " done" : written ? "" : " locked") + '">' +
         '<a class="lesson-main" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> · " + esc(d.title) +
-        (done ? ' <span class="chip done-chip">Completed</span>' : "") +
+        (done ? ' <span class="chip done-chip">Completed</span>' : d.day === todayDay ? ' <span class="chip today-chip">Today</span>' : "") +
         '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>" + (done ? ICON.check : written ? ICON.chevron : '<span class="chip">Soon</span>') + "</span></a>" +
         (written ? '<button type="button" class="btn small" data-' + (done ? "redo" : "complete") + '="' + d.day + '">' + (done ? "Redo" : "Mark complete") + "</button>" : "") +
         "</div>";
     });
+    if (!shown) html += emptyState("Nothing here yet", curriculumFilter === "done" ? "No completed lessons yet. Your first one is waiting." : "No lessons match this filter.", "#/lesson/" + todayDay, "Go to today's lesson");
     el.innerHTML = html;
+    $all("[data-filter]", el).forEach(function (b) {
+      b.addEventListener("click", function () { curriculumFilter = b.dataset.filter; render(); });
+    });
     $all("[data-complete]", el).forEach(function (b) {
       b.addEventListener("click", function () { completeLesson(+b.dataset.complete); render(); });
     });
@@ -424,12 +491,45 @@
   }
 
   function viewMore(el) {
-    var items = [["#/profile", "journal", "Profile"], ["#/progress", "chart", "Progress"], ["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"], ["#/bookmarks", "bookmark", "Bookmarks"],
-      ["#/search", "search", "Search"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verb trainer"],
-      ["#/stats", "chart", "Stats"], ["#/journal", "journal", "Journal"], ["#/settings", "sliders", "Settings"]];
-    el.innerHTML = "<h1>More</h1><div class='menu-grid'>" + items.map(function (i) {
-      return '<a href="' + i[0] + '"><span aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] + "</a>";
-    }).join("") + "</div>";
+    function group(title, items) {
+      return "<h2>" + title + "</h2><div class='menu-grid'>" + items.map(function (i) {
+        return '<a href="' + i[0] + '"><span aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] +
+          (i[3] ? '<span class="menu-sub">' + i[3] + "</span>" : "") + "</a>";
+      }).join("") + "</div>";
+    }
+    el.innerHTML = "<h1>More</h1>" +
+      group("Learn", [["#/grammar", "book", "Grammar", "Cheat sheets"], ["#/verbs", "repeat", "Verb trainer", "Drill + table"],
+        ["#/search", "search", "Search", "Words & lessons"], ["#/bookmarks", "bookmark", "Bookmarks", "Saved words"]]) +
+      group("Track", [["#/profile", "journal", "Profile", "Activity calendar"], ["#/progress", "chart", "Progress", "Levels & milestones"],
+        ["#/stats", "chart", "Stats", "Minutes & mistakes"], ["#/journal", "journal", "Journal", "Writing & recordings"]]) +
+      group("Plan & account", [["#/plan", "calendar", "Study plan", "Pace & target"], ["#/questions", "help", "Questions", "Ask about lessons"],
+        ["#/help", "help", "How it works", "Routine & grading"], ["#/settings", "sliders", "Settings", "Account & backup"]]);
+  }
+
+  function viewHelp(el) {
+    el.innerHTML = "<h1>How Deutsch Daily works</h1>" +
+      '<div class="card"><h2>Your daily routine</h2><p>Open <b>Home</b> and tap today\'s lesson — that is the only decision you need to make. ' +
+      "Each lesson is a guided flow: <b>Words → Grammar → Dialogue → Exercises → Listening → Speaking &amp; Writing → Finish</b>. " +
+      "Use Back / Continue at the bottom, or tap a step at the top to jump. Your place is remembered if you leave.</p>" +
+      '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Start today\'s lesson</a></div>' +
+      '<div class="card"><h2>The four blocks</h2><p>Your minutes per day split into four blocks: core lesson, flashcards, listening &amp; reading, speaking &amp; writing. ' +
+      "Split them morning/evening if that suits your day. Tick blocks off on the Finish step; the timer on Home logs minutes for you.</p></div>" +
+      '<div class="card"><h2>Flashcards &amp; grading</h2><p>Finishing a lesson adds its words to your deck. Review due cards daily and grade honestly:</p>' +
+      "<ul><li><b>Again</b> — you forgot it; it comes back today.</li><li><b>Hard</b> — you remembered with effort; short interval.</li>" +
+      "<li><b>Good</b> — normal recall; the interval grows.</li><li><b>Easy</b> — instant; longest interval.</li></ul>" +
+      '<p class="muted">Each button shows when the card returns. Caps (15 new, 120 reviews/day) stop the queue flooding you.</p>' +
+      '<a class="btn" href="#/flashcards">Open flashcards</a></div>' +
+      '<div class="card"><h2>Notes, questions &amp; bookmarks</h2><p>Tap the note icon on any word to add a mnemonic — words with notes show a dot. ' +
+      "Use <b>Ask about this</b> in a lesson to collect questions, then copy the list from More → Questions into chat for correction. " +
+      "Save words and grammar with the star; find them under Bookmarks. Tap any German word in a dialogue for its dictionary entry.</p></div>" +
+      '<div class="card"><h2>Audio</h2><p>Speaker buttons read German aloud. If you hear nothing on iPhone: check the silent switch and volume, then ' +
+      "Settings → Accessibility → Spoken Content → Voices → German and download a voice. Test it in Settings → Test audio.</p>" +
+      '<a class="btn" href="#/settings">Test audio in Settings</a></div>' +
+      '<div class="card"><h2>Progress, backup &amp; sync</h2><p>Profile shows your activity calendar; Progress shows levels, streak and projected finish. ' +
+      "Progress is saved on this device. Export a backup in Settings regularly, or add Firebase sign-in later for cloud sync — your data carries over.</p>" +
+      '<div class="row"><a class="btn" href="#/profile">Profile</a><a class="btn" href="#/settings">Backup &amp; account</a></div></div>' +
+      '<div class="card"><h2>Offline</h2><p>After the first load the app works offline (add it to your home screen). ' +
+      "New lessons arrive with content updates when you are back online.</p></div>";
   }
 
   /* ---------- Lesson ---------- */
@@ -530,9 +630,8 @@
         return '<div class="word"><div class="row between"><b>' + articleHtml(w) + "</b><span>" + esc(w.en) + "</span></div>" +
           (w.plural ? '<span class="small muted">plural: ' + esc(w.plural) + "</span>" : "") +
           "<p>" + tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" +
-          '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Word</button>' +
-          '<button class="btn small" data-speak="' + esc(w.example) + '">' + ICON.speaker + ' Example</button>' + starBtn("word:" + w.de, w.de) + "</div>" +
-          '<label class="small">Note<input type="text" data-word-note="' + esc(w.de) + '" value="' + esc(S.notes["word:" + w.de] || "") + '" placeholder="Your mnemonic…"></label></div>';
+          '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + ' Word</button>' +
+          '<button class="btn small" data-speak="' + esc(w.example) + '" aria-label="Listen to example for ' + esc(w.de) + '">' + ICON.speaker + ' Example</button>' + starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>";
       }).join("") + "</div>" +
       '<div class="card"><h2>Grammar: ' + esc(lesson.grammar.title) + "</h2><p>" + esc(lesson.grammar.explanation) + "</p>" +
       lesson.grammar.examples.map(function (e) { return "<p>" + tappable(e.de) + ' <button class="btn small" data-speak="' + esc(e.de) + '">' + ICON.speaker + '</button><br><span class="muted">' + esc(e.en) + "</span></p>"; }).join("") +
@@ -543,7 +642,7 @@
           ' <button class="btn small" data-speak="' + esc(l.de) + '">' + ICON.speaker + '</button>' +
           '<button class="btn small" data-trans="' + i + '">EN</button><p class="muted" data-trans-text="' + i + '" hidden>' + esc(l.en) + "</p></div>";
       }).join("") + "</div>" +
-      '<div class="card"><h2>Exercises</h2><p class="muted" id="ex-score">Score: 0 / ' + lesson.exercises.length + "</p>" +
+      '<div class="card"><h2>Exercises</h2><p class="muted" id="ex-score">0 of ' + lesson.exercises.length + ' answered · score 0</p><div class="progress" role="progressbar" aria-label="Exercises answered" aria-valuemin="0" aria-valuemax="' + lesson.exercises.length + '" aria-valuenow="0" id="ex-progress"><i style="width:0%"></i></div>' +
       lesson.exercises.map(function (ex, i) { return exerciseHtml(ex, i, "ex"); }).join("") + "</div>" +
       '<div class="card"><h2>Listening dictation</h2>' +
       lesson.dictation.map(function (d, i) {
@@ -576,19 +675,129 @@
       '<div class="row between">' + (day > 1 ? '<a class="btn" href="#/lesson/' + (day - 1) + '">← Day ' + (day - 1) + "</a>" : "<span></span>") +
       '<a class="btn" href="#/lesson/' + (day + 1) + '">Day ' + (day + 1) + " →</a></div>";
 
+    /* Guided step flow: one step visible, remembered per lesson. */
+    (function setupSteps() {
+      var STEP_NAMES = ["Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking & Writing", "Finish"];
+      S.lessonStep = S.lessonStep || {};
+      S.lessonStepsDone = S.lessonStepsDone || {};
+      var current = Math.min(6, Math.max(0, S.lessonStep[day] || 0));
+      var doneSteps = S.lessonStepsDone[day] || [];
+      var cards = Array.prototype.slice.call(el.querySelectorAll(":scope > .card"));
+      function cardBy(title) {
+        return cards.filter(function (c) { var h = c.querySelector("h2"); return h && h.textContent.indexOf(title) === 0; })[0];
+      }
+      var finishNodes = [cardBy("Today's blocks"), cardBy("Notes & questions")].filter(Boolean);
+      var completeNode = $("#lesson-complete", el) || $("#lesson-complete-again", el);
+      var okBox = el.querySelector(":scope > .card.okbox");
+      if (okBox) finishNodes.push(okBox);
+      if (completeNode && completeNode.parentNode === el) finishNodes.push(completeNode);
+      var prevNext = el.lastElementChild;
+      if (prevNext && prevNext.classList.contains("row")) finishNodes.push(prevNext);
+      var stepNodes = [
+        [cardBy("New words")], [cardBy("Grammar")], [cardBy("Dialogue")],
+        [cardBy("Exercises")], [cardBy("Listening")],
+        [cardBy("Speaking"), cardBy("Writing")], finishNodes
+      ];
+      var summary = document.createElement("div");
+      summary.className = "card";
+      var att = S.exerciseAttempts && S.exerciseAttempts[day];
+      summary.innerHTML = "<h2>Lesson summary</h2><p>Day " + day + " · " + esc(lesson.title) + " · " + lesson.words.length + " new words" +
+        (att ? " · exercises " + att.right + "/" + att.total : "") + ".</p>" +
+        '<p class="muted">Tick today\'s blocks below, save a note or question, then mark the lesson complete. ' +
+        'Words go into your flashcards automatically.</p>' +
+        '<div class="row"><a class="btn" href="#/flashcards">Review flashcards</a>' +
+        (day < DATA.curriculum.length ? '<a class="btn primary" href="#/lesson/' + (day + 1) + '">Next lesson · Day ' + (day + 1) + "</a>" : "") + "</div>";
+      stepNodes[6].unshift(summary);
+      var bar = document.createElement("div");
+      bar.className = "lesson-steps";
+      bar.innerHTML = '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="' + (current + 1) + '"><i></i></div>' +
+        '<div class="step-chips" role="group" aria-label="Lesson steps">' + STEP_NAMES.map(function (n, i) {
+          return '<button type="button" class="step-chip" data-step-go="' + i + '">' + (i + 1) + ". " + n + "</button>";
+        }).join("") + "</div>" +
+        '<p class="small muted" data-step-label></p>';
+      var h1 = el.querySelector("h1");
+      h1.parentNode.insertBefore(bar, h1.nextSibling);
+      var sections = STEP_NAMES.map(function (n, i) {
+        var sec = document.createElement("section");
+        sec.className = "lesson-step";
+        sec.dataset.step = i;
+        sec.setAttribute("aria-label", "Step " + (i + 1) + " of 7: " + n);
+        stepNodes[i].filter(Boolean).forEach(function (node) { sec.appendChild(node); });
+        var actions = document.createElement("div");
+        actions.className = "row step-actions";
+        actions.innerHTML = '<button type="button" class="btn small" data-step-note>' + ICON.note + ' Lesson note</button>' +
+          '<button type="button" class="btn small" data-step-question>' + ICON.help + " Ask about this</button>";
+        sec.appendChild(actions);
+        bar.parentNode.insertBefore(sec, bar.nextSibling);
+        return sec;
+      });
+      /* move sections after bar in order */
+      sections.forEach(function (sec) { bar.parentNode.appendChild(sec); });
+      var nav = document.createElement("div");
+      nav.className = "lesson-nav";
+      nav.innerHTML = '<button type="button" class="btn" id="step-back">Back</button>' +
+        '<span class="small muted" data-step-count></span>' +
+        '<button type="button" class="btn primary" id="step-next">Continue</button>';
+      el.appendChild(nav);
+      function show(i, focus) {
+        current = Math.min(6, Math.max(0, i));
+        S.lessonStep[day] = current; save();
+        sections.forEach(function (sec, j) { sec.hidden = j !== current; });
+        $all("[data-step-go]", bar).forEach(function (b, j) {
+          b.classList.toggle("active", j === current);
+          b.classList.toggle("done", doneSteps.indexOf(j) >= 0);
+          if (j === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
+          b.innerHTML = (doneSteps.indexOf(j) >= 0 && j !== current ? "✓ " : (j + 1) + ". ") + STEP_NAMES[j];
+        });
+        bar.querySelector(".progress").setAttribute("aria-valuenow", current + 1);
+        bar.querySelector(".progress i").style.width = Math.round((current + 1) / 7 * 100) + "%";
+        bar.querySelector("[data-step-label]").textContent = "Step " + (current + 1) + " of 7 · " + STEP_NAMES[current] +
+          (current === 0 ? " · listen, save, add mnemonics" : current === 3 ? " · answer all, feedback is instant" : current === 6 ? " · summary and complete" : "");
+        nav.querySelector("[data-step-count]").textContent = (current + 1) + " / 7";
+        $("#step-back", nav).disabled = current === 0;
+        $("#step-next", nav).textContent = current === 6 ? "Done" : "Continue";
+        if (focus) { window.scrollTo(0, 0); }
+      }
+      $all("[data-step-go]", bar).forEach(function (b) {
+        b.addEventListener("click", function () { show(+b.dataset.stepGo, true); });
+      });
+      $("#step-back", nav).addEventListener("click", function () { show(current - 1, true); });
+      $("#step-next", nav).addEventListener("click", function () {
+        if (doneSteps.indexOf(current) < 0) doneSteps.push(current);
+        S.lessonStepsDone[day] = doneSteps;
+        if (current === 6) { save(); location.hash = "#/curriculum"; return; }
+        show(current + 1, true);
+      });
+      function noteModal(kind) {
+        var isNote = kind === "note";
+        modal("<h2>" + (isNote ? "Lesson note" : "Ask about this lesson") + "</h2>" +
+          '<p class="muted small">Day ' + day + " · " + esc(lesson.title) + " · Step " + (current + 1) + " " + STEP_NAMES[current] + "</p>" +
+          "<label>" + (isNote ? "Your note" : "Your question") + '<textarea id="step-modal-text" placeholder="' +
+          (isNote ? "What was hard? What clicked?" : "e.g. Why is it den and not der here?") + '">' +
+          (isNote ? esc(S.notes["lesson:" + day] || "") : "") + "</textarea></label>" +
+          '<button class="btn primary block" id="step-modal-save">' + (isNote ? "Save note" : "Add to questions") + "</button>");
+        $("#step-modal-save").addEventListener("click", function () {
+          var v = $("#step-modal-text").value.trim();
+          if (!v) { toast(isNote ? "Write a note first" : "Type your question first"); return; }
+          if (isNote) { setNote("lesson:" + day, v); var ln = $("#lesson-note", el); if (ln) ln.value = v; }
+          else S.questions.push(STORE.stamp({ day: day, context: "Day " + day + " · " + STEP_NAMES[current] + ": " + lesson.title, text: v, askedAt: today(), answered: false }));
+          save(); closeModal(); toast(isNote ? "Note saved" : "Question added — see More → Questions");
+        });
+      }
+      $all("[data-step-note]", el).forEach(function (b) { b.addEventListener("click", function () { noteModal("note"); }); });
+      $all("[data-step-question]", el).forEach(function (b) { b.addEventListener("click", function () { noteModal("question"); }); });
+      show(current, false);
+    })();
     bindCommon(el);
     $all("[data-block]", el).forEach(function (cb) { cb.addEventListener("change", function () { S.blocks[day][cb.dataset.block] = cb.checked; save(); }); });
-    $all("[data-word-note]", el).forEach(function (inp) {
-      inp.addEventListener("change", function () {
-        var v = inp.value.trim(), k = "word:" + inp.dataset.wordNote;
-        setNote(k, v);
-        save(); toast("Note saved");
-      });
-    });
     $all("[data-trans]", el).forEach(function (b) {
       b.addEventListener("click", function () { var t = $('[data-trans-text="' + b.dataset.trans + '"]', el); t.hidden = !t.hidden; });
     });
-    bindExercises(el, lesson.exercises, { day: day, onScore: function (s) { $("#ex-score", el).textContent = "Score: " + s.right + " / " + lesson.exercises.length + " (" + s.done + " answered)"; } });
+    bindExercises(el, lesson.exercises, { day: day, onScore: function (s) {
+      $("#ex-score", el).textContent = s.done + " of " + lesson.exercises.length + " answered · score " + s.right + (s.done === lesson.exercises.length ? " — all done, continue below" : "");
+      var bar = $("#ex-progress", el);
+      if (bar) { bar.setAttribute("aria-valuenow", s.done); bar.firstChild.style.width = Math.round(s.done / lesson.exercises.length * 100) + "%"; }
+    } });
     $all("[data-dict]", el).forEach(function (box) {
       var d = lesson.dictation[+box.dataset.dict], fb = $("[data-dict-fb]", box);
       $("[data-dict-check]", box).addEventListener("click", function () {
@@ -664,8 +873,8 @@
       var area = $("#card-area", el);
       if (idx >= queue.length) {
         area.innerHTML = '<div class="card flashcard"><div class="front">Session complete</div><p class="muted">' +
-          (queue.length ? "All due cards reviewed. Komm morgen wieder!" : "No cards due. Complete a lesson to add words, or add your own below.") +
-          '</p><a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Go to lesson</a></div>';
+          (queue.length ? "All due cards reviewed. Come back tomorrow — new cards unlock as you finish lessons." : "No cards due yet. Finish a lesson and its words land here automatically, or add your own word below.") +
+          '</p><a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Go to today\'s lesson</a></div>';
         return;
       }
       var key = queue[idx], w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
@@ -682,8 +891,10 @@
         '<button class="btn" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button></div>' +
         (flipped ? '<div class="grade-grid">' +
           [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
-            return '<button class="btn" data-grade="' + g[0] + '">' + g[1] + "</button>";
-          }).join("") + "</div>" : "");
+            var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
+            var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + " days";
+            return '<button class="btn grade-btn" data-grade="' + g[0] + '" aria-label="Grade ' + g[1] + ", returns " + when + '">' + g[1] + '<span class="grade-when">' + when + "</span></button>";
+          }).join("") + '</div><p class="small muted" style="text-align:center">Grade honestly — the date under each button is when the card returns.</p>' : "");
       bindCommon(area);
       var fc = $("#fc", area);
       function flip() { if (!flipped) { flipped = true; draw(); } }
@@ -723,7 +934,7 @@
           '<textarea data-note="' + esc(k) + '">' + esc(S.notes[k]) + '</textarea>' +
           '<div class="row"><button class="btn small" data-note-save="' + esc(k) + '">Save</button>' +
           '<button class="btn small danger" data-note-del="' + esc(k) + '">Delete</button></div></div>';
-      }).join("") : '<p class="muted">No notes yet. Add notes inside lessons and word popups.</p>';
+      }).join("") : emptyState("No notes yet", "Tap the note icon on any word in a lesson to save a mnemonic. Notes with a dot are easy to find again.", "#/lesson/" + nextLessonDay(), "Open today's lesson");
       $all("[data-note-save]", el).forEach(function (b) { b.addEventListener("click", function () {
         var ta = $('textarea[data-note="' + CSS.escape(b.dataset.noteSave) + '"]', el);
         setNote(b.dataset.noteSave, ta.value.trim());
@@ -745,7 +956,7 @@
         return '<div class="card"><p><b>' + esc(q.context) + '</b> <span class="muted small">' + fmtDate(q.askedAt) + "</span></p><p>" + esc(q.text) + "</p>" +
           '<label class="check"><input type="checkbox" data-q-done="' + i + '"' + (q.answered ? " checked" : "") + "><span>Answered</span></label>" +
           '<button class="btn small danger" data-q-del="' + i + '">Delete</button></div>';
-      }).join("") : '<p class="muted">No questions yet. Use “Ask about this lesson” inside a lesson.</p>') +
+      }).join("") : emptyState("No questions yet", "Stuck on a word or a grammar point? Use Ask about this inside any lesson and collect questions here.", "#/lesson/" + nextLessonDay(), "Open today's lesson")) +
       '<div class="row"><button class="btn primary" id="q-copy">Copy all for chat</button><button class="btn" id="q-export">Export (.md)</button></div>';
     $all("[data-q-done]", el).forEach(function (cb) { cb.addEventListener("change", function () { var q = S.questions[+cb.dataset.qDone]; q.answered = cb.checked; q.updatedAt = STORE.nowIso(); save(); }); });
     $all("[data-q-del]", el).forEach(function (b) { b.addEventListener("click", function () { S.questions.splice(+b.dataset.qDel, 1); save(); render(); }); });
@@ -763,26 +974,26 @@
       var label = k.replace(/^(word|grammar|lesson):/, "");
       var w = k.indexOf("word:") === 0 ? words[label.toLowerCase()] : null;
       return '<div class="card"><div class="row between"><b>' + (w ? articleHtml(w) : esc(label)) + "</b>" + starBtn(k, label) + "</div>" +
-        (w ? "<p>" + esc(w.en) + (w.example ? "<br>" + esc(w.example) : "") + '</p><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' : "") + "</div>";
-    }).join("") : '<p class="muted">Nothing saved yet. Use Save on words and grammar cards.</p>');
+        (w ? "<p>" + esc(w.en) + (w.example ? "<br>" + esc(w.example) : "") + '</p><div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + wordNoteHtml(w) + "</div>" : "") + "</div>";
+    }).join("") : emptyState("Nothing saved yet", "Tap Save on words and grammar cards to build your own review list.", "#/curriculum", "Browse lessons"));
     bindCommon(el);
   }
 
   /* ---------- Search / Grammar / Verbs ---------- */
   function viewSearch(el) {
-    el.innerHTML = "<h1>Search</h1><label>Word, lesson or grammar (German or English)<input type='search' id='search-q' placeholder='Bahnhof, station, Perfekt…'></label><div id='search-results'><p class='muted'>Start typing…</p></div>";
+    el.innerHTML = "<h1>Search</h1><label>Word, lesson or grammar (German or English)<input type='search' id='search-q' enterkeyhint='search' placeholder='Bahnhof, station, Perfekt…'></label><div id='search-results'><p class='muted'>Try: Bahnhof · station · Perfekt · weil · doctor</p></div>";
     var words = allWords();
     $("#search-q", el).addEventListener("input", function () {
       var q = this.value.trim().toLowerCase(), out = $("#search-results", el);
       if (q.length < 2) { out.innerHTML = "<p class='muted'>Start typing…</p>"; return; }
       var wh = Object.keys(words).filter(function (k) { var w = words[k]; return (w.de + " " + w.en).toLowerCase().indexOf(q) >= 0; }).slice(0, 30)
         .map(function (k) { var w = words[k]; return '<div class="card"><b>' + articleHtml(w) + "</b> — " + esc(w.en) + (w.day ? ' <a href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : " (custom)") +
-          ' <button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + '</button></div>'; }).join("");
+          '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + wordNoteHtml(w) + "</div></div>"; }).join("");
       var lh = DATA.curriculum.filter(function (d) { return (d.title + " " + d.grammar).toLowerCase().indexOf(q) >= 0; }).slice(0, 20)
         .map(function (d) { return '<a class="lesson-row" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> " + esc(d.title) + '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>' + ICON.chevron + '</span></a>"; }).join("");
       var gh = DATA.grammarSheets.filter(function (g) { return g.title.toLowerCase().indexOf(q) >= 0; })
         .map(function (g) { return '<div class="card"><a href="#/grammar">' + esc(g.title) + "</a> <span class='chip'>" + g.level + "</span></div>"; }).join("");
-      out.innerHTML = (wh + lh + gh) || "<p class='muted'>No matches. Add it as a custom flashcard from Cards.</p>";
+      out.innerHTML = (wh + lh + gh) || emptyState("No matches for \u201c" + q + "\u201d", "Try the German or English word, or add it as your own flashcard.", "#/flashcards", "Add a custom card");
       bindCommon(out);
     });
   }
@@ -847,7 +1058,7 @@
       '</div><p class="small muted">' + fmtDate(days[0].d) + " → " + fmtDate(days[13].d) + " · target " + S.plan.minutesPerDay + " min/day</p></div>" +
       '<div class="card"><h2>Test scores</h2>' + (S.testScores.length
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
-        : '<p class="muted">No tests yet — take a weekly test from Home.</p>') + "</div>" +
+        : emptyState("No test scores yet", "Take a short weekly test after every 6 lessons to check what stuck.", "#/", "Go to Home")) + "</div>" +
       '<div class="card"><h2>Mistake notebook (' + S.mistakes.length + ")</h2>" + (S.mistakes.length
         ? S.mistakes.slice(-20).reverse().map(function (m) { return "<p>Day " + m.day + ": " + esc(m.q) + '<br><span class="feedback bad">✗ ' + esc(m.given) + '</span> → <span class="feedback ok">' + esc(m.correct) + "</span></p>"; }).join("") +
           '<button class="btn" id="mistakes-clear">Clear notebook</button>'
@@ -862,7 +1073,7 @@
           var i = S.journal.length - 1 - ri;
           return '<div class="card"><p class="muted small">Day ' + j.day + " · " + fmtDate(j.date) + " · " + j.words + " words</p><p><b>" + esc(j.prompt) + "</b></p><p>" + esc(j.text) + '</p><button class="btn small danger" data-j-del="' + i + '">Delete</button></div>';
         }).join("")
-      : '<p class="muted">No writing saved yet — writing tasks in lessons save here.</p>') +
+      : emptyState("No writing yet", "Writing tasks in each lesson save here, so you can see your German grow.", "#/lesson/" + nextLessonDay(), "Open today's lesson")) +
       '<h2>Speaking log</h2><div id="rec-list"><p class="muted">Loading recordings…</p></div>' +
       '<button class="btn" id="journal-export">Export journal (.md)</button>';
     $all("[data-j-del]", el).forEach(function (b) { b.addEventListener("click", function () { S.journal.splice(+b.dataset.jDel, 1); save(); render(); }); });
@@ -934,12 +1145,15 @@
       "<h1>" + (returning ? "Welcome back, " + esc(u.name.split(" ")[0]) : "Set up your profile") + "</h1>" +
       '<p class="muted">Your profile and progress are saved on this device. ' +
       "Add cloud sign-in later in Settings to sync across devices — no password needed here.</p>" +
+      '<ul class="welcome-points"><li><b>One lesson a day</b> — guided steps, about ' + S.plan.minutesPerDay + ' minutes at your pace.</li>' +
+      "<li><b>Words become flashcards</b> automatically, reviewed when they are due.</li>" +
+      "<li><b>Progress is visible</b> — streak, activity calendar and a realistic finish date.</li></ul>" +
       (returning
         ? '<button class="btn primary block" id="welcome-back">Continue as ' + esc(u.name) + "</button>" +
           '<p class="small muted">Or update your profile below.</p>'
         : "") +
       '<label>Your name<input type="text" id="welcome-name" autocomplete="name" placeholder="Your name" value="' + esc(u.name || "") + '"></label>' +
-      '<label>Email (optional)<input type="text" id="welcome-email" autocomplete="email" placeholder="you@example.com" value="' + esc(u.email || "") + '"></label>' +
+      '<label>Email (optional)<input id="welcome-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="' + esc(u.email || "") + '"></label>' +
       '<label>Target level<select id="welcome-target">' +
       ["A1", "A2", "B1", "B2", "C1", "C2"].map(function (l) {
         return '<option value="' + l + '"' + (S.plan.targetLevel === l ? " selected" : "") + ">" + l + "</option>";
@@ -1103,7 +1317,7 @@
       '</div><p class="small muted">Target ' + S.plan.minutesPerDay + ' min/day</p></div>' +
       '<div class="card"><h2>Test &amp; mock scores</h2>' + (S.testScores.length
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
-        : '<p class="muted">No scores yet — weekly tests and mocks are on Home.</p>') + "</div>" +
+        : emptyState("No scores yet", "Weekly tests and phase mocks live on Home.", "#/", "Go to Home")) + "</div>" +
       '<div class="card"><h2>Milestones</h2>' + milestones.map(function (ms) {
         var hit = S.completedDays.length >= ms[0];
         return '<p>' + (hit ? ICON.check : ICON.chevron) + " Day " + ms[0] + " — " + ms[1] +
@@ -1130,7 +1344,7 @@
         "<span><b>" + esc(u.name) + "</b>" + (u.email ? '<br><span class="muted small">' + esc(u.email) + "</span>" : "") +
         '<br><span class="muted small">Profile on this device' + (u.guest ? " (guest)" : "") + "</span></span></div>" +
         '<label>Name<input type="text" id="profile-name" value="' + esc(u.name) + '"></label>' +
-        '<label>Email (optional)<input type="text" id="profile-email" value="' + esc(u.email || "") + '"></label>' +
+        '<label>Email (optional)<input type="email" inputmode="email" id="profile-email" value="' + esc(u.email || "") + '"></label>' +
         '<div class="row"><button class="btn" id="profile-save">Save profile</button>' +
         '<button class="btn" id="profile-signout">Sign out</button></div>' +
         '<p class="small muted">Signing out keeps all progress on this device.</p>';
@@ -1140,7 +1354,7 @@
     h += '<h3>Cloud sync</h3><p class="muted" id="cloud-status">' + esc(cloudStatusText()) + "</p>";
     if (configured && !cloudUser) {
       h += '<button class="btn primary block" id="cloud-google">Sign in with Google</button>' +
-        '<label>Email<input type="text" id="cloud-email" autocomplete="email"></label>' +
+        '<label>Email<input type="email" inputmode="email" id="cloud-email" autocomplete="email"></label>' +
         '<label>Password<input type="password" id="cloud-password" autocomplete="current-password"></label>' +
         '<div class="row"><button class="btn" id="cloud-signin">Sign in</button>' +
         '<button class="btn" id="cloud-signup">Create account</button></div>';
@@ -1202,8 +1416,8 @@
       '<a class="btn primary" href="#/plan">Customize plan</a></div>' +
       '<div class="card"><h2>App</h2>' +
       '<label>Theme<select id="set-theme"><option value="dark"' + (S.settings.theme === "dark" ? " selected" : "") + '>Dark</option><option value="light"' + (S.settings.theme === "light" ? " selected" : "") + ">Light</option></select></label>" +
-      '<label>Font size<input type="number" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
-      '<label>Voice speed (0.6 slow – 1.1 fast)<input type="number" id="set-voice" min="0.6" max="1.1" step="0.05" value="' + S.settings.voiceRate + '"></label>' +
+      '<label>Font size<input type="number" inputmode="numeric" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
+      '<label>Voice speed (0.6 slow – 1.1 fast)<input type="number" inputmode="decimal" id="set-voice" min="0.6" max="1.1" step="0.05" value="' + S.settings.voiceRate + '"></label>' +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
       '<div class="row"><button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + ' Test audio</button>' +
       '<button class="btn primary" id="set-save">Save settings</button></div></div>' +
@@ -1253,8 +1467,11 @@
   }
 
   /* ---------- Router ---------- */
+  var lastHash = null;
   function render() {
     var hash = location.hash || "#/", parts = hash.replace(/^#\//, "").split("/");
+    var routeChanged = hash !== lastHash;
+    lastHash = hash;
     var el = $("#app"), route = parts[0] || "";
     closeModal();
     try {
@@ -1277,6 +1494,7 @@
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
       else if (route === "more") viewMore(el);
+      else if (route === "help") viewHelp(el);
       else if (route === "test") { var w = Math.max(1, +parts[1] || 1); viewTest(el, "Weekly test " + w, (w - 1) * 6 + 1, w * 6, 18); }
       else if (route === "mock") { var m = +parts[1] || 42; viewTest(el, (m === 42 ? "A1" : m === 84 ? "A2" : "B1") + " mock exam", Math.max(1, m - 41), m, 30); }
       else viewHome(el);
@@ -1285,11 +1503,16 @@
     }
     var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards", notes: "notes" };
     var active = navMap[route] || "more";
+    $all(".bottom-nav a").forEach(function (a) {
+      if (a.dataset.nav === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     $all(".bottom-nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.nav === active); });
     renderHeaderProfile();
-    window.scrollTo(0, 0);
+    if (routeChanged) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", render);
+  window.addEventListener("offline", function () { toast("You are offline — lessons and progress still work on this device.", 5000); });
+  window.addEventListener("online", function () { toast("Back online"); });
   applySettings(); save(); render();
   if (window.DD_CLOUD) window.DD_CLOUD.init({
     getState: function () { return S; },

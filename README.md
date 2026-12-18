@@ -42,6 +42,8 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - Audio for every word/sentence (German TTS), speaking recorder + log, writing journal
 - Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (lesson page + curriculum, with undo; redo keeps notes/bookmarks)
+- **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + tappable steps, sticky Back/Continue, place remembered per lesson; word notes via compact note icon (dot when a note exists)
+- **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
 - **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
 - Installable PWA, works offline, progress stored only in your browser, export/import backup
