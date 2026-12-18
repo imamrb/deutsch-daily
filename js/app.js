@@ -734,6 +734,9 @@
     return "";
   }
   function enhanceLesson(el, lesson, day) {
+    S.viewPrefs = S.viewPrefs || {};
+    function pref(k, dflt) { return S.viewPrefs[k] || dflt; }
+    function setPref(k, v) { S.viewPrefs[k] = v; save(); }
     function cardByTitle(t) {
       return Array.prototype.filter.call(el.querySelectorAll(":scope > .card"), function (c) {
         var h = c.querySelector("h2"); return h && h.textContent.indexOf(t) === 0;
@@ -778,6 +781,46 @@
         }
       });
     }
+    if (wordsCard) {
+      var wMode = pref("words", "focus"), wIdx = 0;
+      var wBar = document.createElement("div");
+      wBar.className = "row between";
+      wBar.innerHTML = '<span class="small muted" data-w-progress></span>' +
+        '<button type="button" class="btn small" data-w-toggle></button>';
+      var wh = wordsCard.querySelector("h2");
+      wh.parentNode.insertBefore(wBar, wh.nextSibling);
+      var wNav = document.createElement("div");
+      wNav.className = "row";
+      wNav.innerHTML = '<button type="button" class="btn small" data-w-prev>← Prev</button>' +
+        '<button type="button" class="btn small" data-w-know>Know it</button>' +
+        '<button type="button" class="btn small" data-w-learn>Still learning</button>' +
+        '<button type="button" class="btn small primary" data-w-next>Next word</button>';
+      wordsCard.appendChild(wNav);
+      var chunkHeads = $all("h3", wordsCard);
+      function drawWords() {
+        var focus = wMode === "focus";
+        wordEls.forEach(function (we, i) { we.hidden = focus && i !== wIdx; });
+        chunkHeads.forEach(function (h) { h.hidden = focus; });
+        wNav.hidden = !focus;
+        wBar.querySelector("[data-w-toggle]").textContent = focus ? "List view" : "One by one";
+        wBar.querySelector("[data-w-progress]").textContent = focus
+          ? "Word " + (wIdx + 1) + " / " + wordEls.length : wordEls.length + " words";
+      }
+      wBar.querySelector("[data-w-toggle]").addEventListener("click", function () {
+        wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode); drawWords();
+      });
+      wNav.querySelector("[data-w-prev]").addEventListener("click", function () { wIdx = Math.max(0, wIdx - 1); drawWords(); });
+      wNav.querySelector("[data-w-next]").addEventListener("click", function () { wIdx = Math.min(wordEls.length - 1, wIdx + 1); drawWords(); });
+      wNav.querySelector("[data-w-know]").addEventListener("click", function () {
+        wIdx = Math.min(wordEls.length - 1, wIdx + 1); drawWords();
+      });
+      wNav.querySelector("[data-w-learn]").addEventListener("click", function () {
+        var w = lesson.words[wIdx];
+        if (w) { addWordsToSrs([w]); save(); toast("Queued in flashcards: " + w.de); }
+        wIdx = Math.min(wordEls.length - 1, wIdx + 1); drawWords();
+      });
+      drawWords();
+    }
     /* 2 Grammar: pattern first + common mistake + quick check */
     var gCard = cardByTitle("Grammar");
     if (gCard && lesson.grammar.examples.length) {
@@ -810,6 +853,18 @@
         if (shown < lines.length) { lines[shown].hidden = false; shown++; }
         if (shown >= lines.length) dBtn.textContent = "All lines shown";
       });
+      var dToggle = document.createElement("button");
+      dToggle.type = "button"; dToggle.className = "btn small";
+      function drawDialogue() {
+        var full = pref("dialogue", "focus") === "list";
+        lines.forEach(function (l, i) { l.hidden = !full && i >= shown; });
+        dBtn.hidden = full;
+        dToggle.textContent = full ? "Line by line" : "Full dialogue";
+      }
+      dToggle.addEventListener("click", function () {
+        setPref("dialogue", pref("dialogue", "focus") === "list" ? "focus" : "list"); drawDialogue();
+      });
+      dCard.appendChild(dToggle); drawDialogue();
     }
     /* 4 Exercises: one at a time + retry wrong */
     var eCard = cardByTitle("Exercises");
@@ -828,10 +883,22 @@
         if (cur < exs.length - 1) { exs[cur].hidden = true; cur++; exs[cur].hidden = false;
           S.exerciseIndex = S.exerciseIndex || {}; S.exerciseIndex[day] = cur; save(); }
         else toast("Last exercise — retry wrong ones or continue");
+        drawExercises();
       });
+      function drawExercises() {
+        var overview = pref("exercises", "focus") === "list";
+        exs.forEach(function (x, i) { x.hidden = !overview && i !== cur; });
+        var answered = exs.filter(function (x) {
+          var fb = x.querySelector("[data-feedback]"); return fb && fb.textContent;
+        }).length;
+        nav.querySelector("#ex-all").textContent = overview
+          ? "One by one" : "Overview (" + answered + "/" + exs.length + " answered)";
+        nav.querySelector("#ex-next").hidden = overview;
+      }
       nav.querySelector("#ex-all").addEventListener("click", function () {
-        exs.forEach(function (x) { x.hidden = false; });
+        setPref("exercises", pref("exercises", "focus") === "list" ? "focus" : "list"); drawExercises();
       });
+      drawExercises();
       nav.querySelector("#ex-retry").addEventListener("click", function () {
         var wrong = exs.filter(function (x) {
           var fb = x.querySelector("[data-feedback]"); return fb && fb.classList.contains("bad");
