@@ -89,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v84";
+  var APP_VERSION = "v85";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -827,10 +827,12 @@
       (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
       (w.group ? ' · <span class="muted">' + esc(w.group) + "</span>" : "") +
       (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
-      (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
-        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
       (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
       (w.note ? '<details class="why word-row-ex"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
+      /* v85: Example last in the row — expanding grows downward only,
+         zero layout shift of word text / actions above it (owner). */
+      (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
+        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
       '</div><div class="word-row-actions">' +
       '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
       '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
@@ -1846,12 +1848,15 @@
           '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
           '<span class="word-row-meta">' + esc(w.en) +
           (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
-          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
-            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
           '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
           '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
-          '<span data-state-dot hidden></span></div></div>' +
+          '<span data-state-dot hidden></span></div>' +
+          /* v85: Example below Know/Learning — tapping it expands downward
+             only; word text + buttons never move (owner layout-shift fix). */
+          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
+            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
+          '</div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +

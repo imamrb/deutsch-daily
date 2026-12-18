@@ -221,3 +221,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   same speaker; Pause/Stop cancel pending gap. Dialogue voices by character
   gender (female/male German voice heuristics, pitch-shift fallback if only
   one voice); per-line buttons too; Settings voice still rules non-dialogue.
+
+- v85 zero layout shift (owner): Example toggle sits BELOW Know/Learning in
+  lesson Words list rows (last in Vocabulary/Search rows) — expanding grows
+  downward only; word text + buttons measure 0px shift open/close. Never put
+  an expanding element above action buttons in a row.
