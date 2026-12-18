@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v58";
+  var APP_VERSION = "v59";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -119,6 +119,35 @@
     var b = document.getElementById("toast-undo");
     if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
   }
+
+  /* Sound effects (owner): subtle WebAudio, no files. Default on, low
+     volume, respects Mute audio. Context created/resumed on first tap
+     (iOS unlock). */
+  var sfxCtx = null;
+  function sfx(name) {
+    try {
+      if (!S.settings || S.settings.muted || S.settings.soundFx === false) return;
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!sfxCtx) sfxCtx = new AC();
+      if (sfxCtx.state === "suspended") sfxCtx.resume();
+      var notes = { tap: [[660, 0, .05]], flip: [[440, 0, .06], [587, .05, .07]],
+        correct: [[659, 0, .09], [880, .08, .12]], wrong: [[220, 0, .12], [185, .1, .14]],
+        complete: [[523, 0, .1], [659, .09, .1], [784, .18, .16]] }[name] || [];
+      notes.forEach(function (n) {
+        var o = sfxCtx.createOscillator(), g = sfxCtx.createGain(), t = sfxCtx.currentTime + n[1];
+        o.type = "sine"; o.frequency.value = n[0];
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.045, t + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
+        o.connect(g); g.connect(sfxCtx.destination); o.start(t); o.stop(t + n[2] + 0.02);
+      });
+    } catch (e) {}
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var t = e.target;
+    if (t.closest && t.closest(".flip-scene")) { sfx("flip"); return; }
+    if (t.closest && t.closest("button,.btn,a.today-item,a.quest,summary")) sfx("tap");
+  }, true);
   /* Focus mode (lesson/exam/speaking): no tab nav, NO Continue pill.
      Navigation = swipe, tappable progress segments/step pills, quiet
      inline "Next: …" link at end of content, arrow keys, ‹ Back in
@@ -466,7 +495,7 @@
     return { level: i + 1, title: cur[1], xp: xp, floor: cur[0], nextAt: next ? next[0] : null,
       pct: next ? Math.round((xp - cur[0]) / (next[0] - cur[0]) * 100) : 100 };
   }
-  function confetti() {
+  function confetti() { sfx("complete");
     if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
     for (var i = 0; i < 36; i++) {
@@ -1315,7 +1344,7 @@
         }
         fb.innerHTML = (ok ? "✓ Richtig!" : "✗ Correct: <b>" + esc(ex.answer) + "</b>") +
           (ex.explain ? '<details class="why"><summary>Why?</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
-        fb.className = "feedback " + (ok ? "ok" : "bad");
+        fb.className = "feedback " + (ok ? "ok" : "bad"); sfx(ok ? "correct" : "wrong"); sfx(ok ? "correct" : "wrong");
         if (ctx.onScore) ctx.onScore(score);
         return ok;
       }
@@ -2123,7 +2152,7 @@
           if (skip) skip.hidden = already;
         }
       }
-      function completeStep(i) {
+      function completeStep(i) { sfx("complete");
         if (!evidence(i)) { toast(GATE_HINTS[i] || "Finish this part first — or Skip."); refreshGates(); return; }
         var xpBefore = game().xp, wasDone = doneSteps.indexOf(i) >= 0;
         if (!wasDone) {
@@ -3899,6 +3928,7 @@
       '<label>Flashcard audio<select id="set-fc-audio" aria-label="Flashcard audio">' +
       '<option value="word-example"' + (S.settings.flashcardAudio === "word-example" ? " selected" : "") + ">Word + example</option>" +
       '<option value="word"' + (S.settings.flashcardAudio === "word" ? " selected" : "") + ">Word only</option></select></label>" +
+      '<label class="check"><input type="checkbox" id="set-soundfx"' + (S.settings.soundFx !== false ? " checked" : "") + '><span>Sound effects</span></label>' +
       '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label>" +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
       '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin." aria-label="Test audio">' + ICON.speaker + " Test</button>" +
@@ -3948,6 +3978,7 @@
       S.settings.voiceURI = $("#set-voice-uri", el).value;
       S.settings.flashcardAudio = $("#set-fc-audio", el).value;
       S.settings.muted = $("#set-muted", el).checked;
+      S.settings.soundFx = $("#set-soundfx", el).checked;
       S.settings.voiceRate = Math.min(1.5, Math.max(0.5, +$("#set-voice", el).value || 0.9));
       S.settings.voicePitch = Math.min(1.2, Math.max(0.8, +$("#set-pitch", el).value || 1));
       $("#voice-rate-label", el).textContent = S.settings.voiceRate.toFixed(2) + "×";
@@ -3958,7 +3989,7 @@
     $all("[data-rate-preset]", el).forEach(function (b) {
       b.addEventListener("click", function () { $("#set-voice", el).value = b.dataset.ratePreset; saveAudioSettings(); });
     });
-    ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted"].forEach(function (sel) {
+    ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted", "#set-soundfx"].forEach(function (sel) {
       var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }
     });
     $all('input[name="theme"]', el).forEach(function (r) {
