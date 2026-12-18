@@ -80,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v65";
+  var APP_VERSION = "v67";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -164,20 +164,33 @@
       sfxMaster.connect(comp); comp.connect(sfxCtx.destination);
     }
     if (sfxCtx.state === "suspended") sfxCtx.resume();
-    var vol = S.settings && S.settings.soundFxVolume != null ? +S.settings.soundFxVolume : 0.7;
+    var vol = S.settings && S.settings.soundFxVolume != null ? +S.settings.soundFxVolume : 0.6;
     sfxMaster.gain.value = Math.min(1, Math.max(0, vol)) * 0.9;
     return true;
   }
   function sfxTone(freq, delay, dur, type, peak, glideTo) {
+    /* Warm/full body (owner: too hollow): layered triangle fundamental +
+       sub-octave + 2nd/3rd harmonics through a gentle lowpass, softer
+       attack, longer decay. Layer gains normalised for consistent volume. */
     var t = sfxCtx.currentTime + delay;
-    var o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
-    o.type = type || "sine";
-    o.frequency.setValueAtTime(freq, t);
-    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    var total = dur * 1.4;
+    var lp = sfxCtx.createBiquadFilter(); lp.type = "lowpass";
+    lp.frequency.value = Math.min(3800, Math.max(850, freq * 4)); lp.Q.value = 0.4;
+    var g = sfxCtx.createGain();
+    var level = peak * 0.62;
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);       /* soft attack */
-    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);        /* natural decay */
-    o.connect(g); g.connect(sfxMaster); o.start(t); o.stop(t + dur + 0.03);
+    g.gain.exponentialRampToValueAtTime(level, t + 0.016);          /* softer attack */
+    g.gain.exponentialRampToValueAtTime(level * 0.55, t + total * 0.45);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + total);          /* longer decay */
+    lp.connect(g); g.connect(sfxMaster);
+    [[1, type || "triangle", 1], [0.5, "sine", 0.55], [2, "sine", 0.26], [3, "sine", 0.09]].forEach(function (layer) {
+      var o = sfxCtx.createOscillator(), og = sfxCtx.createGain();
+      o.type = layer[1];
+      o.frequency.setValueAtTime(freq * layer[0], t);
+      if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo * layer[0], t + total);
+      og.gain.value = layer[2];
+      o.connect(og); og.connect(lp); o.start(t); o.stop(t + total + 0.03);
+    });
   }
   function sfxNoise(delay, dur, fromHz, toHz, peak) { /* flip whoosh */
     var t = sfxCtx.currentTime + delay;
@@ -200,24 +213,24 @@
       if (!S.settings || S.settings.muted || S.settings.soundFx === false) return;
       if (!sfxInit()) return;
       var T = sfxTone;
-      if (name === "tap") T(740, 0, .07, "sine", .028, 660);
-      else if (name === "nav") { T(587, 0, .09, "sine", .022); T(880, .045, .1, "sine", .018); }
-      else if (name === "toggle") T(980, 0, .06, "triangle", .03, 1240);
-      else if (name === "flip") { sfxNoise(0, .16, 900, 2600, .05); T(520, .02, .1, "sine", .014, 760); }
-      else if (name === "know") { T(784, 0, .14, "sine", .04); T(1175, .07, .2, "sine", .032); }
-      else if (name === "learning") { T(392, 0, .18, "triangle", .034, 349); T(523, .09, .16, "sine", .02); }
-      else if (name === "correct") { T(659, 0, .12, "sine", .04); T(880, .07, .14, "sine", .04); T(1319, .14, .2, "sine", .028); }
-      else if (name === "wrong") { T(196, 0, .2, "sine", .05, 147); T(98, 0, .22, "triangle", .035, 82); }
-      else if (name === "complete") { [523, 659, 784, 1047].forEach(function (f, i) { T(f, i * .085, .26, "sine", .038); }); T(1568, .34, .3, "sine", .02); }
-      else if (name === "undo") T(660, 0, .1, "sine", .026, 440);
+      if (name === "tap") T(523, 0, .09, "triangle", .05, 466);
+      else if (name === "nav") { T(440, 0, .11, "triangle", .04); T(659, .05, .13, "triangle", .032); }
+      else if (name === "toggle") T(740, 0, .08, "triangle", .05, 932);
+      else if (name === "flip") { sfxNoise(0, .18, 700, 1900, .04); T(392, .02, .13, "triangle", .026, 587); }
+      else if (name === "know") { T(587, 0, .17, "triangle", .065); T(880, .08, .24, "triangle", .05); }
+      else if (name === "learning") { T(330, 0, .22, "triangle", .06, 294); T(440, .1, .2, "triangle", .036); }
+      else if (name === "correct") { T(523, 0, .15, "triangle", .065); T(659, .08, .17, "triangle", .06); T(880, .16, .24, "triangle", .045); }
+      else if (name === "wrong") { T(165, 0, .24, "triangle", .075, 123); T(82, 0, .26, "sine", .05, 69); }
+      else if (name === "complete") { [392, 523, 659, 784].forEach(function (f, i) { T(f, i * .09, .3, "triangle", .06); }); T(1175, .36, .34, "triangle", .032); }
+      else if (name === "undo") T(494, 0, .13, "triangle", .045, 370);
     } catch (e) {}
   }
   document.addEventListener("pointerdown", function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest("[data-w-know],[data-word-know]")) { sfx("know"); return; }
     if (t.closest("[data-w-learn],[data-word-learn]")) { sfx("learning"); return; }
-    var grade = t.closest("[data-grade]");
-    if (grade) { sfx(grade.dataset.grade === "again" ? "learning" : "know"); return; }
+    var grade = t.closest("[data-grade],[data-fc-grade]");
+    if (grade) { sfx((grade.dataset.grade || grade.dataset.fcGrade) === "0" ? "learning" : "know"); return; }
     if (t.closest(".flip-scene")) { sfx("flip"); return; }
     if (t.closest(".bottom-nav a,.sidebar a")) { sfx("nav"); return; }
     if (t.closest("input[type=checkbox],input[type=radio],summary,.view-toggle button")) { sfx("toggle"); return; }
@@ -1155,8 +1168,7 @@
       resumeHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
-        return item(st0.lessonDone,
-          st0.nextIdx >= 0 ? "#/lesson/" + d0 + "/step/" + st0.nextIdx : "#/lesson/" + d0,
+        return item(st0.lessonDone, "#/lesson/" + d0,
           "📖 Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
       item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "🃏 Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "✓" : "start")) +
       item(testDone, "#/test/" + week, "📝 Test", testDone ? "✓" : "W" + week) +
@@ -2451,20 +2463,19 @@
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
         return '<div class="fc-row word-row"' + (w.article ? ' data-article="' + w.article + '"' : "") +
-          '><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+          '><div class="fc-row-top"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
           '<div class="fc-row-main word-row-main"><b class="word-row-head">' + head + "</b>" +
           '<span class="word-row-meta">' + (w.plural ? '<span class="muted">plural ' + esc(w.plural) + "</span> " : "") +
           '<span class="chip ' + (S.cards[key].isNew ? "warn-chip" : "done-chip") + '">' +
-          (S.cards[key].isNew ? "New" : "Due") + "</span></span>" +
-          '<div class="fc-en" hidden><span class="word-row-en">' + esc(w.en) + "</span>" +
-          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
-            (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
-          "</div></div>" +
-          '<div class="word-row-actions">' +
+          (S.cards[key].isNew ? "New" : "Due") + "</span></span></div>" +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
-          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button></div>" +
-          '<div class="fc-row-grades">' +
-          '<button type="button" class="btn small" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button>' +
+          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
+          '<button type="button" class="btn small fc-reveal-btn" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button></div>' +
+          '<div class="fc-en fc-reveal-body" hidden><span class="word-row-en">' + esc(w.en) + "</span>" +
+          (w.example ? '<p class="fc-example">' + esc(w.example) +
+            (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p>" : "") +
+          "</div>" +
+          '<div class="fc-row-grades" hidden>' +
           '<span class="fc-grade-set" hidden>' +
           [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
             var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
@@ -2489,7 +2500,7 @@
           var row = b.closest(".fc-row"), en = row.querySelector(".fc-en");
           var grades = row.querySelector(".fc-grade-set");
           en.hidden = !en.hidden;
-          if (grades) grades.hidden = en.hidden; /* grade only after reveal */
+          if (grades) { grades.hidden = en.hidden; grades.closest(".fc-row-grades").hidden = en.hidden; } /* grade only after reveal */
           b.textContent = en.hidden ? "Reveal" : "Hide";
           b.setAttribute("aria-expanded", String(!en.hidden));
         });
@@ -4006,7 +4017,7 @@
       '<option value="word-example"' + (S.settings.flashcardAudio === "word-example" ? " selected" : "") + ">Word + example</option>" +
       '<option value="word"' + (S.settings.flashcardAudio === "word" ? " selected" : "") + ">Word only</option></select></label>" +
       '<label class="check"><input type="checkbox" id="set-soundfx"' + (S.settings.soundFx !== false ? " checked" : "") + '><span>Sound effects</span></label>' +
-      '<label>Sound volume<input type="range" id="set-soundfx-vol" min="0" max="1" step="0.1" value="' + (S.settings.soundFxVolume != null ? S.settings.soundFxVolume : 0.7) + '" aria-label="Sound effects volume"></label>' +
+      '<label>Sound volume<input type="range" id="set-soundfx-vol" min="0" max="1" step="0.1" value="' + (S.settings.soundFxVolume != null ? S.settings.soundFxVolume : 0.6) + '" aria-label="Sound effects volume"></label>' +
       '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label>" +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
       '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin." aria-label="Test audio">' + ICON.speaker + " Test</button>" +
