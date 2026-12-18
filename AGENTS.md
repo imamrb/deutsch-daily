@@ -157,8 +157,7 @@ roadmap with dates.
 Every UI batch: mobile screenshots (390×844) of every route/step/theme,
 reviewed as images (clutter, cut-off pills/tables, overlap, tap targets),
 fixed and re-screenshotted before push. Lesson/exam focus mode: no tab nav,
-slim floating Continue pill (auto-hide on scroll down), ‹ Back in header,
-swipe steps where safe. SW updates must prompt Reload (no stale UI).
+NO Continue pill — swipe + tappable segments + auto-fading edge chevron + inline Next link, ‹ Back in header; swipe guarded (exercises/writing/card drag). Card system tokens + accent edge (article/skill/level/status). SW updates must prompt Reload (no stale UI).
 
 ## Palette
 

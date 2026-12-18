@@ -34,7 +34,11 @@
     info: ic('<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="7.8" r=".4" fill="currentColor"/>'),
     dots: ic('<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>'),
     clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'),
-    mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')
+    mic: ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>'),
+    list: ic('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'),
+    chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'),
+    headphones: ic('<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>'),
+    flag: ic('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>')
   };
   /* Declutter patterns (owner rule): explanations live behind an (i)
      popover / <details>, status is a badge, secondary actions in a sheet. */
@@ -109,42 +113,108 @@
     var b = document.getElementById("toast-undo");
     if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
   }
-  /* Focus mode (lesson/exam): hide tab nav, slim floating Continue pill
-     that auto-hides on scroll down, swipe between steps where safe. */
-  function focusNav(nav) {
-    if (!nav) return;
-    if (window.__ddFocusScroll) window.removeEventListener("scroll", window.__ddFocusScroll);
-    var lastY = window.scrollY, pauseT = null;
-    window.__ddFocusScroll = function () {
-      var y = window.scrollY, nearEnd = y + innerHeight >= document.documentElement.scrollHeight - 140;
-      if (nearEnd || y < lastY - 6 || y < 120) nav.classList.remove("nav-hidden");
-      else if (y > lastY + 6 && y > 160) nav.classList.add("nav-hidden");
-      lastY = y;
-      clearTimeout(pauseT);
-      pauseT = setTimeout(function () { nav.classList.remove("nav-hidden"); }, 1100);
-    };
-    window.addEventListener("scroll", window.__ddFocusScroll, { passive: true });
+  /* Focus mode (lesson/exam/speaking): no tab nav, NO Continue pill.
+     Navigation = swipe, tappable progress segments, subtle right-edge
+     chevron, quiet inline "Next: …" link at end of content, arrow keys,
+     ‹ Back in header. Maximises readable space; nothing floats over text
+     except the auto-fading edge chevron. */
+  function stepSegmentsHtml(names, current, done, attr) {
+    return '<div class="step-segments" role="group" aria-label="Progress — tap a segment to jump">' +
+      names.map(function (n, i) {
+        var cls = i === current ? " current" : (done && done.indexOf(i) >= 0) || i < current ? " done" : "";
+        return '<button type="button" class="step-seg' + cls + '" ' + attr + '="' + i + '"' +
+          (i === current ? ' aria-current="step"' : "") +
+          ' aria-label="Go to ' + esc(n) + " (" + (i + 1) + "/" + names.length + ')"><span></span></button>';
+      }).join("") + "</div>";
   }
-  function focusSwipe(el, onNext, onPrev, canSwipe) {
-    if (window.__ddSwipeEl === el && window.__ddSwipeHandlers) {
-      el.removeEventListener("touchstart", window.__ddSwipeHandlers[0]);
-      el.removeEventListener("touchend", window.__ddSwipeHandlers[1]);
+  function swipeHintHtml() {
+    if (S.viewPrefs && S.viewPrefs.swipeHintSeen) return "";
+    return '<p class="swipe-hint" data-swipe-hint>Swipe or tap › for next' +
+      '<button type="button" data-swipe-hint-close aria-label="Dismiss hint">✕</button></p>';
+  }
+  function bindSwipeHint(root) {
+    var b = $("[data-swipe-hint-close]", root);
+    if (b) b.addEventListener("click", function () {
+      S.viewPrefs = S.viewPrefs || {}; S.viewPrefs.swipeHintSeen = true; save();
+      var h = $("[data-swipe-hint]", root); if (h) h.remove();
+    });
+  }
+  function edgeChevron(el, label, onNext) {
+    var old = $("[data-edge-chevron]", el); if (old) old.remove();
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "edge-chevron"; b.dataset.edgeChevron = "1";
+    b.setAttribute("aria-label", label); b.innerHTML = ICON.chevron;
+    el.appendChild(b);
+    var fadeT = null;
+    function wake() {
+      b.classList.remove("faded");
+      clearTimeout(fadeT);
+      fadeT = setTimeout(function () { b.classList.add("faded"); }, 2600);
     }
+    wake();
+    b.addEventListener("click", onNext);
+    b.addEventListener("focus", wake);
+    if (window.__ddChevronScroll) window.removeEventListener("scroll", window.__ddChevronScroll);
+    window.__ddChevronScroll = wake;
+    window.addEventListener("scroll", wake, { passive: true });
+    return { setLabel: function (l) { b.setAttribute("aria-label", l); }, wake: wake };
+  }
+  function bindStepKeys(onNext, onPrev) {
+    if (window.__ddStepKeys) document.removeEventListener("keydown", window.__ddStepKeys);
+    window.__ddStepKeys = function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      var t = e.target;
+      if (t.closest && t.closest("input,textarea,select,[contenteditable],.flip-scene,.modal")) return;
+      if (!document.body.classList.contains("focus-mode")) return;
+      e.preventDefault();
+      if (e.key === "ArrowRight") onNext(); else onPrev();
+    };
+    document.addEventListener("keydown", window.__ddStepKeys);
+  }
+  /* guard(dir): return false to block swipe in that direction
+     (exercises unanswered, writing in progress, card drag, inputs). */
+  function focusSwipe(el, onNext, onPrev, guard) {
+    if (window.__ddSwipeEl && window.__ddSwipeHandlers) {
+      window.__ddSwipeEl.removeEventListener("touchstart", window.__ddSwipeHandlers[0]);
+      window.__ddSwipeEl.removeEventListener("touchmove", window.__ddSwipeHandlers[1]);
+      window.__ddSwipeEl.removeEventListener("touchend", window.__ddSwipeHandlers[2]);
+    }
+    $all(".swipe-edge", el).forEach(function (n) { n.remove(); });
+    var indNext = document.createElement("span");
+    indNext.className = "swipe-edge next"; indNext.setAttribute("aria-hidden", "true");
+    indNext.textContent = "Next ›";
+    var indPrev = document.createElement("span");
+    indPrev.className = "swipe-edge prev"; indPrev.setAttribute("aria-hidden", "true");
+    indPrev.textContent = "‹ Back";
+    el.appendChild(indNext); el.appendChild(indPrev);
     var x0 = 0, y0 = 0, ok = false;
+    function allowed(dir) { return !guard || guard(dir); }
     function ts(e) {
       var t = e.target;
-      ok = !(t.closest && t.closest("input,textarea,select,button,a,details,.flip-scene,.option,.modal"));
-      if (ok && canSwipe && !canSwipe()) ok = false;
+      ok = !(t.closest && t.closest("input,textarea,select,button,a,details,.flip-scene,.option,.modal,.step-segments"));
       x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
     }
-    function te(e) {
+    function tm(e) {
       if (!ok) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
-      if (Math.abs(dx) > 72 && Math.abs(dy) < 56) { if (dx < 0) onNext(); else onPrev(); }
+      if (Math.abs(dy) > Math.abs(dx)) { indNext.style.opacity = 0; indPrev.style.opacity = 0; return; }
+      indNext.style.opacity = dx < 0 && allowed("next") ? Math.min(1, -dx / 72) : 0;
+      indPrev.style.opacity = dx > 0 && allowed("prev") ? Math.min(1, dx / 72) : 0;
+    }
+    function te(e) {
+      indNext.style.opacity = 0; indPrev.style.opacity = 0;
+      if (!ok) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 72 && Math.abs(dy) < 56) {
+        if (dx < 0 && allowed("next")) onNext();
+        else if (dx > 0 && allowed("prev")) onPrev();
+      }
     }
     el.addEventListener("touchstart", ts, { passive: true });
+    el.addEventListener("touchmove", tm, { passive: true });
     el.addEventListener("touchend", te, { passive: true });
-    window.__ddSwipeEl = el; window.__ddSwipeHandlers = [ts, te];
+    window.__ddSwipeEl = el; window.__ddSwipeHandlers = [ts, tm, te];
   }
   /* Daily activity log (sync-ready): state.activity[date] = {minutes,lessons,cards,exercises} */
   function activityDay(date) {
@@ -865,7 +935,7 @@
       if (!show) return;
       shown++; if (shown > curriculumLimit) return;
       if (d.phase !== lastPhase) { html += '<h2 class="section-title">' + esc(d.phase) + "</h2>"; lastPhase = d.phase; }
-      html += '<a class="lesson-row' + (done ? " done" : written ? "" : " locked") + '" href="#/lesson/' + d.day + '">' +
+      html += '<a class="lesson-row' + (done ? " done" : written ? "" : " locked") + '" data-phase="' + esc(d.phase) + '" href="#/lesson/' + d.day + '">' +
         '<span class="lesson-title"><b>Day ' + d.day + "</b> · " + esc(d.title) + "</span>" +
         '<span class="lesson-meta"><span class="small muted">' + esc(d.phase) + "</span>" +
         (done ? '<span class="chip done-chip">Done</span>' : d.day === todayDay ? '<span class="chip today-chip">Today</span>' :
@@ -904,7 +974,7 @@
       acc("Daily routine",
         "<p>Open <b>Home</b>, tap <b>Continue</b> — the only decision. Each lesson: " +
         "<b>Words → Grammar → Dialogue → Exercises → Listening → Speaking &amp; Writing → Finish</b>. " +
-        "Floating Continue pill bottom-right (swipe steps too). Your place is remembered.</p>" +
+        "Swipe, tap the progress segments, or use the quiet Next link at the end of each step. Your place is remembered.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
@@ -1079,9 +1149,9 @@
          audio, back meaning / plural / example / actions. List mode
          un-flips via CSS (.words-list). */
       wordEls.forEach(function (we, wi) {
-        var head = we.querySelector(".row b"), en = we.querySelector(".row span");
+        var head = we.querySelector(".row b"), en = we.querySelector(".row.between > span");
         var scene = document.createElement("div");
-        scene.className = "flip-scene word-flip";
+        scene.className = "flip-scene word-flip"; if (lesson.words[wi] && lesson.words[wi].article) scene.dataset.article = lesson.words[wi].article;
         scene.setAttribute("tabindex", "0"); scene.setAttribute("role", "button");
         scene.setAttribute("aria-label", "Word card " + (wi + 1) + " — tap to flip");
         scene.setAttribute("aria-pressed", "false");
@@ -1130,7 +1200,7 @@
       var wh = wordsCard.querySelector("h2");
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
       var wNav = document.createElement("div");
-      wNav.className = "row";
+      wNav.className = "row word-nav";
       wNav.innerHTML = '<button type="button" class="btn small" data-w-prev aria-label="Previous word">← Prev</button>' +
         '<button type="button" class="btn small" data-w-know>Know</button>' +
         '<button type="button" class="btn small" data-w-learn aria-label="Still learning — queue in flashcards">Learning</button>' +
@@ -1433,7 +1503,11 @@
         '<button type="button" class="step-back" data-step-back aria-label="Previous step" hidden>‹ Back</button>' +
         '<span data-step-label></span></span>' +
         '<button type="button" class="btn small icon-only" data-step-menu aria-label="Lesson actions: note, ask, save" aria-haspopup="dialog">' + ICON.dots + "</button></div>" +
-        '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="' + (current + 1) + '"><i></i></div>';
+        '<div class="step-map-head"><span class="small muted" data-contents-pct></span>' +
+        '<button type="button" class="contents-btn" data-contents aria-haspopup="dialog">' +
+        ICON.list + " Contents</button></div>" +
+        '<div class="step-map" role="group" aria-label="Lesson contents — tap a step to jump"></div>' +
+        swipeHintHtml();
       var h1 = el.querySelector("h1");
       h1.parentNode.insertBefore(bar, h1.nextSibling);
       var sections = STEP_NAMES.map(function (n, i) {
@@ -1442,38 +1516,112 @@
         sec.dataset.step = i;
         sec.setAttribute("aria-label", "Step " + (i + 1) + " of 8: " + n);
         stepNodes[i].filter(Boolean).forEach(function (node) { sec.appendChild(node); });
-        sec.appendChild(document.createElement("span"));
+        var inline = document.createElement("div");
+        inline.className = "step-inline-next";
+        inline.innerHTML = '<button type="button" data-step-inline-next aria-label="' +
+          (i === 7 ? "Finish lesson" : "Next step: " + STEP_NAMES[i + 1]) + '">' +
+          (i === 7 ? "Done ✓" : "Next: " + STEP_NAMES[i + 1] + " ›") + "</button>";
+        sec.appendChild(inline);
         bar.parentNode.insertBefore(sec, bar.nextSibling);
         return sec;
       });
       /* move sections after bar in order */
       sections.forEach(function (sec) { bar.parentNode.appendChild(sec); });
-      var nav = document.createElement("div");
-      nav.className = "lesson-nav";
-      nav.innerHTML = '<button type="button" class="btn primary" id="step-next">Continue →</button>';
-      el.appendChild(nav);
-      function show(i, focus) {
-        current = Math.min(7, Math.max(0, i));
-        S.lessonStep[day] = current; save();
-        sections.forEach(function (sec, j) { sec.hidden = j !== current; });
-        bar.querySelector(".progress").setAttribute("aria-valuenow", current + 1);
-        bar.querySelector(".progress i").style.width = Math.round((current + 1) / 8 * 100) + "%";
-        bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">Step ' + (current + 1) + "/8</span>";
-        bar.querySelector("[data-step-back]").hidden = current === 0;
-        $("#step-next", nav).textContent = current === 7 ? "Done ✓" : "Continue →";
-        nav.classList.remove("nav-hidden");
-        if (focus) { window.scrollTo(0, 0); }
+      var STEP_ICONS = ["book", "bookmark", "note", "chat", "check", "headphones", "mic", "flag"];
+      var STEP_SHORT = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
+      function stepDetail(i) {
+        var att2 = S.exerciseAttempts && S.exerciseAttempts[day];
+        return [
+          "Goal: " + canDo(lesson),
+          lesson.words.length + " words",
+          lesson.grammar.title,
+          lesson.dialogue.length + " lines · shadowing",
+          att2 ? "Score " + att2.right + "/" + att2.total + " · " + att2.done + " answered"
+               : lesson.exercises.length + " exercises",
+          lesson.dictation.length + " dictations",
+          "Speak + write · model answers",
+          (S.completedDays.indexOf(day) >= 0 ? "Lesson complete ✓" :
+            S.selfRating && S.selfRating[day] ? "Rated: " + S.selfRating[day] : "Summary + confidence rating")
+        ][i];
       }
-      bar.querySelector("[data-step-back]").addEventListener("click", function () { show(current - 1, true); });
-      focusNav(nav);
-      focusSwipe(el, function () { $("#step-next", nav).click(); },
-        function () { if (current > 0) show(current - 1, true); },
-        function () { return current !== 4; }); /* no swipe on exercises */
-      $("#step-next", nav).addEventListener("click", function () {
+      function completionPct() {
+        if (S.completedDays.indexOf(day) >= 0) return 100;
+        return Math.round(doneSteps.length / 8 * 100);
+      }
+      function drawStepMap() {
+        var map = bar.querySelector(".step-map");
+        map.innerHTML = STEP_NAMES.map(function (n, i) {
+          var done = doneSteps.indexOf(i) >= 0 || S.completedDays.indexOf(day) >= 0;
+          var cls = i === current ? " current" : done ? " done" : "";
+          return '<button type="button" class="step-chip' + cls + '" data-step-seg="' + i + '"' +
+            (i === current ? ' aria-current="step"' : "") +
+            ' aria-label="' + esc(n) + (done ? ", completed" : i === current ? ", current step" : ", upcoming") +
+            ' — tap to jump"><span class="step-chip-ic" aria-hidden="true">' +
+            (done && i !== current ? ICON.check : ICON[STEP_ICONS[i]]) + "</span>" +
+            '<span class="step-chip-label">' + STEP_SHORT[i] + "</span></button>";
+        }).join("");
+        bar.querySelector("[data-contents-pct]").textContent =
+          doneSteps.length + "/8 done · " + completionPct() + "%";
+        $all("[data-step-seg]", map).forEach(function (seg) {
+          seg.addEventListener("click", function () { show(+seg.dataset.stepSeg, true); });
+        });
+      }
+      function contentsDrawer() {
+        modal('<h2 class="sheet-title">Day ' + day + " · " + esc(lesson.title) + "</h2>" +
+          '<p class="small muted">' + doneSteps.length + "/8 steps done · " + completionPct() + "%</p>" +
+          '<div class="contents-list">' + STEP_NAMES.map(function (n, i) {
+            var done = doneSteps.indexOf(i) >= 0 || S.completedDays.indexOf(day) >= 0;
+            return '<button type="button" class="contents-row' + (i === current ? " current" : done ? " done" : "") +
+              '" data-contents-go="' + i + '" aria-label="Go to ' + esc(n) + '">' +
+              '<span class="contents-status" aria-hidden="true">' +
+              (done ? ICON.check : i === current ? "●" : "○") + "</span>" +
+              '<span class="contents-main"><b>' + esc(n) + "</b>" +
+              '<span class="small muted">' + esc(stepDetail(i)) + "</span></span>" +
+              '<span class="chip">' + (done ? "Done" : i === current ? "Now" : "Next") + "</span>" +
+              ICON.chevron + "</button>";
+          }).join("") + "</div>");
+        $all("[data-contents-go]").forEach(function (b) {
+          b.addEventListener("click", function () { closeModal(); show(+b.dataset.contentsGo, true); });
+        });
+      }
+      function advance() {
         if (doneSteps.indexOf(current) < 0) { doneSteps.push(current); awardXP(5,"Step","step:"+day+":"+current); }
         S.lessonStepsDone[day] = doneSteps;
         if (current === 7) { save(); location.hash = "#/curriculum"; return; }
         show(current + 1, true);
+      }
+      function goBack() { if (current > 0) show(current - 1, true); }
+      var chevron = edgeChevron(el, "Next step", advance);
+      function show(i, focus) {
+        current = Math.min(7, Math.max(0, i));
+        S.lessonStep[day] = current; save();
+        sections.forEach(function (sec, j) { sec.hidden = j !== current; });
+        drawStepMap();
+        bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">Step ' + (current + 1) + "/8</span>";
+        bar.querySelector("[data-step-back]").hidden = current === 0;
+        chevron.setLabel(current === 7 ? "Finish lesson" : "Next step: " + STEP_NAMES[current + 1]);
+        chevron.wake();
+        if (focus) { window.scrollTo(0, 0); }
+      }
+      bar.querySelector("[data-step-back]").addEventListener("click", goBack);
+      bar.querySelector("[data-contents]").addEventListener("click", contentsDrawer);
+      $all("[data-step-inline-next]", el).forEach(function (b) {
+        b.addEventListener("click", advance);
+      });
+      bindSwipeHint(bar);
+      bindStepKeys(advance, goBack);
+      focusSwipe(el, advance, goBack, function (dir) {
+        if (dir !== "next") return current > 0;
+        if (current === 4) {
+          var exs = $all(".exercise", sections[4]);
+          return exs.every(function (x) {
+            var fb = x.querySelector("[data-feedback]"); return fb && fb.textContent;
+          });
+        }
+        if (current === 5 || current === 6) {
+          return !$all("textarea,input[type=text]", sections[current]).some(function (n) { return n.value.trim(); });
+        }
+        return true;
       });
       function noteModal(kind) {
         var isNote = kind === "note";
@@ -1650,7 +1798,7 @@
       meta.textContent = (idx + 1) + "/" + queue.length + " · " + (queue.length - idx) + " due";
       var frontAudio = S.settings.flashcardAudio === "word-example" && w.example ? w.de + ". " + w.example : w.de;
       area.innerHTML =
-        '<div class="flip-scene fc-scene' + (flipped ? " flipped" : "") + '" id="fc" role="button" tabindex="0" ' +
+        '<div class="flip-scene fc-scene' + (flipped ? " flipped" : "") + '" id="fc" role="button" tabindex="0"' + (w.article ? ' data-article="' + w.article + '"' : "") + ' ' +
         'aria-label="Flashcard ' + esc(w.de) + ' — tap or press space to flip" aria-pressed="' + flipped + '">' +
         '<div class="flip-inner">' +
         '<div class="flip-face flip-front">' +
@@ -2057,23 +2205,23 @@
     function sectionBody(sec) {
       var h = "";
       if (sec.id === "reading") sec.texts.forEach(function (t) {
-        h += '<article class="card"><h3>' + esc(t.title) + "</h3>" +
+        h += '<article class="card exam-card" data-skill="reading"><h3>' + esc(t.title) + "</h3>" +
           t.body.split("\n\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</article>" +
           t.items.map(itemHtml).join("");
       });
       else if (sec.id === "listening") sec.clips.forEach(function (c, ci) {
-        h += '<div class="card"><h3>' + esc(c.title) + '</h3><div class="row">' +
+        h += '<div class="card exam-card" data-skill="listening"><h3>' + esc(c.title) + '</h3><div class="row">' +
           '<button type="button" class="btn" data-exam-play="' + ci + '">' + ICON.speaker + " Play</button>" +
           '<span class="chip" data-exam-replays>Replays: ' + SESS.replays + "</span></div></div>" +
           c.items.map(itemHtml).join("");
       });
       else if (sec.id === "language") {
-        h += '<article class="card"><h3>' + esc(sec.cloze.title) + "</h3>" +
+        h += '<article class="card exam-card" data-skill="reading"><h3>' + esc(sec.cloze.title) + "</h3>" +
           sec.cloze.passage.split("\n\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</article>" +
           sec.cloze.items.map(itemHtml).join("");
       } else if (sec.id === "writing") {
         var t = sec.task, words = SESS.writingText.trim() ? SESS.writingText.trim().split(/\s+/).length : 0;
-        h += '<div class="card"><h3>' + esc(t.title) + "</h3><p>" + esc(t.situation) + "</p><p><b>" + esc(t.prompt) + "</b></p><ul>" +
+        h += '<div class="card exam-card" data-skill="writing"><h3>' + esc(t.title) + "</h3><p>" + esc(t.situation) + "</p><p><b>" + esc(t.prompt) + "</b></p><ul>" +
           t.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" +
           '<label>Your text <span class="chip" id="exam-wordcount">' + words + " / " + t.targetWords.min + "–" + t.targetWords.max + " words</span>" +
           '<textarea id="exam-writing" rows="9" aria-label="Your exam writing">' + esc(SESS.writingText) + "</textarea></label>" +
@@ -2087,7 +2235,7 @@
           h += '<p class="chip-row"><span class="chip">Teil ' + p.teil + " · " + (SESS.speakPart + 1) + "/" + sec.parts.length + "</span>" +
             '<span class="chip">Prep ' + Math.round(p.prepSeconds / 60 * 10) / 10 + " min</span>" +
             '<span class="chip">Speak ' + Math.round(p.speakSeconds / 60 * 10) / 10 + " min</span></p>" +
-            '<div class="card"><h3>' + esc(p.title) + "</h3><p>" + esc(p.task) + "</p>" +
+            '<div class="card exam-card" data-skill="speaking"><h3>' + esc(p.title) + "</h3><p>" + esc(p.task) + "</p>" +
             (p.pictureDescription ? "<p>" + esc(p.pictureDescription) + "</p>" : "") +
             (p.points && p.points.length ? "<ul>" + p.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
             (p.partnerNote ? '<p class="small muted">' + esc(p.partnerNote) + "</p>" : "") + "</div>" +
@@ -2123,17 +2271,27 @@
         '<span class="chip">Section ' + (SESS.idx + 1) + "/" + mode.sections.length + "</span>" +
         infoBtn(sec.instructions + " Real exam: " + sec.realExam.label + ". " + sec.realExam.note +
           (sec.advice ? " Tip: " + sec.advice : ""), sec.title) + "</p>" +
-        '<div class="progress" role="progressbar" aria-label="Exam progress" aria-valuemin="0" aria-valuemax="' +
-        mode.sections.length + '" aria-valuenow="' + (SESS.idx + 1) + '"><i style="width:' +
-        Math.round((SESS.idx + 1) / mode.sections.length * 100) + '%"></i></div>' +
+        stepSegmentsHtml(mode.sections.map(function (x) { return x.title; }), SESS.idx, null, "data-exam-seg") +
+        swipeHintHtml() +
         sectionBody(sec) +
-        '<div class="exam-nav"><button type="button" class="btn primary" id="exam-next">' +
-        (speakingParts ? "Next part →" : lastSec ? "Finish ✓" : "Next section →") + "</button></div>";
-      bindCommon(el); bindSection(sec);
-      focusNav($(".exam-nav", el));
+        '<div class="step-inline-next"><button type="button" id="exam-next" data-step-inline-next>' +
+        (speakingParts ? "Next part ›" : lastSec ? "Finish ✓" :
+          "Next: " + esc(mode.sections[SESS.idx + 1].title) + " ›") + "</button></div>";
+      bindCommon(el); bindSection(sec); bindSwipeHint(el);
+      edgeChevron(el, speakingParts ? "Next part" : lastSec ? "Finish exam" :
+        "Next section: " + mode.sections[SESS.idx + 1].title, function () { advance(); });
+      $all("[data-exam-seg]", el).forEach(function (seg) {
+        seg.addEventListener("click", function () {
+          captureWriting(); SESS.idx = +seg.dataset.examSeg;
+          if (mode.sections[SESS.idx].id === "speaking") SESS.speakPart = 0;
+          draw();
+        });
+      });
+      bindStepKeys(function () { advance(); },
+        function () { var b = $("#exam-back", el); if (b) b.click(); });
       focusSwipe(el, function () { advance(); },
         function () { var b = $("#exam-back", el); if (b) b.click(); },
-        function () { return sec.id !== "writing"; });
+        function (dir) { return sec.id !== "writing"; });
       startSectionTimer(sec, function () { advance(); });
       window.scrollTo(0, 0);
     }
@@ -2599,10 +2757,9 @@
       '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">‹ Back</button>' +
       "<h1>Teil " + p.teil + "</h1>" +
       '<span class="chip skill-chip skill-speaking">' + esc(mode.label) + "</span></div>" +
-      '<div class="progress" role="progressbar" aria-label="Speaking parts" aria-valuemin="0" aria-valuemax="' +
-      sec.parts.length + '" aria-valuenow="' + (partIdx + 1) + '"><i style="width:' +
-      Math.round((partIdx + 1) / sec.parts.length * 100) + '%"></i></div>' +
-      '<div class="card"><h3>' + esc(p.title) + "</h3><p lang=\"de\">" + esc(p.task) + "</p>" +
+      stepSegmentsHtml(sec.parts.map(function (x) { return "Teil " + x.teil; }), partIdx, null, "data-sp-seg") +
+      swipeHintHtml() +
+      '<div class="card exam-card" data-skill="speaking"><h3>' + esc(p.title) + "</h3><p lang=\"de\">" + esc(p.task) + "</p>" +
       (p.pictureDescription ? '<p lang="de">' + esc(p.pictureDescription) + "</p>" : "") +
       (p.points && p.points.length ? '<ul lang="de">' + p.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
       (p.partnerNote ? '<p class="small muted">' + esc(p.partnerNote) + "</p>" : "") + "</div>" +
@@ -2617,11 +2774,19 @@
       '<button type="button" class="btn" id="sp-recog" aria-pressed="false">Speech check</button></div>' +
       '<p class="small muted" id="sp-status" role="status"></p><div id="sp-play"></div><div id="sp-transcript"></div>' +
       rubricHtml(X, sess) +
-      '<div class="exam-nav"><button type="button" class="btn primary" id="sp-save">Save session ✓</button></div>';
+      '<div class="step-inline-next"><button type="button" id="sp-save" data-step-inline-next>Save session ✓</button></div>';
     bindCommon(el);
     bindSpeakTools(el, X, sess, { prepSeconds: p.prepSeconds, speakSeconds: p.speakSeconds,
       promptLabel: mode.label + " " + p.title, targetText: null });
-    focusNav($(".exam-nav", el));
+    bindSwipeHint(el);
+    edgeChevron(el, "Save session", function () { $("#sp-save", el).click(); });
+    $all("[data-sp-seg]", el).forEach(function (seg) {
+      seg.addEventListener("click", function () { speakingSession(el, X, modeId, +seg.dataset.spSeg); });
+    });
+    bindStepKeys(function () { $("#sp-save", el).click(); },
+      function () { speakingPicker(el, X); });
+    focusSwipe(el, function () { $("#sp-save", el).click(); },
+      function () { speakingPicker(el, X); }, function () { return !speakRecorder; });
     $("#sp-back", el).addEventListener("click", function () { speakingPicker(el, X); });
     $("#sp-save", el).addEventListener("click", function () {
       if (sess.saved) return;
@@ -2658,9 +2823,8 @@
         '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">‹ Back</button>' +
         "<h1>Shadowing</h1>" +
         '<span class="chip skill-chip skill-speaking">Day ' + day + "</span></div>" +
-        '<div class="progress" role="progressbar" aria-label="Dialogue lines" aria-valuemin="0" aria-valuemax="' +
-        lines.length + '" aria-valuenow="' + (idx + 1) + '"><i style="width:' +
-        Math.round((idx + 1) / lines.length * 100) + '%"></i></div>' +
+        stepSegmentsHtml(lines.map(function (x, i) { return "Line " + (i + 1); }), idx, null, "data-shadow-seg") +
+        swipeHintHtml() +
         '<p class="chip-row"><span class="chip">Line ' + (idx + 1) + "/" + lines.length + "</span>" +
         (matches.length ? '<span class="chip">Match avg ' + Math.round(matches.reduce(function (a, b) { return a + b; }, 0) / matches.length) + "%</span>" : "") + "</p>" +
         '<div class="card shadow-card"><p class="small muted">' + esc(line.speaker) + '</p>' +
@@ -2673,13 +2837,23 @@
         '<button type="button" class="btn" id="sp-recog" aria-pressed="false">Speech check</button></div>' +
         '<p class="small muted" id="sp-status" role="status"></p><div id="sp-play"></div><div id="sp-transcript"></div>' +
         (idx === lines.length - 1 ? rubricHtml(X, sess) : "") +
-        '<div class="exam-nav"><button type="button" class="btn primary" id="sp-next">' +
-        (idx < lines.length - 1 ? "Next line →" : "Save session ✓") + "</button></div>";
+        '<div class="step-inline-next"><button type="button" id="sp-next" data-step-inline-next>' +
+        (idx < lines.length - 1 ? "Next line ›" : "Save session ✓") + "</button></div>";
       bindCommon(el);
       bindSpeakTools(el, X, sess, { prepSeconds: 0, speakSeconds: 0,
         promptLabel: "Shadowing Day " + day + " line " + (idx + 1),
         targetText: function () { return lines[idx].de; } });
-      focusNav($(".exam-nav", el));
+      bindSwipeHint(el);
+      edgeChevron(el, idx < lines.length - 1 ? "Next line" : "Save session",
+        function () { $("#sp-next", el).click(); });
+      $all("[data-shadow-seg]", el).forEach(function (seg) {
+        seg.addEventListener("click", function () { stopSpeakingLoop(); idx = +seg.dataset.shadowSeg; draw(); });
+      });
+      bindStepKeys(function () { $("#sp-next", el).click(); },
+        function () { if (idx > 0) { stopSpeakingLoop(); idx--; draw(); } });
+      focusSwipe(el, function () { $("#sp-next", el).click(); },
+        function () { if (idx > 0) { stopSpeakingLoop(); idx--; draw(); } },
+        function () { return !speakRecorder; });
       $("#sp-back", el).addEventListener("click", function () { speakingPicker(el, X); });
       $("#sp-en", el).addEventListener("click", function () { showEn = !showEn; draw(); });
       $("#sp-next", el).addEventListener("click", function () {
