@@ -208,7 +208,7 @@
   function audioHint() {
     var ua = navigator.userAgent || "";
     if (/iPhone|iPad|iPod/i.test(ua)) return "Audio could not play. Check the silent switch / volume. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download a German voice, then tap again.";
-    if (/Android/i.test(ua)) return "Audio could not play. Check media volume. On Android: Settings > Accessibility > Text-to-speech output — install/select a German voice (Google Speech Services), then tap again.";
+    if (/Android/i.test(ua)) return "Audio could not play. Check media volume. Xiaomi/HyperOS: Settings > Additional settings > Accessibility > Text-to-speech — select Google Speech Services and download the German voice; set Chrome battery to Unrestricted, then tap again. Diagnostics: Settings → Audio.";
     return "Audio could not play. Check volume and that a German text-to-speech voice is installed on this device, then tap again.";
   }
   var activeSpeakBtn = null;
@@ -230,7 +230,7 @@
     var ok = AUD.speak(text, S.settings.voiceRate, { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
       onStart: function () {},
       onEnd: done,
-      onError: function () { done(); toast(audioHint(), 7000); }
+      onError: function (err) { done(); toast(audioHint() + (err ? " (" + err + ")" : ""), 8000); }
     });
     if (!ok) { done(); toast(audioHint(), 7000); }
     safety = setTimeout(done, 30000);
@@ -757,7 +757,8 @@
       acc("Audio",
         "<p>Speaker buttons read German aloud; voice/speed in Settings → Audio. No sound on iPhone: " +
         "silent switch OFF + volume up. German voice: Settings → Accessibility → Spoken Content → Voices. " +
-        "Android: Settings → Accessibility → Text-to-speech output.</p>" +
+        "Xiaomi/HyperOS: Settings → Additional settings → Accessibility → Text-to-speech " +
+        "(Google Speech Services, German voice downloaded; Chrome battery Unrestricted).</p>" +
         '<a class="btn" href="#/settings">Settings</a>') +
       acc("Progress &amp; backup",
         "<p>Saved on this device. Export a backup in Settings, or sign in for cloud sync.</p>" +
@@ -2470,16 +2471,18 @@
     var st = AUD.status(S.settings.voiceURI, S.settings.voiceMode);
     var ua = navigator.userAgent || "";
     var hint = /Android/i.test(ua)
-      ? "On Android: Settings > Accessibility > Text-to-speech output — install a German voice."
+      ? "Xiaomi/HyperOS: Settings > Additional settings > Accessibility > Text-to-speech — select Google Speech Services, download German voice; Chrome battery: Unrestricted; media volume up."
       : "On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download one, then reopen this page.";
     if (!st.supported) return "Speech not supported in this browser.";
+    var diag = " · " + st.voicesLoaded + " voices, " + (st.germanCount || 0) + " German" +
+      (st.lastError ? " · last error: " + st.lastError : "");
     if (st.germanVoice) {
       var base = "Voice: " + st.germanVoice.name + " (" + st.germanVoice.lang + ")";
       if (S.settings.voiceMode === "specific" && S.settings.voiceURI && !st.savedVoiceFound) base += " · saved voice missing here, using best German voice";
-      return base;
+      return base + diag;
     }
-    if (st.voicesLoaded) return "No German voice found. " + hint;
-    return "Loading voices… " + hint;
+    if (st.voicesLoaded) return "No German voice found" + diag + ". " + hint;
+    return "No voices loaded yet" + diag + " — tap Test; speech uses the system German voice. " + hint;
   }
   function voiceOptionsHtml() {
     var list = AUD.voices ? AUD.voices() : [];

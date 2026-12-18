@@ -7,7 +7,12 @@
    speak() handles all of these: voice cache + voiceschanged, cancel+resume,
    sentence chunking, no-start watchdog with one retry, resume() keep-alive
    while speaking, and utterance references held until end/error. Utterances
-   are created synchronously inside the click handler (user-gesture context).
+   are created AND spoken synchronously inside the tap handler — never wait
+   for voices (async delay loses tap activation on Xiaomi HyperOS/Android;
+   speak with lang de-DE + best available voice, voiceschanged fills cache
+   for the next tap). Cancel only if speaking/pending, with a short delay
+   before re-speaking on Android (cancel-then-speak race). Watchdog/error
+   retry once with the default voice (voice=null).
    Voice choice: saved voiceURI if present on this device, else best German
    voice (Google Deutsch / de-DE preferred) — voices differ iOS vs Android. */
 (function (global) {
@@ -16,6 +21,8 @@
   var cachedVoices = [];
   var voiceListeners = [];
   var generation = 0; /* increments per speak() call; stale callbacks ignored */
+  var lastError = "";
+  var isAndroid = /Android/i.test((global.navigator && global.navigator.userAgent) || "");
 
   function loadVoices() {
     if (!synth) return cachedVoices;
@@ -82,8 +89,13 @@
     return {
       supported: !!synth,
       voicesLoaded: cachedVoices.length,
+      germanCount: loadVoices().filter(isGerman).length,
       germanVoice: v ? { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name } : null,
-      savedVoiceFound: savedFound
+      savedVoiceFound: savedFound,
+      speaking: !!(synth && synth.speaking),
+      pending: !!(synth && synth.pending),
+      paused: !!(synth && synth.paused),
+      lastError: lastError
     };
   }
   function onVoicesChanged(cb) { if (typeof cb === "function") voiceListeners.push(cb); }
@@ -141,6 +153,14 @@
         if (gen !== generation) return;
         var err = (e && e.error) || "error";
         if (err === "canceled" || err === "interrupted") return; /* superseded */
+        lastError = err;
+        if (!started && !retried &&
+            /synthesis-failed|language-unavailable|voice-unavailable|audio-busy|network/i.test(err)) {
+          retried = true; finished = 0; voice = null; /* default voice + lang de-DE */
+          try { synth.cancel(); } catch (x) {}
+          setTimeout(function () { if (gen === generation && !started) queueAll(); }, isAndroid ? 80 : 0);
+          return;
+        }
         cleanup();
         if (opts.onError) opts.onError(err);
       };
@@ -163,21 +183,26 @@
     }
     function startQueue() {
       if (gen !== generation) return;
+      loadVoices(); /* refresh cache, never block on it */
       voice = pickVoice(opts.voiceURI, opts.voiceMode);
       try {
-        if (synth.speaking || synth.pending || synth.paused) synth.cancel();
-        if (typeof synth.resume === "function") synth.resume();
-        queueAll();
+        var busy = synth.speaking || synth.pending;
+        if (synth.paused && typeof synth.resume === "function") synth.resume();
+        if (busy) {
+          synth.cancel();
+          /* Android/HyperOS: cancel-then-speak in the same tick can swallow
+             the new utterance; a short delay lets the engine reset. */
+          setTimeout(function () {
+            if (gen !== generation) return;
+            if (typeof synth.resume === "function") synth.resume();
+            queueAll();
+          }, isAndroid ? 80 : 0);
+        } else {
+          queueAll(); /* synchronous speak() inside the tap handler */
+        }
       } catch (e) { cleanup(); if (opts.onError) opts.onError("exception"); }
     }
-    if (!cachedVoices.length && !loadVoices().length) {
-      /* Queue until voices ready (max ~1.5s), then speak anyway with lang de-DE. */
-      var waited = false;
-      var waitTimer = setTimeout(function () { if (!waited) { waited = true; startQueue(); } }, 1500);
-      onVoicesChanged(function () {
-        if (!waited && cachedVoices.length) { waited = true; clearTimeout(waitTimer); startQueue(); }
-      });
-    } else startQueue();
+    startQueue();
     function armWatchdog() {
     /* Watchdog: iOS sometimes accepts speak() but never starts (paused engine,
        cancel-swallow). Retry once with cancel+resume. */
@@ -189,8 +214,9 @@
         synth.cancel();
         if (typeof synth.resume === "function") synth.resume();
         finished = 0;
-        voice = pickVoice(opts.voiceURI, opts.voiceMode);
-        queueAll();
+        voice = null; /* retry with default voice + lang de-DE */
+        lastError = "no-start";
+        setTimeout(function () { if (gen === generation && !started) queueAll(); }, isAndroid ? 80 : 0);
         watchdog = setTimeout(function () {
           if (gen !== generation || started) return;
           cleanup();
