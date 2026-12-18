@@ -45,7 +45,9 @@
     play: ic('<path d="M7 4.5v15l13-7.5z"/>', true),
     pause: ic('<path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/>', true),
     stop: ic('<rect x="6" y="6" width="12" height="12" rx="2"/>', true),
-    pencil: ic('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m13.5 6.5 3 3"/>')
+    pencil: ic('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m13.5 6.5 3 3"/>'),
+    x: ic('<path d="m6 6 12 12M18 6 6 18"/>'),
+    alert: ic('<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>')
   };
   /* Declutter patterns (owner rule): explanations live behind an (i)
      popover / <details>, status is a badge, secondary actions in a sheet. */
@@ -54,11 +56,15 @@
       esc(label || "this") + '" aria-haspopup="dialog">' + ICON.info + "</button>";
   }
   function showInfo(text, label) {
-    closeInfo();
+    closeInfo(); var tt = $("#toast"); if (tt) tt.classList.remove("show");
     var pop = document.createElement("div");
     pop.className = "info-pop"; pop.id = "info-pop";
     pop.setAttribute("role", "dialog"); pop.setAttribute("aria-label", label || "Info");
-    pop.innerHTML = "<p>" + esc(text) + '</p><button type="button" class="btn small" id="info-close">Close</button>';
+    var title = String(label || "Info").replace(/^About:\s*/i, "");
+    pop.innerHTML = '<div class="pop-head"><span class="pop-icon pop-icon-info" aria-hidden="true">' + ICON.info + '</span>' +
+      '<b class="pop-title">' + esc(title) + '</b>' +
+      '<button type="button" class="pop-close" id="info-close" aria-label="Close">' + ICON.x + '</button></div>' +
+      '<p class="pop-body">' + esc(text) + "</p>";
     document.body.appendChild(pop);
     pop.querySelector("#info-close").addEventListener("click", closeInfo);
     pop.querySelector("#info-close").focus({ preventScroll: true });
@@ -83,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v81";
+  var APP_VERSION = "v82";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -140,16 +146,40 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  /* Universal popup system (v82, owner): toast / undo / update / info
+     popover / dictionary + confirm sheets / note editor share one
+     material, radius, spacing, type and motion (CSS --pop-* tokens).
+     Toasts are icon + short text; kind drives the icon tint only. */
   var toastTimer = null;
-  function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, ms || 2600); }
-  function toastUndo(msg, undoFn) {
-    var t = $("#toast");
-    t.innerHTML = esc(msg) + ' <button type="button" class="toast-undo" id="toast-undo">Undo</button>';
-    t.classList.add("show"); clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { t.classList.remove("show"); }, 6000);
-    var b = document.getElementById("toast-undo");
-    if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
+  function toastKind(msg) {
+    msg = String(msg || "");
+    if (/XP|Level \d|Badge|Unlocked|complete|Perfect/i.test(msg)) return "xp";
+    if (/offline|muted|failed|not valid|needed|first|must|Time up|No |cannot|unavailable|finish|Skip/i.test(msg)) return "warn";
+    if (/saved|added|copied|done|logged|synced|imported|exported|Back online|Undone|reset/i.test(msg)) return "ok";
+    return "info";
   }
+  function toastIcon(kind) {
+    return kind === "xp" ? ICON.starFill : kind === "warn" ? ICON.alert :
+      kind === "ok" ? ICON.check : ICON.info;
+  }
+  function toastHtml(msg, kind) {
+    var text = String(msg || "").replace(/^[🎉✓]\s*/, "");
+    return '<span class="pop-icon pop-icon-' + kind + '" aria-hidden="true">' + toastIcon(kind) + "</span>" +
+      '<span class="pop-text">' + esc(text) + "</span>";
+  }
+  function showToast(html, ms) {
+    var t = $("#toast"); t.innerHTML = html; t.classList.add("show");
+    clearTimeout(toastTimer);
+    if (ms) toastTimer = setTimeout(function () { t.classList.remove("show"); }, ms);
+  }
+  function toast(msg, ms, kind) { showToast(toastHtml(msg, kind || toastKind(msg)), ms || 2600); }
+  function toastAction(msg, label, fn, kind) {
+    showToast(toastHtml(msg, kind || toastKind(msg)) +
+       '<button type="button" class="toast-action" id="toast-action"' + (label === "Undo" ? " data-toast-undo" : "") + ">" + esc(label) + "</button>", 6000);
+    var b = document.getElementById("toast-action");
+    if (b) b.addEventListener("click", function () { $("#toast").classList.remove("show"); fn(); });
+  }
+  function toastUndo(msg, undoFn) { toastAction(msg, "Undo", undoFn, "ok"); }
 
   /* Sound effects (owner, Apple-inspired): soft sine/triangle tones,
      short natural decay, gentle envelopes, master compressor so nothing
@@ -248,7 +278,7 @@
   document.addEventListener("pointerdown", function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest("[data-speak],[data-exam-play],[data-no-sfx]")) return;
-    var undo = t.closest(".toast-undo,[data-w-undo],[data-fc-undo],[data-fc-list-undo]");
+    var undo = t.closest("[data-toast-undo],[data-w-undo],[data-fc-undo],[data-fc-list-undo]");
     if (undo) { if (!undo.disabled) sfx("undo"); return; }
     var inp = t.closest("input[type=checkbox],input[type=radio]");
     if (!inp) { var lab = t.closest("label"); if (lab) inp = lab.querySelector("input[type=checkbox],input[type=radio]"); }
@@ -627,7 +657,7 @@
     g.xp += n; g.xpLog[t] = (g.xpLog[t] || 0) + n;
     var li = levelInfo(g.xp);
     g.leaderboard = { xp: g.xp, level: li.level, title: li.title, updatedAt: STORE.nowIso() };
-    if (li.level > before) { toast("Level " + li.level + " · " + li.title + " 🎉"); confetti(); }
+    if (li.level > before) { toast("Level " + li.level + " · " + li.title, 3600, "xp"); confetti(); }
     else if (n >= 10) toast("+" + n + " XP · " + reason);
     checkAchievements();
     return n;
@@ -664,7 +694,7 @@
   function checkAchievements() {
     badgeDefs().forEach(function (d) {
       if (d[3] && S.achievements.indexOf(d[0]) < 0) {
-        S.achievements.push(d[0]); toast("Badge " + d[1] + " " + d[2]);
+        S.achievements.push(d[0]); toast("Badge earned · " + d[2], 3600, "xp");
       }
     });
     var g = game(), unlocks = [["frame-bronze",3,"Bronze avatar frame"],["frame-silver",5,"Silver avatar frame"],["frame-gold",8,"Gold avatar frame"]];
@@ -831,6 +861,7 @@
         var ed = null;
         $all("[data-note-editor]", root).forEach(function (x) { if (x.dataset.noteEditor === b.dataset.noteToggle) ed = x; });
         if (!ed) return;
+        var row = b.closest(".word-row"); if (row && ed.parentNode !== row) row.appendChild(ed);
         ed.hidden = !ed.hidden;
         b.setAttribute("aria-expanded", String(!ed.hidden));
         if (!ed.hidden) { var ta = $("textarea", ed); if (ta) focusNoJump(ta); }
@@ -880,14 +911,28 @@
     });
     bindWordNotes(root);
   }
-  function modal(html) {
-    $("#modal-root").innerHTML = '<div class="modal-back" id="modal-back"><div class="modal" role="dialog" aria-modal="true">' + html + '<button class="btn block" id="modal-close">Close</button></div></div>';
+  var modalReturnFocus = null;
+  function modal(html, kind) {
+    var tt = $("#toast"); if (tt) tt.classList.remove("show");
+    modalReturnFocus = document.activeElement;
+    $("#modal-root").innerHTML = '<div class="modal-back" id="modal-back">' +
+      '<div class="modal pop-sheet' + (kind ? " pop-" + kind : "") + '" role="dialog" aria-modal="true">' +
+      '<span class="pop-grabber" aria-hidden="true"></span>' +
+      '<button type="button" class="pop-close modal-x" id="modal-close" aria-label="Close">' + ICON.x + "</button>" +
+      html + "</div></div>";
     $("#modal-close").addEventListener("click", closeModal);
     var first = $("#modal-root textarea, #modal-root input, #modal-root button:not(#modal-close)") || $("#modal-close");
     if (first) first.focus({ preventScroll: true });
     $("#modal-back").addEventListener("click", function (e) { if (e.target.id === "modal-back") closeModal(); });
   }
-    function closeModal() { $("#modal-root").innerHTML = ""; }
+  function closeModal() {
+    $("#modal-root").innerHTML = "";
+    if (modalReturnFocus && modalReturnFocus.focus) modalReturnFocus.focus({ preventScroll: true });
+    modalReturnFocus = null;
+  }
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && $("#modal-back")) closeModal();
+  });
   /* Force reload: drop SW + Cache Storage only. localStorage (progress)
      and IndexedDB (recordings) are never touched. */
   function forceReloadHtml() {
@@ -907,7 +952,7 @@
       b.addEventListener("click", function () {
         modal("<h2>Force reload?</h2><p>Clears cached app files and loads the newest version. " +
           "<b>Your progress, notes, cards and recordings stay on this device.</b></p>" +
-          '<button class="btn primary block" id="force-reload-yes">' + ICON.repeat + " Force reload</button>");
+          '<button class="btn primary block" id="force-reload-yes">' + ICON.repeat + " Force reload</button>", "confirm");
         $("#force-reload-yes").addEventListener("click", function () {
           var btn = $("#force-reload-yes"); btn.disabled = true; btn.textContent = "Reloading…";
           save(); /* flush state before leaving */
@@ -937,19 +982,19 @@
       if (bare === raw.toLowerCase() || k === raw.toLowerCase()) key = k;
     });
     if (!key) {
-      modal("<h2>" + esc(raw) + '</h2><p class="muted">Not in your words yet.</p>' +
-        '<button class="btn primary block" id="pop-add">Add card</button>');
+      modal('<h2 class="pop-word">' + esc(raw) + '</h2><p class="pop-sub">Not in your words yet.</p>' +
+        '<button class="btn primary block" id="pop-add">Add card</button>', "dict");
       $("#pop-add").addEventListener("click", function () { closeModal(); location.hash = "#/flashcards"; setTimeout(function () { var i = $("#custom-de"); if (i) { var d = i.closest("details"); if (d) d.open = true; i.value = raw; focusNoJump(i); } }, 60); });
       return;
     }
     var w = words[key];
-    modal("<h2>" + articleHtml(w) + '</h2><p>' + esc(w.en) + (w.plural ? ' · plural: <b>' + esc(w.plural) + "</b>" : "") + "</p>" +
-      (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" : "") +
+    modal('<h2 class="pop-word">' + articleHtml(w) + '</h2><p class="pop-sub">' + esc(w.en) + (w.plural ? ' · plural <b>' + esc(w.plural) + "</b>" : "") + "</p>" +
+      (w.example ? '<p class="pop-example">' + esc(w.example) + '<span>' + esc(w.exampleEn || "") + "</span></p>" : "") +
       (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
       (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
-      '<div class="row"><button class="btn" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + starBtn("word:" + w.de, w.de) + "</div>" +
-      '<label>Note<textarea id="pop-note" placeholder="Mnemonic, example…">' + esc(S.notes["word:" + w.de] || "") + "</textarea></label>" +
-      '<button class="btn primary block" id="pop-save" aria-label="Save note and add to flashcards">Save + add</button>');
+      '<div class="row pop-actions"><button class="btn" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + starBtn("word:" + w.de, w.de) + "</div>" +
+      '<label class="pop-note-label">Your note<textarea id="pop-note" placeholder="Mnemonic, example…">' + esc(S.notes["word:" + w.de] || "") + "</textarea></label>" +
+      '<button class="btn primary block" id="pop-save" aria-label="Save note and add to flashcards">Save + add</button>', "dict");
     bindCommon($("#modal-root"));
     $("#pop-save").addEventListener("click", function () {
       var v = $("#pop-note").value.trim();
@@ -1109,7 +1154,7 @@
     if (day == null ? !c.lessonComplete : c.day !== day) return false;
     window.__ddCelebrate = null;
     var msg = c.lessonComplete
-      ? "🎉 Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
+      ? "Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
       : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") +
         (c.next ? " — next: " + c.next : "");
     if (c.undoStep != null) {
@@ -1299,7 +1344,7 @@
       row("Hours needed", c.hoursNeeded + "h") +
       row("Finish", fmtDate(c.projectedFinish)) +
       "</tbody></table>" +
-      '<details class="accordion"><summary>Why?</summary><p class="small muted">' +
+      '<details class="accordion"><summary>Explanation</summary><p class="small muted">' +
       (c.realistic ? "Planned hours cover the guided hours for " + esc(p.targetLevel) + "."
         : "This pace is probably too light for " + esc(p.targetLevel) + " by that date. Add minutes or weeks, or plan the exam later.") +
       " Hours per level: " + Object.keys(LEVEL_HOURS).map(function (k) { return k + " " + LEVEL_HOURS[k] + "h"; }).join(" · ") +
@@ -1484,7 +1529,13 @@
     return String(s || "").trim().toLowerCase().replace(/[.!?]+$/, "").replace(/\s+/g, " ");
   }
   function exerciseHtml(ex, idx, prefix) {
-    var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p><b>' + (idx + 1) + ".</b> " + esc(ex.q) + "</p>";
+    /* Owner: no persistent "?" / ___ placeholder. Blank = clean underline,
+       tap it for a hint; feedback icon appears only after answering. */
+    var q = esc(ex.q).replace(/___/g,
+      '<button type="button" class="ex-blank" data-ex-hint aria-label="Blank — tap for a hint"></button>');
+    if (q.indexOf("ex-blank") >= 0) q = q.replace(/\?\s*$/, ".");
+    var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + "</span>" + q + "</p>" +
+      '<p class="ex-hint" data-ex-hint-text hidden></p>';
     if (ex.type === "mcq") {
       h += '<div class="options">' + ex.options.map(function (o) {
         return '<button type="button" class="option" data-answer="' + esc(o) + '">' + esc(o) + "</button>";
@@ -1517,12 +1568,26 @@
           if (!ok && ctx.day) S.mistakes.push(STORE.stamp({ day: ctx.day, q: ex.q, given: given, correct: ex.answer, date: today() }));
           save();
         }
-        fb.innerHTML = (ok ? "✓ Richtig!" : "✗ Correct: <b>" + esc(ex.answer) + "</b>") +
-          (ex.explain ? '<details class="why"><summary>Why?</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
+        /* Owner: no Correct/Wrong text — green check / red cross tells it.
+           Wrong still shows the answer; aria-label carries it for AT. */
+        fb.innerHTML = '<span class="pop-icon ' + (ok ? "pop-icon-ok" : "pop-icon-bad") +
+          '" role="img" aria-label="' + (ok ? "Correct" : "Wrong") + '">' +
+          (ok ? ICON.check : ICON.x) + "</span>" +
+          (ok ? "" : "<span><b>" + esc(ex.answer) + "</b></span>") +
+          (ex.explain ? '<details class="why"><summary>Explanation</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
         fb.className = "feedback " + (ok ? "ok" : "bad"); if (firstTry) sfx(ok ? "correct" : "wrong"); /* re-taps silent */
         if (ctx.onScore) ctx.onScore(score);
         return ok;
       }
+      $all("[data-ex-hint]", box).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var hint = $("[data-ex-hint-text]", box); if (!hint) return;
+          var words = String(ex.answer || "").trim().split(/\s+/).filter(Boolean);
+          hint.textContent = "Hint: starts with \u201C" + (words[0] || "").charAt(0) + "\u201D" +
+            (words.length > 1 ? " · " + words.length + " words" : " · " + (words[0] || "").length + " letters");
+          hint.hidden = !hint.hidden;
+        });
+      });
       $all(".option[data-answer]", box).forEach(function (b) {
         b.addEventListener("click", function () {
           var ok = judge(b.dataset.answer);
@@ -1869,7 +1934,7 @@
           return '<button type="button" class="option" data-gc="' + esc(o) + '"' +
             (already && o === correct ? ' aria-label="Correct answer"' : "") + ">" + esc(o) + "</button>";
         }).join("");
-        if (already) fb.textContent = "✓ Quick check attempted — Done is unlocked below.";
+        if (already) fb.innerHTML = '<span class="pop-icon pop-icon-ok" role="img" aria-label="Correct">' + ICON.check + "</span>";
         $all("[data-gc]", box).forEach(function (b) {
           b.addEventListener("click", function () {
             var ok = b.dataset.gc === correct;
@@ -1878,8 +1943,10 @@
               x.classList.toggle("wrong", x === b && !ok);
             });
             markEvidence(day, 2);
-            fb.textContent = ok ? "✓ Richtig! Pattern spotted." :
-              "✗ Not quite — the highlighted sentence uses the pattern: " + lesson.grammar.title + ".";
+            fb.innerHTML = '<span class="pop-icon ' + (ok ? "pop-icon-ok" : "pop-icon-bad") +
+              '" role="img" aria-label="' + (ok ? "Correct" : "Wrong") + '">' +
+              (ok ? ICON.check : ICON.x) + "</span>" +
+              (ok ? "" : "<span>" + esc(lesson.grammar.title) + "</span>");
             fb.className = "feedback " + (ok ? "ok" : "bad");
           });
         });
@@ -2170,7 +2237,7 @@
       }).join("") + "</div>" +
       '<div class="card"><h2>Grammar · ' + esc(lesson.grammar.title) + "</h2>" +
       lesson.grammar.examples.map(function (e) { return '<p class="example-line">' + tappable(e.de) + ' <button class="btn small icon-only" data-speak="' + esc(e.de) + '" aria-label="Listen: ' + esc(e.de) + '">' + ICON.speaker + '</button><br><span class="muted">' + esc(e.en) + "</span></p>"; }).join("") +
-      '<details class="why"><summary>Why?</summary><p>' + esc(lesson.grammar.explanation) + "</p></details>" +
+      '<details class="why"><summary>Explanation</summary><p>' + esc(lesson.grammar.explanation) + "</p></details>" +
       '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets</a></div></div>' +
       '<div class="card"><h2>Dialogue' + infoBtn("Play a line, repeat it out loud at the same speed (shadowing), then reveal the next. EN = translation. Tap a word for its dictionary entry.", "Dialogue") + "</h2>" +
       lesson.dialogue.map(function (l, i) {
@@ -2828,7 +2895,7 @@
     var qc=$("#q-copy", el); if (qc) qc.addEventListener("click", function () {
       var t = "My German questions:\n" + qText();
       if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast("Copied Paste into chat"); });
-      else modal("<h2>Copy this</h2><textarea readonly>" + esc(t) + "</textarea>");
+      else modal('<h2>Copy this</h2><textarea readonly>' + esc(t) + "</textarea>", "confirm");
     });
     var qe=$("#q-export", el); if (qe) qe.addEventListener("click", function () { download("deutsch-daily-questions.md", "# Questions\n" + qText(), "text/markdown"); });
   }
@@ -4351,7 +4418,7 @@
     });
     $("#reset", el).addEventListener("click", function () {
       modal("<h2>Reset everything?</h2><p>This deletes all progress in this browser. Export a backup first if unsure.</p>" +
-        '<button class="btn danger block" id="reset-yes">Yes, delete everything</button>');
+        '<button class="btn danger block" id="reset-yes">Delete everything</button>', "confirm");
       $("#reset-yes").addEventListener("click", function () {
         S = defaults(); save(); applySettings(); renderHeaderProfile(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
       });
@@ -4452,10 +4519,7 @@
           if (!nw) return;
           nw.addEventListener("statechange", function () {
             if (nw.state === "installed" && navigator.serviceWorker.controller) {
-              var t = $("#toast");
-              t.innerHTML = 'New version ready <button type="button" class="toast-undo" id="sw-reload">Reload</button>';
-              t.classList.add("show");
-              document.getElementById("sw-reload").addEventListener("click", function () { location.reload(); });
+              toastAction("New version ready", "Reload", function () { location.reload(); }, "info");
             }
           });
         });
@@ -4464,12 +4528,8 @@
       navigator.serviceWorker.addEventListener("controllerchange", function () {
         if (refreshed || !hadController) return;
         /* new SW took over (skipWaiting+claim): offer, don't yank mid-lesson */
-        var t = $("#toast");
-        if (t && !document.getElementById("sw-reload")) {
-          t.innerHTML = 'Updated <button type="button" class="toast-undo" id="sw-reload">Reload</button>';
-          t.classList.add("show");
-          document.getElementById("sw-reload").addEventListener("click", function () { refreshed = true; location.reload(); });
-        }
+        if (!document.getElementById("toast-action"))
+          toastAction("Updated", "Reload", function () { refreshed = true; location.reload(); }, "ok");
       });
     });
   }

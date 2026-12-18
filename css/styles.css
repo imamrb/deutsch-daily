@@ -2111,3 +2111,136 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .status-legend .status-dot.status-due{margin-left:10px}
 .fc-scene .flip-front .status-dot{position:absolute;top:16px;left:18px;width:12px;height:12px;margin:0}
 .fc-row-main .status-dot{margin-left:2px}
+
+/* ===== v82 universal popup design system (owner) =====
+   One component family: toast / action toast / info popover /
+   dictionary + confirm sheet / note editor. Same material, radius,
+   spacing, typography, buttons and motion in every theme. */
+:root{
+  --pop-bg:var(--surface);
+  --pop-bg:color-mix(in srgb,var(--surface) 84%,transparent);
+  --pop-border:color-mix(in srgb,var(--border) 72%,transparent);
+  --pop-radius:26px; --pop-radius-s:18px;
+  --pop-shadow:0 18px 50px rgba(20,16,10,.22),0 2px 10px rgba(20,16,10,.10);
+  --pop-blur:blur(22px) saturate(1.5);
+  --pop-ease:cubic-bezier(.32,.72,0,1);
+}
+html[data-theme="dark"],html[data-theme="deutschland-nacht"]{
+  --pop-shadow:0 18px 50px rgba(0,0,0,.55),0 2px 10px rgba(0,0,0,.4)}
+html[data-theme="contrast"]{--pop-bg:var(--surface);--pop-border:var(--border);--pop-blur:none}
+.pop-icon{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;
+  border-radius:50%;background:var(--surface2);color:var(--accent)}
+.pop-icon .ic{width:18px;height:18px}
+.pop-icon-ok{background:var(--ok-bg);color:var(--green)}
+.pop-icon-warn{background:var(--warn-bg);color:var(--amber)}
+.pop-icon-xp{background:var(--warn-bg);color:var(--amber)}
+html[data-theme="deutschland"] .pop-icon-xp,
+html[data-theme="deutschland-nacht"] .pop-icon-xp{background:var(--gold-tint);color:var(--gold)}
+.pop-close{display:inline-grid;place-items:center;width:36px;height:36px;flex:0 0 36px;
+  border:0;border-radius:50%;background:var(--surface2);color:var(--muted);cursor:pointer;
+  transition:transform .15s var(--pop-ease),color .15s}
+.pop-close:hover{color:var(--text)} .pop-close:active{transform:scale(.92)}
+.pop-close .ic{width:16px;height:16px}
+.pop-head{display:flex;align-items:center;gap:10px}
+.pop-title{flex:1;min-width:0;font-size:1.02rem;line-height:1.25}
+.pop-body{margin:10px 2px 2px;line-height:1.55;color:var(--text)}
+/* Toast: floating material capsule above the tab bar / safe area */
+.toast{left:50%;right:auto;width:max-content;max-width:min(92vw,460px);
+  bottom:calc(96px + env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:10px;text-align:left;
+  background:var(--pop-bg);color:var(--text);
+  -webkit-backdrop-filter:var(--pop-blur);backdrop-filter:var(--pop-blur);
+  border:1px solid var(--pop-border);border-radius:999px;
+  padding:8px 16px 8px 8px;min-height:52px;
+  font-size:.95rem;font-weight:650;line-height:1.35;
+  box-shadow:var(--pop-shadow);
+  transform:translate(-50%,16px) scale(.96);opacity:0;
+  transition:transform .38s var(--pop-ease),opacity .25s ease}
+.toast.show{transform:translate(-50%,0) scale(1);opacity:1;pointer-events:none}
+.toast:has(.toast-action){pointer-events:auto}
+.toast .pop-text{min-width:0;overflow-wrap:anywhere}
+.toast-action{flex:0 0 auto;min-height:38px;padding:0 16px;border:0;border-radius:999px;
+  background:var(--accent);color:var(--accent-text);font-weight:800;cursor:pointer;
+  transition:transform .15s var(--pop-ease)}
+.toast-action:active{transform:scale(.95)}
+body.focus-mode .toast{bottom:calc(28px + env(safe-area-inset-bottom))}
+/* Sheet (dictionary / confirm / copy): floating bottom sheet */
+.modal-back{background:rgba(18,15,11,.42);
+  -webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2);
+  z-index:70;animation:popFade .25s ease}
+.modal.pop-sheet{position:relative;width:calc(100% - 20px);max-width:520px;
+  max-height:min(88dvh,760px);margin:0 10px calc(10px + env(safe-area-inset-bottom));
+  background:var(--pop-bg);color:var(--text);
+  -webkit-backdrop-filter:var(--pop-blur);backdrop-filter:var(--pop-blur);
+  border:1px solid var(--pop-border);border-radius:var(--pop-radius);
+  box-shadow:var(--pop-shadow);padding:26px 20px calc(18px + env(safe-area-inset-bottom));
+  animation:popSheet .42s var(--pop-ease)}
+.pop-grabber{position:absolute;top:9px;left:50%;transform:translateX(-50%);
+  width:40px;height:5px;border-radius:999px;background:var(--border)}
+.modal-x{position:absolute;top:14px;right:14px;z-index:2}
+.pop-sheet h2{font-size:1.32rem;line-height:1.2;margin:2px 44px 8px 0;letter-spacing:-.01em}
+.pop-sheet p{line-height:1.55;margin:0 0 14px}
+.pop-sheet .btn.block{width:100%;min-height:52px;margin-top:10px}
+.pop-sheet textarea{width:100%;min-height:88px;border-radius:var(--pop-radius-s);
+  border:1px solid var(--pop-border);background:var(--surface2);padding:12px 14px;margin-top:6px}
+.pop-word{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pop-emoji{font-size:1.5rem;line-height:1}
+.pop-sub{color:var(--muted);font-size:1.02rem}
+.pop-example{background:var(--example-tint);border-radius:var(--pop-radius-s);
+  padding:12px 14px;font-size:1.02rem}
+.pop-example span{display:block;color:var(--muted);font-size:.92rem;margin-top:3px}
+.pop-actions{align-items:center;margin:4px 0 12px}
+.pop-note-label{display:block;font-size:.85rem;font-weight:700;color:var(--muted)}
+.pop-confirm h2{padding-right:44px}
+/* Info popover: same floating material card */
+.info-pop{left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));
+  z-index:75;max-width:460px;background:var(--pop-bg);color:var(--text);
+  -webkit-backdrop-filter:var(--pop-blur);backdrop-filter:var(--pop-blur);
+  border:1px solid var(--pop-border);border-radius:var(--pop-radius);
+  box-shadow:var(--pop-shadow);padding:14px 16px 16px;
+  animation:popSheet .38s var(--pop-ease)}
+body.focus-mode .info-pop{bottom:calc(28px + env(safe-area-inset-bottom))}
+/* Inline note/question editors join the same system */
+.word-note-editor{background:var(--pop-bg);border:1px solid var(--pop-border);
+  border-radius:var(--pop-radius-s);padding:14px;margin-top:10px;
+  animation:popSheet .32s var(--pop-ease)}
+.word-note-editor textarea{border-radius:14px;background:var(--surface2);
+  border:1px solid var(--pop-border);padding:10px 12px;margin-top:6px}
+@keyframes popFade{from{opacity:0}}
+@keyframes popSheet{from{transform:translateY(26px) scale(.98);opacity:0}}
+@media(min-width:700px){
+  .modal-back{align-items:center}
+  .modal.pop-sheet{margin:0;border-radius:28px;padding:30px 26px 24px}
+  .pop-grabber{display:none}
+  .toast{bottom:calc(104px + env(safe-area-inset-bottom))}
+  body.focus-mode .toast{bottom:calc(32px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+  .toast,.modal.pop-sheet,.info-pop,.word-note-editor,.modal-back{animation:none;transition:none}
+}
+.pop-sheet h2{text-transform:none;letter-spacing:-.01em;color:var(--text)}
+.word-note-editor{width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.word-note-editor textarea{width:100%;max-width:100%;box-sizing:border-box}
+.word-row{flex-wrap:wrap}
+.word-row .word-note-editor{flex:1 1 100%;order:5}
+.flip-back .row{flex-wrap:wrap}
+.flip-back .word-note-editor{flex:1 1 100%}
+
+/* v82 Exercises: clean blank, hint on tap, feedback icon after answer */
+.ex-q{display:flex;align-items:baseline;gap:10px;font-size:1.18rem;line-height:1.5;margin:14px 0}
+.ex-num{display:inline-grid;place-items:center;width:28px;height:28px;flex:0 0 28px;
+  border-radius:50%;background:var(--surface2);color:var(--muted);
+  font-size:.85rem;font-weight:800;transform:translateY(4px)}
+.ex-blank{display:inline-block;width:74px;height:1.15em;vertical-align:baseline;
+  border:0;border-bottom:3px solid var(--accent);border-radius:4px 4px 0 0;
+  background:var(--vocab-tint);cursor:pointer;padding:0;margin:0 2px}
+.ex-blank:active{transform:scale(.97)}
+.ex-hint{display:inline-block;background:var(--warn-bg);color:var(--amber);
+  border-radius:999px;padding:5px 12px;font-size:.88rem;font-weight:700;margin:0 0 10px}
+.ex-hint[hidden]{display:none}
+.feedback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.feedback:empty{display:none}
+.feedback .why{flex:1 1 100%}
+.lesson-step #ex-progress{display:none}
+#ex-score{margin:0 0 4px}
+.pop-icon-bad{background:var(--bad-bg);color:var(--red)}

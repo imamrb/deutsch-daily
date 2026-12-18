@@ -203,3 +203,11 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   handlers, not pointerdown (except toggle-on/undo); same-sound 350ms + any-sound 90ms
   throttle (rapid marking, complete+confetti); master gain subtle (vol x 0.6).
   Smoke test guards against generic tap/nav sounds returning.
+
+- v82 universal popup system (owner): toast/action-toast (Undo, update Reload),
+  info popover, dictionary + confirm/copy sheets and note editor share `--pop-*`
+  tokens (translucent material + blur/saturate, 26px radius, one shadow/ease),
+  icon+short-text toasts (kind = xp/ok/warn/info tint only, no emoji clutter),
+  floating bottom sheet with grabber + circular close (Esc/backdrop/X, focus
+  restored), safe-area aware, reduced-motion safe, contrast theme opaque.
+  Queued-in-flashcards toast stays removed (v80); other popups stay, redesigned.

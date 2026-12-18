@@ -79,4 +79,14 @@ ok("sound map: meaningful only", () => {
     assert.ok(app.includes('sfx("' + k + '")') || app.includes('sfx(g === 0'), k);
   assert.ok(app.includes("sfxLast"), "throttle missing");
 });
+/* popup system (v82): one component family, queued toast stays gone */
+ok("popup system unified", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
+  for (const k of ["toastAction","toastKind","pop-sheet","pop-grabber","pop-close"])
+    assert.ok(app.includes(k) || css.includes(k), k);
+  for (const k of ["--pop-bg","--pop-radius","backdrop-filter","prefers-reduced-motion"])
+    assert.ok(css.includes(k), k);
+  assert.ok(!app.includes("Queued in flashcards"), "queued toast back");
+});
 console.log("\n" + n + " smoke tests passed");
