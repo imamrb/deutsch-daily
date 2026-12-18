@@ -1247,3 +1247,63 @@ html[data-theme="contrast"]{--card-border:#595959}
 @media print{
   .flip-scene .flip-back{transform:none}
 }
+
+/* ===== v36 word list rows (urgent fix) =====
+   Root cause of mirrored list: v35 ".flip-scene .flip-back{rotateY(180deg)}"
+   outranked list-mode un-flip, so back faces rendered mirrored/right-aligned.
+   List views now use dedicated .word-row markup; guard below keeps any
+   remaining flip markup flat in list mode. */
+.words-list .flip-scene .flip-back{transform:none}
+.words-list .flip-scene .flip-inner{transform:none}
+.word-bar{align-items:center;gap:var(--s2);flex-wrap:wrap;margin:var(--s2) 0 var(--s3)}
+.word-search{flex:1 1 160px;min-width:0;margin:0}
+.word-search input{width:100%;min-height:44px}
+.word-list-rows,.fc-list,.word-grid{display:grid;grid-template-columns:1fr;gap:var(--s2)}
+.word-row{display:flex;gap:var(--s25);align-items:flex-start;width:100%;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-s);
+  padding:var(--s25) var(--s3);text-align:left}
+.word-row[hidden]{display:none}
+.word-row-emoji{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;
+  font-size:1.35rem;background:var(--surface-muted);border-radius:12px}
+.word-row-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.word-row-head{font-size:1.08rem;line-height:1.3}
+.word-row-meta{font-size:.92rem;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.word-row-en{color:var(--ink)}
+.word-row-ex{margin-top:2px}
+.word-row-ex summary{min-height:32px;display:flex;align-items:center;cursor:pointer}
+.word-row-ex p{margin:4px 0 2px}
+.word-row-forms{margin:2px 0 0}
+.word-row-actions{flex:0 0 auto;display:flex;gap:4px;align-items:flex-start;flex-wrap:wrap;justify-content:flex-end}
+.word-row-actions .btn.icon-only{width:44px;height:44px;min-height:44px;padding:0}
+.word-row .word-note-editor{flex:1 0 100%;order:5}
+.word-row-state{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.state-btn{min-height:40px}
+.state-btn[aria-pressed="true"]{background:var(--accent-tint);border-color:var(--accent);color:var(--ink)}
+.word-row.is-know{border-color:var(--success)}
+.word-row.is-learning{border-color:var(--warning)}
+.chip.done-chip{background:var(--success-tint);color:var(--success-ink,var(--ink))}
+.chip.warn-chip{background:var(--warning-tint);color:var(--warning-ink,var(--ink))}
+.fc-row{flex-wrap:wrap}
+.fc-row-grades{display:flex;gap:6px;flex:1 0 100%;justify-content:flex-end}
+.fc-row-grades .btn{min-height:44px}
+.btn.grade-good{background:var(--success-tint);border-color:var(--success);color:var(--ink)}
+.btn.grade-again{background:var(--surface);border-color:var(--border)}
+@media(min-width:1024px){
+  .word-list-rows,.fc-list,.word-grid{grid-template-columns:1fr 1fr}
+  .fc-row-grades{flex:0 0 auto;align-self:center}
+}
+/* v36 word-row layout refinement */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.word-bar{display:flex}
+.word-row-meta{display:block}
+.word-row-actions{flex-direction:column;gap:4px}
+.word-grid .word-row-actions,.word-list-rows .word-row-actions{flex-direction:column}
+.word-row-ex summary{font-size:.92rem;font-weight:600;color:var(--accent);min-height:36px}
+.word-row-state .state-chip{display:none}
+.state-btn{flex:0 0 auto}
+@media(max-width:560px){
+  .word-bar{flex-wrap:wrap}
+  .word-search{order:3;flex:1 0 100%}
+  .word-row{padding:var(--s25)}
+  .word-row-emoji{flex-basis:36px;width:36px;height:36px;font-size:1.2rem}
+}

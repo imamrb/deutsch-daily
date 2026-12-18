@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v35";
+  var APP_VERSION = "v36";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -620,6 +620,31 @@
   function articleHtml(w) {
     if (w.article) return emojiHtml(w) + '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, ""));
     return emojiHtml(w) + esc(w.de);
+  }
+  /* Clean word row shared by Vocabulary + Search (lesson/flashcards build
+     their own variants with state/grades). Emoji anchor, article colour,
+     English muted, example collapsed, icon actions right. */
+  function wordRowHtml(w, extra) {
+    var bare = w.de.replace(/^(der|die|das)\s+/i, "");
+    var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
+    var state = (S.knownWords || []).indexOf(w.de) >= 0 ? '<span class="chip done-chip">Know ✓</span>'
+      : (S.cards && S.cards[w.de]) ? '<span class="chip warn-chip">Learning</span>' : "";
+    return '<div class="word-row"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+      '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
+      '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
+      (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
+      (w.group ? ' · <span class="muted">' + esc(w.group) + "</span>" : "") +
+      (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
+      (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
+        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
+      (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
+      (w.note ? '<details class="why word-row-ex"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
+      '</div><div class="word-row-actions">' +
+      '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
+      '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
+      '<button type="button" class="btn small icon-only" data-add-word="' + esc(w.de) +
+      '" aria-label="Add ' + esc(w.de) + ' to flashcards">+</button>' +
+      starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>";
   }
   function tappable(text) {
     return esc(text).split(/(\s+)/).map(function (tok) {
@@ -1333,8 +1358,11 @@
       var wMode = pref("words", "list"), wIdx = 0;
       var wBar = document.createElement("div");
       wBar.className = "row between";
+      wBar.className = "row between word-bar";
       wBar.innerHTML = '<span class="small muted" data-w-progress></span>' +
-        '<button type="button" class="btn small" data-w-toggle></button>';
+        '<label class="word-search"><span class="sr-only">Search words in this lesson</span>' +
+        '<input type="search" data-w-search placeholder="Search words" aria-label="Search words in this lesson"></label>' +
+        '<button type="button" class="btn small" data-w-toggle aria-label="Switch between list and swipe view"></button>';
       var wh = wordsCard.querySelector("h2");
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
       var wNav = document.createElement("div");
@@ -1345,6 +1373,70 @@
         '<button type="button" class="btn small" data-w-next aria-label="Next word">›</button>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
+      /* List view = clean rows (emoji anchor, article colour, plural,
+         English muted, example collapsed, icon actions, Know/Learning).
+         Never un-flip the swipe card: v35 flip-back rotation leaked into
+         list mode and mirrored every row (owner bug, 18 Dec). */
+      S.knownWords = S.knownWords || [];
+      function wordState(w) {
+        if (S.knownWords.indexOf(w.de) >= 0) return "know";
+        if (S.cards && S.cards[w.de]) return "learning";
+        return "";
+      }
+      var listWrap = document.createElement("div");
+      listWrap.className = "word-list-rows";
+      listWrap.innerHTML = lesson.words.map(function (w, i) {
+        var bare = w.de.replace(/^(der|die|das)\s+/i, "");
+        var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
+        return '<div class="word-row" data-word-row="' + i + '" data-search="' +
+          esc((w.de + " " + w.en + " " + (w.plural || "")).toLowerCase()) + '">' +
+          '<span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+          '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
+          '<span class="word-row-meta">' + esc(w.en) +
+          (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
+          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
+            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
+          '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
+          '<button type="button" class="btn small state-btn" data-word-know="' + i + '" aria-pressed="false">Know</button>' +
+          '<button type="button" class="btn small state-btn" data-word-learn="' + i + '" aria-pressed="false">Learning</button>' +
+          '<span class="chip state-chip" data-state-chip hidden></span></div></div>' +
+          '<div class="word-row-actions">' +
+          '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
+          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
+          starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>";
+      }).join("");
+      wordsCard.appendChild(listWrap);
+      function drawWordStates() {
+        var marked = 0;
+        $all("[data-word-row]", listWrap).forEach(function (row, i) {
+          var st = wordState(lesson.words[i]);
+          if (st) marked++;
+          var chip = row.querySelector("[data-state-chip]");
+          chip.hidden = !st;
+          chip.textContent = st === "know" ? "Know ✓" : st === "learning" ? "Learning" : "";
+          chip.className = "chip state-chip " + (st === "know" ? "done-chip" : "warn-chip");
+          row.querySelector("[data-word-know]").setAttribute("aria-pressed", String(st === "know"));
+          row.querySelector("[data-word-learn]").setAttribute("aria-pressed", String(st === "learning"));
+          row.classList.toggle("is-know", st === "know");
+          row.classList.toggle("is-learning", st === "learning");
+        });
+        return marked;
+      }
+      $all("[data-word-know]", listWrap).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var w = lesson.words[+b.dataset.wordKnow];
+          if (S.knownWords.indexOf(w.de) < 0) S.knownWords.push(w.de);
+          save(); drawWords();
+        });
+      });
+      $all("[data-word-learn]", listWrap).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var w = lesson.words[+b.dataset.wordLearn];
+          S.knownWords = S.knownWords.filter(function (x) { return x !== w.de; });
+          addWordsToSrs([w]); save(); toast("Queued in flashcards: " + w.de); drawWords();
+        });
+      });
+      wBar.querySelector("[data-w-search]").addEventListener("input", function () { drawWords(); });
       function drawWords() {
         var focus = wMode === "focus";
         wordsCard.classList.toggle("words-list", !focus);
@@ -1353,13 +1445,24 @@
           if (sc.__swipeReset) sc.__swipeReset();
           sc.style.transform = ""; sc.style.transition = "";
         });
-        wordEls.forEach(function (we, i) { we.hidden = focus && i !== wIdx; });
-        chunkHeads.forEach(function (h) { h.hidden = focus; });
+        wordEls.forEach(function (we, i) { we.hidden = !focus || i !== wIdx; });
+        chunkHeads.forEach(function (h) { h.hidden = true; });
+        listWrap.hidden = focus;
         wNav.hidden = !focus;
+        var search = wBar.querySelector("[data-w-search]");
+        search.closest("label").hidden = focus;
+        var q = search.value.trim().toLowerCase(), shown = 0;
+        $all("[data-word-row]", listWrap).forEach(function (row) {
+          var hit = !q || row.dataset.search.indexOf(q) >= 0;
+          row.hidden = !hit; if (hit) shown++;
+        });
+        var marked = drawWordStates();
         wBar.querySelector("[data-w-toggle]").textContent = focus ? "List" : "Swipe";
+        wBar.querySelector("[data-w-toggle]").setAttribute("aria-pressed", String(focus));
         wBar.querySelector("[data-w-progress]").textContent = focus
-          ? (wIdx + 1) + "/" + wordEls.length : wordEls.length + " words";
-        prog(1, focus ? wIdx + 1 : 0, wordEls.length);
+          ? (wIdx + 1) + "/" + wordEls.length
+          : (q ? shown + " of " + wordEls.length : marked + "/" + wordEls.length + " marked");
+        prog(1, focus ? wIdx + 1 : marked, wordEls.length);
       }
       wBar.querySelector("[data-w-toggle]").addEventListener("click", function () {
         wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode); drawWords();
@@ -1367,6 +1470,8 @@
       wNav.querySelector("[data-w-prev]").addEventListener("click", function () { wIdx = Math.max(0, wIdx - 1); drawWords(); });
       wNav.querySelector("[data-w-next]").addEventListener("click", function () { wIdx = Math.min(wordEls.length - 1, wIdx + 1); drawWords(); });
       wNav.querySelector("[data-w-know]").addEventListener("click", function () {
+        var kw = lesson.words[wIdx];
+        if (kw && S.knownWords.indexOf(kw.de) < 0) { S.knownWords.push(kw.de); save(); }
         if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
         wIdx++; drawWords();
       });
@@ -1963,19 +2068,31 @@
       }
       area.innerHTML = '<div class="fc-list">' + rest.map(function (key, i) {
         var w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
-        return '<div class="fc-row"><div class="fc-row-main"><b>' +
-          (w.emoji ? esc(w.emoji) + " " : "") + esc(w.de) + "</b>" +
-          (S.cards[key].isNew ? ' <span class="chip">New</span>' : "") +
-          '<div class="fc-en" hidden>' + esc(w.en) +
-          (w.example ? '<br><span class="small">' + esc(w.example) + "</span>" : "") + "</div></div>" +
-          '<button type="button" class="btn small" data-fc-reveal="' + i + '">Reveal</button>' +
-          '<button type="button" class="btn small" data-fc-grade="0" data-fc-i="' + i + '" aria-label="Again: ' + esc(w.de) + '">Again</button>' +
-          '<button type="button" class="btn small primary" data-fc-grade="2" data-fc-i="' + i + '" aria-label="Good: ' + esc(w.de) + '">Good</button></div>';
+        var bare = w.de.replace(/^(der|die|das)\s+/i, "");
+        var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
+        return '<div class="fc-row word-row"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+          '<div class="fc-row-main word-row-main"><b class="word-row-head">' + head + "</b>" +
+          '<span class="word-row-meta">' + (w.plural ? '<span class="muted">plural ' + esc(w.plural) + "</span> " : "") +
+          '<span class="chip ' + (S.cards[key].isNew ? "warn-chip" : "done-chip") + '">' +
+          (S.cards[key].isNew ? "New" : "Due") + "</span></span>" +
+          '<div class="fc-en" hidden><span class="word-row-en">' + esc(w.en) + "</span>" +
+          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
+            (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
+          "</div></div>" +
+          '<div class="word-row-actions">' +
+          '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
+          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button></div>" +
+          '<div class="fc-row-grades">' +
+          '<button type="button" class="btn small" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button>' +
+          '<button type="button" class="btn small grade-again" data-fc-grade="0" data-fc-i="' + i + '" aria-label="Again: ' + esc(w.de) + '">Again</button>' +
+          '<button type="button" class="btn small grade-good" data-fc-grade="2" data-fc-i="' + i + '" aria-label="Good: ' + esc(w.de) + '">Good</button></div></div>';
       }).join("") + "</div>";
+      bindCommon(area);
       $all("[data-fc-reveal]", area).forEach(function (b) {
         b.addEventListener("click", function () {
-          var en = b.parentNode.querySelector(".fc-en");
+          var en = b.closest(".fc-row").querySelector(".fc-en");
           en.hidden = !en.hidden; b.textContent = en.hidden ? "Reveal" : "Hide";
+          b.setAttribute("aria-expanded", String(!en.hidden));
         });
       });
       $all("[data-fc-grade]", area).forEach(function (b) {
@@ -2182,17 +2299,9 @@
             (q || g || String(w.d).length > 1);
         });
         $("#words-results", el).innerHTML = "<p class='muted small'>" + hits.length + " words" + (hits.length > wordsLimit ? " (showing first " + wordsLimit + ")" : "") + "</p>" +
-          hits.slice(0, wordsLimit).map(function (raw) {
-            var w = canonicalWord(raw);
-            return '<div class="card word-card"><div class="row between"><b class="word-card-head">' + articleHtml(w) + "</b>" +
-              '<span class="chip">' + esc(w.level || "") + "</span></div>" +
-              "<p>" + esc(w.en) + (w.plural ? " · plural " + esc(w.plural) : "") + (w.group ? ' · <span class="muted">' + esc(w.group) + "</span>" : "") + "</p>" +
-              (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn) + "</span></p>" : "") +
-              (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
-              (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
-              '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
-              '<button class="btn small" data-add-word="' + esc(w.de) + '" aria-label="Add ' + esc(w.de) + ' to flashcards">+ Cards</button>' + starBtn("word:" + w.de, w.de) + "</div></div>";
-          }).join("") +
+          '<div class="word-grid">' + hits.slice(0, wordsLimit).map(function (raw) {
+            return wordRowHtml(canonicalWord(raw));
+          }).join("") + "</div>" +
           (hits.length > wordsLimit ? '<button type="button" class="btn block" id="words-more">Show more</button>' : "");
         bindCommon($("#words-results", el));
         var wm = $("#words-more", el); if (wm) wm.addEventListener("click", function () { wordsLimit += 60; draw(); });
@@ -2218,10 +2327,10 @@
       var seenDe = {}, wh = Object.keys(words).filter(function (k) { var w = words[k];
         if ((w.de + " " + w.en).toLowerCase().indexOf(q) < 0 || seenDe[w.de]) return false;
         seenDe[w.de] = 1; return true; }).slice(0, 30)
-        .map(function (k) { var w = words[k]; return '<div class="card word-card"><b class="word-card-head">' + articleHtml(w) + "</b> — " + esc(w.en) + (w.day ? ' <a href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : " (custom)") +
-          (w.group ? ' <span class="chip">' + esc(w.group) + "</span>" : "") +
-          '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
-          '<button class="btn small" data-add-word="' + esc(w.de) + '" aria-label="Add to flashcards">+ Cards</button>' + starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>"; }).join("");
+        .map(function (k) { var w = words[k];
+          return wordRowHtml(w, w.day ? ' <a class="small" href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : ' <span class="small muted">(custom)</span>');
+        }).join("");
+      if (wh) wh = '<div class="word-grid">' + wh + "</div>";
       var lh = DATA.curriculum.filter(function (d) { return (d.title + " " + d.grammar).toLowerCase().indexOf(q) >= 0; }).slice(0, 20)
         .map(function (d) { return '<a class="lesson-row" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> " + esc(d.title) + '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>' + ICON.chevron + '</span></a>"; }).join("");
       var gh = DATA.grammarSheets.filter(function (g) { return g.title.toLowerCase().indexOf(q) >= 0; })
