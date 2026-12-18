@@ -83,7 +83,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v76";
+  var APP_VERSION = "v77";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -709,8 +709,8 @@
     if (!card || card.dataset.swipeBound) return;
     card.dataset.swipeBound = "1";
     card.classList.add("swipe-card");
-    var indR = document.createElement("span"); indR.className = "swipe-ind right"; indR.textContent = "Know";
-    var indL = document.createElement("span"); indL.className = "swipe-ind left"; indL.textContent = "Learning";
+    var indR = document.createElement("span"); indR.className = "swipe-ind right"; indR.textContent = opts.rightLabel || "Know";
+    var indL = document.createElement("span"); indL.className = "swipe-ind left"; indL.textContent = opts.leftLabel || "Learning";
     card.appendChild(indR); card.appendChild(indL);
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var x0 = 0, y0 = 0, dx = 0, dy = 0, dragging = false, moved = false, pid = null;
@@ -744,8 +744,8 @@
       if (!dragging || e.pointerId !== pid) return;
       dragging = false;
       var TH = 84;
-      if (dx > TH && opts.onRight) { fly(1); opts.onRight(); }
-      else if (dx < -TH && opts.onLeft) { fly(-1); opts.onLeft(); }
+      if (dx > TH && opts.onRight) { if (opts.onRight() === false) reset(true); else fly(1); }
+      else if (dx < -TH && opts.onLeft) { if (opts.onLeft() === false) reset(true); else fly(-1); }
       else if (dy < -TH && Math.abs(dy) > Math.abs(dx) && opts.onUp) { reset(true); opts.onUp(); }
       else if (dy > TH && Math.abs(dy) > Math.abs(dx) && opts.onDown) { reset(true); opts.onDown(); }
       else reset(true);
@@ -2706,7 +2706,7 @@
           }).join("") + "</div>" : "");
       bindCommon(area);
       var fc = $("#fc", area);
-      function flip() { if (fc.__swipeReset) fc.__swipeReset(); if (!flipped) { sfx("flip"); flipped = true; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); } }
+      function flip() { if (fc.__swipeReset) fc.__swipeReset(); sfx("flip"); flipped = !flipped; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); }
       fc.addEventListener("click", function (e) { if (!e.target.closest("button,details,summary,a")) flip(); });
       fc.addEventListener("keydown", function (e) {
         if ((e.key === "Enter" || e.key === " ") && e.target === fc) { e.preventDefault(); flip(); }
@@ -2726,7 +2726,10 @@
       });
       var nav = document.createElement("div"); nav.className = "card-nav";
       nav.innerHTML = '<div class="row fc-tools"><button type="button" class="curr-toggle" data-fc-undo aria-label="Undo grade" title="Undo grade" ' + (lastGrade?"":"disabled") + '>' + ICON.repeat + "</button>" +
-        '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span></div>';
+        '<span class="small muted">Swipe ← next · → prev · tap flip</span></div>' +
+        (queue.length <= 20 ? '<div class="fc-dots" aria-hidden="true">' + queue.map(function (_, i) {
+          return '<span class="' + (i === idx ? "on" : "") + '"></span>';
+        }).join("") + "</div>" : "");
       area.appendChild(nav);
       nav.querySelector("[data-fc-undo]").addEventListener("click", function () {
         if (!lastGrade) return;
@@ -2734,13 +2737,24 @@
         queue.length = lastGrade.queueLen; idx = lastGrade.idx; lastGrade = null;
         save(); flipped = true; draw(); toast("Grade undone");
       });
-      bindSwipeCard(fc, { onRight:function(){grade(2);}, onLeft:function(){grade(0);},
-        onUp:function(){grade(3);}, onDown:function(){grade(1);} });
+      /* v77 Cards swipe = navigate (Der Wortschatz style), not grade.
+         Swipe left = next, right = prev; tap flips; grades below. */
+      function navigate(dir) {
+        var next = idx + dir;
+        if (next < 0 || next >= queue.length) return false;
+        idx = next; flipped = false; draw();
+        var n = $("#fc", area);
+        if (n) { n.classList.add(dir > 0 ? "slide-next" : "slide-prev"); n.focus({ preventScroll: true }); }
+        return true;
+      }
+      bindSwipeCard(fc, { rightLabel: "Prev", leftLabel: "Next",
+        onRight: function () { return navigate(-1); },
+        onLeft: function () { return navigate(1); } });
       fc.addEventListener("click", function (e) { if (fc.dataset.swiped) e.stopImmediatePropagation(); }, true);
       fc.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight") grade(2); else if (e.key === "ArrowLeft") grade(0);
-        else if (e.key === "ArrowUp") { e.preventDefault(); grade(3); }
-        else if (e.key === "ArrowDown") { e.preventDefault(); grade(1); }
+        if (e.key === "ArrowRight") navigate(1);
+        else if (e.key === "ArrowLeft") navigate(-1);
+        else if (flipped && ["1", "2", "3", "4"].indexOf(e.key) >= 0) grade(+e.key - 1);
       });
     }
     $("#fc-mode", el).addEventListener("click", function () {
