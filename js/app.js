@@ -83,7 +83,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v77";
+  var APP_VERSION = "v78";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky

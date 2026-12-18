@@ -2092,3 +2092,6 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .flip-scene.slide-next{animation:fcSlideNext .28s ease}
 .flip-scene.slide-prev{animation:fcSlidePrev .28s ease}
 @media(prefers-reduced-motion:reduce){.flip-scene.slide-next,.flip-scene.slide-prev{animation:none}}
+
+/* ===== v78 header B flat: no border/divider/shadow ===== */
+.topbar,body.focus-mode .topbar{border:0;border-bottom:0;box-shadow:none}
