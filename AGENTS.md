@@ -211,3 +211,13 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   floating bottom sheet with grabber + circular close (Esc/backdrop/X, focus
   restored), safe-area aware, reduced-motion safe, contrast theme opaque.
   Queued-in-flashcards toast stays removed (v80); other popups stay, redesigned.
+
+- v84 owner rules: header bigger + title plain text, NO tab/background/pill
+  behind title (header = page bg, flat icon+title, fixed height). Apple-review
+  polish: material tab bar accent-only active, softer borderless surfaces.
+  Exercise List = compact grouped overview rows (status circle/type/preview/
+  your answer, tap jumps to focus, filters, summary+Retry/Continue) — never
+  stacked full cards. Dialogue Play: pause 700ms on speaker change, 300ms
+  same speaker; Pause/Stop cancel pending gap. Dialogue voices by character
+  gender (female/male German voice heuristics, pitch-shift fallback if only
+  one voice); per-line buttons too; Settings voice still rules non-dialogue.

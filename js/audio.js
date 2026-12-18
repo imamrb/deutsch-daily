@@ -108,6 +108,30 @@
       if (loadVoices().length || polls >= 10) { clearInterval(poll); if (cachedVoices.length) onVoices(); }
     }, 300);
   }
+  /* v84 dialogue gender voices: name heuristics over German voices,
+     cached per gender; pitch-shift fallback if no matching voice. */
+  var FEMALE_VOICE = /anna|katja|amala|petra|helena|marlene|vicki|zira|female|frau|google deutsch/i;
+  var MALE_VOICE = /stefan|conrad|yannick|markus|klaus|hans|male|herr|david|daniel/i;
+  var genderCache = {};
+  function genderOfVoice(v) {
+    var n = (v && v.name) || "";
+    if (MALE_VOICE.test(n)) return "male";
+    if (FEMALE_VOICE.test(n)) return "female";
+    return null;
+  }
+  function pickGenderVoice(gender) {
+    var de = sortedVoices().filter(isGerman);
+    var key = gender + "|" + de.map(function (v) { return v.name; }).join(",");
+    if (genderCache[key]) return genderCache[key];
+    var match = null;
+    for (var i = 0; i < de.length; i++)
+      if (genderOfVoice(de[i]) === gender) { match = de[i]; break; }
+    var out = match
+      ? { voice: match, pitchDelta: 0, matched: true }
+      : { voice: de[0] || null, pitchDelta: gender === "female" ? 0.15 : -0.1, matched: false };
+    genderCache[key] = out;
+    return out;
+  }
   function status(voiceURI, mode) {
     var v = synth ? pickVoice(voiceURI, mode === "random" ? "auto" : mode) : null;
     var savedFound = false;
@@ -154,7 +178,11 @@
     var chunks = splitChunks(text);
     if (!chunks.length) return false;
     var gen = ++generation;
-    var voice = pickVoice(opts.voiceURI, opts.voiceMode); /* may be null: lang de-DE still set, OS picks */
+    var voice, pitchDelta = 0;
+    if (opts.gender === "female" || opts.gender === "male") {
+      var gv = pickGenderVoice(opts.gender);
+      voice = gv.voice; pitchDelta = gv.pitchDelta;
+    } else voice = pickVoice(opts.voiceURI, opts.voiceMode);
     var liveUtterances = []; /* hold refs: Chrome GC bug kills unreferenced utterances */
     var keepAlive = null;
     var started = false, finished = 0, retried = false, watchdog = null, queued = false;
@@ -163,7 +191,7 @@
       var u = new global.SpeechSynthesisUtterance(chunk);
       u.lang = "de-DE";
       u.rate = Math.min(1.5, Math.max(0.5, rate || 0.9));
-      u.pitch = Math.min(1.2, Math.max(0.8, opts.pitch || 1));
+      u.pitch = Math.min(1.35, Math.max(0.7, (opts.pitch || 1) + pitchDelta));
       u.volume = 1;
       if (voice) u.voice = voice;
       u.onstart = function () {
@@ -315,5 +343,5 @@
       return { stop: function () { rec.stop(); return stopped; } };
     }).catch(function () { throw new Error("Microphone permission denied. Allow mic access, or read the model aloud."); });
   }
-  global.DD_AUDIO = { speak: speak, warmUp: warmUp, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
+  global.DD_AUDIO = { speak: speak, warmUp: warmUp, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, pickGenderVoice: pickGenderVoice, genderOfVoice: genderOfVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
 })(typeof window !== "undefined" ? window : globalThis);

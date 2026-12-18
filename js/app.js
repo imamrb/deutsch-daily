@@ -89,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v83";
+  var APP_VERSION = "v84";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -445,7 +445,12 @@
   document.addEventListener("pointerdown", function () {
     if (AUD.warmUp) AUD.warmUp(S.settings.voiceURI, S.settings.voiceMode);
   }, { once: true, capture: true, passive: true });
-  function speak(text, btn) {
+  function speakerGender(name) {
+    if (/^(anna|maria|lena|sara|julia|laura|emma|mia|frau|mutter|oma|schwester|lehrerin|verkäuferin|ärztin)/i.test(name || "")) return "female";
+    if (/^(ben|imam|tom|max|paul|jonas|lukas|herr|vater|opa|bruder|lehrer|verkäufer|arzt)/i.test(name || "")) return "male";
+    return null;
+  }
+  function speak(text, btn, gender) {
     if (S.settings.muted) { toast("Audio is muted — turn it on in Settings → Audio."); return; }
     if (btn && btn === activeSpeakBtn && btn.classList.contains("playing")) {
       AUD.stopSpeaking(); btn.classList.remove("playing"); btn.removeAttribute("aria-pressed");
@@ -460,7 +465,7 @@
       if (btn) { btn.classList.remove("playing"); btn.removeAttribute("aria-pressed"); }
       if (activeSpeakBtn === btn) activeSpeakBtn = null;
     }
-    var ok = AUD.speak(text, S.settings.voiceRate, { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
+    var ok = AUD.speak(text, S.settings.voiceRate, { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch, gender: gender || null,
       onStart: function () {},
       onEnd: done,
       onError: function (err) { done(); toast(audioHint() + (err ? " (" + err + ")" : ""), 8000); }
@@ -893,7 +898,7 @@
     });
     $all("[data-speak]", root).forEach(function (b) {
       if (!b.getAttribute("aria-label") && !b.textContent.trim()) b.setAttribute("aria-label", "Listen: " + b.dataset.speak);
-      b.addEventListener("click", function () { speak(b.dataset.speak, b); });
+      b.addEventListener("click", function () { speak(b.dataset.speak, b, b.dataset.speakGender || null); });
     });
     $all("[data-star]", root).forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1592,6 +1597,8 @@
       var ex = exercises[+box.dataset.ex], fb = $("[data-feedback]", box), answered = false;
       function judge(given) {
         var ok = normAnswer(given) === normAnswer(ex.answer);
+        box.dataset.result = ok ? "ok" : "bad";
+        box.dataset.given = String(given || "");
         var firstTry = !answered;
         if (!answered) {
           answered = true; score.done++; if (ok) score.right++;
@@ -2066,7 +2073,7 @@
         ICON.stop + "</button>";
       dCard.appendChild(playCtl);
       var playBtn = playCtl.querySelector("[data-dlg-play]"), stopBtn = playCtl.querySelector("[data-dlg-stop]");
-      var dlgState = "idle", dlgIdx = 0, dlgGen = 0;
+      var dlgState = "idle", dlgIdx = 0, dlgGen = 0, dlgTimer = null, dlgPending = -1;
       function dlgUi() {
         playBtn.innerHTML = (dlgState === "playing" ? ICON.pause + "Pause" :
           dlgState === "paused" ? ICON.play + "Resume" : ICON.play + "Play");
@@ -2077,7 +2084,9 @@
         lines.forEach(function (l, j) { l.classList.toggle("dlg-playing", j === i); });
       }
       function dlgStop() {
-        dlgGen++; dlgState = "idle"; AUD.stopSpeaking(); dlgHighlight(-1); dlgUi();
+        dlgGen++; dlgState = "idle"; dlgPending = -1;
+        if (dlgTimer) { clearTimeout(dlgTimer); dlgTimer = null; }
+        AUD.stopSpeaking(); dlgHighlight(-1); dlgUi();
       }
       window.__ddDlgStop = dlgStop;
       function dlgPlayLine(i) {
@@ -2094,7 +2103,18 @@
         var gen = ++dlgGen;
         var ok = AUD.speak(lesson.dialogue[i].de, S.settings.voiceRate,
           { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
-            onEnd: function () { if (gen === dlgGen && dlgState === "playing") dlgPlayLine(i + 1); },
+            gender: speakerGender(lesson.dialogue[i].speaker),
+            onEnd: function () {
+              if (gen !== dlgGen || dlgState !== "playing") return;
+              if (i + 1 >= lines.length) { dlgPlayLine(i + 1); return; }
+              /* natural pause: longer when the speaker changes */
+              var same = lesson.dialogue[i + 1].speaker === lesson.dialogue[i].speaker;
+              dlgPending = i + 1;
+              dlgTimer = setTimeout(function () {
+                dlgTimer = null; dlgPending = -1;
+                if (gen === dlgGen && dlgState === "playing") dlgPlayLine(i + 1);
+              }, same ? 300 : 700);
+            },
             onError: function (err) {
               if (gen !== dlgGen) return;
               dlgState = "idle"; dlgHighlight(-1); dlgUi(); toast(audioHint(), 7000);
@@ -2103,65 +2123,155 @@
       }
       playBtn.addEventListener("click", function () {
         if (S.settings.muted) { toast("Audio is muted — turn it on in Settings → Audio."); return; }
-        if (dlgState === "playing") { dlgState = "paused"; AUD.pauseSpeaking(); dlgUi(); return; }
-        if (dlgState === "paused") { dlgState = "playing"; AUD.resumeSpeaking(); dlgUi(); return; }
+        if (dlgState === "playing") {
+          dlgState = "paused";
+          if (dlgTimer) { clearTimeout(dlgTimer); dlgTimer = null; } /* pause pending gap too */
+          AUD.pauseSpeaking(); dlgUi(); return;
+        }
+        if (dlgState === "paused") {
+          dlgState = "playing"; dlgUi();
+          if (dlgPending >= 0) {
+            var nxt = dlgPending, gen2 = dlgGen;
+            dlgTimer = setTimeout(function () {
+              dlgTimer = null; dlgPending = -1;
+              if (gen2 === dlgGen && dlgState === "playing") dlgPlayLine(nxt);
+            }, 200);
+          } else AUD.resumeSpeaking();
+          return;
+        }
         dlgState = "playing"; dlgUi(); dlgPlayLine(0);
       });
       stopBtn.addEventListener("click", dlgStop);
       dlgUi();
     }
-    /* 4 Exercises: one at a time + retry wrong */
+    /* 4 Exercises: one-by-one focus + compact List overview (v84).
+       List = scan/jump only: status circle, type, preview, your answer.
+       Tap a row -> that question in focus view. No full cards stacked. */
     var eCard = cardByTitle("Exercises");
     if (eCard) {
       var exs = $all(".exercise", eCard);
       S.exerciseIndex = S.exerciseIndex || {};
       var cur = Math.min(exs.length - 1, Math.max(0, S.exerciseIndex[day] || 0));
-      exs.forEach(function (x, i) { x.hidden = i !== cur; });
+      var exFilter = "all";
+      function exResult(x) {
+        if (x.dataset.result) return x.dataset.result;
+        var fb = x.querySelector("[data-feedback]");
+        if (fb && fb.classList.contains("bad")) return "bad";
+        if (fb && fb.classList.contains("ok")) return "ok";
+        return "";
+      }
+      function exTypeLabel(t) {
+        return t === "mcq" ? "Choice" : t === "order" ? "Order" :
+          t === "dictation" ? "Listening" : "Fill";
+      }
+      var seg = document.createElement("div");
+      seg.className = "ex-seg-row";
+      seg.innerHTML = '<div class="segmented ex-seg" role="tablist" aria-label="Exercise view">' +
+        '<button type="button" data-ex-view="focus" role="tab">One by one</button>' +
+        '<button type="button" data-ex-view="list" role="tab">List</button></div>' +
+        '<span class="ex-seg-count" data-ex-count></span>';
+      eCard.insertBefore(seg, exs[0]);
+      var listWrap = document.createElement("div");
+      listWrap.className = "ex-list-wrap"; listWrap.hidden = true;
+      eCard.appendChild(listWrap);
       var nav = document.createElement("div");
       nav.className = "ex-nav";
       nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" id="ex-prev" aria-label="Previous question">' + ICON.arrowL + 'Previous</button>' +
-        '<button type="button" class="btn primary pager-next" id="ex-next" aria-label="Next question">Next' + ICON.arrowR + '</button></div>' +
-        '<div class="row ex-tools"><button type="button" class="btn small quiet-btn" id="ex-all" aria-label="Show all exercises">All</button>' +
-        '<button type="button" class="btn small quiet-btn" id="ex-retry" aria-label="Retry wrong exercises">Retry wrong</button></div>';
+        '<button type="button" class="btn primary pager-next" id="ex-next" aria-label="Next question">Next' + ICON.arrowR + '</button></div>';
       eCard.appendChild(nav);
-      nav.querySelector("#ex-prev").addEventListener("click", function () {
-        if (cur > 0) { exs[cur].hidden = true; cur--; exs[cur].hidden = false;
-          S.exerciseIndex = S.exerciseIndex || {}; S.exerciseIndex[day] = cur; save(); drawExercises(); }
-      });
+      function goEx(i) {
+        cur = Math.max(0, Math.min(exs.length - 1, i));
+        S.exerciseIndex[day] = cur; save();
+        setPref("exercises", "focus");
+        drawExercises();
+        ensureVisible(exs[cur], 18);
+      }
+      nav.querySelector("#ex-prev").addEventListener("click", function () { if (cur > 0) goEx(cur - 1); });
       nav.querySelector("#ex-next").addEventListener("click", function () {
-        if (cur < exs.length - 1) { exs[cur].hidden = true; cur++; exs[cur].hidden = false;
-          S.exerciseIndex = S.exerciseIndex || {}; S.exerciseIndex[day] = cur; save(); drawExercises(); return; }
-        var answered = exs.filter(function (x) {
-          var fb = x.querySelector("[data-feedback]"); return fb && fb.textContent;
-        }).length;
+        if (cur < exs.length - 1) { goEx(cur + 1); return; }
+        var answered = exs.filter(function (x) { return exResult(x); }).length;
         if (answered >= exs.length) doneStep(4);
         else toast(answered + "/" + exs.length + " answered — finish them, or Skip below (no XP)");
       });
+      seg.querySelectorAll("[data-ex-view]").forEach(function (b) {
+        b.addEventListener("click", function () { setPref("exercises", b.dataset.exView); drawExercises(); });
+      });
+      function drawList() {
+        var answered = exs.filter(function (x) { return exResult(x); }).length;
+        var wrongIdx = exs.map(function (x, i) { return exResult(x) === "bad" ? i : -1; })
+          .filter(function (i) { return i >= 0; });
+        var firstOpen = exs.findIndex(function (x) { return !exResult(x); });
+        var groups = {};
+        lesson.exercises.forEach(function (ex, i) {
+          var r = exResult(exs[i]);
+          if (exFilter === "todo" && r) return;
+          if (exFilter === "wrong" && r !== "bad") return;
+          var label = exTypeLabel(ex.type);
+          (groups[label] = groups[label] || []).push(i);
+        });
+        var h = '<div class="ex-filter" role="group" aria-label="Filter exercises">' +
+          ["all|All", "todo|To do", "wrong|Wrong"].map(function (f) {
+            var parts = f.split("|");
+            return '<button type="button" class="chip' + (exFilter === parts[0] ? " active" : "") +
+              '" data-ex-filter="' + parts[0] + '" aria-pressed="' + (exFilter === parts[0]) + '">' + parts[1] + "</button>";
+          }).join("") + "</div>";
+        var any = false;
+        ["Choice", "Fill", "Order", "Listening"].forEach(function (label) {
+          if (!groups[label] || !groups[label].length) return;
+          any = true;
+          h += '<p class="ex-group-head">' + label + '</p><div class="ex-group">';
+          groups[label].forEach(function (i) {
+            var ex = lesson.exercises[i], r = exResult(exs[i]);
+            var preview = String(ex.q || "").replace(/___/g, "…").replace(/\s+/g, " ");
+            var given = exs[i].dataset.given || "";
+            h += '<button type="button" class="ex-row' + (i === cur ? " current" : "") +
+              '" data-ex-jump="' + i + '" aria-label="Question ' + (i + 1) +
+              (r === "ok" ? ", correct" : r === "bad" ? ", wrong" : ", to do") + '">' +
+              '<span class="ex-status ' + (r || "todo") + '" aria-hidden="true">' +
+              (r === "ok" ? ICON.check : r === "bad" ? ICON.x : (i + 1)) + "</span>" +
+              '<span class="ex-row-main"><span class="ex-row-q">' + esc(preview) + "</span>" +
+              (given ? '<span class="ex-row-given">' + esc(given) + "</span>" : "") +
+              "</span></button>";
+          });
+          h += "</div>";
+        });
+        if (!any) h += '<p class="muted small ex-list-empty">Nothing here.</p>';
+        h += '<div class="ex-summary"><span>' + answered + "/" + exs.length + " answered" +
+          (wrongIdx.length ? " · " + wrongIdx.length + " wrong" : "") + "</span>" +
+          '<span class="ex-summary-btns">' +
+          (wrongIdx.length ? '<button type="button" class="btn small" data-ex-retry>Retry wrong</button>' : "") +
+          '<button type="button" class="btn small primary" data-ex-continue>' +
+          (firstOpen >= 0 ? "Continue" : "Review") + "</button></span></div>";
+        listWrap.innerHTML = h;
+        listWrap.querySelectorAll("[data-ex-filter]").forEach(function (b) {
+          b.addEventListener("click", function () { exFilter = b.dataset.exFilter; drawList(); });
+        });
+        listWrap.querySelectorAll("[data-ex-jump]").forEach(function (b) {
+          b.addEventListener("click", function () { goEx(+b.dataset.exJump); });
+        });
+        var retry = listWrap.querySelector("[data-ex-retry]");
+        if (retry) retry.addEventListener("click", function () { goEx(wrongIdx[0]); });
+        listWrap.querySelector("[data-ex-continue]").addEventListener("click", function () {
+          goEx(firstOpen >= 0 ? firstOpen : cur);
+        });
+      }
       function drawExercises() {
-        nav.querySelector("#ex-prev").disabled = cur === 0;
         var overview = pref("exercises", "focus") === "list";
-        exs.forEach(function (x, i) { x.hidden = !overview && i !== cur; });
-        var answered = exs.filter(function (x) {
-          var fb = x.querySelector("[data-feedback]"); return fb && fb.textContent;
-        }).length;
-        nav.querySelector("#ex-all").textContent = overview
-          ? "One by one" : "All (" + answered + "/" + exs.length + ")";
-        nav.querySelector("#ex-next").hidden = overview;
+        var answered = exs.filter(function (x) { return exResult(x); }).length;
+        seg.querySelectorAll("[data-ex-view]").forEach(function (b) {
+          var on = (b.dataset.exView === "list") === overview;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", String(on));
+        });
+        seg.querySelector("[data-ex-count]").textContent = answered + "/" + exs.length;
+        exs.forEach(function (x, i) { x.hidden = overview || i !== cur; });
+        listWrap.hidden = !overview;
+        nav.hidden = overview;
+        nav.querySelector("#ex-prev").disabled = cur === 0;
+        if (overview) drawList();
         prog(4, overview ? answered : Math.min(exs.length, answered + 1), exs.length);
       }
-      nav.querySelector("#ex-all").addEventListener("click", function () {
-        setPref("exercises", pref("exercises", "focus") === "list" ? "focus" : "list"); drawExercises();
-      });
       drawExercises();
-      nav.querySelector("#ex-retry").addEventListener("click", function () {
-        var wrong = exs.filter(function (x) {
-          var fb = x.querySelector("[data-feedback]"); return fb && fb.classList.contains("bad");
-        });
-        if (!wrong.length) { toast("No wrong answers yet — nice"); return; }
-        exs.forEach(function (x) { x.hidden = wrong.indexOf(x) < 0; });
-        cur = exs.indexOf(wrong[0]);
-        toast(wrong.length + " to retry — retrieval practice");
-      });
     }
     /* 5 Listening: slow replay */
     $all("[data-dict]", el).forEach(function (box, i) {
@@ -2297,7 +2407,7 @@
         var me = /^imam$/i.test(l.speaker || "");
         return '<div class="dialogue-line' + (me ? " me" : "") + '">' +
           '<div class="dlg-head"><span class="dlg-speaker">' + esc(l.speaker) + "</span>" +
-          '<span class="dlg-actions"><button type="button" class="dlg-btn" data-speak="' + esc(l.de) +
+          '<span class="dlg-actions"><button type="button" class="dlg-btn" data-speak-gender="' + (speakerGender(l.speaker) || "") + '" data-speak="' + esc(l.de) +
           '" aria-label="Listen to this line">' + ICON.speaker + "</button>" +
           '<button type="button" class="dlg-btn dlg-en" data-trans="' + i +
           '" aria-label="Show English translation" aria-pressed="false">EN</button></span></div>' +
