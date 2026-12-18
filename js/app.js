@@ -22,6 +22,7 @@
     arrowL: '<span class="arr-badge arr-l" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6.5"/><path d="m11.5 6-6 6 6 6"/></svg></span>',
     arrowR: '<span class="arr-badge arr-r" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12.5"/><path d="m12.5 6 6 6-6 6"/></svg></span>',
     check: ic('<path d="m4.5 12.5 5 5L19.5 7"/>'),
+    sprout: ic('<path d="M12 21v-8"/><path d="M12 13c0-3.5-2.5-6-7-6 0 4.5 2.5 7 7 6z"/><path d="M12 10c0-3 2-5 6-5 0 3.8-2 6-6 5z"/>'),
     calendar: ic('<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
     help: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>'),
     bookmark: ic('<path d="M7 4h10v16l-5-3.6L7 20z"/>'),
@@ -79,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v64";
+  var APP_VERSION = "v65";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -678,8 +679,8 @@
     if (!card || card.dataset.swipeBound) return;
     card.dataset.swipeBound = "1";
     card.classList.add("swipe-card");
-    var indR = document.createElement("span"); indR.className = "swipe-ind right"; indR.textContent = "✅ Know";
-    var indL = document.createElement("span"); indL.className = "swipe-ind left"; indL.textContent = "🌱 Learning";
+    var indR = document.createElement("span"); indR.className = "swipe-ind right"; indR.textContent = "Know";
+    var indL = document.createElement("span"); indL.className = "swipe-ind left"; indL.textContent = "Learning";
     card.appendChild(indR); card.appendChild(indL);
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var x0 = 0, y0 = 0, dx = 0, dy = 0, dragging = false, moved = false, pid = null;
@@ -1594,9 +1595,9 @@
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
       var wNav = document.createElement("div");
       wNav.className = "word-nav";
-      wNav.innerHTML = '<div class="emoji-grade-row" role="group" aria-label="Mark this word">' +
-        '<button type="button" class="emoji-btn emoji-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know"><span aria-hidden="true">✅</span><small>Know</small></button>' +
-        '<button type="button" class="emoji-btn emoji-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning"><span aria-hidden="true">🌱</span><small>Learning</small></button></div>' +
+      wNav.innerHTML = '<div class="mark-grade-row" role="group" aria-label="Mark this word">' +
+        '<button type="button" class="mark-btn mark-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know">' + ICON.check + '<span>Know</span></button>' +
+        '<button type="button" class="mark-btn mark-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning">' + ICON.sprout + '<span>Learning</span></button></div>' +
         '<div class="undo-row"><button type="button" class="btn small quiet-btn" data-w-undo disabled aria-label="Undo — back to previous word">↩ Undo</button></div>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
@@ -1624,8 +1625,8 @@
           (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-          '<button type="button" class="emoji-btn emoji-btn-sm emoji-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know"><span aria-hidden="true">✅</span><small>Know</small></button>' +
-          '<button type="button" class="emoji-btn emoji-btn-sm emoji-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning"><span aria-hidden="true">🌱</span><small>Learning</small></button>' +
+          '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
+          '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
           '<span class="chip state-chip" data-state-chip hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
@@ -2465,12 +2466,12 @@
           '<div class="fc-row-grades">' +
           '<button type="button" class="btn small" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button>' +
           '<span class="fc-grade-set" hidden>' +
-          [["0", "Again", "↺"], ["1", "Hard", "🐢"], ["2", "Good", "✅"], ["3", "Easy", "🚀"]].map(function (g) {
+          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
             var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
             var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + "d";
             return '<button type="button" class="btn small grade-btn grade-' + g[1].toLowerCase() +
               '" data-fc-grade="' + g[0] + '" data-fc-i="' + i + '" aria-label="Grade ' + g[1] +
-              ": " + esc(w.de) + ", returns " + when + '" title="' + g[1] + '"><span class="grade-emoji" aria-hidden="true">' + g[2] + '</span><small>' + g[1] + "</small>" +
+              ": " + esc(w.de) + ", returns " + when + '" title="' + g[1] + '"><small>' + g[1] + "</small>" +
               '<span class="grade-when">' + when + "</span></button>";
           }).join("") + "</span></div></div>";
       }).join("") + "</div>";
@@ -2549,10 +2550,10 @@
         (note ? '<details class="why"><summary>My note</summary><p class="note-line">' + esc(note) + "</p></details>" : "") +
         "</div></div></div>" +
         (flipped ? '<div class="grade-grid">' +
-          [["0", "Again", "↺"], ["1", "Hard", "🐢"], ["2", "Good", "✅"], ["3", "Easy", "🚀"]].map(function (g) {
+          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
             var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
             var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + " days";
-            return '<button class="btn grade-btn" data-grade="' + g[0] + '" title="' + g[1] + '" aria-label="Grade ' + g[1] + ", returns " + when + '"><span class="grade-emoji" aria-hidden="true">' + g[2] + '</span><small>' + g[1] + '</small><span class="grade-when">' + when + "</span></button>";
+            return '<button class="btn grade-btn grade-' + g[1].toLowerCase() + '" data-grade="' + g[0] + '" title="' + g[1] + '" aria-label="Grade ' + g[1] + ", returns " + when + '"><small>' + g[1] + '</small><span class="grade-when">' + when + "</span></button>";
           }).join("") + "</div>" : "");
       bindCommon(area);
       var fc = $("#fc", area);

@@ -1489,7 +1489,7 @@ h1{margin:0 0 var(--s25)}
    bare, header search/avatar sizes mismatched, Done bar scrolls away. */
 .btn{transition:transform .12s ease,border-color .15s ease,background .15s ease,box-shadow .15s ease}
 .btn .ic{width:18px;height:18px}
-.btn:not(.primary):not(.quiet-btn):not(.danger){border-color:color-mix(in srgb,var(--muted) 45%,var(--border))}
+.btn:not(.primary):not(.quiet-btn):not(.danger):not(.grade-btn){border-color:color-mix(in srgb,var(--muted) 45%,var(--border))}
 .btn.quiet-btn,.quiet-btn{border-color:var(--border)}
 .btn.primary{box-shadow:0 1px 3px color-mix(in srgb,var(--accent) 30%,transparent)}
 .btn:active{transform:scale(.98)}
@@ -1867,3 +1867,35 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .btn,button,.emoji-btn,.path-node .path-circle{transition:transform .18s cubic-bezier(.34,1.4,.64,1),background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .btn:active,button:active{transform:scale(.97)}
 @media(prefers-reduced-motion:reduce){.btn,button,.emoji-btn{transition:none}.btn:active,button:active{transform:none}}
+
+
+/* ===== v65 Know/Learning design B: outlined colour pills (owner pick) =====
+   No emoji buttons — word emoji is the only emoji. Green outlined Know,
+   amber outlined Learning, minimal line SVG check/sprout. */
+.mark-grade-row{display:flex;gap:12px;justify-content:center;margin-top:12px}
+.mark-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1 1 0;max-width:176px;
+  height:56px;padding:0 18px;border-radius:999px;border:1.5px solid var(--border);background:transparent;
+  color:var(--text);font:inherit;font-size:.95rem;font-weight:700;cursor:pointer;touch-action:manipulation;
+  transition:transform .18s cubic-bezier(.34,1.4,.64,1),background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.mark-btn .ic{width:20px;height:20px;flex:0 0 auto}
+.mark-btn:hover{transform:translateY(-1px)}
+.mark-btn:active{transform:scale(.97)}
+.mark-btn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.mark-know{border-color:var(--green);color:var(--green)}
+.mark-learn{border-color:var(--amber);color:var(--amber)}
+.mark-know[aria-pressed="true"]{background:var(--ok-bg);box-shadow:0 0 0 3px var(--ok-bg)}
+.mark-learn[aria-pressed="true"]{background:var(--warn-bg);box-shadow:0 0 0 3px var(--warn-bg)}
+/* compact list-row version */
+.word-row-state .mark-btn-sm{flex:0 0 auto;width:auto;height:36px;min-height:36px;padding:0 12px;gap:5px;
+  font-size:.8rem;border-width:1.5px;box-shadow:none}
+.word-row-state .mark-btn-sm .ic{width:15px;height:15px}
+.word-row-state .mark-btn-sm:hover{transform:none}
+/* flashcards grades: colour-coded outlined, label + interval, no emoji */
+.grade-btn{background:transparent;border:1.5px solid var(--border);box-shadow:none}
+.grade-btn small{font-size:.85rem;font-weight:700}
+.grade-btn .grade-when{color:var(--muted);opacity:1}
+.grade-btn.grade-again{background:transparent;border-color:var(--red);color:var(--red)}
+.grade-btn.grade-hard{background:transparent;border-color:var(--amber);color:var(--amber)}
+.grade-btn.grade-good{background:transparent;border-color:var(--green);color:var(--green)}
+.grade-btn.grade-easy{background:transparent;border-color:var(--blue);color:var(--blue)}
+@media(prefers-reduced-motion:reduce){.mark-btn{transition:none}.mark-btn:hover{transform:none}}
