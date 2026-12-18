@@ -80,6 +80,8 @@ html[data-theme="deutschland"]{
   --skill-speaking:#9E2A6B; --skill-speaking-bg:#F9E8F0;
   --skill-writing:#0F665E; --skill-writing-bg:#E2F1EE;
   --skill-reading:#B30F24; --skill-reading-bg:#F9E4E0;
+  --gold:#8A5F00; --gold-fill:#FFCC00; --gold-on-fill:#17130E;
+  --gold-tint:#FBE9A8; --gold-line:#B8860B;
   --shadow:0 1px 2px rgba(23,19,14,.07);
 }
 /* Deutschland Nacht: German flag at night — near-black base, cream ink,
@@ -97,6 +99,8 @@ html[data-theme="deutschland-nacht"]{
   --skill-speaking:#F0A0B8; --skill-speaking-bg:#3A222C;
   --skill-writing:#6FC7BC; --skill-writing-bg:#1C322E;
   --skill-reading:#E8B33C; --skill-reading-bg:#38300F;
+  --gold:#FFCC00; --gold-fill:#FFCC00; --gold-on-fill:#17130E;
+  --gold-tint:#38300F; --gold-line:#E8B33C;
   --shadow:none;
 }
 html[data-theme="deutschland-nacht"] h2,
@@ -105,7 +109,7 @@ html[data-theme="deutschland-nacht"] .eyebrow{color:#E8B33C}
 *{box-sizing:border-box}
 html{font-size:var(--font)}
 body{margin:0;background:var(--bg);color:var(--text);
-  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-family:var(--font-family,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
   line-height:1.55;padding-bottom:84px;-webkit-font-smoothing:antialiased}
 a{color:var(--accent)}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -511,7 +515,7 @@ table.maths td{text-align:right;white-space:normal}
 }
 
 /* Reading typography + semantic tints + pills audit (all theme vars) */
-body{font-family:"Atkinson Hyperlegible",Frutiger,"Segoe UI",-apple-system,BlinkMacSystemFont,Roboto,"Helvetica Neue",Arial,sans-serif;
+body{font-family:var(--font-family,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif);
   line-height:1.6;letter-spacing:.01em;text-align:left}
 p,li{max-width:68ch}
 .pattern{background:var(--grammar-tint);border-left-color:var(--amber);border-radius:0 var(--radius) var(--radius) 0;padding:var(--s3)}
@@ -1540,3 +1544,89 @@ details.accordion>summary{border-radius:12px}
   .btn:active,.btn.primary:hover{transform:none}}
 .quiet-line{flex-wrap:nowrap}
 .quiet-line .btn{flex:0 0 auto}
+
+/* ===== v42 Deutschland gold (owner: yellow accent missing) =====
+   Flag gold #FFCC00 as FILL with black text; dark gold #8A5F00 as TEXT
+   on cream (5.2:1), bright gold text on Nacht black (12.6:1). Red stays
+   primary buttons/current node; gold carries headings, progress, NEXT,
+   active nav, badges/XP, highlights, completed path line, focus. */
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) h2,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .section-title,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .eyebrow,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .unit-eyebrow,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .lesson-kicker,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .unit-count,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-dots-label{color:var(--gold)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) a{color:var(--gold)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .bottom-nav a,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .brand,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) a.lesson-row,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) a.unit-card,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .menu-list a,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .quest{color:var(--text)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .btn.primary,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .resume-cta{color:var(--accent-text)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .brand-mark{box-shadow:inset 0 -4px 0 var(--gold-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .hero{border-top:4px solid var(--gold-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .resume-card{border-color:var(--gold-line);box-shadow:inset 4px 0 0 var(--gold-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .progress>i{background:var(--gold-fill);box-shadow:inset 0 0 0 1px var(--gold-line)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .ring-fg{stroke:var(--gold-line)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .bar{background:var(--gold-fill);box-shadow:inset 0 2px 0 var(--gold-line);opacity:1}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .bottom-nav a.active{background:var(--gold-tint);color:var(--text);box-shadow:inset 0 -3px 0 var(--gold-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .bottom-nav a.active svg{color:var(--gold)}
+@media(min-width:1024px){
+  :is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .bottom-nav a.active{box-shadow:inset 3px 0 0 var(--gold-fill)}
+}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .path-next,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .next-chip,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .today-chip{background:var(--gold-fill);color:var(--gold-on-fill);border-color:var(--gold-line)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .path-done{stroke:var(--gold-line)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-dot.done,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-dot.current{background:var(--gold-fill);border-color:var(--gold-line)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-seg.current span{background:var(--gold-fill);border-color:var(--gold-line)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .badge.on{border-color:var(--gold-line);background:var(--gold-tint);box-shadow:inset 0 3px 0 var(--gold-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .xp-chip{background:var(--gold-tint);color:var(--gold);border:1px solid var(--gold-line);border-radius:999px;padding:.15rem .6rem}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .quest.done{border-color:var(--gold-line);background:var(--gold-tint)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .unit-ic{color:var(--gold)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) mark{background:var(--gold-tint);color:var(--text);box-shadow:inset 0 -2px 0 var(--gold-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) ::selection{background:var(--gold-fill);color:var(--gold-on-fill)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) :focus-visible{outline:3px solid var(--gold-line);outline-offset:2px}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .theme-card.selected,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .theme-card:has(input:checked){border-color:var(--gold-line);box-shadow:inset 0 0 0 1px var(--gold-line)}
+
+/* ===== v42 typography + font selection (owner) =====
+   System stacks only — no downloads. Applies app-wide (buttons/nav
+   inherit). Serif = reading face; Rounded falls back gracefully. */
+html[data-font="system"]{--font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html[data-font="humanist"]{--font-family:"Atkinson Hyperlegible",Frutiger,"Segoe UI",Candara,"Trebuchet MS",Verdana,Geneva,sans-serif}
+html[data-font="serif"]{--font-family:Georgia,"Iowan Old Style","Palatino Linotype",Palatino,"Times New Roman",serif}
+html[data-font="rounded"]{--font-family:ui-rounded,"SF Pro Rounded","Hiragino Maru Gothic ProN",Quicksand,Comfortaa,"Segoe UI",sans-serif}
+body{line-height:1.6;letter-spacing:0;text-rendering:optimizeLegibility;font-kerning:normal}
+p{line-height:1.6}
+h1{font-size:1.6rem;font-weight:750;letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
+h2,.section-title{font-size:.95rem;font-weight:800;letter-spacing:.08em;line-height:1.35}
+h3{font-size:1.05rem;font-weight:700;letter-spacing:-.005em;line-height:1.35}
+.eyebrow,.unit-eyebrow{font-size:.75rem;font-weight:800;letter-spacing:.1em}
+.brand-sub{font-size:.7rem;letter-spacing:.14em}
+.btn{font-size:1rem;font-weight:700;letter-spacing:.01em;line-height:1.2}
+.btn.primary{font-weight:750}
+.btn.small{font-size:.95rem}
+.bottom-nav a{font-size:.8rem;font-weight:650;letter-spacing:.01em;line-height:1.25}
+.bottom-nav a.active{font-weight:800}
+.filter-chip,.view-toggle button,.quest,.step-chip{font-size:.95rem;font-weight:700;letter-spacing:.01em}
+input,select,textarea{font-size:1rem;line-height:1.45}
+.word-head,.flip-front .front,.pattern-de,.dialogue-line,.example-line{letter-spacing:0;font-kerning:normal}
+.font-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:var(--s2) 0 var(--s3)}
+.font-card{position:relative;display:flex;flex-direction:column;gap:2px;padding:12px;border:1.5px solid var(--border);
+  border-radius:14px;background:var(--surface);cursor:pointer;font-weight:700;min-height:44px}
+.font-card input{position:absolute;opacity:0;pointer-events:none}
+.font-card .theme-check{position:absolute;top:8px;right:8px;opacity:0}
+.font-card.selected{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.font-card.selected .theme-check{display:grid;opacity:1;background:var(--accent);color:var(--accent-text)}
+.font-card:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.font-preview{font-size:1.5rem;font-weight:700;line-height:1.25}
+.font-sample{color:var(--muted);font-size:.95rem;font-weight:500}
+[data-f="system"]{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+[data-f="humanist"]{font-family:"Atkinson Hyperlegible",Frutiger,"Segoe UI",Candara,"Trebuchet MS",Verdana,sans-serif}
+[data-f="serif"]{font-family:Georgia,"Iowan Old Style",Palatino,"Times New Roman",serif}
+[data-f="rounded"]{font-family:ui-rounded,"SF Pro Rounded",Quicksand,Comfortaa,"Segoe UI",sans-serif}

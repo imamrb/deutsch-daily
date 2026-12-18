@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v41";
+  var APP_VERSION = "v42";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -321,6 +321,7 @@
     var pref = themePref(), resolved = resolvedTheme();
     document.documentElement.dataset.theme = resolved;
     document.documentElement.dataset.themePref = pref;
+    document.documentElement.dataset.font = fontPref();
     document.documentElement.style.setProperty("--font", S.settings.fontSize + "px");
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", THEME_BG[resolved]);
@@ -331,6 +332,13 @@
     }
   }
   function setTheme(t) { S.settings.theme = t; save(); applySettings(); }
+  var FONTS = [["system", "System"], ["humanist", "Humanist"],
+    ["serif", "Serif reading"], ["rounded", "Rounded"]];
+  function fontPref() {
+    var f = S.settings.fontFamily;
+    return FONTS.some(function (x) { return x[0] === f; }) ? f : "system";
+  }
+  function setFont(f) { S.settings.fontFamily = f; save(); applySettings(); }
   if (window.matchMedia) {
     var mq = window.matchMedia("(prefers-color-scheme: dark)");
     if (mq.addEventListener) mq.addEventListener("change", function () {
@@ -3857,6 +3865,16 @@
           '<span class="p-accent"></span> Aa <span class="p-der">der</span> <span class="p-die">die</span> <span class="p-das">das</span></span>' +
           t[1] + "</label>";
       }).join("") + "</div>" +
+      '<h3>Font</h3><div class="font-grid" role="radiogroup" aria-label="Font">' +
+      FONTS.map(function (f) {
+        var sel = fontPref() === f[0];
+        return '<label class="font-card' + (sel ? " selected" : "") + '">' +
+          '<input type="radio" name="font" value="' + f[0] + '"' + (sel ? " checked" : "") + ' aria-label="' + f[1] + '">' +
+          '<span class="theme-check" aria-hidden="true">✓</span>' +
+          '<span class="font-preview" data-f="' + f[0] + '" aria-hidden="true">Aa Äöüß</span>' +
+          '<span class="font-sample" data-f="' + f[0] + '" aria-hidden="true">Guten Morgen!</span>' +
+          f[1] + "</label>";
+      }).join("") + "</div>" +
       '<label>Font size<input type="number" inputmode="numeric" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
       '<button class="btn primary" id="set-save">Save</button></details>' +
       '<details class="accordion"><summary>Backup</summary>' +
@@ -3897,6 +3915,14 @@
       r.addEventListener("change", function () {
         setTheme(r.value);
         $all(".theme-card", el).forEach(function (c) {
+          c.classList.toggle("selected", c.querySelector("input").checked);
+        });
+      });
+    });
+    $all('input[name="font"]', el).forEach(function (r) {
+      r.addEventListener("change", function () {
+        setFont(r.value);
+        $all(".font-card", el).forEach(function (c) {
           c.classList.toggle("selected", c.querySelector("input").checked);
         });
       });

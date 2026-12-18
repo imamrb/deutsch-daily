@@ -82,6 +82,20 @@ for (const theme of ["light", "dark", "sepia", "deutschland", "deutschland-nacht
     if (!worst || r / min < worst.r / worst.min) worst = { label, r, min };
     if (r < min) { console.log(`FAIL ${theme} ${label}: ${r.toFixed(2)} < ${min}`); failed++; }
   }
+  if (theme.startsWith("deutschland")) {
+    for (const [label, fg, bg, min] of [
+      ["gold heading/bg", "--gold", "--bg", 4.5], ["gold heading/surface", "--gold", "--surface", 4.5],
+      ["gold link/surface", "--gold", "--surface", 4.5],
+      ["black on gold fill", "--gold-on-fill", "--gold-fill", 4.5],
+      ["text/gold-tint", "--text", "--gold-tint", 4.5],
+      ["gold line/bg (non-text)", "--gold-line", "--bg", 3],
+    ]) {
+      if (!v[fg] || !v[bg]) { console.log(theme, "MISSING VAR", fg, bg); failed++; continue; }
+      const r = ratio(v[fg], v[bg]);
+      if (r < min) { console.log(`FAIL ${theme} ${label}: ${r.toFixed(2)} < ${min}`); failed++; }
+      else console.log(theme, label, r.toFixed(2) + ":1 (min " + min + ")");
+    }
+  }
   console.log(theme.padEnd(9), "worst:", worst.label, worst.r.toFixed(2) + ":1 (min " + worst.min + ")",
     "| body", ratio(v["--text"], v["--bg"]).toFixed(2) + ":1");
 }
