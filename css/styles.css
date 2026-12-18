@@ -1835,3 +1835,11 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 .lesson-step .word-head .word-emoji{font-size:4rem;margin-bottom:10px}
 @media(max-height:700px){.lesson-step .flip-scene{height:clamp(320px,46dvh,380px);min-height:320px}}
 @media(min-width:1024px){.lesson-step .flip-scene{height:460px;max-width:640px;margin-left:auto;margin-right:auto}}
+
+/* ===== v58 no double-tap zoom + decluttered Home (owner) ===== */
+html,body,button,a,input,select,textarea,label,summary,.flip-scene,.swipe-card,.emoji-btn,.word-row,.today-item,.quest{
+  touch-action:manipulation}
+.swipe-card{touch-action:pan-y}
+.home-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
+.home-chips .chip{font-size:.9rem;padding:.35rem .7rem}
+.home-quests{margin-top:12px}

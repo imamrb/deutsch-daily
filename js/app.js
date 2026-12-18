@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v57";
+  var APP_VERSION = "v58";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -1037,24 +1037,29 @@
         '<span class="today-check" aria-hidden="true">' + (done ? ICON.check : "") + "</span>" +
         "<span>" + label + "</span>" + (badge ? '<span class="chip">' + badge + "</span>" : "") + "</a>";
     }
+    var gHome = game();
     el.innerHTML =
       "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Heute") + "</h1>" +
-      '<div class="progress-line">' +
-      '<div class="progress-main"><p class="small muted">Day ' + Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons +
-      " · " + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " + fmtDate(c.projectedFinish) + "</p>" +
+      '<div class="home-chips" aria-label="Streak, minutes and XP">' +
+      '<span class="chip">🔥 ' + S.streak.count + '</span>' +
+      '<span class="chip">⏱ ' + minsToday + "/" + S.plan.minutesPerDay + ' min</span>' +
+      '<span class="chip xp-chip">⭐ ' + gHome.xp + ' XP</span>' +
+      '<span class="chip">Day ' + Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons + "</span></div>" +
       '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(S.plan.targetLevel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
-      '<p class="small muted">' + S.streak.count + "-day streak · " + minsToday + "/" + S.plan.minutesPerDay + " min" +
-      (dueTomorrow ? " · " + dueTomorrow + " cards tomorrow" : "") + "</p></div></div>" +
       resumeHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
         return item(st0.lessonDone,
           st0.nextIdx >= 0 ? "#/lesson/" + d0 + "/step/" + st0.nextIdx : "#/lesson/" + d0,
-          "Lesson · Day " + d0, st0.lessonDone ? "done" : st0.doneCount + "/8"); })() +
-      item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "done" : "start")) +
-      item(testDone, "#/test/" + week, "Test · Week " + week, testDone ? "done" : "") +
+          "📖 Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
+      item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "🃏 Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "✓" : "start")) +
+      item(testDone, "#/test/" + week, "📝 Test", testDone ? "✓" : "W" + week) +
       "</div>" +
-      questHtml() +
+      '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
+        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '" aria-label="' + esc(q.label) + '">' +
+          (q.done ? "✓ " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></a>";
+      }).join("") + "</div>" +
+      '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
         return '<a class="btn small quiet-btn" href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
       '<div class="row quiet-row">' +
@@ -1063,17 +1068,16 @@
       '<button type="button" class="btn small quiet-btn" id="light-day" aria-pressed="' + lightToday + '">' +
       (lightToday ? "Light day on" : "Light day") + "</button>" +
       infoBtn("Light day: reviews only today. The lesson moves to tomorrow; your streak still counts.", "Light day") +
-      "</div>" +
-      neighboursHtml(d0) +
+      "</div>" + neighboursHtml(d0) + questHtml() +
       '<details class="accordion"><summary>' + ICON.clock + " Timer</summary>" + timerHtml() + "</details>" +
       '<details class="accordion"><summary>' + ICON.check + " Tests &amp; mocks</summary>" +
       '<div class="menu-list">' +
       '<a href="#/test/' + week + '">Weekly test ' + week + "</a>" +
-      '<a href="#/mock/42">A1 mock' + '</a><a href="#/mock/84">A2 mock' + "</a>" +
-      '<a href="#/mock/132">B1 mock' + '</a><a href="#/exam">Exam simulator' + '</a><a href="#/speaking">Speaking' + '</a><a href="#/progress">Progress' + "</a></div>" +
+      '<a href="#/mock/42">A1 mock</a><a href="#/mock/84">A2 mock</a>' +
+      '<a href="#/mock/132">B1 mock</a><a href="#/exam">Exam simulator</a><a href="#/speaking">Speaking</a><a href="#/progress">Progress</a></div>' +
       '<p class="small muted">' + (c.done >= 100
         ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
-        : "Exam booking reminder appears around day 100.") + "</p></details>";
+        : "Exam booking reminder appears around day 100.") + "</p></details></details>";
     bindTimer(el); bindCommon(el);
     celebrateToast(null); /* lesson-complete celebration lands on Home */
     var ld = $("#light-day", el);
