@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v60";
+  var APP_VERSION = "v61";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -3943,9 +3943,10 @@
       '<option value="random"' + (S.settings.voiceMode === "random" ? " selected" : "") + ">Random</option>" +
       '<option value="specific"' + (S.settings.voiceMode === "specific" ? " selected" : "") + ">Choose…</option></select></label>" +
       '<label id="voice-specific-wrap"' + (S.settings.voiceMode === "specific" ? "" : " hidden") + '>German voice<select id="set-voice-uri" aria-label="German voice">' + voiceOptionsHtml() + "</select></label>" +
-      '<div class="row" role="group" aria-label="Speed presets">' +
+      '<div class="speed-grid" role="group" aria-label="Speed presets">' +
       [[0.5, "0.5×"], [0.85, "0.85×"], [1, "1.0×"], [1.25, "1.25×"]].map(function (pr) {
-        return '<button type="button" class="btn small" data-rate-preset="' + pr[0] + '" aria-label="Speed ' + pr[1] + '">' + pr[1] + "</button>";
+        var sel = Math.abs(Number(S.settings.voiceRate) - pr[0]) < 0.001;
+        return '<button type="button" class="btn small' + (sel ? " selected" : "") + '" data-rate-preset="' + pr[0] + '" aria-pressed="' + sel + '" aria-label="Speed ' + pr[1] + '">' + pr[1] + "</button>";
       }).join("") + "</div>" +
       '<label>Speed <span id="voice-rate-label">' + Number(S.settings.voiceRate).toFixed(2) + '×</span>' +
       '<input type="range" id="set-voice" min="0.5" max="1.5" step="0.05" value="' + S.settings.voiceRate + '" aria-label="Voice speed"></label>' +
@@ -4013,7 +4014,8 @@
       var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
     }
     $all("[data-rate-preset]", el).forEach(function (b) {
-      b.addEventListener("click", function () { $("#set-voice", el).value = b.dataset.ratePreset; saveAudioSettings(); });
+      b.addEventListener("click", function () { $("#set-voice", el).value = b.dataset.ratePreset; saveAudioSettings();
+        $all("[data-rate-preset]", el).forEach(function (x) { var on = x === b; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", on); }); });
     });
     ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted", "#set-soundfx"].forEach(function (sel) {
       var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }

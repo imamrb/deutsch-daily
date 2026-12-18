@@ -1854,3 +1854,9 @@ main :is(h1,h2,h3,.card,.unit-card,.resume-card,.path-node,.tree-row,.word-row,
   scroll-margin-top:calc(var(--topbar-h) + 16px)}
 body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,summary){
   scroll-margin-top:calc(var(--topbar-h) + 127px)}
+
+/* ===== v61 audio speed presets: clean 2x2 grid, equal width (owner) ===== */
+.speed-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.speed-grid .btn{width:100%;min-height:44px;justify-content:center}
+@media(min-width:1024px){.speed-grid{grid-template-columns:repeat(4,1fr)}}
+.speed-grid .btn.selected{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:800}
