@@ -1,0 +1,74 @@
+/* Deutsch Daily smoke tests — no deps. Run: node tests/smoke.js
+   Covers debate-P0 safety net: schema guard, cloud merge of the fields
+   that used to be dropped, SRS grading intervals. */
+"use strict";
+const assert = require("assert");
+const STORE = require("../js/store.js");
+const CLOUD = require("../js/cloud.js");
+const SRS = require("../js/srs.js");
+let n = 0;
+function ok(name, fn) { fn(); n++; console.log("ok -", name); }
+
+/* schema guard: defaults + migrate fill every known field */
+ok("defaults has P0 fields", () => {
+  const d = STORE.defaults();
+  for (const k of ["lessonStepsDone","lessonStep","stepEvidence","viewPrefs",
+    "lightDays","knownWords","exerciseIndex","selfRating"])
+    assert.ok(k in d, k);
+});
+ok("migrate repairs partial/corrupt state", () => {
+  const s = STORE.migrate({ plan: {}, lessonStepsDone: { 3: [0, 1, 1, 99] },
+    knownWords: "nope", viewPrefs: [1] });
+  assert.deepStrictEqual(s.lessonStepsDone[3], [0, 1]);
+  assert.deepStrictEqual(s.knownWords, []);
+  assert.deepStrictEqual(s.viewPrefs, {});
+  assert.ok(s.stepEvidence && s.lightDays);
+});
+
+/* cloud merge: union/max/newest for previously-unmerged fields */
+function base(extra) {
+  return Object.assign(STORE.defaults(), {
+    updatedAt: "2026-12-18T10:00:00.000Z" }, extra || {});
+}
+ok("merge unions steps/evidence/knownWords/lightDays", () => {
+  const local = base({ lessonStepsDone: { 5: [0, 1] },
+    stepEvidence: { 5: { 2: true, 6: { speak: true } } },
+    knownWords: ["der Hund"], lightDays: { "2026-12-18": true },
+    viewPrefs: { words: "list" }, lessonStep: { 5: 2 },
+    exerciseIndex: { 5: 3 }, selfRating: { 5: "Okay" } });
+  const remote = base({ updatedAt: "2026-12-18T09:00:00.000Z",
+    lessonStepsDone: { 5: [1, 2], 6: [0] },
+    stepEvidence: { 5: { 3: true, 6: { write: true } } },
+    knownWords: ["die Katze"], lightDays: { "2026-12-17": true },
+    viewPrefs: { flashcards: "swipe", words: "focus" }, lessonStep: { 5: 1, 6: 0 },
+    exerciseIndex: { 5: 7 }, selfRating: { 6: "Confident" } });
+  const m = CLOUD.mergeStates(local, remote);
+  assert.deepStrictEqual(m.lessonStepsDone[5], [0, 1, 2]);
+  assert.deepStrictEqual(m.lessonStepsDone[6], [0]);
+  assert.strictEqual(m.stepEvidence[5][2], true);
+  assert.strictEqual(m.stepEvidence[5][3], true);
+  assert.deepStrictEqual(m.stepEvidence[5][6], { speak: true, write: true });
+  assert.deepStrictEqual(m.knownWords.sort(), ["der Hund", "die Katze"]);
+  assert.ok(m.lightDays["2026-12-18"] && m.lightDays["2026-12-17"]);
+  assert.strictEqual(m.viewPrefs.words, "list"); /* newest wins */
+  assert.strictEqual(m.viewPrefs.flashcards, "swipe");
+  assert.strictEqual(m.lessonStep[5], 2);
+  assert.strictEqual(m.exerciseIndex[5], 7);
+  assert.strictEqual(m.selfRating[6], "Confident");
+});
+ok("merge output passes schema guard", () => {
+  const m = CLOUD.mergeStates(base(), base({ lessonStepsDone: null }));
+  for (const k of ["lessonStepsDone","stepEvidence","viewPrefs","lightDays","knownWords"])
+    assert.ok(m[k] && typeof m[k] === "object", k);
+  const e = CLOUD.ensureShape(null);
+  assert.deepStrictEqual(e.completedDays, []);
+});
+
+/* SRS intervals used by grade buttons */
+ok("srs grade intervals", () => {
+  const c = SRS.newCard();
+  assert.strictEqual(SRS.grade(c, 0, "2026-12-18").interval, 0);
+  assert.strictEqual(SRS.grade(c, 2, "2026-12-18").interval, 1);
+  assert.strictEqual(SRS.grade(c, 3, "2026-12-18").interval, 3);
+});
+console.log("\n" + n + " smoke tests passed");

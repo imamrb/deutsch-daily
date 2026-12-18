@@ -100,13 +100,75 @@
     out.streak = String(ls.lastDate || "") >= String(rs.lastDate || "") ? ls : rs;
     out.reviews = { total: Math.max((local.reviews || {}).total || 0, (remote.reviews || {}).total || 0),
                     correct: Math.max((local.reviews || {}).correct || 0, (remote.reviews || {}).correct || 0) };
+    /* Debate P0: fields that used to be dropped on merge. */
+    out.lessonStepsDone = {};
+    [local.lessonStepsDone || {}, remote.lessonStepsDone || {}].forEach(function (m) {
+      Object.keys(m).forEach(function (d) {
+        out.lessonStepsDone[d] = Array.from(new Set([].concat(
+          out.lessonStepsDone[d] || [], Array.isArray(m[d]) ? m[d] : [])))
+          .filter(function (i) { return i >= 0 && i < 8; })
+          .sort(function (a, b) { return a - b; });
+      });
+    });
+    /* redo wins: a day whose latest history is "redone" keeps no steps */
+    Object.keys(latestHist).forEach(function (d) {
+      if (latestHist[d].action !== "completed" && out.completedDays.indexOf(+d) < 0 &&
+          String(latestHist[d].updatedAt || latestHist[d].at || "") >=
+            String((newest.lessonStepsDone ? "" : ""))) {
+        /* only clear when neither side still claims the day complete */
+        if ((local.completedDays || []).indexOf(+d) < 0 &&
+            (remote.completedDays || []).indexOf(+d) < 0) delete out.lessonStepsDone[d];
+      }
+    });
+    out.stepEvidence = {};
+    [local.stepEvidence || {}, remote.stepEvidence || {}].forEach(function (m) {
+      Object.keys(m).forEach(function (d) {
+        var day = out.stepEvidence[d] = out.stepEvidence[d] || {};
+        Object.keys(m[d] || {}).forEach(function (step) {
+          var v = m[d][step];
+          if (v && typeof v === "object") day[step] = Object.assign({}, day[step] || {}, v);
+          else if (v) day[step] = true;
+        });
+      });
+    });
+    out.knownWords = Array.from(new Set([].concat(local.knownWords || [], remote.knownWords || [])));
+    out.lightDays = Object.assign({}, remote.lightDays || {}, local.lightDays || {});
+    out.viewPrefs = Object.assign({}, (localNewer ? remote : local).viewPrefs || {},
+      (localNewer ? local : remote).viewPrefs || {});
+    out.lessonStep = Object.assign({}, (localNewer ? remote : local).lessonStep || {},
+      (localNewer ? local : remote).lessonStep || {});
+    out.selfRating = Object.assign({}, (localNewer ? remote : local).selfRating || {},
+      (localNewer ? local : remote).selfRating || {});
+    out.exerciseIndex = {};
+    [local.exerciseIndex || {}, remote.exerciseIndex || {}].forEach(function (m) {
+      Object.keys(m).forEach(function (d) {
+        out.exerciseIndex[d] = Math.max(out.exerciseIndex[d] || 0, m[d] || 0);
+      });
+    });
     out.plan = newest.plan; out.settings = newest.settings;
     out.user = Object.assign({}, newest.user || {});
     if (local.user && local.user.id && !(out.user && out.user.id)) out.user = local.user;
     out.sync = { provider: "firebase", lastSyncedAt: newer((local.sync || {}).lastSyncedAt, (remote.sync || {}).lastSyncedAt) };
     out.version = Math.max(local.version || 1, remote.version || 1);
     out.updatedAt = newer(local.updatedAt, remote.updatedAt);
-    return out;
+    return ensureShape(out);
+  }
+
+  /* Schema guard: merged/remote state always has every known field. */
+  function ensureShape(s) {
+    s = s && typeof s === "object" ? s : {};
+    ["lessonStepsDone","lessonStep","stepEvidence","viewPrefs","lightDays",
+     "exerciseIndex","selfRating","cards","blocks","notes","notesMeta","activity",
+     "exerciseAttempts","studyLog"].forEach(function (k) {
+      if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
+    });
+    ["completedDays","customCards","questions","bookmarks","mistakes","testScores",
+     "examResults","speakingSessions","journal","achievements","lessonHistory",
+     "knownWords"].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; });
+    if (!s.gamification || typeof s.gamification !== "object") s.gamification = { xp: 0 };
+    if (!s.streak || typeof s.streak !== "object") s.streak = { count: 0, lastDate: "", freezes: 2 };
+    if (!s.reviews || typeof s.reviews !== "object") s.reviews = { total: 0, correct: 0 };
+    return s;
   }
 
   /* ---------- Firebase wiring ---------- */
@@ -197,7 +259,7 @@
 
   var api = { init: init, status: status, signInGoogle: signInGoogle, signInEmail: signInEmail,
     signUpEmail: signUpEmail, signOut: signOut, syncNow: syncNow, schedulePush: schedulePush,
-    mergeStates: mergeStates };
+    mergeStates: mergeStates, ensureShape: ensureShape };
   global.DD_CLOUD = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

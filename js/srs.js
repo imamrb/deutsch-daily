@@ -58,4 +58,5 @@
     };
   }
   global.DD_SRS = { todayStr: todayStr, addDays: addDays, newCard: newCard, grade: grade, dueCards: dueCards, DAY: DAY };
+  if (typeof module !== "undefined" && module.exports) module.exports = global.DD_SRS;
 })(typeof window !== "undefined" ? window : globalThis);

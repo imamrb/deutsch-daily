@@ -73,7 +73,7 @@ const PAIRS = [
   ["heat4/bg", "--heat4", "--bg", 3],
 ];
 let failed = 0;
-for (const theme of ["light", "dark", "sepia", "contrast"]) {
+for (const theme of ["light", "dark", "sepia", "deutschland", "contrast"]) {
   const v = varsFor(theme);
   let worst = null;
   for (const [label, fg, bg, min] of PAIRS) {

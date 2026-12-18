@@ -30,6 +30,8 @@
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
       mistakes: [], testScores: [], examResults: [], speakingSessions: [], journal: [], studyLog: {}, achievements: [],
       activity: {}, lessonHistory: [], exerciseAttempts: {},
+      lessonStepsDone: {}, lessonStep: {}, stepEvidence: {}, viewPrefs: {},
+      lightDays: {}, knownWords: [], exerciseIndex: {}, selfRating: {},
       gamification: { xp: 0, xpLog: {}, xpEvents: {}, combo: 0, bestCombo: 0, perfectLessons: [], revengeCleared: 0, unlocks: [], frame: "", leaderboard: { xp: 0, level: 1, title: "A1 Starter", updatedAt: null } },
       reviews: { total: 0, correct: 0 }
     };
@@ -77,6 +79,22 @@
     ["xpLog","xpEvents"].forEach(function(k){ if(!s.gamification[k]||typeof s.gamification[k]!=="object") s.gamification[k]={}; });
     ["perfectLessons","unlocks"].forEach(function(k){ if(!Array.isArray(s.gamification[k])) s.gamification[k]=[]; });
     if (!s.gamification.leaderboard) s.gamification.leaderboard = d.gamification.leaderboard;
+    /* schema guard (debate P0): every known field present + right type,
+       so cloud merge / new code never meets undefined. */
+    ["lessonStepsDone","lessonStep","stepEvidence","viewPrefs","lightDays",
+     "exerciseIndex","selfRating","cards","blocks","notes","activity",
+     "exerciseAttempts","studyLog"].forEach(function (k) {
+      if (!s[k] || typeof s[k] !== "object" || Array.isArray(s[k])) s[k] = {};
+    });
+    ["completedDays","customCards","questions","bookmarks","mistakes","testScores",
+     "examResults","speakingSessions","journal","achievements","lessonHistory",
+     "knownWords"].forEach(function (k) { if (!Array.isArray(s[k])) s[k] = []; });
+    Object.keys(s.lessonStepsDone).forEach(function (d) {
+      if (!Array.isArray(s.lessonStepsDone[d])) s.lessonStepsDone[d] = [];
+      s.lessonStepsDone[d] = s.lessonStepsDone[d].filter(function (i, j, a) {
+        return i >= 0 && i < 8 && a.indexOf(i) === j;
+      });
+    });
     s.version = 3;
     if (!s.updatedAt) s.updatedAt = nowIso();
     return s;

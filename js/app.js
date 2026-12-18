@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v37";
+  var APP_VERSION = "v38";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -298,8 +298,8 @@
     safety = setTimeout(done, 30000);
   }
   var THEMES = [["system", "System"], ["light", "Light cream"], ["dark", "Dark soft"],
-    ["sepia", "Sepia reading"], ["contrast", "High contrast"]];
-  var THEME_BG = { light: "#FAF6EE", dark: "#1E1C19", sepia: "#F4ECD8", contrast: "#FFFFFF" };
+    ["sepia", "Sepia reading"], ["deutschland", "Deutschland"], ["contrast", "High contrast"]];
+  var THEME_BG = { light: "#FAF6EE", dark: "#1E1C19", sepia: "#F4ECD8", deutschland: "#FBF6EC", contrast: "#FFFFFF" };
   function themePref() {
     var t = S.settings.theme;
     if (!THEMES.some(function (x) { return x[0] === t; })) t = "system"; /* migrate unknown/legacy */
@@ -773,6 +773,19 @@
      Home keeps only a today overview (unit card + dots) linking to it. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
   var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic", "flag"];
+  /* Completion integrity (debate P0): evidence per step, persisted so a
+     reload cannot fake or lose it. stepEvidence[day][step] = true, or
+     {speak,write} for step 6. */
+  function markEvidence(day, step, sub) {
+    S.stepEvidence = S.stepEvidence || {};
+    var d = S.stepEvidence[day] = S.stepEvidence[day] || {};
+    if (sub) { if (typeof d[step] !== "object" || !d[step]) d[step] = {}; d[step][sub] = true; }
+    else d[step] = true;
+    save();
+  }
+  function stepEvidenceOf(day, step) {
+    return ((S.stepEvidence || {})[day] || {})[step];
+  }
   function lessonStepState(day) {
     var lessonDone = S.completedDays.indexOf(day) >= 0;
     var doneSteps = ((S.lessonStepsDone || {})[day] || []).filter(function (i, j, a) {
@@ -863,34 +876,84 @@
   }
   /* Step/lesson completion celebration, shown where the user lands:
      next step after Done, Home after Finish. */
+  /* Undo a step/lesson completion: unmark, refund XP, drop XP events so
+     redoing can earn again. Cards/notes kept. */
+  function undoStepCompletion(c) {
+    var day = c.day, i = c.undoStep, g = game();
+    S.lessonStepsDone = S.lessonStepsDone || {};
+    var steps = (S.lessonStepsDone[day] || []).filter(function (x) { return x !== i; });
+    if (c.lessonComplete) {
+      S.completedDays = S.completedDays.filter(function (d) { return d !== day; });
+      S.blocks[day] = {};
+      recordHistory(day, "redone"); /* cloud merge: latest history wins */
+      var a = (S.activity || {})[today()];
+      if (a && a.lessons > 0) a.lessons -= 1;
+      delete g.xpEvents["lesson:" + day];
+      g.perfectLessons = g.perfectLessons.filter(function (d) { return d !== day; });
+    }
+    S.lessonStepsDone[day] = steps;
+    if (c.xp) {
+      g.xp = Math.max(0, g.xp - c.xp);
+      var t = today();
+      if (g.xpLog[t]) g.xpLog[t] = Math.max(0, g.xpLog[t] - c.xp);
+      delete g.xpEvents["step:" + day + ":" + i];
+      var li = levelInfo(g.xp);
+      g.leaderboard = { xp: g.xp, level: li.level, title: li.title, updatedAt: STORE.nowIso() };
+    }
+    save();
+    toast("Undone — " + (c.lessonComplete ? "lesson" : c.step) + " not complete");
+    location.hash = "#/lesson/" + day + "/step/" + i;
+    render();
+  }
   function celebrateToast(day) {
     var c = window.__ddCelebrate;
     if (!c) return false;
     if (day == null ? !c.lessonComplete : c.day !== day) return false;
     window.__ddCelebrate = null;
-    toast(c.lessonComplete
+    var msg = c.lessonComplete
       ? "🎉 Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
       : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") +
-        (c.next ? " — next: " + c.next : ""), 3600);
+        (c.next ? " — next: " + c.next : "");
+    if (c.undoStep != null) {
+      toastUndo(msg, function () { undoStepCompletion(c); });
+    } else toast(msg, 3600);
     if (c.xp) confetti();
     return true;
   }
-  function homePathHtml(day) {
-    var st = lessonStepState(day);
-    var html = unitCardHtml(day, true) +
-      '<div class="step-dots" aria-hidden="true">' + HOME_STEP_NAMES.map(function (n, i) {
-        var done = st.lessonDone || st.doneSteps.indexOf(i) >= 0;
-        return '<span class="step-dot' + (i === st.nextIdx ? " current" : done ? " done" : "") + '"></span>';
-      }).join("") +
-      '<span class="step-dots-label">' +
-      (st.nextIdx >= 0 ? "NEXT · " + HOME_STEP_NAMES[st.nextIdx] : "Lesson complete ✓") + "</span></div>";
-    /* neighbouring lessons as unit cards: previous done, tomorrow, next */
+  /* Home (debate P0): ONE truthful Resume, 1 tap deep-links to the next
+     incomplete step. Neighbours collapsed; no duplicate NEXT labels. */
+  function resumeHtml(day) {
+    var st = lessonStepState(day), cd = curriculumDay(day);
+    if (st.lessonDone || st.nextIdx < 0) {
+      var nd = Math.min(DATA.curriculum.length, day + 1), ncd = curriculumDay(nd);
+      return '<a class="unit-card resume-card" data-phase="' + esc(ncd ? ncd.phase : "") +
+        '" href="#/lesson/' + nd + '/step/0" aria-label="Start Day ' + nd + " " +
+        esc(ncd ? ncd.title : "") + ', Intro">' +
+        '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + ' complete ✓ · Start Day ' + nd +
+        '</span><span class="unit-title">' + esc(ncd ? ncd.title : "Lesson") + "</span>" +
+        '<span class="unit-goal">Intro · 0/8 done</span></span>' +
+        '<span class="resume-cta" aria-hidden="true">Start ›</span></a>';
+    }
+    var started = st.doneCount > 0;
+    return '<a class="unit-card resume-card" data-phase="' + esc(cd ? cd.phase : "") +
+      '" href="#/lesson/' + day + "/step/" + st.nextIdx + '" aria-label="' +
+      (started ? "Resume" : "Start") + " Day " + day + " " + esc(cd ? cd.title : "") +
+      ", " + HOME_STEP_NAMES[st.nextIdx] + '">' +
+      '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
+      " · " + st.doneCount + '/8 done</span>' +
+      '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
+      '<span class="unit-goal">' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
+      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume ›" : "Start ›") + "</span></a>" +
+      '<p class="quiet-line"><a class="btn small quiet-btn" href="#/lesson/' + day + '">Lesson tree</a></p>';
+  }
+  function neighboursHtml(day) {
     var units = [];
     if (day > 1 && S.completedDays.indexOf(day - 1) >= 0) units.push([day - 1, "done"]);
     if (day + 1 <= DATA.curriculum.length) units.push([day + 1, "Tomorrow"]);
     if (day + 2 <= DATA.curriculum.length) units.push([day + 2, "Next"]);
-    if (units.length) {
-      html += '<h2 class="section-title">Up next</h2><div class="unit-list">' + units.map(function (u) {
+    if (!units.length) return "";
+    return '<details class="accordion"><summary>Other lessons</summary><div class="unit-list">' +
+      units.map(function (u) {
         var d = u[0], c = curriculumDay(d), done = S.completedDays.indexOf(d) >= 0;
         return '<a class="unit-card small' + (done ? " done" : "") + '" data-phase="' + esc(c.phase) +
           '" href="#/lesson/' + d + '" aria-label="Day ' + d + " · " + esc(c.title) + (done ? ", completed" : "") + '">' +
@@ -899,9 +962,7 @@
           '<span class="unit-title">' + esc(c.title) + "</span>" +
           '<span class="unit-goal">' + esc(c.grammar) + "</span></span>" +
           '<span class="unit-ic" aria-hidden="true">' + (done ? ICON.check : ICON.book) + "</span></a>";
-      }).join("") + "</div>";
-    }
-    return html;
+      }).join("") + "</div></details>";
   }
   function viewHome(el) {
     var c = planCalc(), days = todaysLessons(), due = SRS.dueCards(S.cards, today());
@@ -928,20 +989,24 @@
     }
     el.innerHTML =
       "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Heute") + "</h1>" +
-      '<div class="progress-line">' + ringHtml(pct, pct + "% to " + S.plan.targetLevel) +
+      '<div class="progress-line">' +
       '<div class="progress-main"><p class="small muted">Day ' + Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons +
       " · " + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " + fmtDate(c.projectedFinish) + "</p>" +
       '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(S.plan.targetLevel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       '<p class="small muted">' + S.streak.count + "-day streak · " + minsToday + "/" + S.plan.minutesPerDay + " min" +
       (dueTomorrow ? " · " + dueTomorrow + " cards tomorrow" : "") + "</p></div></div>" +
-      homePathHtml(d0) +
+      resumeHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
+      (function () { var st0 = lessonStepState(d0);
+        return item(st0.lessonDone,
+          st0.nextIdx >= 0 ? "#/lesson/" + d0 + "/step/" + st0.nextIdx : "#/lesson/" + d0,
+          "Lesson · Day " + d0, st0.lessonDone ? "done" : st0.doneCount + "/8"); })() +
       item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "done" : "start")) +
       item(testDone, "#/test/" + week, "Test · Week " + week, testDone ? "done" : "") +
       "</div>" +
       questHtml() +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
-        return '<a href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
+        return '<a class="btn small quiet-btn" href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
       '<div class="row quiet-row">' +
       (paceWarn ? '<span class="chip warn-chip">Pace: light</span>' +
         infoBtn("You studied on " + active7 + " of the last 7 days. Even a light day (reviews only) keeps your streak.", "Pace") : "") +
@@ -949,6 +1014,7 @@
       (lightToday ? "Light day on" : "Light day") + "</button>" +
       infoBtn("Light day: reviews only today. The lesson moves to tomorrow; your streak still counts.", "Light day") +
       "</div>" +
+      neighboursHtml(d0) +
       '<details class="accordion"><summary>' + ICON.clock + " Timer</summary>" + timerHtml() + "</details>" +
       '<details class="accordion"><summary>' + ICON.check + " Tests &amp; mocks</summary>" +
       '<div class="menu-list">' +
@@ -1127,7 +1193,7 @@
         "<p>Open today's lesson — its <b>tree</b> shows every part (Intro, Words, Grammar, " +
         "Dialogue, Exercises, Listening, Speaking, Finish): ✓ done, <b>NEXT</b> highlighted. " +
         "Switch to <b>List</b> view if you prefer rows. Each part shows only its own content " +
-        "and progress; tap <b>✓ Done</b> and the next part opens automatically. " +
+        "and progress; do the work in each part, tap <b>✓ Done</b> and the next part opens automatically. <b>Skip</b> moves on with no XP and the part stays to do. " +
         "‹ Lesson leaves without marking done.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
@@ -1371,7 +1437,7 @@
       wNav.innerHTML = '<button type="button" class="btn small" data-w-prev aria-label="Previous word">← Prev</button>' +
         '<button type="button" class="btn small" data-w-know>Know</button>' +
         '<button type="button" class="btn small" data-w-learn aria-label="Still learning — queue in flashcards">Learning</button>' +
-        '<button type="button" class="btn small" data-w-next aria-label="Next word">›</button>';
+        '<button type="button" class="btn small" data-w-next aria-label="Next word">Next ›</button>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
       /* List view = clean rows (emoji anchor, article colour, plural,
@@ -1502,10 +1568,45 @@
         '<span class="muted">' + esc(lesson.grammar.examples[0].en) + "</span></p>" +
         '<details class="why"><summary>Common mistake</summary><p class="small">Translating word-for-word from English. ' +
         "Say the pattern out loud 3 times, then swap one word.</p></details>" +
-        '<button type="button" class="btn small quiet-btn" id="grammar-quick">Quick check done ✓</button>';
+        '<div class="grammar-check"><p class="eyebrow">Quick check</p>' +
+        '<p class="small">Which sentence uses today\'s pattern?</p><div data-gc-options></div>' +
+        '<p class="feedback" data-gc-feedback aria-live="polite"></p></div>';
       var gh = gCard.querySelector("h2");
       gh.parentNode.insertBefore(pat, gh.nextSibling);
-      pat.querySelector("#grammar-quick").addEventListener("click", function () { doneStep(2); });
+      (function grammarCheck() {
+        var correct = lesson.grammar.examples[0].de;
+        var distract = [];
+        [day - 1, day + 1, day - 2, day + 2].forEach(function (d) {
+          var l = LESSONS[d];
+          if (l && l.grammar.examples[0] && l.grammar.examples[0].de !== correct &&
+              distract.indexOf(l.grammar.examples[0].de) < 0) distract.push(l.grammar.examples[0].de);
+        });
+        var opts = [correct].concat(distract.slice(0, 2));
+        /* deterministic shuffle by day so it is stable across reloads */
+        opts.sort(function (a, b) {
+          return ((a.length * 31 + day * 7) % 13) - ((b.length * 31 + day * 7) % 13);
+        });
+        var box = pat.querySelector("[data-gc-options]"), fb = pat.querySelector("[data-gc-feedback]");
+        var already = !!stepEvidenceOf(day, 2);
+        box.innerHTML = opts.map(function (o) {
+          return '<button type="button" class="option" data-gc="' + esc(o) + '"' +
+            (already && o === correct ? ' aria-label="Correct answer"' : "") + ">" + esc(o) + "</button>";
+        }).join("");
+        if (already) fb.textContent = "✓ Quick check attempted — Done is unlocked below.";
+        $all("[data-gc]", box).forEach(function (b) {
+          b.addEventListener("click", function () {
+            var ok = b.dataset.gc === correct;
+            $all("[data-gc]", box).forEach(function (x) {
+              x.classList.toggle("correct", x.dataset.gc === correct);
+              x.classList.toggle("wrong", x === b && !ok);
+            });
+            markEvidence(day, 2);
+            fb.textContent = ok ? "✓ Richtig! Pattern spotted." :
+              "✗ Not quite — the highlighted sentence uses the pattern: " + lesson.grammar.title + ".";
+            fb.className = "feedback " + (ok ? "ok" : "bad");
+          });
+        });
+      })();
       if (window.IntersectionObserver) {
         var seenEx = {}, exTotal = lesson.grammar.examples.length + 1;
         var io = new IntersectionObserver(function (entries) {
@@ -1530,7 +1631,7 @@
       dBtn.classList.add("dlg-ctrl"); dCard.appendChild(dBtn);
       dBtn.addEventListener("click", function () {
         if (shown < lines.length) { lines[shown].hidden = false; shown++; }
-        if (shown >= lines.length) dBtn.textContent = "All shown";
+        if (shown >= lines.length) { dBtn.textContent = "All shown"; markEvidence(day, 3); }
         prog(3, shown, lines.length);
       });
       var dToggle = document.createElement("button");
@@ -1540,6 +1641,7 @@
         lines.forEach(function (l, i) { l.hidden = !full && i >= shown; });
         dBtn.hidden = full;
         dToggle.textContent = full ? "Line by line" : "All lines";
+        if (full) markEvidence(day, 3);
         prog(3, full ? lines.length : shown, lines.length);
       }
       dToggle.addEventListener("click", function () {
@@ -1567,7 +1669,7 @@
           var fb = x.querySelector("[data-feedback]"); return fb && fb.textContent;
         }).length;
         if (answered >= exs.length) doneStep(4);
-        else toast(answered + "/" + exs.length + " answered — finish them, or tap Done below");
+        else toast(answered + "/" + exs.length + " answered — finish them, or Skip below (no XP)");
       });
       function drawExercises() {
         var overview = pref("exercises", "focus") === "list";
@@ -1838,9 +1940,15 @@
         stepNodes[i].filter(Boolean).forEach(function (node) { sec.appendChild(node); });
         var doneBar = document.createElement("div");
         doneBar.className = "step-done-bar";
-        doneBar.innerHTML = '<button type="button" class="btn primary step-done" data-step-done="' + i +
+        doneBar.innerHTML =
+          '<p class="small muted step-gate-hint" data-gate-hint="' + i + '" aria-live="polite"></p>' +
+          '<div class="step-done-row">' +
+          (i > 0 && i < 7
+            ? '<button type="button" class="btn step-skip" data-step-skip="' + i +
+              '" aria-label="Skip ' + esc(n) + ' — no XP, stays incomplete">Skip</button>' : "") +
+          '<button type="button" class="btn primary step-done" data-step-done="' + i +
           '" aria-label="Mark ' + esc(n) + (i === 7 ? ' done and finish lesson' : ' done and go to next step') + '">' +
-          (i === 7 ? "✓ Finish lesson" : "✓ Done") + "</button>";
+          (i === 7 ? "✓ Finish lesson" : "✓ Done") + "</button></div>";
         sec.appendChild(doneBar);
         bar.parentNode.insertBefore(sec, bar.nextSibling);
         return sec;
@@ -1876,11 +1984,62 @@
         if (i === 6) return [0, 2];
         return [S.selfRating && S.selfRating[day] ? 1 : 0, 1];
       }
+      /* Evidence gate (debate P0): Done unlocks only with real work.
+         Intro/Finish exempt; already-done steps can re-advance. */
+      function evidence(i) {
+        if (i === 0 || i === 7) return true;
+        if (doneSteps.indexOf(i) >= 0) return true;
+        var ev = stepEvidenceOf(day, i);
+        if (i === 1) {
+          var marked = lesson.words.filter(function (w) {
+            return (S.knownWords || []).indexOf(w.de) >= 0 || (S.cards && S.cards[w.de]);
+          }).length;
+          return marked >= lesson.words.length;
+        }
+        if (i === 2) return !!ev;
+        if (i === 3) return !!ev ||
+          $all(".dialogue-line", sections[3]).every(function (n) { return !n.hidden; });
+        if (i === 4) {
+          var att = S.exerciseAttempts && S.exerciseAttempts[day];
+          if (att && att.done >= lesson.exercises.length) return true;
+          return $all(".exercise [data-feedback]", sections[4])
+            .filter(function (n) { return n.textContent; }).length >= lesson.exercises.length;
+        }
+        if (i === 5) return !!ev ||
+          $all("[data-dict]", sections[5]).filter(function (b) { return b.dataset.counted; })
+            .length >= lesson.dictation.length;
+        if (i === 6) {
+          var wrote = (ev && ev.write) ||
+            (S.journal || []).some(function (j) { return j.day === day; });
+          return !!(ev && ev.speak && wrote);
+        }
+        return true;
+      }
+      var GATE_HINTS = ["", "Mark every word Know or Learning to finish — or Skip (no XP).",
+        "Answer the quick check to finish — or Skip (no XP).",
+        "Reveal every line to finish — or Skip (no XP).",
+        "Answer every exercise to finish — or Skip (no XP).",
+        "Attempt every dictation to finish — or Skip (no XP).",
+        "Record speaking + save writing to finish — or Skip (no XP).", ""];
+      function refreshGates() {
+        for (var i = 0; i < 8; i++) {
+          var btn = el.querySelector('[data-step-done="' + i + '"]');
+          var hint = el.querySelector('[data-gate-hint="' + i + '"]');
+          var skip = el.querySelector('[data-step-skip="' + i + '"]');
+          if (!btn) continue;
+          var ok = evidence(i), already = doneSteps.indexOf(i) >= 0;
+          btn.disabled = !ok;
+          btn.setAttribute("aria-disabled", String(!ok));
+          if (hint) hint.textContent = ok ? "" : GATE_HINTS[i];
+          if (skip) skip.hidden = already;
+        }
+      }
       function completeStep(i) {
-        var xp = 0;
-        if (doneSteps.indexOf(i) < 0) {
+        if (!evidence(i)) { toast(GATE_HINTS[i] || "Finish this part first — or Skip."); refreshGates(); return; }
+        var xpBefore = game().xp, wasDone = doneSteps.indexOf(i) >= 0;
+        if (!wasDone) {
           doneSteps.push(i);
-          xp = awardXP(5, "Step", "step:" + day + ":" + i);
+          awardXP(5, "Step", "step:" + day + ":" + i);
         }
         if (i === 7) {
           doneSteps = [0, 1, 2, 3, 4, 5, 6, 7];
@@ -1888,15 +2047,23 @@
         }
         S.lessonStepsDone[day] = doneSteps;
         save();
+        var xp = game().xp - xpBefore;
         if (i === 7) {
-          window.__ddCelebrate = { day: day, xp: xp, lessonComplete: true };
+          window.__ddCelebrate = { day: day, xp: xp, lessonComplete: true,
+            undoStep: wasDone ? null : 7, step: STEP_NAMES[7] };
           location.hash = "#/"; /* celebration + next lesson on Home */
         } else {
           /* Owner correction 18 Dec: Done auto-advances into the next step.
              Tree remains navigation on lesson open / via ‹ Lesson back. */
-          window.__ddCelebrate = { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1], xp: xp };
+          window.__ddCelebrate = { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1],
+            xp: xp, undoStep: wasDone ? null : i };
           location.hash = "#/lesson/" + day + "/step/" + (i + 1);
         }
+      }
+      function skipStep(i) {
+        /* Skip: advance, but no XP and no complete mark — it stays NEXT. */
+        toast("Skipped " + STEP_NAMES[i] + " — no XP, still to do");
+        location.hash = "#/lesson/" + day + "/step/" + Math.min(7, i + 1);
       }
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
@@ -1913,6 +2080,13 @@
       $all("[data-step-done]", el).forEach(function (b) {
         b.addEventListener("click", function () { completeStep(+b.dataset.stepDone); });
       });
+      $all("[data-step-skip]", el).forEach(function (b) {
+        b.addEventListener("click", function () { skipStep(+b.dataset.stepSkip); });
+      });
+      /* Any interaction may create evidence — re-check gates after it. */
+      el.addEventListener("click", function () { setTimeout(refreshGates, 60); });
+      el.addEventListener("input", function () { setTimeout(refreshGates, 60); });
+      refreshGates();
       el.addEventListener("dd-complete-step", function (e) { completeStep(+e.detail || 0); });
       el.addEventListener("dd-step-progress", function (e) {
         if (e.detail) setProgress(e.detail.step, e.detail.done, e.detail.total);
@@ -1941,6 +2115,7 @@
         var attempted = $all("[data-dict]", el).filter(function (b2) { return b2.dataset.counted; }).length;
         el.dispatchEvent(new CustomEvent("dd-step-progress",
           { detail: { step: 5, done: attempted, total: lesson.dictation.length } }));
+        if (attempted >= lesson.dictation.length) markEvidence(day, 5);
         if (attempted >= lesson.dictation.length)
           setTimeout(function () {
             el.dispatchEvent(new CustomEvent("dd-complete-step", { detail: 5 }));
@@ -1979,7 +2154,7 @@
         var url = URL.createObjectURL(blob);
         $("#rec-play", el).innerHTML = '<audio controls src="' + url + '" style="width:100%"></audio>';
         $("#rec-status", el).textContent = "Saved to your speaking log ✓";
-        speakWriteDone.speak = true; speakWriteProg();
+        speakWriteDone.speak = true; markEvidence(day, 6, "speak"); speakWriteProg();
         AUD.saveRecording(blob, { day: day, prompt: lesson.speaking.prompt }).catch(function () {
           $("#rec-status", el).textContent = "Playback ready (storage unavailable in this browser).";
         });
@@ -2022,7 +2197,7 @@
       if (!text) { toast("Write something first"); return; }
       S.journal.push(STORE.stamp({ day: day, prompt: lesson.writing.prompt, text: text, words: text.split(/\s+/).length, date: today() }));
       save(); toast("Saved to journal ✓");
-      speakWriteDone.write = true; speakWriteProg();
+      speakWriteDone.write = true; markEvidence(day, 6, "write"); speakWriteProg();
     });
     $("#note-save", el).addEventListener("click", function () {
       var v = $("#lesson-note", el).value.trim();
@@ -2071,11 +2246,14 @@
           '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Continue · Day ' + nextLessonDay() + "</a></div>";
         return;
       }
-      area.innerHTML = '<div class="fc-list">' + rest.map(function (key, i) {
+      area.innerHTML =
+        (lastGrade ? '<div class="row"><button type="button" class="btn small" data-fc-list-undo>↩ Undo grade</button></div>' : "") +
+        '<div class="fc-list">' + rest.map(function (key, i) {
         var w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-        return '<div class="fc-row word-row"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+        return '<div class="fc-row word-row"' + (w.article ? ' data-article="' + w.article + '"' : "") +
+          '><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
           '<div class="fc-row-main word-row-main"><b class="word-row-head">' + head + "</b>" +
           '<span class="word-row-meta">' + (w.plural ? '<span class="muted">plural ' + esc(w.plural) + "</span> " : "") +
           '<span class="chip ' + (S.cards[key].isNew ? "warn-chip" : "done-chip") + '">' +
@@ -2089,14 +2267,32 @@
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button></div>" +
           '<div class="fc-row-grades">' +
           '<button type="button" class="btn small" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button>' +
-          '<button type="button" class="btn small grade-again" data-fc-grade="0" data-fc-i="' + i + '" aria-label="Again: ' + esc(w.de) + '">Again</button>' +
-          '<button type="button" class="btn small grade-good" data-fc-grade="2" data-fc-i="' + i + '" aria-label="Good: ' + esc(w.de) + '">Good</button></div></div>';
+          '<span class="fc-grade-set" hidden>' +
+          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
+            var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
+            var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + "d";
+            return '<button type="button" class="btn small grade-btn grade-' + g[1].toLowerCase() +
+              '" data-fc-grade="' + g[0] + '" data-fc-i="' + i + '" aria-label="Grade ' + g[1] +
+              ": " + esc(w.de) + ", returns " + when + '">' + g[1] +
+              '<span class="grade-when">' + when + "</span></button>";
+          }).join("") + "</span></div></div>";
       }).join("") + "</div>";
       bindCommon(area);
+      var listUndo = $("[data-fc-list-undo]", area);
+      if (listUndo) listUndo.addEventListener("click", function () {
+        if (!lastGrade) return;
+        S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
+        if (lastGrade.queue) queue = lastGrade.queue.slice();
+        idx = lastGrade.idx; lastGrade = null;
+        save(); draw(); toast("Grade undone");
+      });
       $all("[data-fc-reveal]", area).forEach(function (b) {
         b.addEventListener("click", function () {
-          var en = b.closest(".fc-row").querySelector(".fc-en");
-          en.hidden = !en.hidden; b.textContent = en.hidden ? "Reveal" : "Hide";
+          var row = b.closest(".fc-row"), en = row.querySelector(".fc-en");
+          var grades = row.querySelector(".fc-grade-set");
+          en.hidden = !en.hidden;
+          if (grades) grades.hidden = en.hidden; /* grade only after reveal */
+          b.textContent = en.hidden ? "Reveal" : "Hide";
           b.setAttribute("aria-expanded", String(!en.hidden));
         });
       });
@@ -2104,7 +2300,7 @@
         b.addEventListener("click", function () {
           var i = +b.dataset.fcI, g = +b.dataset.fcGrade, key = queue[idx + i];
           lastGrade = { key: key, prev: JSON.parse(JSON.stringify(S.cards[key])), idx: idx, queueLen: queue.length,
-            reviews: JSON.parse(JSON.stringify(S.reviews)) };
+            queue: queue.slice(), reviews: JSON.parse(JSON.stringify(S.reviews)) };
           S.cards[key] = SRS.grade(S.cards[key], g, today());
           S.reviews.total++; if (g > 0) S.reviews.correct++;
           logActivity("cards", 1); comboHit(g > 0); awardXP(g >= 2 ? 2 : 1, "Card");
@@ -2921,7 +3117,7 @@
         body +
         (last ? '<p class="quiet-line">Last: <b>' + esc(last.title) + "</b>" +
           (last.scorePct != null ? " · " + last.scorePct + "%" : "") +
-          ' <span class="muted small">' + fmtDate(last.date) + '</span> · <a href="#/progress">History</a></p>' : "");
+          ' <span class="muted small">' + fmtDate(last.date) + '</span> <a class="btn small quiet-btn" href="#/progress">History</a></p>' : "");
       bindCommon(el);
       $all("[data-sp-tab]", el).forEach(function (b) {
         b.addEventListener("click", function () { tab = b.dataset.spTab; draw(); });
@@ -3462,7 +3658,7 @@
         ? '<h2 class="section-title">Speaking</h2><p>' + S.speakingSessions.length + " sessions" +
           (function () { var sc = S.speakingSessions.map(function (r) { return r.scorePct; }).filter(function (v) { return v != null; });
             return sc.length ? " · rubric avg " + Math.round(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length) + "%" : ""; })() +
-          ' · <a href="#/speaking">Practice</a></p>' +
+          ' <a class="btn small quiet-btn" href="#/speaking">Practice</a></p>' +
           S.speakingSessions.slice().reverse().slice(0, 5).map(function (r) {
             return "<p><b>" + esc(r.title) + "</b>" +
               (r.scorePct != null ? " · rubric " + r.scorePct + "%" : "") +
@@ -3593,7 +3789,7 @@
     el.innerHTML = "<h1>Settings</h1>" +
       '<p class="small muted">Deutsch Daily ' + APP_VERSION + "</p>" +
       '<p class="quiet-line">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " +
-      S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a href="#/plan">Plan →</a></p>' +
+      S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml() +
       '<details class="accordion"><summary>Audio</summary>' +
       '<label>Voice<select id="set-voice-mode" aria-label="Voice mode">' +

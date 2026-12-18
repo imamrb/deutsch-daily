@@ -180,3 +180,11 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - Done/auto-complete **auto-advances to next step** (owner correction; supersedes return-to-tree). Finish → Home. Tree = lesson-open navigation + ‹ Lesson back. All 8 paths tested headless.
 - Desktop ≥1024px: left sidebar nav (incl. Speaking/Exam/Progress/Settings, `.side-only` hidden <1024), content 1120px, lesson measure 860px, 2–3 col grids (curriculum/settings/help/grammar/words/cards/home units), hover + visible focus. `#app[data-route]` hooks layout.
 - Nav audit baseline: 5,215 controls inventoried (984 unique route-controls), 0 console errors; tap targets ≥44px (header, toggles, icon actions, tap-word hit area), one primary per screen, unknown route = Page not found.
+
+## Debate P0 + buttons + Deutschland theme (v38, 18 Dec)
+- Completion integrity: Done auto-next stays, but evidence-gated (words all marked, grammar real MCQ attempted, dialogue all revealed, exercises all answered, dictation all attempted, speaking recorded + writing saved; Intro/Finish exempt). Skip = advance, no XP, no complete mark (stays NEXT). Undo toast unmarks + refunds XP + drops XP events. Evidence persisted `state.stepEvidence`.
+- Home: one Resume card deep-linking to next incomplete step (1 tap), Today checklist directly under it (Lesson first), neighbours collapsed in "Other lessons", one progress bar, no duplicate NEXT.
+- Cards list: grades hidden until Reveal; 4 grades + interval labels; article colour edge + audio.
+- Safety net: `node tests/smoke.js` (schema guard + cloud merge + SRS) + contrast check incl. deutschland. Store defaults/migrate + cloud merge/ensureShape cover lessonStepsDone/lessonStep/stepEvidence/viewPrefs/lightDays/knownWords/exerciseIndex/selfRating.
+- Button system: primary filled pill, secondary outlined pill, tertiary `.quiet-btn` subtle filled (never bare text), icon buttons circular filled, nav icon+label active pill, toggles segmented, arrows only inside proper buttons. `--accent-tint` was undefined — use `--vocab-tint`.
+- Deutschland theme: cream/black ink/deep-red primary/gold accents, flag-stripe preview swatch, article colours unchanged family, WCAG pass in contrast script.
