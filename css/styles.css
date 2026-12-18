@@ -1811,3 +1811,16 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 .step-head .step-head-label::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;
   width:1px;background:var(--border)}
 :is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-head .step-head-label::before{background:var(--gold-line)}
+
+/* ===== v56 fixed header heights, no layout shift on page switch (owner) ===== */
+:root{--topbar-h:calc(52px + env(safe-area-inset-top))}
+.topbar,body.focus-mode .topbar{height:var(--topbar-h);min-height:var(--topbar-h);box-sizing:border-box;
+  padding-top:env(safe-area-inset-top);padding-bottom:0;align-items:center;flex-wrap:nowrap}
+.brand,body.focus-mode .brand{min-height:40px;height:40px;flex:0 0 auto}
+.brand-mark,body.focus-mode .brand-mark{width:30px;height:30px;flex:0 0 30px;font-size:1rem}
+.top-actions{flex:0 0 auto;align-items:center}
+.icon-btn,body.focus-mode .icon-btn{width:40px;height:40px;min-width:40px;flex:0 0 40px}
+.lesson-steps{height:111px;box-sizing:border-box;overflow:hidden}
+.step-toggle-slot{min-height:32px;min-width:76px;justify-content:flex-end}
+.step-count{min-height:32px;display:inline-flex;align-items:center}
+.topbar .icon-btn{min-height:40px;max-height:40px}
