@@ -1721,3 +1721,7 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 .lesson-step,.card,.word-bar{scroll-margin-top:calc(var(--topbar-h) + 72px)}
 .word-bar [data-w-progress]{display:none}
 .word-bar{justify-content:flex-end;margin-top:var(--s3)}
+
+/* v48: grades advance — Undo only, no redundant pager */
+.undo-row{display:flex;justify-content:center;margin-top:12px}
+.fc-tools{justify-content:center}

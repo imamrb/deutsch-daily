@@ -80,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v47";
+  var APP_VERSION = "v48";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -1474,7 +1474,7 @@
           tx = null;
         }, { passive: true });
       });
-      var wMode = pref("words", "list"), wIdx = 0;
+      var wMode = pref("words", "list"), wIdx = 0, wHistory = [];
       var wBar = document.createElement("div");
       wBar.className = "row between";
       wBar.className = "row between word-bar";
@@ -1489,8 +1489,7 @@
       wNav.innerHTML = '<div class="emoji-grade-row" role="group" aria-label="Mark this word">' +
         '<button type="button" class="emoji-btn emoji-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know"><span aria-hidden="true">✅</span><small>Know</small></button>' +
         '<button type="button" class="emoji-btn emoji-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning"><span aria-hidden="true">🌱</span><small>Learning</small></button></div>' +
-        '<div class="pager"><button type="button" class="btn pager-prev" data-w-prev aria-label="Previous word">' + ICON.arrowL + 'Previous</button>' +
-        '<button type="button" class="btn primary pager-next" data-w-next aria-label="Next word">Next' + ICON.arrowR + '</button></div>';
+        '<div class="undo-row"><button type="button" class="btn small quiet-btn" data-w-undo disabled aria-label="Undo — back to previous word">↩ Undo</button></div>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
       /* List view = clean rows (emoji anchor, article colour, plural,
@@ -1569,8 +1568,7 @@
         chunkHeads.forEach(function (h) { h.hidden = true; });
         listWrap.hidden = focus;
         wNav.hidden = !focus;
-        wNav.querySelector("[data-w-prev]").disabled = wIdx === 0;
-        wNav.querySelector("[data-w-next]").disabled = wIdx >= wordEls.length - 1;
+        wNav.querySelector("[data-w-undo]").disabled = !wHistory.length;
         var curState = lesson.words[wIdx] ? wordState(lesson.words[wIdx]) : "";
         wNav.querySelector("[data-w-know]").setAttribute("aria-pressed", String(curState === "know"));
         wNav.querySelector("[data-w-learn]").setAttribute("aria-pressed", String(curState === "learning"));
@@ -1592,15 +1590,27 @@
       wBar.querySelector("[data-w-toggle]").addEventListener("click", function () {
         wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode); drawWords();
       });
-      wNav.querySelector("[data-w-prev]").addEventListener("click", function () { wIdx = Math.max(0, wIdx - 1); drawWords(); });
-      wNav.querySelector("[data-w-next]").addEventListener("click", function () { wIdx = Math.min(wordEls.length - 1, wIdx + 1); drawWords(); });
+      function wSnapshot() {
+        var w = lesson.words[wIdx];
+        wHistory.push({ idx: wIdx, known: (S.knownWords || []).slice(),
+          cardKey: w ? w.de : null,
+          card: w && S.cards && S.cards[w.de] ? JSON.parse(JSON.stringify(S.cards[w.de])) : null });
+      }
+      wNav.querySelector("[data-w-undo]").addEventListener("click", function () {
+        var h = wHistory.pop(); if (!h) return;
+        S.knownWords = h.known;
+        if (h.cardKey && S.cards) { if (h.card) S.cards[h.cardKey] = h.card; else delete S.cards[h.cardKey]; }
+        wIdx = h.idx; save(); drawWords(); toast("Undone");
+      });
       wNav.querySelector("[data-w-know]").addEventListener("click", function () {
+        wSnapshot();
         var kw = lesson.words[wIdx];
         if (kw && S.knownWords.indexOf(kw.de) < 0) { S.knownWords.push(kw.de); save(); }
         if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
         wIdx++; drawWords();
       });
       wNav.querySelector("[data-w-learn]").addEventListener("click", function () {
+        wSnapshot();
         var w = lesson.words[wIdx];
         if (w) { addWordsToSrs([w]); save(); }
         if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
@@ -2452,13 +2462,9 @@
         b.addEventListener("click", function () { grade(+b.dataset.grade); });
       });
       var nav = document.createElement("div"); nav.className = "card-nav";
-      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" data-fc-prev ' + (idx===0?"disabled":"") + ' aria-label="Previous card">' + ICON.arrowL + 'Previous</button>' +
-        '<button type="button" class="btn primary pager-next" data-fc-next ' + (idx>=queue.length-1?"disabled":"") + ' aria-label="Next card without grading">Next' + ICON.arrowR + '</button></div>' +
-        '<div class="row fc-tools"><button type="button" class="btn small quiet-btn" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
+      nav.innerHTML = '<div class="row fc-tools"><button type="button" class="btn small quiet-btn" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
         '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span></div>';
       area.appendChild(nav);
-      nav.querySelector("[data-fc-prev]").addEventListener("click", function () { if (idx>0){idx--;flipped=false;draw();} });
-      nav.querySelector("[data-fc-next]").addEventListener("click", function () { if (idx<queue.length-1){idx++;flipped=false;draw();} });
       nav.querySelector("[data-fc-undo]").addEventListener("click", function () {
         if (!lastGrade) return;
         S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
