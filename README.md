@@ -204,3 +204,51 @@ services/bank/post/authorities, A2 consolidation + mock, B1 opinions/society/new
 with Konjunktiv II). Canonical word bank: 2,920 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
 tests/mocks engine already built. Mark-complete/redo, activity calendar and profile page
 added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
+
+## Lesson anatomy (8 guided steps)
+
+Intro (can-do objective, time estimate, warm-up recall from the previous
+lesson) → Words (chunks of 5 with mini-checks, emoji + article colours,
+pronunciation tips) → Grammar (pattern first, worked examples, common-mistake
+callout, quick check) → Dialogue (line-by-line reveal + shadowing) →
+Exercises (one at a time, instant feedback with explanation, retry wrong
+ones) → Listening (dictation, slow replay, word-level diff, transcript
+reveal) → Speaking & Writing (sentence starters, 60-second speaking timer,
+writing self-check + correction export, model comparison) → Finish
+(summary, can-do self-rating that feeds flashcards, next-lesson preview).
+Presentation is derived from existing lesson data — no schema change;
+hand-written per-lesson objectives/explanations are a future enrichment.
+
+## Roadmap (product research, 18 Dec 2026)
+
+Full review: `your_files/deutsch-daily-product-research.md` (owner workspace).
+North Star: exam-ready study days per week.
+
+**Now** — retention + exam readiness: low-bar streak (any meaningful action
+counts), light-day mode, tomorrow's-reviews forecast, pace early-warning,
+exam-booking reminder (~day 100), dictation word-level diff, writing
+self-check + one-tap correction export, keyboard shortcuts, print stylesheet
+*(shipped 18 Dec 2026)*. Next in Now: exam simulator v1 (true telc + DTZ task
+types, section timers, real scoring/pass prediction, listening played once),
+speaking loop (timed Teil 1–3 tasks, rubric self-score, shadowing mode,
+speech-recognition check with graceful fallback).
+
+**Next (P1)** — real-audio listening page (DW Top-Thema / slow news / Nicos
+Weg deep links + minutes log), grammar drills generated from mistake history
+(article/case/word order), FSRS-lite scheduler tuning, production flashcards,
+progress insights v2 (per-section mock trend, forecast finish, weak topics),
+weekly review ritual page, Anki CSV export.
+
+**Later (P2)** — graded reading with known-word highlighting, Firebase
+go-live (config pending owner), formalised weekly Muse correction loop,
+B2 content pack after the B1 exam, public-launch decision after the exam.
+Explicitly not now: AI chat tutor, social/leagues, native app, gamification
+beyond streak/achievements.
+
+## Shared brand palette
+
+Deutsch Daily and derwortschatz.com share one palette: warm paper
+(`--bg #f4efe6` / night `#161410`), ink `#18140e`/`#ede8df`, card
+`#fffdf7`/`#211f1a`, gold `#c8860a`/`#d4922a` (buttons use darkened gold
+`#9a6508` in light mode so text passes WCAG AA), article colours
+der `#1a5fa8`, die `#a81a5f`, das `#1a8a4a` (night: `#6ba3d6`/`#d4608a`/`#5aaa6e`).

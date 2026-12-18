@@ -80,7 +80,7 @@
     if (!S.activity[d]) S.activity[d] = { minutes: 0, lessons: 0, cards: 0, exercises: 0 };
     return S.activity[d];
   }
-  function logActivity(field, n) { var a = activityDay(); a[field] = (a[field] || 0) + (n || 1); }
+  function logActivity(field, n) { var a = activityDay(); a[field] = (a[field] || 0) + (n || 1); touchStreak(); }
   function recordHistory(day, action) {
     if (!S.lessonHistory) S.lessonHistory = [];
     S.lessonHistory.push(STORE.stamp({ day: day, action: action, at: today() }));
@@ -413,6 +413,19 @@
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
     var milestone = [42, 84, 132, 156].filter(function (m) { return c.done < m; })[0];
     var minsToday = S.studyLog[today()] || 0;
+    var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+    var tStr = tomorrow.toISOString().slice(0, 10);
+    var dueTomorrow = Object.keys(S.cards).filter(function (k) { return S.cards[k].due && S.cards[k].due <= tStr; }).length;
+    var active7 = 0;
+    for (var di = 0; di < 7; di++) { var dd = new Date(); dd.setDate(dd.getDate() - di);
+      var aa = S.activity[dd.toISOString().slice(0, 10)];
+      if (aa && (aa.lessons || aa.cards || aa.exercises || aa.minutes)) active7++; }
+    var paceWarn = c.done >= 6 && active7 < 4;
+    S.lightDays = S.lightDays || {};
+    var lightToday = !!S.lightDays[today()];
+    var examNote = c.done >= 100
+      ? "Time to book your telc/DTZ exam — pick a date about 4 weeks after day " + c.totalLessons + "."
+      : "Exam booking reminder appears around day 100 of your plan.";
     el.innerHTML =
       '<section class="hero"><span class="chip">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " + c.weeks + ' weeks</span>' +
       "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Your study plan") + "</h1>" +
@@ -428,11 +441,21 @@
       '<div class="stat"><b>' + Object.keys(S.cards).length + "</b><span>words in deck</span></div>" +
       '<div class="stat"><b>' + minsToday + "′</b><span>studied today / " + S.plan.minutesPerDay + "′</span></div>" +
       '<div class="stat"><b>' + S.completedDays.length + "</b><span>lessons done</span></div></div>" +
+      (paceWarn ? '<div class="card"><h2>Pace check</h2><p>You studied on ' + active7 + ' of the last 7 days. Protect the chain: even a light day (reviews only) counts toward your streak.</p></div>' : "") +
+      '<div class="card"><h2>Tomorrow &amp; exam</h2><p class="muted">Reviews due by tomorrow: <b>' + dueTomorrow + '</b> cards (~' + Math.max(1, Math.round(dueTomorrow / 4)) + ' min). ' + examNote + '</p>' +
+      '<div class="row"><button class="btn" id="light-day">' + (lightToday ? "Light day on — reviews only today (tap to undo)" : "Make today a light day (reviews only)") + '</button></div>' +
+      (lightToday ? '<p class="small muted">Light day: just clear your flashcards. The lesson moves to tomorrow; your streak still counts.</p>' : "") + "</div>" +
       timerHtml() +
       '<div class="card"><h2>Check yourself</h2><p class="muted">A short weekly test after every 6 lessons. Phase mocks unlock as you finish each level.</p><div class="row">' +
       '<a class="btn" href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test</a>' +
       '<a class="btn" href="#/mock/42">A1 mock</a><a class="btn" href="#/mock/84">A2 mock</a><a class="btn" href="#/mock/132">B1 mock</a><a class="btn" href="#/progress">Progress</a></div></div>';
     bindTimer(el);
+    var ld = $("#light-day", el);
+    if (ld) ld.addEventListener("click", function () {
+      S.lightDays = S.lightDays || {};
+      if (S.lightDays[today()]) delete S.lightDays[today()]; else { S.lightDays[today()] = true; touchStreak(); }
+      save(); render();
+    });
   }
   var timerState = { left: 0, total: 0, int: null, running: false };
   function timerHtml() {
@@ -675,6 +698,172 @@
     return score;
   }
 
+
+  /* Lesson presentation layer (learning-science anatomy, derived from
+     existing lesson data — no schema change): intro can-do + warm-up,
+     chunked words + pronunciation tips, grammar pattern/mistake callout,
+     dialogue reveal/shadowing, one-at-a-time exercises + retry wrong,
+     slow dictation replay, speaking/writing scaffolding. */
+  function pronTip(de) {
+    var w = de.toLowerCase();
+    if (w.indexOf("sch") >= 0) return "sch = sh";
+    if (w.indexOf("ch") >= 0) return "ch = soft hiss (ich) / throat sound (ach)";
+    if (w.indexOf("ei") >= 0) return "ei sounds like eye";
+    if (w.indexOf("ie") >= 0) return "ie = long ee";
+    if (w.indexOf("äu") >= 0 || w.indexOf("eu") >= 0) return "eu/äu sounds like oy";
+    if (w.indexOf("w") >= 0) return "w sounds like v";
+    if (w.indexOf("z") >= 0) return "z sounds like ts";
+    if (w.indexOf("v") >= 0) return "v often sounds like f";
+    if (w.indexOf("ß") >= 0) return "ß = sharp ss";
+    return "";
+  }
+  function enhanceLesson(el, lesson, day) {
+    function cardByTitle(t) {
+      return Array.prototype.filter.call(el.querySelectorAll(":scope > .card"), function (c) {
+        var h = c.querySelector("h2"); return h && h.textContent.indexOf(t) === 0;
+      })[0];
+    }
+    /* 0 Intro */
+    var prev = LESSONS[day - 1];
+    var warm = prev ? prev.words.slice(0, 3) : lesson.words.slice(0, 3);
+    var intro = document.createElement("div");
+    intro.className = "card";
+    intro.innerHTML = "<h2>Lesson intro</h2>" +
+      "<p><b>After this lesson you can:</b> " + esc(lesson.title.toLowerCase()) +
+      " — using " + esc(lesson.grammar.title.toLowerCase()) + " and " + lesson.words.length + " new words.</p>" +
+      '<p class="muted small">About ' + S.plan.minutesPerDay + ' min in your plan · ' + lesson.exercises.length +
+      " exercises · dialogue, dictation, speaking &amp; writing.</p>" +
+      "<h3>Warm-up recall</h3><p class='small muted'>Say the German before revealing. Skippable.</p>" +
+      warm.map(function (w) {
+        return '<div class="row between"><span>' + esc(w.en) + '</span>' +
+          '<button type="button" class="btn small" data-warm="' + esc((w.article ? w.article + " " : "") + w.de) + '">Reveal</button></div>';
+      }).join("");
+    var h1 = el.querySelector("h1");
+    h1.parentNode.insertBefore(intro, h1.nextSibling);
+    $all("[data-warm]", intro).forEach(function (b) {
+      b.addEventListener("click", function () { b.outerHTML = "<b>" + esc(b.dataset.warm) + "</b>"; });
+    });
+    /* 1 Words: chunks of 5 + pronunciation tips */
+    var wordsCard = cardByTitle("New words");
+    if (wordsCard) {
+      var wordEls = $all(".word", wordsCard);
+      wordEls.forEach(function (we, i) {
+        if (i % 5 === 0) {
+          var h = document.createElement("h3");
+          h.textContent = "Words " + (i + 1) + "–" + Math.min(i + 5, wordEls.length) +
+            (i > 0 ? " · quick check: cover the English of the last 5 and recall" : "");
+          we.parentNode.insertBefore(h, we);
+        }
+        var tip = pronTip(lesson.words[i] ? lesson.words[i].de : "");
+        if (tip) {
+          var p = document.createElement("p");
+          p.className = "small muted"; p.textContent = "Pronunciation: " + tip;
+          we.appendChild(p);
+        }
+      });
+    }
+    /* 2 Grammar: pattern first + common mistake + quick check */
+    var gCard = cardByTitle("Grammar");
+    if (gCard && lesson.grammar.examples.length) {
+      var pat = document.createElement("div");
+      pat.className = "okbox card";
+      pat.innerHTML = "<h3>Pattern</h3><p><b>" + esc(lesson.grammar.examples[0].de) + "</b><br>" +
+        '<span class="muted">' + esc(lesson.grammar.examples[0].en) + "</span></p>" +
+        '<p class="small"><b>Common mistake:</b> translating word-for-word from English. ' +
+        "Say the pattern example out loud 3 times, then swap one word.</p>" +
+        '<button type="button" class="btn small" id="grammar-quick">Quick check in exercises →</button>';
+      var gh = gCard.querySelector("h2");
+      gh.parentNode.insertBefore(pat, gh.nextSibling);
+      pat.querySelector("#grammar-quick").addEventListener("click", function () {
+        var chip = document.querySelector('[data-step-go="4"]'); if (chip) chip.click();
+      });
+    }
+    /* 3 Dialogue: line-by-line reveal + shadowing */
+    var dCard = cardByTitle("Dialogue");
+    if (dCard) {
+      var lines = $all(".dialogue-line", dCard), shown = 1;
+      lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
+      var dBtn = document.createElement("button");
+      dBtn.type = "button"; dBtn.className = "btn small";
+      dBtn.textContent = "Reveal next line";
+      var dNote = document.createElement("p");
+      dNote.className = "small muted";
+      dNote.textContent = "Shadowing: play a line, repeat it out loud at the same speed, then reveal the next. EN shows the translation.";
+      dCard.appendChild(dNote); dCard.appendChild(dBtn);
+      dBtn.addEventListener("click", function () {
+        if (shown < lines.length) { lines[shown].hidden = false; shown++; }
+        if (shown >= lines.length) dBtn.textContent = "All lines shown";
+      });
+    }
+    /* 4 Exercises: one at a time + retry wrong */
+    var eCard = cardByTitle("Exercises");
+    if (eCard) {
+      var exs = $all(".exercise", eCard), cur = 0;
+      exs.forEach(function (x, i) { if (i > 0) x.hidden = true; });
+      var nav = document.createElement("div");
+      nav.className = "row";
+      nav.innerHTML = '<button type="button" class="btn small primary" id="ex-next">Next exercise</button>' +
+        '<button type="button" class="btn small" id="ex-all">Show all</button>' +
+        '<button type="button" class="btn small" id="ex-retry">Retry wrong ones</button>';
+      eCard.appendChild(nav);
+      nav.querySelector("#ex-next").addEventListener("click", function () {
+        if (cur < exs.length - 1) { exs[cur].hidden = true; cur++; exs[cur].hidden = false; }
+        else toast("Last exercise — retry wrong ones or continue");
+      });
+      nav.querySelector("#ex-all").addEventListener("click", function () {
+        exs.forEach(function (x) { x.hidden = false; });
+      });
+      nav.querySelector("#ex-retry").addEventListener("click", function () {
+        var wrong = exs.filter(function (x) {
+          var fb = x.querySelector("[data-feedback]"); return fb && fb.classList.contains("bad");
+        });
+        if (!wrong.length) { toast("No wrong answers yet — nice"); return; }
+        exs.forEach(function (x) { x.hidden = wrong.indexOf(x) < 0; });
+        cur = exs.indexOf(wrong[0]);
+        toast(wrong.length + " to retry — retrieval practice");
+      });
+    }
+    /* 5 Listening: slow replay */
+    $all("[data-dict]", el).forEach(function (box, i) {
+      var slow = document.createElement("button");
+      slow.type = "button"; slow.className = "btn small"; slow.textContent = "Slow replay";
+      slow.addEventListener("click", function () {
+        if (!S.settings.muted) AUD.speak(lesson.dictation[i].de, 0.55,
+          { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch });
+        else toast("Audio is muted — Settings → Audio");
+      });
+      box.insertBefore(slow, box.children[1] || null);
+    });
+    /* 6 Speaking & writing scaffolding + timers */
+    var sCard = cardByTitle("Speaking");
+    if (sCard) {
+      var starter = lesson.speaking.model.split(/[.!?]/)[0];
+      var sp = document.createElement("p");
+      sp.className = "small muted";
+      sp.innerHTML = "Sentence starter: <b>" + esc(starter) + "…</b> · Aim: speak 60 seconds without stopping.";
+      sCard.insertBefore(sp, sCard.children[2] || null);
+      var tBtn = document.createElement("button");
+      tBtn.type = "button"; tBtn.className = "btn small"; tBtn.textContent = "60-second timer";
+      tBtn.addEventListener("click", function () {
+        var left = 60; tBtn.disabled = true;
+        var iv = setInterval(function () {
+          left--; tBtn.textContent = left + "s";
+          if (left <= 0) { clearInterval(iv); tBtn.disabled = false; tBtn.textContent = "60-second timer"; toast("Time — how did it feel?"); }
+        }, 1000);
+      });
+      sCard.appendChild(tBtn);
+    }
+    var wCard = cardByTitle("Writing");
+    if (wCard) {
+      var wp = document.createElement("p");
+      wp.className = "small muted";
+      wp.innerHTML = "Starters: <b>Sehr geehrte Damen und Herren, … / Liebe/r …, … / Zuerst …, dann …, deshalb …</b>" +
+        " · Exam style: 4 content points, ~30 minutes. Use Check my text, then compare with the model.";
+      var ta = wCard.querySelector("textarea");
+      if (ta && ta.parentNode) ta.parentNode.parentNode.insertBefore(wp, ta.parentNode);
+    }
+  }
+
   function viewLesson(el, day) {
     var cd = curriculumDay(day), lesson = LESSONS[day];
     if (!cd) { el.innerHTML = "<h1>Lesson not found</h1><a class='btn' href='#/curriculum'>Back to curriculum</a>"; return; }
@@ -731,7 +920,8 @@
       '<div class="card"><h2>Writing</h2><p>' + esc(lesson.writing.prompt) + '</p>' +
       '<label>Your text<textarea id="write-text" placeholder="Schreib hier…"></textarea></label>' +
       '<p class="small muted"><span id="write-count">0</span> words</p>' +
-      '<div class="row"><button class="btn primary" id="write-save">Save to journal</button><button class="btn" id="write-model-btn">Show model</button></div>' +
+      '<div class="row"><button class="btn primary" id="write-save">Save to journal</button><button class="btn" id="write-check">Check my text</button><button class="btn" id="write-export">Copy for correction</button><button class="btn" id="write-model-btn">Show model</button></div>' +
+      '<p class="feedback" id="write-feedback" aria-live="polite"></p>' +
       '<div id="write-model" hidden><p>' + tappable(lesson.writing.model) + "</p><h3>Checklist</h3><ul>" +
       lesson.writing.checklist.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div></div>" +
       '<div class="card"><h2>Notes &amp; questions</h2>' +
@@ -747,12 +937,13 @@
       '<div class="row between">' + (day > 1 ? '<a class="btn" href="#/lesson/' + (day - 1) + '">← Day ' + (day - 1) + "</a>" : "<span></span>") +
       '<a class="btn" href="#/lesson/' + (day + 1) + '">Day ' + (day + 1) + " →</a></div>";
 
+    enhanceLesson(el, lesson, day);
     /* Guided step flow: one step visible, remembered per lesson. */
     (function setupSteps() {
-      var STEP_NAMES = ["Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking & Writing", "Finish"];
+      var STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking & Writing", "Finish"];
       S.lessonStep = S.lessonStep || {};
       S.lessonStepsDone = S.lessonStepsDone || {};
-      var current = Math.min(6, Math.max(0, S.lessonStep[day] || 0));
+      var current = Math.min(7, Math.max(0, S.lessonStep[day] || 0));
       var doneSteps = S.lessonStepsDone[day] || [];
       var cards = Array.prototype.slice.call(el.querySelectorAll(":scope > .card"));
       function cardBy(title) {
@@ -766,7 +957,7 @@
       var prevNext = el.lastElementChild;
       if (prevNext && prevNext.classList.contains("row")) finishNodes.push(prevNext);
       var stepNodes = [
-        [cardBy("New words")], [cardBy("Grammar")], [cardBy("Dialogue")],
+        [cardBy("Lesson intro")], [cardBy("New words")], [cardBy("Grammar")], [cardBy("Dialogue")],
         [cardBy("Exercises")], [cardBy("Listening")],
         [cardBy("Speaking"), cardBy("Writing")], finishNodes
       ];
@@ -777,12 +968,27 @@
         (att ? " · exercises " + att.right + "/" + att.total : "") + ".</p>" +
         '<p class="muted">Tick today\'s blocks below, save a note or question, then mark the lesson complete. ' +
         'Words go into your flashcards automatically.</p>' +
+        "<p class='small'>Grammar: <b>" + esc(lesson.grammar.title) + "</b> · Words: " +
+        lesson.words.slice(0, 6).map(function (w) { return esc(w.de); }).join(", ") + "…</p>" +
+        "<p><b>Can-do check:</b> " + esc(lesson.title) + "</p>" +
+        '<div class="row">' + ["Confident", "Okay", "Need review"].map(function (r) {
+          return '<button type="button" class="btn small" data-rating="' + r + '">' + r + "</button>";
+        }).join("") + "</div>" +
+        '<p class="small muted" data-rating-note>' + (S.selfRating && S.selfRating[day] ? "Rated: " + esc(S.selfRating[day]) : "") + "</p>" +
         '<div class="row"><a class="btn" href="#/flashcards">Review flashcards</a>' +
         (day < DATA.curriculum.length ? '<a class="btn primary" href="#/lesson/' + (day + 1) + '">Next lesson · Day ' + (day + 1) + "</a>" : "") + "</div>";
-      stepNodes[6].unshift(summary);
+      stepNodes[7].unshift(summary);
+      $all("[data-rating]", summary).forEach(function (b) {
+        b.addEventListener("click", function () {
+          S.selfRating = S.selfRating || {}; S.selfRating[day] = b.dataset.rating;
+          if (b.dataset.rating === "Need review") addWordsToSrs(lesson.words);
+          save(); summary.querySelector("[data-rating-note]").textContent = "Rated: " + b.dataset.rating +
+            (b.dataset.rating === "Need review" ? " — words queued in flashcards" : "");
+        });
+      });
       var bar = document.createElement("div");
       bar.className = "lesson-steps";
-      bar.innerHTML = '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="7" aria-valuenow="' + (current + 1) + '"><i></i></div>' +
+      bar.innerHTML = '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="' + (current + 1) + '"><i></i></div>' +
         '<div class="step-chips" role="group" aria-label="Lesson steps">' + STEP_NAMES.map(function (n, i) {
           return '<button type="button" class="step-chip" data-step-go="' + i + '">' + (i + 1) + ". " + n + "</button>";
         }).join("") + "</div>" +
@@ -793,7 +999,7 @@
         var sec = document.createElement("section");
         sec.className = "lesson-step";
         sec.dataset.step = i;
-        sec.setAttribute("aria-label", "Step " + (i + 1) + " of 7: " + n);
+        sec.setAttribute("aria-label", "Step " + (i + 1) + " of 8: " + n);
         stepNodes[i].filter(Boolean).forEach(function (node) { sec.appendChild(node); });
         var actions = document.createElement("div");
         actions.className = "row step-actions";
@@ -812,7 +1018,7 @@
         '<button type="button" class="btn primary" id="step-next">Continue</button>';
       el.appendChild(nav);
       function show(i, focus) {
-        current = Math.min(6, Math.max(0, i));
+        current = Math.min(7, Math.max(0, i));
         S.lessonStep[day] = current; save();
         sections.forEach(function (sec, j) { sec.hidden = j !== current; });
         $all("[data-step-go]", bar).forEach(function (b, j) {
@@ -822,12 +1028,12 @@
           b.innerHTML = (doneSteps.indexOf(j) >= 0 && j !== current ? "✓ " : (j + 1) + ". ") + STEP_NAMES[j];
         });
         bar.querySelector(".progress").setAttribute("aria-valuenow", current + 1);
-        bar.querySelector(".progress i").style.width = Math.round((current + 1) / 7 * 100) + "%";
-        bar.querySelector("[data-step-label]").textContent = "Step " + (current + 1) + " of 7 · " + STEP_NAMES[current] +
-          (current === 0 ? " · listen, save, add mnemonics" : current === 3 ? " · answer all, feedback is instant" : current === 6 ? " · summary and complete" : "");
-        nav.querySelector("[data-step-count]").textContent = (current + 1) + " / 7";
+        bar.querySelector(".progress i").style.width = Math.round((current + 1) / 8 * 100) + "%";
+        bar.querySelector("[data-step-label]").textContent = "Step " + (current + 1) + " of 8 · " + STEP_NAMES[current] +
+          (current === 0 ? " · can-do + warm-up" : current === 4 ? " · one at a time, feedback explains why" : current === 7 ? " · summary and complete" : "");
+        nav.querySelector("[data-step-count]").textContent = (current + 1) + " / 8";
         $("#step-back", nav).disabled = current === 0;
-        $("#step-next", nav).textContent = current === 6 ? "Done" : "Continue";
+        $("#step-next", nav).textContent = current === 7 ? "Done" : "Continue";
         if (focus) { window.scrollTo(0, 0); }
       }
       $all("[data-step-go]", bar).forEach(function (b) {
@@ -837,7 +1043,7 @@
       $("#step-next", nav).addEventListener("click", function () {
         if (doneSteps.indexOf(current) < 0) doneSteps.push(current);
         S.lessonStepsDone[day] = doneSteps;
-        if (current === 6) { save(); location.hash = "#/curriculum"; return; }
+        if (current === 7) { save(); location.hash = "#/curriculum"; return; }
         show(current + 1, true);
       });
       function noteModal(kind) {
@@ -875,7 +1081,13 @@
       $("[data-dict-check]", box).addEventListener("click", function () {
         var ok = normAnswer($("input", box).value) === normAnswer(d.de);
         if (!box.dataset.counted) { box.dataset.counted = "1"; logActivity("exercises", 1); save(); }
-        fb.textContent = ok ? "✓ Genau richtig!" : "✗ Listen again — or tap Show.";
+        if (ok) fb.textContent = "✓ Genau richtig!";
+        else {
+          var want = d.de.replace(/[.!?,]/g, "").split(/\s+/), got = $("input", box).value.replace(/[.!?,]/g, "").split(/\s+/);
+          fb.innerHTML = "✗ Word check: " + want.map(function (w, wi) {
+            return normAnswer(got[wi] || "") === normAnswer(w) ? esc(w) : "<b>" + esc(w) + "</b>";
+          }).join(" ") + " <span class=\"muted\">(bold = missed/different)</span>";
+        }
         fb.className = "feedback " + (ok ? "ok" : "bad");
         if (!ok) { S.mistakes.push(STORE.stamp({ day: day, q: "Dictation", given: $("input", box).value, correct: d.de, date: today() })); save(); }
       });
@@ -906,6 +1118,33 @@
       $("#write-count", el).textContent = this.value.trim() ? this.value.trim().split(/\s+/).length : 0;
     });
     $("#write-model-btn", el).addEventListener("click", function () { var m = $("#write-model", el); m.hidden = !m.hidden; });
+    $("#write-check", el).addEventListener("click", function () {
+      var text = $("#write-text", el).value.trim(), fb = $("#write-feedback", el);
+      if (!text) { fb.textContent = "Write something first."; return; }
+      var words = text.split(/\s+/), lower = " " + text.toLowerCase() + " ";
+      var connectors = ["weil", "dass", "aber", "und", "denn", "deshalb", "trotzdem", "außerdem", "zuerst", "dann", "danach", "zum beispiel", "wenn", "obwohl"]
+        .filter(function (c) { return lower.indexOf(" " + c + " ") >= 0 || lower.indexOf(" " + c + ",") >= 0; });
+      var checks = [
+        [words.length >= 40, words.length + " words (aim 40+)"],
+        [/^(sehr geehrte|liebe|lieber|hallo|guten tag)/i.test(text), "greeting"],
+        [/(mit freundlichen grüßen|viele grüße|liebe grüße|bis bald|ihr|dein)/i.test(text), "sign-off"],
+        [connectors.length >= 2, connectors.length + " connectors (" + (connectors.join(", ") || "none") + ")"],
+        [/[.!?]$/.test(text), "ends with punctuation"]
+      ];
+      fb.innerHTML = checks.map(function (c) { return (c[0] ? "✓ " : "✗ ") + esc(c[1]); }).join(" · ") +
+        ". Tick the 4 content points in the model checklist yourself.";
+      fb.className = "feedback";
+    });
+    $("#write-export", el).addEventListener("click", function () {
+      var text = $("#write-text", el).value.trim();
+      if (!text) { toast("Write something first"); return; }
+      var payload = "Please correct my German (B1 exam style, explain the 3 most important fixes):\nTask: " +
+        lesson.writing.prompt + "\n\n" + text;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(payload).then(function () { toast("Copied — paste it to Muse for correction"); },
+          function () { toast("Copy failed — select the text manually"); });
+      } else toast("Clipboard unavailable in this browser");
+    });
     $("#write-save", el).addEventListener("click", function () {
       var text = $("#write-text", el).value.trim();
       if (!text) { toast("Write something first"); return; }
@@ -1724,6 +1963,17 @@
     if (routeChanged) window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", render);
+  document.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    if (e.key === " ") { var fc = document.querySelector("#fc"); if (fc) { e.preventDefault(); fc.click(); } return; }
+    if (/^[1-4]$/.test(e.key)) {
+      var grades = document.querySelectorAll("[data-grade]");
+      if (grades.length) { grades[+e.key - 1] && grades[+e.key - 1].click(); return; }
+      var opts = Array.prototype.filter.call(document.querySelectorAll(".option[data-answer]"), function (b) { return !b.disabled && b.offsetParent !== null; });
+      if (opts[+e.key - 1]) opts[+e.key - 1].click();
+    }
+  });
   window.addEventListener("offline", function () { toast("You are offline — lessons and progress still work on this device.", 5000); });
   window.addEventListener("online", function () { toast("Back online"); });
   applySettings(); save(); render();

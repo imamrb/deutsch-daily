@@ -115,3 +115,32 @@ Live 18 Dec 2026: app + **A1 + A2 complete + B1 lessons 85–90 (90 lessons, 1,3
 redesign, vocabulary emojis, local profile, progress page, store adapter + Firebase-ready sync
 (config pending owner setup). Step 3: content batches +12 lessons/week (A2, B1, exam),
 bump sw.js CACHE each push. Mark-complete/redo + activity heatmap + profile live 18 Dec 2026.
+
+## Ongoing product review process
+
+Every content/feature batch includes, before pushing:
+1. **Experiential UX walkthrough** — use the app as the learner (dashboard →
+   lesson steps → flashcards → test/mock) at mobile width; fix friction found.
+2. **Metrics check** — activation/retention proxies from local state design:
+   active days/week, lessons/week vs plan, SRS retention (Good+Easy share),
+   mock scores by section vs pass thresholds. North Star: exam-ready study
+   days per week.
+3. **Competitor / learning-science scan** — anything new from Duolingo,
+   Babbel, Busuu, DW, Anki/FSRS, telc/DTZ format changes that should change
+   the backlog?
+4. **Backlog grooming** — re-rank P0/P1/P2 by expected effect on B1 pass
+   probability; queue in README roadmap Now/Next/Later.
+5. **Audio check iOS + Android** — synchronous speak in tap handler,
+   silent-switch hint, voice picker fallback.
+6. **Canonical word sync check** — deutsch-daily wordbank vs derwortschatz
+   Deutsch Daily group identical (words + examples); sync any drift.
+Monthly: deep review (full research refresh, mock calibration vs official
+telc/DTZ formats, experiment results). Decisions are logged in the README
+roadmap with dates.
+
+## Shared brand palette
+
+Same palette as derwortschatz.com (warm paper, gold accent, der/die/das
+article colours — exact values in README). Keep both sites consistent;
+verify text contrast ≥4.5:1 when touching colours (darken gold/muted for
+small text while keeping hue).

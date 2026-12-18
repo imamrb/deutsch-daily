@@ -1,20 +1,25 @@
 /* Deutsch Daily — professional education-product design.
-   Light theme default, one restrained accent, no gradients/emoji icons (owner rule). */
+   Shared brand palette with derwortschatz.com (owner rule): warm paper,
+   gold accent, der/die/das article colours identical on both sites.
+   --gold is the exact brand gold; --accent is darkened gold so button/link
+   text passes WCAG AA (>=4.5:1). No gradients/emoji icons. */
 :root{
-  --bg:#f7f7f4; --surface:#ffffff; --surface2:#f1f0ec;
-  --text:#1c242e; --muted:#55606c; --border:#ddd9d1;
-  --accent:#0f766e; --accent-hover:#0b5f58; --accent-text:#ffffff;
-  --red:#b3382e; --green:#2e7d4f; --blue:#2f5aa6;
-  --ok-bg:#eef6f1; --bad-bg:#faf0ef;
+  --bg:#f4efe6; --surface:#fffdf7; --surface2:#ece4d6;
+  --text:#18140e; --muted:#6f6357; --border:#ddd5c8;
+  --gold:#c8860a; --accent:#9a6508; --accent-hover:#7f5406; --accent-text:#ffffff;
+  --der:#1a5fa8; --die:#a81a5f; --das:#1a8a4a;
+  --red:#c83a1a; --green:#1a8a4a; --blue:#1a5fa8;
+  --ok-bg:#e9f4ec; --bad-bg:#faece7;
   --radius:12px; --font:17px;
-  --shadow:0 1px 2px rgba(28,36,46,.05);
+  --shadow:0 1px 2px rgba(24,20,14,.06);
 }
 html[data-theme="dark"]{
-  --bg:#16181d; --surface:#1e2128; --surface2:#262a33;
-  --text:#eceff3; --muted:#a7b0bc; --border:#343b47;
-  --accent:#5fb3a8; --accent-hover:#79c2b8; --accent-text:#0b2422;
-  --red:#e08a80; --green:#7fc79b; --blue:#93b4e0;
-  --ok-bg:#1d2b23; --bad-bg:#2e2126;
+  --bg:#161410; --surface:#211f1a; --surface2:#2b2822;
+  --text:#ede8df; --muted:#9a9184; --border:#46413a;
+  --gold:#d4922a; --accent:#d4922a; --accent-hover:#e2a63e; --accent-text:#18140e;
+  --der:#6ba3d6; --die:#d4608a; --das:#5aaa6e;
+  --red:#e06a4a; --green:#5aaa6e; --blue:#6ba3d6;
+  --ok-bg:#1e2b21; --bad-bg:#33221c;
   --shadow:none;
 }
 *{box-sizing:border-box}
@@ -94,9 +99,9 @@ p{margin:.45rem 0}
 /* Lesson content */
 .word{border-top:1px solid var(--border);padding:.85rem 0}
 .word:first-of-type{border-top:0}
-.art-der{color:var(--blue);font-weight:700}
-.art-die{color:var(--red);font-weight:700}
-.art-das{color:var(--green);font-weight:700}
+.art-der{color:var(--der);font-weight:700}
+.art-die{color:var(--die);font-weight:700}
+.art-das{color:var(--das);font-weight:700}
 .tap-word{background:none;border:0;padding:2px 1px;min-height:32px;cursor:pointer;color:inherit;
   text-decoration:underline dotted var(--muted);text-underline-offset:3px}
 .note-line{color:var(--muted);font-size:.92rem;border-left:3px solid var(--border);padding-left:.6rem}
@@ -202,14 +207,14 @@ th{background:var(--surface2);font-weight:650;font-size:.8rem;letter-spacing:.06
 .heat-col{display:flex;flex-direction:column;gap:3px}
 .heat-cell{width:13px;height:13px;flex:0 0 13px;border-radius:3px;background:var(--surface2);
   border:1px solid var(--border);display:inline-block}
-.heat-cell.l1{background:#bfe3dd;border-color:#bfe3dd}
-.heat-cell.l2{background:#7fc9bd;border-color:#7fc9bd}
-.heat-cell.l3{background:#2f9e8f;border-color:#2f9e8f}
-.heat-cell.l4{background:#0f766e;border-color:#0f766e}
-html[data-theme="dark"] .heat-cell.l1{background:#1d3a36;border-color:#1d3a36}
-html[data-theme="dark"] .heat-cell.l2{background:#24544d;border-color:#24544d}
-html[data-theme="dark"] .heat-cell.l3{background:#2f7d71;border-color:#2f7d71}
-html[data-theme="dark"] .heat-cell.l4{background:#5fb3a8;border-color:#5fb3a8}
+.heat-cell.l1{background:#ecd9ac;border-color:#ecd9ac}
+.heat-cell.l2{background:#d9b45c;border-color:#d9b45c}
+.heat-cell.l3{background:#a8b45c;border-color:#a8b45c}
+.heat-cell.l4{background:#1a8a4a;border-color:#1a8a4a}
+html[data-theme="dark"] .heat-cell.l1{background:#3d341f;border-color:#3d341f}
+html[data-theme="dark"] .heat-cell.l2{background:#6e5a24;border-color:#6e5a24}
+html[data-theme="dark"] .heat-cell.l3{background:#5c6e35;border-color:#5c6e35}
+html[data-theme="dark"] .heat-cell.l4{background:#5aaa6e;border-color:#5aaa6e}
 .heat-cell.future{visibility:hidden}
 .heat-cell.today{outline:2px solid var(--muted);outline-offset:1px}
 .heat-legend{display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);margin-top:.45rem}
@@ -259,4 +264,12 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visibl
 @media(min-width:700px){
   .lesson-nav{bottom:84px}
   .step-chips{flex-wrap:wrap;overflow:visible}
+}
+
+/* Print: cheat sheets / lessons on paper */
+@media print{
+  .topbar,.bottomnav,.lesson-steps,.btn{display:none!important}
+  body{padding:0;background:#fff;color:#000}
+  .card{border:1px solid #999;box-shadow:none;break-inside:avoid}
+  a{color:#000;text-decoration:none}
 }
