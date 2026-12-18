@@ -139,17 +139,28 @@
     if (/Android/i.test(ua)) return "Audio could not play. Check media volume. On Android: Settings > Accessibility > Text-to-speech output — install/select a German voice (Google Speech Services), then tap again.";
     return "Audio could not play. Check volume and that a German text-to-speech voice is installed on this device, then tap again.";
   }
+  var activeSpeakBtn = null;
   function speak(text, btn) {
+    if (S.settings.muted) { toast("Audio is muted — turn it on in Settings → Audio."); return; }
+    if (btn && btn === activeSpeakBtn && btn.classList.contains("playing")) {
+      AUD.stopSpeaking(); btn.classList.remove("playing"); btn.removeAttribute("aria-pressed");
+      activeSpeakBtn = null; return; /* tap again to stop */
+    }
+    if (activeSpeakBtn) { activeSpeakBtn.classList.remove("playing"); activeSpeakBtn.removeAttribute("aria-pressed"); }
+    activeSpeakBtn = btn || null;
     if (btn) { btn.classList.add("playing"); btn.setAttribute("aria-pressed", "true"); }
     var safety = null;
-    function done() { if (safety) clearTimeout(safety); if (btn) { btn.classList.remove("playing"); btn.removeAttribute("aria-pressed"); } }
-    var ok = AUD.speak(text, S.settings.voiceRate, { voiceURI: S.settings.voiceURI, pitch: S.settings.voicePitch,
+    function done() {
+      if (safety) clearTimeout(safety);
+      if (btn) { btn.classList.remove("playing"); btn.removeAttribute("aria-pressed"); }
+      if (activeSpeakBtn === btn) activeSpeakBtn = null;
+    }
+    var ok = AUD.speak(text, S.settings.voiceRate, { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
       onStart: function () {},
       onEnd: done,
       onError: function () { done(); toast(audioHint(), 7000); }
     });
     if (!ok) { done(); toast(audioHint(), 7000); }
-    /* Safety: never leave a button stuck in playing state. */
     safety = setTimeout(done, 30000);
   }
   function applySettings() {
@@ -191,9 +202,55 @@
     return out;
   }
   function curriculumDay(day) { return DATA.curriculum.filter(function (d) { return d.day === day; })[0]; }
-  function allWords() {
+  /* Canonical vocabulary (js/data/wordbank.js, lazy-loaded): one word/example
+     set shared with derwortschatz.com. Lesson words are enriched from it so
+     lesson, flashcard, dictionary and wordbank show the same example. */
+  var wordbankPromise = null;
+  function canonicalWord(w) {
+    return {
+      de: (w.a ? w.a + " " : "") + w.d, article: w.a || null,
+      plural: w.p ? "die " + w.p : null, en: w.e, emoji: w.m || "",
+      example: w.xd || "", exampleEn: w.xe || "", note: w.note || "",
+      verbForms: w.v || null, type: w.type, level: w.level, tags: w.tags || [], group: (w.tags || [])[0] || ""
+    };
+  }
+  function loadWordbank() {
+    if (window.DD_WORDBANK) return Promise.resolve(window.DD_WORDBANK);
+    if (!wordbankPromise) {
+      wordbankPromise = new Promise(function (resolve) {
+        var sc = document.createElement("script");
+        sc.src = "js/data/wordbank.js";
+        sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
+        sc.onerror = function () { resolve({ words: [], groups: [] }); };
+        document.head.appendChild(sc);
+      });
+    }
+    return wordbankPromise;
+  }
+  function canonicalMap() {
     var map = {};
-    Object.keys(LESSONS).forEach(function (d) { LESSONS[d].words.forEach(function (w) { map[w.de.toLowerCase()] = Object.assign({ day: +d }, w); }); });
+    if (window.DD_WORDBANK) window.DD_WORDBANK.words.forEach(function (w) {
+      var c = canonicalWord(w); map[c.de.toLowerCase()] = c; map[w.d.toLowerCase()] = c;
+    });
+    return map;
+  }
+  function applyCanonical() {
+    var map = canonicalMap();
+    Object.keys(LESSONS).forEach(function (d) {
+      LESSONS[d].words.forEach(function (w) {
+        var c = map[w.de.toLowerCase()] || map[w.de.replace(/^(der|die|das)\s+/i, "").toLowerCase()];
+        if (c) { w.example = c.example; w.exampleEn = c.exampleEn; w.emoji = c.emoji || w.emoji; w.en = c.en; if (c.plural) w.plural = c.plural; w.note = c.note; w.verbForms = c.verbForms; }
+      });
+    });
+  }
+  function allWords() {
+    var map = canonicalMap();
+    Object.keys(LESSONS).forEach(function (d) {
+      LESSONS[d].words.forEach(function (w) {
+        var k = w.de.toLowerCase(), c = map[k];
+        map[k] = Object.assign({}, c || {}, w, { day: +d, example: (c && c.example) || w.example, exampleEn: (c && c.exampleEn) || w.exampleEn, note: (c && c.note) || w.note, verbForms: (c && c.verbForms) || w.verbForms });
+      });
+    });
     S.customCards.forEach(function (w) { map[w.de.toLowerCase()] = Object.assign({ custom: true }, w); });
     return map;
   }
@@ -299,6 +356,12 @@
       });
     });
     $all("[data-tap]", root).forEach(function (b) { b.addEventListener("click", function () { wordPopup(b.dataset.tap); }); });
+    $all("[data-add-word]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var w = allWords()[b.dataset.addWord.toLowerCase()];
+        if (w) { var n = addWordsToSrs([w]); save(); toast(n ? "Added to flashcards" : "Already in your flashcards"); }
+      });
+    });
     bindWordNotes(root);
   }
   function modal(html) {
@@ -310,6 +373,7 @@
   }
   function closeModal() { $("#modal-root").innerHTML = ""; }
   function wordPopup(raw) {
+    if (!window.DD_WORDBANK) { loadWordbank().then(function () { wordPopup(raw); }); return; }
     var words = allWords(), key = null;
     Object.keys(words).forEach(function (k) {
       var bare = k.replace(/^(der|die|das)\s+/, "");
@@ -324,6 +388,8 @@
     var w = words[key];
     modal("<h2>" + articleHtml(w) + '</h2><p>' + esc(w.en) + (w.plural ? ' · plural: <b>' + esc(w.plural) + "</b>" : "") + "</p>" +
       (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" : "") +
+      (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
+      (w.note ? '<p class="small muted">' + esc(w.note) + "</p>" : "") +
       '<div class="row"><button class="btn" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + starBtn("word:" + w.de, w.de) + "</div>" +
       '<label>Your note<textarea id="pop-note" placeholder="Mnemonic, confusion, example…">' + esc(S.notes["word:" + w.de] || "") + "</textarea></label>" +
       '<button class="btn primary block" id="pop-save">Save note + add to flashcards</button>');
@@ -504,7 +570,7 @@
     }
     el.innerHTML = "<h1>More</h1>" +
       group("Learn", [["#/grammar", "book", "Grammar", "Cheat sheets"], ["#/verbs", "repeat", "Verb trainer", "Drill + table"],
-        ["#/search", "search", "Search", "Words & lessons"], ["#/bookmarks", "bookmark", "Bookmarks", "Saved words"]]) +
+        ["#/words", "book", "Vocabulary", "Canonical word bank"], ["#/search", "search", "Search", "Words & lessons"], ["#/bookmarks", "bookmark", "Bookmarks", "Saved words"]]) +
       group("Track", [["#/profile", "journal", "Profile", "Activity calendar"], ["#/progress", "chart", "Progress", "Levels & milestones"],
         ["#/stats", "chart", "Stats", "Minutes & mistakes"], ["#/journal", "journal", "Journal", "Writing & recordings"]]) +
       group("Plan & account", [["#/plan", "calendar", "Study plan", "Pace & target"], ["#/questions", "help", "Questions", "Ask about lessons"],
@@ -532,6 +598,8 @@
       '<div class="card"><h2>Progress, backup &amp; sync</h2><p>Profile shows your activity calendar; Progress shows levels, streak and projected finish. ' +
       "Progress is saved on this device. Export a backup in Settings regularly, or add Firebase sign-in later for cloud sync — your data carries over.</p>" +
       '<div class="row"><a class="btn" href="#/profile">Profile</a><a class="btn" href="#/settings">Backup &amp; account</a></div></div>' +
+      '<div class="card"><h2>Vocabulary</h2><p>Deutsch Daily and derwortschatz.com share one canonical word set — the same words and example sentences in lessons, flashcards, dictionary and the word bank. Vocabulary enriched from derwortschatz.com (owner\'s site). Export or import the set in Settings → Backup.</p>' +
+      '<a class="btn" href="#/words">Open vocabulary</a></div>' +
       '<div class="card"><h2>Offline</h2><p>After the first load the app works offline (add it to your home screen). ' +
       "New lessons arrive with content updates when you are back online.</p></div>";
   }
@@ -890,9 +958,11 @@
         (flipped
           ? "<p><b>" + esc(w.en) + "</b>" + (w.plural ? " · plural " + esc(w.plural) : "") + "</p>" +
             (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" : "") +
+      (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
+      (w.note ? '<p class="small muted">' + esc(w.note) + "</p>" : "") +
             (note ? '<p class="note-line">' + esc(note) + "</p>" : "")
           : '<p class="muted">Tap to reveal</p>') +
-        '<button class="btn" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button></div>' +
+        '<button class="btn" data-speak="' + esc(S.settings.flashcardAudio === "word-example" && w.example ? w.de + ". " + w.example : w.de) + '">' + ICON.speaker + ' Listen</button></div>' +
         (flipped ? '<div class="grade-grid">' +
           [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
             var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
@@ -984,15 +1054,58 @@
   }
 
   /* ---------- Search / Grammar / Verbs ---------- */
+
+  /* ---------- Vocabulary (canonical word bank) ---------- */
+  function viewWords(el) {
+    el.innerHTML = "<h1>Vocabulary</h1><p class='muted'>Loading the canonical word bank…</p>";
+    loadWordbank().then(function (wb) {
+      var groups = wb.groups || [];
+      el.innerHTML = "<h1>Vocabulary</h1><p class='muted'>" + wb.words.length +
+        " words — one canonical set shared with derwortschatz.com. Search, save, or add words to flashcards.</p>" +
+        "<label>Search<input type='search' id='words-q' enterkeyhint='search' placeholder='Hund, dog, Bahnhof…'></label>" +
+        '<div class="row"><label>Group<select id="words-group"><option value="">All groups</option>' +
+        groups.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + "</option>"; }).join("") + "</select></label>" +
+        '<label>Level<select id="words-level"><option value="">All levels</option><option>A1</option><option>A2</option><option>B1</option></select></label></div>' +
+        "<div id='words-results'></div>";
+      function draw() {
+        var q = $("#words-q", el).value.trim().toLowerCase();
+        var g = $("#words-group", el).value, lv = $("#words-level", el).value;
+        var hits = wb.words.filter(function (w) {
+          return (!g || (w.tags || []).indexOf(g) >= 0) && (!lv || w.level === lv) &&
+            (!q || (w.d + " " + w.e).toLowerCase().indexOf(q) >= 0);
+        });
+        $("#words-results", el).innerHTML = "<p class='muted small'>" + hits.length + " words" + (hits.length > 100 ? " (showing first 100)" : "") + "</p>" +
+          hits.slice(0, 100).map(function (raw) {
+            var w = canonicalWord(raw);
+            return '<div class="card"><div class="row between"><b>' + articleHtml(w) + "</b>" +
+              '<span class="chip">' + esc(w.level || "") + "</span></div>" +
+              "<p>" + esc(w.en) + (w.plural ? " · plural " + esc(w.plural) : "") + (w.group ? ' · <span class="muted">' + esc(w.group) + "</span>" : "") + "</p>" +
+              (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn) + "</span></p>" : "") +
+              (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
+              (w.note ? '<p class="small muted">' + esc(w.note) + "</p>" : "") +
+              '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' +
+              '<button class="btn small" data-add-word="' + esc(w.de) + '">Add to flashcards</button>' + starBtn("word:" + w.de, w.de) + "</div></div>";
+          }).join("");
+        bindCommon($("#words-results", el));
+      }
+      ["#words-q", "#words-group", "#words-level"].forEach(function (sel) {
+        $(sel, el).addEventListener("input", draw); $(sel, el).addEventListener("change", draw);
+      });
+      draw();
+    });
+  }
   function viewSearch(el) {
     el.innerHTML = "<h1>Search</h1><label>Word, lesson or grammar (German or English)<input type='search' id='search-q' enterkeyhint='search' placeholder='Bahnhof, station, Perfekt…'></label><div id='search-results'><p class='muted'>Try: Bahnhof · station · Perfekt · weil · doctor</p></div>";
     var words = allWords();
+    loadWordbank().then(function () { words = allWords(); var i = $("#search-q", el); if (i && i.value.trim().length >= 2) i.dispatchEvent(new Event("input")); });
     $("#search-q", el).addEventListener("input", function () {
       var q = this.value.trim().toLowerCase(), out = $("#search-results", el);
       if (q.length < 2) { out.innerHTML = "<p class='muted'>Start typing…</p>"; return; }
       var wh = Object.keys(words).filter(function (k) { var w = words[k]; return (w.de + " " + w.en).toLowerCase().indexOf(q) >= 0; }).slice(0, 30)
         .map(function (k) { var w = words[k]; return '<div class="card"><b>' + articleHtml(w) + "</b> — " + esc(w.en) + (w.day ? ' <a href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : " (custom)") +
-          '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + wordNoteHtml(w) + "</div></div>"; }).join("");
+          (w.group ? ' <span class="chip">' + esc(w.group) + "</span>" : "") +
+          '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' +
+          '<button class="btn small" data-add-word="' + esc(w.de) + '">Add to flashcards</button>' + starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>"; }).join("");
       var lh = DATA.curriculum.filter(function (d) { return (d.title + " " + d.grammar).toLowerCase().indexOf(q) >= 0; }).slice(0, 20)
         .map(function (d) { return '<a class="lesson-row" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> " + esc(d.title) + '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>' + ICON.chevron + '</span></a>"; }).join("");
       var gh = DATA.grammarSheets.filter(function (g) { return g.title.toLowerCase().indexOf(q) >= 0; })
@@ -1408,7 +1521,7 @@
   }
   function audioStatusText() {
     if (!AUD.status) return "";
-    var st = AUD.status(S.settings.voiceURI);
+    var st = AUD.status(S.settings.voiceURI, S.settings.voiceMode);
     var ua = navigator.userAgent || "";
     var hint = /Android/i.test(ua)
       ? "On Android: Settings > Accessibility > Text-to-speech output — install a German voice."
@@ -1416,7 +1529,7 @@
     if (!st.supported) return "Audio: speech is not supported in this browser.";
     if (st.germanVoice) {
       var base = "German voice ready: " + st.germanVoice.name + " (" + st.germanVoice.lang + "). Tap Test audio — you should hear German.";
-      if (S.settings.voiceURI && !st.savedVoiceFound) base += " Your saved voice is not on this device, so the best German voice here is used.";
+      if (S.settings.voiceMode === "specific" && S.settings.voiceURI && !st.savedVoiceFound) base += " Your saved voice is not on this device, so the best German voice here is used.";
       return base;
     }
     if (st.voicesLoaded) return "No German voice found on this device yet. " + hint;
@@ -1425,9 +1538,9 @@
   function voiceOptionsHtml() {
     var list = AUD.voices ? AUD.voices() : [];
     var html = '<option value=""' + (!S.settings.voiceURI ? " selected" : "") + ">Auto (best German)</option>";
-    list.forEach(function (v) {
+    list.filter(function (v) { return v.german; }).forEach(function (v) {
       html += '<option value="' + esc(v.voiceURI) + '"' + (S.settings.voiceURI === v.voiceURI ? " selected" : "") + ">" +
-        esc(v.name) + " (" + esc(v.lang) + ")" + (v.german ? "" : " — not German") + "</option>";
+        esc(v.name) + " (" + esc(v.lang) + (v.localService ? ", on device" : ", online") + ")</option>";
     });
     return html;
   }
@@ -1440,18 +1553,35 @@
       '<label>Font size<input type="number" inputmode="numeric" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
       '<div class="row"><button class="btn primary" id="set-save">Save settings</button></div></div>' +
       '<div class="card"><h2>Audio</h2>' +
-      '<label>German voice<select id="set-voice-uri" aria-label="German voice">' + voiceOptionsHtml() + "</select></label>" +
+      '<label>Voice<select id="set-voice-mode" aria-label="Voice mode">' +
+      '<option value="auto"' + (S.settings.voiceMode === "auto" ? " selected" : "") + ">Auto (best German, on-device first)</option>" +
+      '<option value="random"' + (S.settings.voiceMode === "random" ? " selected" : "") + ">Random German voice per word</option>" +
+      '<option value="specific"' + (S.settings.voiceMode === "specific" ? " selected" : "") + ">Choose a voice…</option></select></label>" +
+      '<label id="voice-specific-wrap"' + (S.settings.voiceMode === "specific" ? "" : " hidden") + '>German voice<select id="set-voice-uri" aria-label="German voice">' + voiceOptionsHtml() + "</select></label>" +
+      '<div class="row" role="group" aria-label="Speed presets">' +
+      [[0.5, "0.5× slow"], [0.85, "0.85× normal"], [1, "1.0×"], [1.25, "1.25× fast"]].map(function (pr) {
+        return '<button type="button" class="btn small" data-rate-preset="' + pr[0] + '">' + pr[1] + "</button>";
+      }).join("") + "</div>" +
       '<label>Speed <span id="voice-rate-label">' + Number(S.settings.voiceRate).toFixed(2) + '×</span>' +
       '<input type="range" id="set-voice" min="0.5" max="1.5" step="0.05" value="' + S.settings.voiceRate + '" aria-label="Voice speed"></label>' +
       '<label>Pitch <span id="voice-pitch-label">' + Number(S.settings.voicePitch || 1).toFixed(2) + "</span>" +
       '<input type="range" id="set-pitch" min="0.8" max="1.2" step="0.05" value="' + (S.settings.voicePitch || 1) + '" aria-label="Voice pitch"></label>' +
+      '<label>Flashcard audio<select id="set-fc-audio" aria-label="Flashcard audio">' +
+      '<option value="word-example"' + (S.settings.flashcardAudio === "word-example" ? " selected" : "") + ">Word + example sentence</option>" +
+      '<option value="word"' + (S.settings.flashcardAudio === "word" ? " selected" : "") + ">Word only</option></select></label>" +
+      '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label>" +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
-      '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + " Test audio</button></div>" +
+      '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + " Test audio</button>" +
+      '<p class="small muted">Tap a speaker button again to stop playback.</p></div>' +
       accountHtml() +
       '<div class="card"><h2>Backup</h2><p class="muted">Export a backup file regularly, or use cloud sync above.</p>' +
       '<div class="row"><button class="btn" id="backup-export">Export backup (JSON)</button>' +
       '<label class="btn">Import backup<input type="file" id="backup-import" accept="application/json" hidden></label></div>' +
-      '<button class="btn" id="ics">Download daily reminder (.ics)</button></div>' +
+      '<button class="btn" id="ics">Download daily reminder (.ics)</button>' +
+      '<h3>Vocabulary (shared with derwortschatz.com)</h3>' +
+      '<p class="muted">One canonical word set for both sites. Export it in derwortschatz import format, or import a derwortschatz JSON file here.</p>' +
+      '<div class="row"><button class="btn" id="vocab-export">Export vocabulary (derwortschatz JSON)</button>' +
+      '<label class="btn">Import derwortschatz JSON<input type="file" id="vocab-import" accept="application/json" hidden></label></div></div>' +
       '<div class="card warn"><h2>Reset</h2><p class="muted">Deletes progress, notes, cards and journal in this browser.</p>' +
       '<button class="btn danger" id="reset">Reset everything</button></div>';
     bindCommon(el); bindAccount(el);
@@ -1460,7 +1590,11 @@
       var sel = $("#set-voice-uri", el); if (sel) sel.innerHTML = voiceOptionsHtml();
     });
     function saveAudioSettings() {
+      S.settings.voiceMode = $("#set-voice-mode", el).value;
+      $("#voice-specific-wrap", el).hidden = S.settings.voiceMode !== "specific";
       S.settings.voiceURI = $("#set-voice-uri", el).value;
+      S.settings.flashcardAudio = $("#set-fc-audio", el).value;
+      S.settings.muted = $("#set-muted", el).checked;
       S.settings.voiceRate = Math.min(1.5, Math.max(0.5, +$("#set-voice", el).value || 0.9));
       S.settings.voicePitch = Math.min(1.2, Math.max(0.8, +$("#set-pitch", el).value || 1));
       $("#voice-rate-label", el).textContent = S.settings.voiceRate.toFixed(2) + "×";
@@ -1468,7 +1602,10 @@
       save();
       var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
     }
-    ["#set-voice-uri", "#set-voice", "#set-pitch"].forEach(function (sel) {
+    $all("[data-rate-preset]", el).forEach(function (b) {
+      b.addEventListener("click", function () { $("#set-voice", el).value = b.dataset.ratePreset; saveAudioSettings(); });
+    });
+    ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted"].forEach(function (sel) {
       var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }
     });
     $("#set-save", el).addEventListener("click", function () {
@@ -1497,6 +1634,40 @@
         "BEGIN:VALARM", "TRIGGER:-PT5M", "ACTION:DISPLAY", "DESCRIPTION:German time", "END:VALARM",
         "END:VEVENT", "END:VCALENDAR"].join("\r\n");
       download("deutsch-daily-reminder.ics", ics, "text/calendar");
+    });
+    $("#vocab-export", el).addEventListener("click", function () {
+      loadWordbank().then(function (wb) {
+        var byGroup = {};
+        (wb.words || []).forEach(function (w) {
+          var g = (w.tags || [])[0] || "Vocabulary";
+          (byGroup[g] = byGroup[g] || { group: g, section: w.section || "", words: [] }).words.push(
+            { d: w.d, e: w.e, type: w.type, a: w.a, p: w.p, m: w.m, xd: w.xd, xe: w.xe, note: w.note, v: w.v, f: w.f, level: w.level });
+        });
+        download("deutsch-daily-vocabulary-derwortschatz.json", JSON.stringify(Object.values(byGroup), null, 1), "application/json");
+        toast("Vocabulary exported (" + (wb.words || []).length + " words)");
+      });
+    });
+    $("#vocab-import", el).addEventListener("change", function () {
+      var f = this.files[0]; if (!f) return;
+      f.text().then(function (t) {
+        var data = JSON.parse(t), entries = [];
+        (function collect(x) {
+          if (Array.isArray(x)) x.forEach(collect);
+          else if (x && typeof x === "object") { if (x.d && x.e) entries.push(x); else Object.values(x).forEach(collect); }
+        })(data);
+        var have = {}; S.customCards.forEach(function (c) { have[c.de.toLowerCase()] = true; });
+        var added = 0;
+        entries.forEach(function (w) {
+          var de = (w.a ? w.a + " " : "") + w.d;
+          if (have[de.toLowerCase()]) return;
+          have[de.toLowerCase()] = true;
+          S.customCards.push(STORE.stamp({ de: de, article: w.a || null, plural: w.p ? "die " + String(w.p).replace(/^(der|die|das)\s+/i, "") : null,
+            en: w.e, emoji: w.m || "", example: w.xd || "", exampleEn: w.xe || "", note: w.note || "", verbForms: w.v || null }));
+          added++;
+        });
+        addWordsToSrs(S.customCards.slice(-added)); save();
+        toast(added + " words imported to flashcards");
+      }).catch(function () { toast("That file is not valid derwortschatz JSON"); });
     });
     $("#reset", el).addEventListener("click", function () {
       modal("<h2>Reset everything?</h2><p>This deletes all progress in this browser. Export a backup first if unsure.</p>" +
@@ -1527,6 +1698,7 @@
       else if (route === "questions") viewQuestions(el);
       else if (route === "bookmarks") viewBookmarks(el);
       else if (route === "search") viewSearch(el);
+      else if (route === "words") viewWords(el);
       else if (route === "grammar") viewGrammar(el);
       else if (route === "verbs") viewVerbs(el);
       else if (route === "stats") viewStats(el);
@@ -1555,6 +1727,7 @@
   window.addEventListener("offline", function () { toast("You are offline — lessons and progress still work on this device.", 5000); });
   window.addEventListener("online", function () { toast("Back online"); });
   applySettings(); save(); render();
+  setTimeout(function () { loadWordbank(); }, 2500); /* canonical examples everywhere, without blocking first paint */
   if (window.DD_CLOUD) window.DD_CLOUD.init({
     getState: function () { return S; },
     setState: function (merged) { S = STORE.migrate(merged); STORE.save(S); applySettings(); render(); },

@@ -30,7 +30,8 @@
     var score = 0;
     if (/^de[-_]DE$/i.test(v.lang || "")) score += 40;
     else if (/^de([-_]|$)/i.test(v.lang || "")) score += 30;
-    if (/google deutsch/i.test(v.name || "")) score += 25; /* Android Chrome */
+    if (v.localService) score += 60; /* proven pattern: de-DE on-device voice first */
+    if (/google deutsch/i.test(v.name || "")) score += 20; /* Android Chrome */
     if (/anna|petra|markus|yannick|helena/i.test(v.name || "")) score += 10; /* iOS German voices */
     if (v.default) score += 2;
     return score;
@@ -43,12 +44,16 @@
   }
   function voices() {
     return sortedVoices().map(function (v) {
-      return { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name, german: isGerman(v), isDefault: !!v.default };
+      return { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name, german: isGerman(v), isDefault: !!v.default, localService: !!v.localService };
     });
   }
-  function pickVoice(voiceURI) {
+  function pickVoice(voiceURI, mode) {
     var list = sortedVoices(), i;
-    if (voiceURI) {
+    if (mode === "random") {
+      var de = list.filter(isGerman);
+      if (de.length) return de[Math.floor(Math.random() * de.length)];
+    }
+    if (mode === "specific" && voiceURI) {
       for (i = 0; i < list.length; i++) if ((list[i].voiceURI || list[i].name) === voiceURI) return list[i];
       /* saved voice not on this device (iOS vs Android differ): fall through */
     }
@@ -70,8 +75,8 @@
       if (loadVoices().length || polls >= 10) { clearInterval(poll); if (cachedVoices.length) onVoices(); }
     }, 300);
   }
-  function status(voiceURI) {
-    var v = synth ? pickVoice(voiceURI) : null;
+  function status(voiceURI, mode) {
+    var v = synth ? pickVoice(voiceURI, mode === "random" ? "auto" : mode) : null;
     var savedFound = false;
     if (voiceURI) savedFound = loadVoices().some(function (x) { return (x.voiceURI || x.name) === voiceURI; });
     return {
@@ -111,10 +116,10 @@
     var chunks = splitChunks(text);
     if (!chunks.length) return false;
     var gen = ++generation;
-    var voice = pickVoice(opts.voiceURI); /* may be null: lang de-DE still set, OS picks */
+    var voice = pickVoice(opts.voiceURI, opts.voiceMode); /* may be null: lang de-DE still set, OS picks */
     var liveUtterances = []; /* hold refs: Chrome GC bug kills unreferenced utterances */
     var keepAlive = null;
-    var started = false, finished = 0, retried = false, watchdog = null;
+    var started = false, finished = 0, retried = false, watchdog = null, queued = false;
 
     function makeUtterance(chunk, isFirst) {
       var u = new global.SpeechSynthesisUtterance(chunk);
@@ -146,7 +151,7 @@
       if (keepAlive) { clearInterval(keepAlive); keepAlive = null; }
       liveUtterances = [];
     }
-    function queueAll() {
+    function queueAll() { queued = true; armWatchdog();
       liveUtterances = chunks.map(function (chunk, i) { return makeUtterance(chunk, i === 0); });
       liveUtterances.forEach(function (u) { synth.speak(u); });
       /* Chrome long-utterance stall: periodic resume() keep-alive. */
@@ -156,17 +161,27 @@
         try { if (typeof synth.resume === "function") synth.resume(); } catch (e) {}
       }, 5000);
     }
-    try {
-      /* Clear any stuck/paused queue, then speak synchronously in the gesture. */
-      if (synth.speaking || synth.pending || synth.paused) synth.cancel();
-      if (typeof synth.resume === "function") synth.resume();
-      queueAll();
-    } catch (e) {
-      if (opts.onError) opts.onError("exception");
-      return false;
+    function startQueue() {
+      if (gen !== generation) return;
+      voice = pickVoice(opts.voiceURI, opts.voiceMode);
+      try {
+        if (synth.speaking || synth.pending || synth.paused) synth.cancel();
+        if (typeof synth.resume === "function") synth.resume();
+        queueAll();
+      } catch (e) { cleanup(); if (opts.onError) opts.onError("exception"); }
     }
+    if (!cachedVoices.length && !loadVoices().length) {
+      /* Queue until voices ready (max ~1.5s), then speak anyway with lang de-DE. */
+      var waited = false;
+      var waitTimer = setTimeout(function () { if (!waited) { waited = true; startQueue(); } }, 1500);
+      onVoicesChanged(function () {
+        if (!waited && cachedVoices.length) { waited = true; clearTimeout(waitTimer); startQueue(); }
+      });
+    } else startQueue();
+    function armWatchdog() {
     /* Watchdog: iOS sometimes accepts speak() but never starts (paused engine,
        cancel-swallow). Retry once with cancel+resume. */
+    if (watchdog) clearTimeout(watchdog);
     watchdog = setTimeout(function () {
       if (gen !== generation || started || retried) return;
       retried = true;
@@ -174,7 +189,7 @@
         synth.cancel();
         if (typeof synth.resume === "function") synth.resume();
         finished = 0;
-        voice = pickVoice(opts.voiceURI);
+        voice = pickVoice(opts.voiceURI, opts.voiceMode);
         queueAll();
         watchdog = setTimeout(function () {
           if (gen !== generation || started) return;
@@ -185,6 +200,7 @@
         if (opts.onError) opts.onError("exception");
       }
     }, 600);
+    }
     return true;
   }
   function stopSpeaking() {

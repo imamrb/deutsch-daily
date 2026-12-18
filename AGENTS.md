@@ -59,7 +59,13 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
   `lessonHistory`, `exerciseAttempts`; migrate, never wipe.
   Recordings in IndexedDB. Backup export includes notes/questions/journal/custom cards.
 - SRS: SM-2, caps 15 new + 120 reviews per day.
-- Audio: `speechSynthesis` de-DE with rate setting; recorder via MediaRecorder with graceful fallback.
+- Audio: `speechSynthesis` de-DE, iOS + Android (voiceschanged queue, localService-first
+  auto voice / random / specific, resume keep-alive, utterance refs held, tap-again stops,
+  mute + speed/pitch/flashcard word+example in Settings → Audio); recorder via MediaRecorder.
+- Canonical vocabulary: `js/data/wordbank.js` is the single word/example source shared with
+  derwortschatz.com (schema `{d,e,type,a,p,m,xd,xe,note,v,f}` + level/tags/section, lazy-loaded).
+  Add new words once there (emoji + example + note); lesson/flashcard/dictionary/search must
+  use the canonical example. Export/import derwortschatz JSON lives in Settings → Backup.
 - Bump service-worker cache version on every content push, or users won't see new lessons.
 - Accessibility: contrast ≥4.5:1, focus states, labels on icon buttons, font-size setting respected.
 - Commit messages: `step2: lesson engine`, `content: A1 days 15-26`, `fix: srs due dates`.

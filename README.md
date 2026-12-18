@@ -39,9 +39,12 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - **Notes** on every lesson/word · **"Ask about this"** questions list for tutor/Muse sessions
 - Bookmarks, custom flashcards (your own words), tap-a-word dictionary, search
 - Grammar cheat sheets, verb conjugation trainer (~120 core verbs)
-- Audio for every word/sentence (German TTS, iOS + Android), Settings → Audio: voice choice
-  (German voices first, Auto default), speed 0.5–1.5×, pitch, test audio + voice status;
-  speaking recorder + log, writing journal
+- Audio for every word/sentence (German TTS, iOS + Android), Settings → Audio: voice
+  Auto (best German, on-device first) / Random per word / specific voice (lang + on-device
+  marker), speed presets 0.5/0.85/1.0/1.25× + slider, pitch, mute, flashcard word+example
+  option, tap-again-to-stop, test audio + voice status; speaking recorder + log, writing journal
+- **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
+  group/level filters, bookmark, add to flashcards, notes + verb forms
 - Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (lesson page + curriculum, with undo; redo keeps notes/bookmarks)
 - **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + tappable steps, sticky Back/Continue, place remembered per lesson; word notes via compact note icon (dot when a note exists)
@@ -163,6 +166,21 @@ it must not look AI-generated. Dark theme available in settings.
   data files/modules without rewriting the app — level packs, a documented lesson schema,
   small single-purpose JS modules, versioned saved state with migrations. Adding a level =
   adding one data file + one curriculum entry.
+
+## Canonical vocabulary (shared with derwortschatz.com)
+
+One word set is the source of truth for both sites: `js/data/wordbank.js`
+(lazy-loaded, service-worker cached), schema compatible with derwortschatz word JSON
+`{d, e, type, a, p, m, xd, xe, note, v, f}` plus `level`, `tags`, `section`.
+Lesson words and derwortschatz words are merged/deduped into it; the same example
+sentence (`xd`/`xe`) is used in lessons, flashcards, dictionary, search and the word
+bank (lesson words are enriched from the canonical entry at runtime).
+Vocabulary enriched from derwortschatz.com (owner's site).
+
+Sync workflow: Settings → Backup → **Export vocabulary (derwortschatz JSON)** downloads
+the canonical set in derwortschatz import format (`group`/`section`/`words`) to import
+into derwortschatz.com; **Import derwortschatz JSON** brings words back into Deutsch
+Daily flashcards. New words are added once, to the canonical set, with emoji + example + note.
 
 ## Content & quality rules
 
