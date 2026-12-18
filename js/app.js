@@ -749,6 +749,85 @@
   }
 
   /* ---------- Views ---------- */
+
+  /* Home learning path (owner screenshot, kasusknacker-style): today's
+     lesson as a unit card + winding path of its 8 step nodes. NEXT =
+     first incomplete step; completing a step advances it. Tap = jump. */
+  var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
+  var HOME_STEP_ICONS = ["book", "bookmark", "note", "chat", "list", "headphones", "mic", "flag"];
+  function homePathHtml(day) {
+    var cd = curriculumDay(day), lesson = LESSONS[day];
+    var lessonDone = S.completedDays.indexOf(day) >= 0;
+    var doneSteps = ((S.lessonStepsDone || {})[day] || []).filter(function (i, j, a) {
+      return i >= 0 && i < 8 && a.indexOf(i) === j;
+    });
+    var doneCount = lessonDone ? 8 : doneSteps.length;
+    var nextIdx = -1;
+    if (!lessonDone) {
+      for (var i = 0; i < 8; i++) if (doneSteps.indexOf(i) < 0) { nextIdx = i; break; }
+      if (nextIdx < 0) nextIdx = 7;
+    }
+    var xs = [50, 68, 76, 68, 50, 32, 24, 32], rowH = 84;
+    function pt(i) { return [xs[i], 42 + i * rowH]; }
+    function smooth(upto) {
+      if (upto < 1) return "";
+      var d = "M" + pt(0)[0] + " " + pt(0)[1];
+      for (var i = 1; i <= upto; i++) {
+        var p0 = pt(Math.max(0, i - 2)), p1 = pt(i - 1), p2 = pt(i), p3 = pt(Math.min(7, i + 1));
+        d += "C" + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + " " + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) +
+          " " + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + " " + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) +
+          " " + p2[0] + " " + p2[1];
+      }
+      return d;
+    }
+    var goal = lesson ? canDo(lesson) : (cd ? cd.grammar : "");
+    var html = '<a class="unit-card" data-phase="' + esc(cd ? cd.phase : "") + '" href="#/lesson/' + day +
+      (nextIdx >= 0 ? "/step/" + nextIdx : "") + '" aria-label="Day ' + day + " · " + esc(cd ? cd.title : "") +
+      (nextIdx >= 0 ? " — next step " + HOME_STEP_NAMES[nextIdx] : " — completed") + '">' +
+      '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
+      ' <span class="unit-count">' + doneCount + '/8 done</span></span>' +
+      '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
+      (goal ? '<span class="unit-goal">' + esc(goal.charAt(0).toUpperCase() + goal.slice(1)) + "</span>" : "") +
+      '</span><span class="unit-ic" aria-hidden="true">' + (lessonDone ? ICON.check : ICON.book) + "</span></a>";
+    html += '<ol class="home-path" aria-label="Day ' + day + ' lesson steps">' +
+      '<svg class="path-line" viewBox="0 0 100 672" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="path-track" d="' + smooth(7) + '"/>' +
+      (nextIdx > 0 ? '<path class="path-done" d="' + smooth(nextIdx) + '"/>' :
+        lessonDone ? '<path class="path-done" d="' + smooth(7) + '"/>' : "") + "</svg>" +
+      HOME_STEP_NAMES.map(function (n, i) {
+        var done = lessonDone || doneSteps.indexOf(i) >= 0;
+        var cur = i === nextIdx;
+        var cls = cur ? " current" : done ? " done" : " upcoming";
+        var side = xs[i] > 50 ? " label-left" : " label-right";
+        return '<li class="path-row' + side + '" style="--x:' + xs[i] + '%">' +
+          (cur ? '<span class="path-next" aria-hidden="true">NEXT</span>' : "") +
+          '<a class="path-node' + cls + '" data-path-step="' + i + '" href="#/lesson/' + day + "/step/" + i + '"' +
+          (cur ? ' aria-current="step"' : "") +
+          ' aria-label="' + n + (done && !cur ? ", completed" : cur ? ", next step" : ", upcoming") +
+          ' — open Day ' + day + " " + n + '">' +
+          '<span class="path-circle" aria-hidden="true">' +
+          (done && !cur ? ICON.check : ICON[HOME_STEP_ICONS[i]]) + "</span>" +
+          '<span class="path-label">' + n + "</span></a></li>";
+      }).join("") + "</ol>";
+    /* neighbouring lessons as unit cards: previous done, tomorrow, next */
+    var units = [];
+    if (day > 1 && S.completedDays.indexOf(day - 1) >= 0) units.push([day - 1, "done"]);
+    if (day + 1 <= DATA.curriculum.length) units.push([day + 1, "Tomorrow"]);
+    if (day + 2 <= DATA.curriculum.length) units.push([day + 2, "Next"]);
+    if (units.length) {
+      html += '<h2 class="section-title">Up next</h2><div class="unit-list">' + units.map(function (u) {
+        var d = u[0], c = curriculumDay(d), done = S.completedDays.indexOf(d) >= 0;
+        return '<a class="unit-card small' + (done ? " done" : "") + '" data-phase="' + esc(c.phase) +
+          '" href="#/lesson/' + d + '" aria-label="Day ' + d + " · " + esc(c.title) + (done ? ", completed" : "") + '">' +
+          '<span class="unit-main"><span class="unit-eyebrow">' +
+          (done ? "✓ Done" : u[1]) + " · Day " + d + " · " + esc(c.phase) + "</span>" +
+          '<span class="unit-title">' + esc(c.title) + "</span>" +
+          '<span class="unit-goal">' + esc(c.grammar) + "</span></span>" +
+          '<span class="unit-ic" aria-hidden="true">' + (done ? ICON.check : ICON.book) + "</span></a>";
+      }).join("") + "</div>";
+    }
+    return html;
+  }
   function viewHome(el) {
     var c = planCalc(), days = todaysLessons(), due = SRS.dueCards(S.cards, today());
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
@@ -780,14 +859,11 @@
       '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(S.plan.targetLevel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       '<p class="small muted">' + S.streak.count + "-day streak · " + minsToday + "/" + S.plan.minutesPerDay + " min" +
       (dueTomorrow ? " · " + dueTomorrow + " cards tomorrow" : "") + "</p></div></div>" +
+      homePathHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
-      item(lessonDone, "#/lesson/" + d0, "Lesson · Day " + d0, cd0 ? esc(cd0.phase) : "") +
       item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "done" : "start")) +
       item(testDone, "#/test/" + week, "Test · Week " + week, testDone ? "done" : "") +
       "</div>" +
-      (lightToday
-        ? '<a class="btn primary block next-lesson" href="#/flashcards">Review cards</a>'
-        : '<a class="btn primary block next-lesson" href="#/lesson/' + d0 + '">' + (started ? "Continue" : "Start") + " · Day " + d0 + "</a>") +
       questHtml() +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
         return '<a href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
@@ -808,6 +884,11 @@
         ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
         : "Exam booking reminder appears around day 100.") + "</p></details>";
     bindTimer(el); bindCommon(el);
+    setTimeout(function () {
+      var node = $(".path-node.current", el);
+      if (node && node.getBoundingClientRect().bottom > window.innerHeight - 72)
+        node.scrollIntoView({ block: "center", behavior: "auto" });
+    }, 60);
     var ld = $("#light-day", el);
     if (ld) ld.addEventListener("click", function () {
       S.lightDays = S.lightDays || {};
@@ -1372,7 +1453,8 @@
     }
   }
 
-  function viewLesson(el, day) {
+  function viewLesson(el, day, step) {
+    if (step != null && !isNaN(step)) { S.lessonStep = S.lessonStep || {}; S.lessonStep[day] = Math.min(7, Math.max(0, step)); }
     var cd = curriculumDay(day), lesson = LESSONS[day];
     if (!cd) { el.innerHTML = "<h1>Lesson not found</h1><a class='btn' href='#/curriculum'>Back to curriculum</a>"; return; }
     if (!lesson) {
@@ -3424,7 +3506,7 @@
       else if (route === "welcome") viewWelcome(el);
       else if (route === "") viewHome(el);
       else if (route === "plan") viewPlan(el);
-      else if (route === "lesson") viewLesson(el, Math.max(1, +parts[1] || 1));
+      else if (route === "lesson") viewLesson(el, Math.max(1, +parts[1] || 1), parts[2] === "step" ? +parts[3] : null);
       else if (route === "flashcards") viewFlashcards(el);
       else if (route === "curriculum") viewCurriculum(el);
       else if (route === "notes") viewNotes(el);

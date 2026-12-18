@@ -35,7 +35,7 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 
 ## Features
 
-- Dashboard: today's plan, streak, progress A1→target, words learned, flashcards due
+- Dashboard: **learning path** — today's lesson as a unit card (Day/level/title/goal, x/8 done) + winding path of its 8 step nodes (✓ completed, pulsing NEXT = first incomplete step, tap node jumps to that step `#/lesson/:day/step/:i`, completing a step advances NEXT), neighbouring lessons as unit cards below (previous ✓, tomorrow, next); Today checklist (cards/test), quests/XP compact below; streak, progress A1→target
 - **Notes** on every lesson/word · **"Ask about this"** questions list for tutor/Muse sessions
 - Bookmarks, custom flashcards (your own words), tap-a-word dictionary, search
 - Grammar cheat sheets, verb conjugation trainer (~120 core verbs)

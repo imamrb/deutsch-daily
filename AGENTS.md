@@ -165,3 +165,4 @@ Reading palette + themes per rule 9 (README has rationale + contrast ratios). Th
 derwortschatz gold accent is retired as primary; canonical words are still shared.
 
 - Gamification + swipe cards (owner, 18 Dec 2026): XP/quests/badges stay in chips/rings/toasts/profile — never clutter lesson content; `state.gamification` migrate + cloud merge (max XP, union unlocks/perfect); swipe right=Know/Good, left=Again, up=Easy, down=Hard, tap=flip, snap-back, reduced-motion safe, pan-y scroll-safe.
+- Home learning path (owner screenshot, 18 Dec 2026): unit card + winding 8-node step path on Home, NEXT = first incomplete step, node tap deep-links `#/lesson/:day/step/:i`; completing a step advances NEXT. No Continue pill anywhere.
