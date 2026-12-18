@@ -33,31 +33,32 @@
   };
 
 
-  function defaults() {
-    return {
-      version: 1,
-      plan: { preset: "intensive", currentLevel: "basic", targetLevel: "B1", durationWeeks: 26, endDate: "", useEndDate: false, minutesPerDay: 120, daysPerWeek: 6, startDate: "2026-12-21" },
-      settings: { voiceRate: 0.9, fontSize: 17, theme: "light" }, designV2: true,
-      completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
-      cards: {}, customCards: [], notes: {}, questions: [], bookmarks: [],
-      mistakes: [], testScores: [], journal: [], studyLog: {}, achievements: [],
-      reviews: { total: 0, correct: 0 }
-    };
+  /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
+  var STORE = window.DD_STORE;
+  function defaults() { return STORE.defaults(); }
+  var S = STORE.load();
+  function save() {
+    STORE.save(S);
+    if (window.DD_CLOUD) window.DD_CLOUD.schedulePush();
   }
-  function load() {
-    try {
-      var raw = localStorage.getItem(KEY);
-      if (!raw) return defaults();
-      var s = JSON.parse(raw), d = defaults();
-      Object.keys(d).forEach(function (k) { if (s[k] == null) s[k] = d[k]; });
-      s.plan = Object.assign(d.plan, s.plan); s.settings = Object.assign(d.settings, s.settings);
-      if (!s.designV2) { s.settings.theme = "light"; s.designV2 = true; } /* professional redesign: light default, once */
-      s.streak = Object.assign(d.streak, s.streak); s.reviews = Object.assign(d.reviews, s.reviews);
-      return s;
-    } catch (e) { return defaults(); }
+  function setNote(k, v) {
+    if (v) { S.notes[k] = v; S.notesMeta[k] = STORE.nowIso(); }
+    else { delete S.notes[k]; delete S.notesMeta[k]; }
   }
-  var S = load();
-  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function initials(name) {
+    return String(name || "G").trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0].toUpperCase(); }).join("") || "G";
+  }
+  function renderHeaderProfile() {
+    var a = document.getElementById("profile-link");
+    if (!a) return;
+    if (S.user && S.user.signedIn && S.user.name) {
+      a.innerHTML = '<span class="avatar" aria-hidden="true">' + esc(initials(S.user.name)) + "</span>";
+      a.setAttribute("aria-label", "Profile: " + S.user.name);
+    } else {
+      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>';
+      a.setAttribute("aria-label", "Profile");
+    }
+  }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
@@ -198,7 +199,7 @@
     bindCommon($("#modal-root"));
     $("#pop-save").addEventListener("click", function () {
       var v = $("#pop-note").value.trim();
-      if (v) S.notes["word:" + w.de] = v; else delete S.notes["word:" + w.de];
+      setNote("word:" + w.de, v);
       addWordsToSrs([w]); save(); closeModal(); toast("Saved");
     });
   }
@@ -231,7 +232,7 @@
       timerHtml() +
       '<div class="card"><h2>Weekly test</h2><p class="muted">Test yourself on the last 6 lessons, or take a phase mock.</p><div class="row">' +
       '<a class="btn" href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test</a>' +
-      '<a class="btn" href="#/mock/42">A1 mock</a><a class="btn" href="#/mock/84">A2 mock</a><a class="btn" href="#/mock/132">B1 mock</a></div></div>';
+      '<a class="btn" href="#/mock/42">A1 mock</a><a class="btn" href="#/mock/84">A2 mock</a><a class="btn" href="#/mock/132">B1 mock</a><a class="btn" href="#/progress">Progress</a></div></div>';
     bindTimer(el);
   }
   var timerState = { left: 0, total: 0, int: null, running: false };
@@ -335,7 +336,7 @@
   }
 
   function viewMore(el) {
-    var items = [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"], ["#/bookmarks", "bookmark", "Bookmarks"],
+    var items = [["#/progress", "chart", "Progress"], ["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"], ["#/bookmarks", "bookmark", "Bookmarks"],
       ["#/search", "search", "Search"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verb trainer"],
       ["#/stats", "chart", "Stats"], ["#/journal", "journal", "Journal"], ["#/settings", "sliders", "Settings"]];
     el.innerHTML = "<h1>More</h1><div class='menu-grid'>" + items.map(function (i) {
@@ -372,7 +373,7 @@
         var ok = normAnswer(given) === normAnswer(ex.answer);
         if (!answered) {
           answered = true; score.done++; if (ok) score.right++;
-          if (!ok && ctx.day) { S.mistakes.push({ day: ctx.day, q: ex.q, given: given, correct: ex.answer, date: today() }); save(); }
+          if (!ok && ctx.day) { S.mistakes.push(STORE.stamp({ day: ctx.day, q: ex.q, given: given, correct: ex.answer, date: today() })); save(); }
         }
         fb.textContent = ok ? "✓ Richtig! " + (ex.explain || "") : "✗ Not quite — correct: " + ex.answer + (ex.explain ? " · " + ex.explain : "");
         fb.className = "feedback " + (ok ? "ok" : "bad");
@@ -482,7 +483,7 @@
     $all("[data-word-note]", el).forEach(function (inp) {
       inp.addEventListener("change", function () {
         var v = inp.value.trim(), k = "word:" + inp.dataset.wordNote;
-        if (v) S.notes[k] = v; else delete S.notes[k];
+        setNote(k, v);
         save(); toast("Note saved");
       });
     });
@@ -496,7 +497,7 @@
         var ok = normAnswer($("input", box).value) === normAnswer(d.de);
         fb.textContent = ok ? "✓ Genau richtig!" : "✗ Listen again — or tap Show.";
         fb.className = "feedback " + (ok ? "ok" : "bad");
-        if (!ok) { S.mistakes.push({ day: day, q: "Dictation", given: $("input", box).value, correct: d.de, date: today() }); save(); }
+        if (!ok) { S.mistakes.push(STORE.stamp({ day: day, q: "Dictation", given: $("input", box).value, correct: d.de, date: today() })); save(); }
       });
       $("[data-dict-show]", box).addEventListener("click", function () { fb.textContent = d.de + " — " + d.en; fb.className = "feedback"; });
     });
@@ -528,18 +529,18 @@
     $("#write-save", el).addEventListener("click", function () {
       var text = $("#write-text", el).value.trim();
       if (!text) { toast("Write something first"); return; }
-      S.journal.push({ day: day, prompt: lesson.writing.prompt, text: text, words: text.split(/\s+/).length, date: today() });
+      S.journal.push(STORE.stamp({ day: day, prompt: lesson.writing.prompt, text: text, words: text.split(/\s+/).length, date: today() }));
       save(); toast("Saved to journal");
     });
     $("#note-save", el).addEventListener("click", function () {
       var v = $("#lesson-note", el).value.trim();
-      if (v) S.notes["lesson:" + day] = v; else delete S.notes["lesson:" + day];
+      setNote("lesson:" + day, v);
       save(); toast("Note saved");
     });
     $("#q-save", el).addEventListener("click", function () {
       var v = $("#lesson-q", el).value.trim();
       if (!v) { toast("Type your question first"); return; }
-      S.questions.push({ day: day, context: "Day " + day + ": " + lesson.title, text: v, askedAt: today(), answered: false });
+      S.questions.push(STORE.stamp({ day: day, context: "Day " + day + ": " + lesson.title, text: v, askedAt: today(), answered: false }));
       $("#lesson-q", el).value = ""; save(); toast("Question added See More → Questions");
     });
     $("#lesson-complete", el).addEventListener("click", function () {
@@ -610,7 +611,7 @@
       if (!de || !en) { toast("German + English needed"); return; }
       var m = de.match(/^(der|die|das)\s+/i);
       var w = { de: de, article: m ? m[1].toLowerCase() : null, plural: $("#custom-plural", el).value.trim() || null, en: en, emoji: $("#custom-emoji", el).value.trim(), example: $("#custom-example", el).value.trim(), exampleEn: "" };
-      S.customCards.push(w); addWordsToSrs([w]); save(); toast("Card added"); render();
+      S.customCards.push(STORE.stamp(w)); addWordsToSrs([w]); save(); toast("Card added"); render();
     });
   }
 
@@ -630,11 +631,11 @@
       }).join("") : '<p class="muted">No notes yet. Add notes inside lessons and word popups.</p>';
       $all("[data-note-save]", el).forEach(function (b) { b.addEventListener("click", function () {
         var ta = $('textarea[data-note="' + CSS.escape(b.dataset.noteSave) + '"]', el);
-        if (ta.value.trim()) S.notes[b.dataset.noteSave] = ta.value.trim(); else delete S.notes[b.dataset.noteSave];
+        setNote(b.dataset.noteSave, ta.value.trim());
         save(); toast("Saved"); render();
       }); });
       $all("[data-note-del]", el).forEach(function (b) { b.addEventListener("click", function () {
-        delete S.notes[b.dataset.noteDel]; save(); render();
+        setNote(b.dataset.noteDel, ""); save(); render();
       }); });
     }
     draw("");
@@ -651,7 +652,7 @@
           '<button class="btn small danger" data-q-del="' + i + '">Delete</button></div>';
       }).join("") : '<p class="muted">No questions yet. Use “Ask about this lesson” inside a lesson.</p>') +
       '<div class="row"><button class="btn primary" id="q-copy">Copy all for chat</button><button class="btn" id="q-export">Export (.md)</button></div>';
-    $all("[data-q-done]", el).forEach(function (cb) { cb.addEventListener("change", function () { S.questions[+cb.dataset.qDone].answered = cb.checked; save(); }); });
+    $all("[data-q-done]", el).forEach(function (cb) { cb.addEventListener("change", function () { var q = S.questions[+cb.dataset.qDone]; q.answered = cb.checked; q.updatedAt = STORE.nowIso(); save(); }); });
     $all("[data-q-del]", el).forEach(function (b) { b.addEventListener("click", function () { S.questions.splice(+b.dataset.qDel, 1); save(); render(); }); });
     function qText() { return S.questions.filter(function (q) { return !q.answered; }).map(function (q) { return "- [" + q.context + "] " + q.text; }).join("\n") || "No open questions."; }
     $("#q-copy", el).addEventListener("click", function () {
@@ -822,7 +823,7 @@
     var score = bindExercises(el, qs, {});
     $("#test-finish", el).addEventListener("click", function () {
       var pct = qs.length ? Math.round(score.right / qs.length * 100) : 0;
-      S.testScores.push({ label: label, score: pct, date: today() });
+      S.testScores.push(STORE.stamp({ label: label, score: pct, date: today() }));
       touchStreak(); save();
       $("#test-result", el).textContent = "Score: " + score.right + " / " + qs.length + " = " + pct + "%" + (pct >= 60 ? " — passed (60% pass mark)" : " — keep going, review the mistakes above.");
       $("#test-result", el).className = "feedback " + (pct >= 60 ? "ok" : "bad");
@@ -830,7 +831,175 @@
     });
   }
 
+
+  /* ---------- Welcome / local profile ---------- */
+  function viewWelcome(el) {
+    var u = S.user || {}, returning = !!(u.id && u.name);
+    el.innerHTML = '<section class="hero"><p class="eyebrow">Deutsch Daily · German A1–C2</p>' +
+      "<h1>" + (returning ? "Welcome back, " + esc(u.name.split(" ")[0]) : "Set up your profile") + "</h1>" +
+      '<p class="muted">Your profile and progress are saved on this device. ' +
+      "Add cloud sign-in later in Settings to sync across devices — no password needed here.</p>" +
+      (returning
+        ? '<button class="btn primary block" id="welcome-back">Continue as ' + esc(u.name) + "</button>" +
+          '<p class="small muted">Or update your profile below.</p>'
+        : "") +
+      '<label>Your name<input type="text" id="welcome-name" autocomplete="name" placeholder="Your name" value="' + esc(u.name || "") + '"></label>' +
+      '<label>Email (optional)<input type="text" id="welcome-email" autocomplete="email" placeholder="you@example.com" value="' + esc(u.email || "") + '"></label>' +
+      '<label>Target level<select id="welcome-target">' +
+      ["A1", "A2", "B1", "B2", "C1", "C2"].map(function (l) {
+        return '<option value="' + l + '"' + (S.plan.targetLevel === l ? " selected" : "") + ">" + l + "</option>";
+      }).join("") + "</select></label>" +
+      '<label>Study pace<select id="welcome-preset">' +
+      [["intensive", "Intensive — 2 hours/day"], ["steady", "Steady — 1 hour/day"], ["light", "Light — 30 min/day"]].map(function (x) {
+        return '<option value="' + x[0] + '"' + (S.plan.preset === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
+      }).join("") + "</select></label>" +
+      '<button class="btn primary block" id="welcome-save">' + (returning ? "Save and continue" : "Start learning") + "</button>" +
+      '<button class="btn block" id="welcome-guest">Continue as guest</button></section>';
+    function finish(guest) {
+      var name = guest ? "Guest" : $("#welcome-name", el).value.trim();
+      if (!name) { toast("Please enter your name, or continue as guest"); return; }
+      var preset = $("#welcome-preset", el).value;
+      S.plan.targetLevel = $("#welcome-target", el).value;
+      S.plan.preset = preset;
+      S.plan.minutesPerDay = preset === "intensive" ? 120 : preset === "steady" ? 60 : 30;
+      S.user = { id: (S.user && S.user.id && !guest) ? S.user.id : STORE.uid(), name: name,
+        email: guest ? null : ($("#welcome-email", el).value.trim() || null), guest: !!guest,
+        signedIn: true, createdAt: (S.user && S.user.createdAt) || STORE.nowIso(), updatedAt: STORE.nowIso() };
+      save(); renderHeaderProfile(); location.hash = "#/"; render();
+    }
+    $("#welcome-save", el).addEventListener("click", function () { finish(false); });
+    $("#welcome-guest", el).addEventListener("click", function () { finish(true); });
+    var back = $("#welcome-back", el);
+    if (back) back.addEventListener("click", function () {
+      S.user.signedIn = true; S.user.updatedAt = STORE.nowIso();
+      save(); renderHeaderProfile(); location.hash = "#/"; render();
+    });
+  }
+
+  /* ---------- Progress ---------- */
+  function viewProgress(el) {
+    var c = planCalc(), pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
+    var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
+    var days = [], max = 1, i, d, m;
+    for (i = 13; i >= 0; i--) { d = addDaysStr(today(), -i); m = S.studyLog[d] || 0; days.push({ d: d, m: m }); if (m > max) max = m; }
+    var cal = "";
+    for (i = 34; i >= 0; i--) {
+      d = addDaysStr(today(), -i); m = S.studyLog[d] || 0;
+      cal += '<span class="cal-dot' + (m > 0 ? " on" : "") + (i === 0 ? " today" : "") + '" title="' + d + ": " + m + ' min"></span>';
+    }
+    var levelRows = c.levelsInRange.map(function (lv) {
+      var total = levelLessons(lv), startAt = 0;
+      LEVEL_ORDER.slice(1, LEVEL_ORDER.indexOf(lv)).forEach(function (x) { startAt += levelLessons(x); });
+      var doneIn = Math.max(0, Math.min(total, S.completedDays.filter(function (x) { return x > startAt && x <= startAt + total; }).length));
+      var lp = total ? Math.round(doneIn / total * 100) : 0;
+      return '<div class="row between"><span><b>' + lv + '</b> <span class="muted small">' + doneIn + " / " + total + ' lessons</span></span><span class="muted small">' + lp + '%</span></div>' +
+        '<div class="progress"><i style="width:' + lp + '%"></i></div>';
+    }).join("");
+    var milestones = [[1, "First lesson"], [42, "A1 complete · A1 mock"], [84, "A2 complete · A2 mock"],
+      [132, "B1 lessons complete · B1 mock"], [156, "Exam prep complete"]];
+    el.innerHTML = "<h1>Progress</h1>" +
+      '<p class="muted">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " + S.plan.minutesPerDay +
+      " min/day, " + S.plan.daysPerWeek + " days/week · projected finish <b>" + fmtDate(c.projectedFinish) + "</b> (" +
+      (c.realistic ? "pace is realistic" : "pace is light for this target — see Study plan") + ")</p>" +
+      '<div class="grid">' +
+      '<div class="stat"><b>' + pct + '%</b><span>to ' + esc(S.plan.targetLevel) + "</span></div>" +
+      '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons completed</span></div>' +
+      '<div class="stat"><b>' + Object.keys(S.cards).length + '</b><span>words learned</span></div>' +
+      '<div class="stat"><b>' + retention + '%</b><span>SRS retention (' + S.reviews.total + ' reviews)</span></div></div>' +
+      '<div class="card"><h2>Level progress</h2>' + levelRows + "</div>" +
+      '<div class="card"><h2>Streak — last 5 weeks</h2><p><b>' + S.streak.count + " day streak</b> " +
+      '<span class="muted small">(' + S.streak.freezes + ' freezes left)</span></p><div class="cal">' + cal + "</div>" +
+      '<p class="small muted">Each dot is a day; filled = studied. Outlined = today.</p></div>' +
+      '<div class="card"><h2>Study minutes — last 14 days</h2><div class="bars">' +
+      days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min"><span>' + x.m + "</span></div>"; }).join("") +
+      '</div><p class="small muted">Target ' + S.plan.minutesPerDay + ' min/day</p></div>' +
+      '<div class="card"><h2>Test &amp; mock scores</h2>' + (S.testScores.length
+        ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
+        : '<p class="muted">No scores yet — weekly tests and mocks are on Home.</p>') + "</div>" +
+      '<div class="card"><h2>Milestones</h2>' + milestones.map(function (ms) {
+        var hit = S.completedDays.length >= ms[0];
+        return '<p>' + (hit ? ICON.check : ICON.chevron) + " Day " + ms[0] + " — " + ms[1] +
+          (hit ? ' <span class="chip">Done</span>' : "") + "</p>";
+      }).join("") + "</div>";
+  }
+
   /* ---------- Settings ---------- */
+
+  function cloudStatusText() {
+    var c = window.DD_CLOUD;
+    if (!c || !c.status.configured) return "Cloud sync not configured yet. Progress is saved on this device — see Firebase setup in the project README to enable sign-in and sync.";
+    if (c.status.error) return c.status.error;
+    if (c.status.user) return "Signed in as " + (c.status.user.email || c.status.user.name || "cloud account") +
+      (c.status.syncing ? " · syncing…" : c.status.lastSyncedAt ? " · last synced " + c.status.lastSyncedAt.slice(0, 16).replace("T", " ") : "");
+    return "Sign in to sync progress across devices.";
+  }
+  function accountHtml() {
+    var u = S.user || {}, c = window.DD_CLOUD, configured = !!(c && c.status.configured);
+    var cloudUser = c && c.status.user;
+    var h = '<div class="card"><h2>Account</h2>';
+    if (u.signedIn && u.name) {
+      h += '<div class="row"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name)) + "</span>" +
+        "<span><b>" + esc(u.name) + "</b>" + (u.email ? '<br><span class="muted small">' + esc(u.email) + "</span>" : "") +
+        '<br><span class="muted small">Profile on this device' + (u.guest ? " (guest)" : "") + "</span></span></div>" +
+        '<label>Name<input type="text" id="profile-name" value="' + esc(u.name) + '"></label>' +
+        '<label>Email (optional)<input type="text" id="profile-email" value="' + esc(u.email || "") + '"></label>' +
+        '<div class="row"><button class="btn" id="profile-save">Save profile</button>' +
+        '<button class="btn" id="profile-signout">Sign out</button></div>' +
+        '<p class="small muted">Signing out keeps all progress on this device.</p>';
+    } else {
+      h += '<p class="muted">No profile yet.</p><a class="btn primary" href="#/welcome">Set up profile</a>';
+    }
+    h += '<h3>Cloud sync</h3><p class="muted" id="cloud-status">' + esc(cloudStatusText()) + "</p>";
+    if (configured && !cloudUser) {
+      h += '<button class="btn primary block" id="cloud-google">Sign in with Google</button>' +
+        '<label>Email<input type="text" id="cloud-email" autocomplete="email"></label>' +
+        '<label>Password<input type="password" id="cloud-password" autocomplete="current-password"></label>' +
+        '<div class="row"><button class="btn" id="cloud-signin">Sign in</button>' +
+        '<button class="btn" id="cloud-signup">Create account</button></div>';
+    } else if (configured && cloudUser) {
+      h += '<div class="row"><button class="btn primary" id="cloud-sync">Sync now</button>' +
+        '<button class="btn" id="cloud-signout">Sign out of cloud</button></div>';
+    } else {
+      h += '<p class="small muted">Setup: <a href="https://github.com/imamrb/deutsch-daily#firebase-setup-optional-sign-in--sync" target="_blank" rel="noopener">Firebase setup guide</a> — one config file to fill in, then Google and email sign-in appear here.</p>';
+    }
+    return h + "</div>";
+  }
+  function bindAccount(el) {
+    var saveBtn = $("#profile-save", el);
+    if (saveBtn) saveBtn.addEventListener("click", function () {
+      var name = $("#profile-name", el).value.trim();
+      if (!name) { toast("Name cannot be empty"); return; }
+      S.user.name = name; S.user.email = $("#profile-email", el).value.trim() || null;
+      S.user.guest = false; S.user.updatedAt = STORE.nowIso();
+      save(); renderHeaderProfile(); toast("Profile saved"); render();
+    });
+    var out = $("#profile-signout", el);
+    if (out) out.addEventListener("click", function () {
+      S.user.signedIn = false; S.user.updatedAt = STORE.nowIso();
+      save(); renderHeaderProfile(); location.hash = "#/welcome"; render();
+    });
+    function cloudErr(e) { toast(e && e.message ? e.message : "Cloud sign-in failed"); }
+    var g = $("#cloud-google", el);
+    if (g) g.addEventListener("click", function () { window.DD_CLOUD.signInGoogle().then(function () { render(); }).catch(cloudErr); });
+    var si = $("#cloud-signin", el);
+    if (si) si.addEventListener("click", function () {
+      window.DD_CLOUD.signInEmail($("#cloud-email", el).value.trim(), $("#cloud-password", el).value)
+        .then(function () { render(); }).catch(cloudErr);
+    });
+    var su = $("#cloud-signup", el);
+    if (su) su.addEventListener("click", function () {
+      window.DD_CLOUD.signUpEmail($("#cloud-email", el).value.trim(), $("#cloud-password", el).value)
+        .then(function () { render(); }).catch(cloudErr);
+    });
+    var sy = $("#cloud-sync", el);
+    if (sy) sy.addEventListener("click", function () {
+      window.DD_CLOUD.syncNow().then(function () { toast("Progress synced"); render(); }).catch(cloudErr);
+    });
+    var so = $("#cloud-signout", el);
+    if (so) so.addEventListener("click", function () {
+      window.DD_CLOUD.signOut().then(function () { render(); }).catch(cloudErr);
+    });
+  }
   function viewSettings(el) {
     el.innerHTML = "<h1>Settings</h1>" +
       '<div class="card"><h2>Study plan</h2><p class="muted">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + ", " + S.plan.minutesPerDay + " min/day, " + S.plan.daysPerWeek + " days/week</p>" +
@@ -841,13 +1010,14 @@
       '<label>Voice speed (0.6 slow – 1.1 fast)<input type="number" id="set-voice" min="0.6" max="1.1" step="0.05" value="' + S.settings.voiceRate + '"></label>' +
       '<div class="row"><button class="btn" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + ' Test voice</button>' +
       '<button class="btn primary" id="set-save">Save settings</button></div></div>' +
-      '<div class="card"><h2>Backup</h2><p class="muted">Progress lives only in this browser. Export regularly.</p>' +
+      accountHtml() +
+      '<div class="card"><h2>Backup</h2><p class="muted">Export a backup file regularly, or use cloud sync above.</p>' +
       '<div class="row"><button class="btn" id="backup-export">Export backup (JSON)</button>' +
       '<label class="btn">Import backup<input type="file" id="backup-import" accept="application/json" hidden></label></div>' +
       '<button class="btn" id="ics">Download daily reminder (.ics)</button></div>' +
       '<div class="card warn"><h2>Reset</h2><p class="muted">Deletes progress, notes, cards and journal in this browser.</p>' +
       '<button class="btn danger" id="reset">Reset everything</button></div>';
-    bindCommon(el);
+    bindCommon(el); bindAccount(el);
     $("#set-save", el).addEventListener("click", function () {
       S.settings.theme = $("#set-theme", el).value;
       S.settings.fontSize = Math.min(22, Math.max(14, +$("#set-font", el).value || 17));
@@ -855,14 +1025,12 @@
       save(); applySettings(); toast("Settings saved");
     });
     $("#backup-export", el).addEventListener("click", function () {
-      download("deutsch-daily-backup-" + today() + ".json", JSON.stringify(S, null, 2), "application/json");
+      download("deutsch-daily-backup-" + today() + ".json", STORE.exportState(S), "application/json");
     });
     $("#backup-import", el).addEventListener("change", function () {
       var f = this.files[0]; if (!f) return;
       f.text().then(function (t) {
-        var data = JSON.parse(t);
-        if (!data || typeof data !== "object" || !data.plan) throw new Error("bad backup");
-        S = Object.assign(defaults(), data); save(); applySettings(); toast("Backup imported"); render();
+        S = STORE.importState(t); save(); applySettings(); renderHeaderProfile(); toast("Backup imported"); render();
       }).catch(function () { toast("That file is not a valid backup"); });
     });
     $("#ics", el).addEventListener("click", function () {
@@ -881,7 +1049,7 @@
       modal("<h2>Reset everything?</h2><p>This deletes all progress in this browser. Export a backup first if unsure.</p>" +
         '<button class="btn danger block" id="reset-yes">Yes, delete everything</button>');
       $("#reset-yes").addEventListener("click", function () {
-        S = defaults(); save(); applySettings(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
+        S = defaults(); save(); applySettings(); renderHeaderProfile(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
       });
     });
   }
@@ -892,7 +1060,9 @@
     var el = $("#app"), route = parts[0] || "";
     closeModal();
     try {
-      if (route === "") viewHome(el);
+      if ((!S.user || !S.user.signedIn) && route !== "welcome") viewWelcome(el);
+      else if (route === "welcome") viewWelcome(el);
+      else if (route === "") viewHome(el);
       else if (route === "plan") viewPlan(el);
       else if (route === "lesson") viewLesson(el, Math.max(1, +parts[1] || 1));
       else if (route === "flashcards") viewFlashcards(el);
@@ -904,6 +1074,7 @@
       else if (route === "grammar") viewGrammar(el);
       else if (route === "verbs") viewVerbs(el);
       else if (route === "stats") viewStats(el);
+      else if (route === "progress") viewProgress(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
       else if (route === "more") viewMore(el);
@@ -916,10 +1087,20 @@
     var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards", notes: "notes" };
     var active = navMap[route] || "more";
     $all(".bottom-nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.nav === active); });
+    renderHeaderProfile();
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", render);
   applySettings(); save(); render();
+  if (window.DD_CLOUD) window.DD_CLOUD.init({
+    getState: function () { return S; },
+    setState: function (merged) { S = STORE.migrate(merged); STORE.save(S); applySettings(); render(); },
+    onStatus: function () {
+      var n = document.getElementById("cloud-status");
+      if (n) n.textContent = cloudStatusText();
+      if (location.hash === "#/settings") render();
+    }
+  });
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }

@@ -14,15 +14,23 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
 4. **Customizable plan:** current level, target level, duration/end date, minutes/day, days/week
    and start date are user settings. The schedule is generated from them and re-plannable any time
    without losing progress. Always show an honest realism check (hours needed vs. hours planned).
-5. **No backend, no accounts, no personal data** in the repo. User data lives in the browser
-   (localStorage/IndexedDB) with export/import backup. Repo is public only because GitHub Pages is free that way.
-6. **Plain HTML/CSS/JS, no build step, no frameworks, no external CDNs.** Lessons are data files.
-   If a feature seems to need a library, first try to do it in vanilla JS.
+5. **No personal data or secrets** in the repo. User data lives in the browser
+   (localStorage/IndexedDB) with export/import backup; optional cloud sync is Firebase
+   (rule 8). Repo is public only because GitHub Pages is free that way.
+6. **Plain HTML/CSS/JS, no build step, no frameworks.** Lessons are data files.
+   Sole CDN exception: Firebase modular SDK from gstatic, dynamically imported by
+   `js/cloud.js` only when configured; app must work fully without it (guest mode).
 
 7. **Professional design, no AI vibe** (owner rule, 18 Dec 2026): light theme default, restrained
    palette (one accent), SVG icons only — never emoji as UI icons (vocabulary `emoji` field is a
    learning visual, required on every word), no flag emoji, no gradients,
    glow or excessive pills. Plain professional copy. Think Goethe-Institut / DW, not an AI app.
+
+8. **Firebase is the chosen backend** for sign-in/progress sync (owner decision, 18 Dec 2026):
+   Auth (Google + email/password) + Firestore `users/{uid}`, owner-only rules (README).
+   `js/firebase-config.js` is the only owner edit needed to enable it; its values are public
+   identifiers. All persistence goes through `js/store.js`; never call localStorage directly
+   from app logic. Local profile = guest mode, no fake password auth.
 
 ## Roles
 
@@ -46,7 +54,8 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
 - Files: `index.html`, `css/styles.css`, `js/app.js`, `js/srs.js`, `js/audio.js`,
   `js/data/curriculum.js`, `js/data/level-a1.js` … `level-c2.js`, `sw.js`, `manifest.webmanifest`.
 - Hash routing (`#/`, `#/lesson/:id`, `#/flashcards`, `#/curriculum`, `#/notes`, `#/stats`, `#/settings`).
-- State: single localStorage key `deutschdaily.v1` (versioned; migrate, never wipe).
+- State: via `js/store.js` adapter, localStorage key `deutschdaily.v1`, schema v2 sync-ready
+  (`user`, `updatedAt`, per-record `id`+`updatedAt`); migrate, never wipe.
   Recordings in IndexedDB. Backup export includes notes/questions/journal/custom cards.
 - SRS: SM-2, caps 15 new + 120 reviews per day.
 - Audio: `speechSynthesis` de-DE with rate setting; recorder via MediaRecorder with graceful fallback.
@@ -83,4 +92,6 @@ review gate with known bugs, dead buttons, placeholder screens or broken layouts
 
 ## Current status
 
-Step 2 live 18 Dec 2026 (owner said continue all steps): app + A1 lessons 1–14 deployed to GitHub Pages. Step 3: content batches +12 lessons/week (A1 15–42, then A2, B1, exam), bump sw.js CACHE each push.
+Live 18 Dec 2026: app + A1 lessons 1–26, professional redesign, vocabulary emojis, local profile,
+progress page, store adapter + Firebase-ready sync (config pending owner setup). Step 3: content
+batches +12 lessons/week (A1 27–42, then A2, B1, exam), bump sw.js CACHE each push.

@@ -100,7 +100,7 @@ p{margin:.45rem 0}
 .tap-word{background:none;border:0;padding:2px 1px;min-height:32px;cursor:pointer;color:inherit;
   text-decoration:underline dotted var(--muted);text-underline-offset:3px}
 .note-line{color:var(--muted);font-size:.92rem;border-left:3px solid var(--border);padding-left:.6rem}
-input[type=text],input[type=number],input[type=date],input[type=search],select,textarea{
+input[type=text],input[type=number],input[type=date],input[type=search],input[type=password],select,textarea{
   width:100%;min-height:48px;padding:.62rem .8rem;border-radius:9px;border:1px solid var(--border);
   background:var(--surface);margin:.3rem 0 .8rem}
 textarea{min-height:110px;resize:vertical}
@@ -176,3 +176,11 @@ th{background:var(--surface2);font-weight:650;font-size:.8rem;letter-spacing:.06
   .grid{grid-template-columns:1fr 1fr}
   h1{font-size:1.4rem}
 }
+
+.avatar{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:var(--accent);color:var(--accent-text);font-weight:700;font-size:.85rem}
+.avatar.big{width:48px;height:48px;font-size:1.05rem}
+.cal{display:flex;flex-wrap:wrap;gap:6px;margin:.6rem 0}
+.cal-dot{width:16px;height:16px;border-radius:50%;border:1px solid var(--border);background:var(--surface2)}
+.cal-dot.on{background:var(--accent);border-color:var(--accent)}
+.cal-dot.today{outline:2px solid var(--muted);outline-offset:1px}

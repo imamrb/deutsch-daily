@@ -1,0 +1,167 @@
+/* Deutsch Daily — optional Firebase Auth + Firestore sync.
+   Guest/local mode is the default: if js/firebase-config.js exports null,
+   or the SDK cannot load (offline), the app works fully without cloud.
+   Progress document: Firestore users/{uid} = { state, stateUpdatedAt }.
+   Merge on sign-in: union/max-progress, per-record updatedAt (see mergeStates). */
+(function (global) {
+  "use strict";
+  var SDK = "https://www.gstatic.com/firebasejs/10.12.2/";
+  var status = { configured: false, ready: false, user: null, lastSyncedAt: null, error: null, syncing: false };
+  var fb = null; /* {auth, db, authMod, fsMod} */
+  var hooks = { getState: null, setState: null, onStatus: null };
+  var pushTimer = null;
+
+  function emit() { if (hooks.onStatus) try { hooks.onStatus(status); } catch (e) {} }
+
+  /* ---------- Merge (pure; unit-tested with node) ---------- */
+  function newer(a, b) { return String(a || "") >= String(b || "") ? a : b; }
+  function mergeRecords(a, b) {
+    var map = {};
+    (a || []).concat(b || []).forEach(function (rec) {
+      if (!rec || !rec.id) return;
+      if (!map[rec.id] || String(rec.updatedAt || "") > String(map[rec.id].updatedAt || "")) map[rec.id] = rec;
+    });
+    return Object.keys(map).map(function (k) { return map[k]; })
+      .sort(function (x, y) { return String(x.updatedAt || "") < String(y.updatedAt || "") ? -1 : 1; });
+  }
+  function mergeStates(local, remote) {
+    if (!remote) return local;
+    if (!local) return remote;
+    var out = JSON.parse(JSON.stringify(local));
+    var localNewer = String(local.updatedAt || "") >= String(remote.updatedAt || "");
+    var newest = localNewer ? local : remote;
+    out.completedDays = Array.from(new Set([].concat(local.completedDays || [], remote.completedDays || []))).sort(function (a, b) { return a - b; });
+    out.bookmarks = Array.from(new Set([].concat(local.bookmarks || [], remote.bookmarks || [])));
+    out.achievements = Array.from(new Set([].concat(local.achievements || [], remote.achievements || [])));
+    out.cards = {};
+    [local.cards || {}, remote.cards || {}].forEach(function (cards) {
+      Object.keys(cards).forEach(function (k) {
+        var cur = out.cards[k], cand = cards[k];
+        if (!cur || (cand.reps || 0) > (cur.reps || 0) ||
+            ((cand.reps || 0) === (cur.reps || 0) && String(cand.due || "") > String(cur.due || ""))) out.cards[k] = cand;
+      });
+    });
+    out.notes = {}; out.notesMeta = {};
+    [local, remote].forEach(function (s) {
+      Object.keys(s.notes || {}).forEach(function (k) {
+        var t = (s.notesMeta || {})[k] || "";
+        if (!(k in out.notes) || t > (out.notesMeta[k] || "")) { out.notes[k] = s.notes[k]; out.notesMeta[k] = t; }
+      });
+    });
+    ["questions", "journal", "customCards", "testScores", "mistakes"].forEach(function (list) {
+      out[list] = mergeRecords(local[list], remote[list]);
+    });
+    out.studyLog = {};
+    [local.studyLog || {}, remote.studyLog || {}].forEach(function (log) {
+      Object.keys(log).forEach(function (d) { out.studyLog[d] = Math.max(out.studyLog[d] || 0, log[d] || 0); });
+    });
+    out.blocks = JSON.parse(JSON.stringify(local.blocks || {}));
+    Object.keys(remote.blocks || {}).forEach(function (d) {
+      out.blocks[d] = Object.assign({}, out.blocks[d] || {});
+      Object.keys(remote.blocks[d]).forEach(function (b) { out.blocks[d][b] = out.blocks[d][b] || remote.blocks[d][b]; });
+    });
+    var ls = local.streak || {}, rs = remote.streak || {};
+    out.streak = String(ls.lastDate || "") >= String(rs.lastDate || "") ? ls : rs;
+    out.reviews = { total: Math.max((local.reviews || {}).total || 0, (remote.reviews || {}).total || 0),
+                    correct: Math.max((local.reviews || {}).correct || 0, (remote.reviews || {}).correct || 0) };
+    out.plan = newest.plan; out.settings = newest.settings;
+    out.user = Object.assign({}, newest.user || {});
+    if (local.user && local.user.id && !(out.user && out.user.id)) out.user = local.user;
+    out.sync = { provider: "firebase", lastSyncedAt: newer((local.sync || {}).lastSyncedAt, (remote.sync || {}).lastSyncedAt) };
+    out.version = Math.max(local.version || 1, remote.version || 1);
+    out.updatedAt = newer(local.updatedAt, remote.updatedAt);
+    return out;
+  }
+
+  /* ---------- Firebase wiring ---------- */
+  function init(h) {
+    hooks = Object.assign(hooks, h || {});
+    if (typeof document === "undefined") return Promise.resolve(status);
+    return import("./firebase-config.js").then(function (cfg) {
+      if (!cfg.firebaseConfig) { status.configured = false; emit(); return status; }
+      status.configured = true;
+      return Promise.all([
+        import(SDK + "firebase-app.js"),
+        import(SDK + "firebase-auth.js"),
+        import(SDK + "firebase-firestore.js")
+      ]).then(function (mods) {
+        var appMod = mods[0], authMod = mods[1], fsMod = mods[2];
+        var app = appMod.initializeApp(cfg.firebaseConfig);
+        var auth = authMod.getAuth(app);
+        var db;
+        try { db = fsMod.initializeFirestore(app, { localCache: fsMod.persistentLocalCache() }); }
+        catch (e) { db = fsMod.getFirestore(app); }
+        fb = { auth: auth, db: db, authMod: authMod, fsMod: fsMod };
+        status.ready = true;
+        authMod.onAuthStateChanged(auth, function (user) {
+          status.user = user ? { uid: user.uid, name: user.displayName, email: user.email, photo: user.photoURL } : null;
+          emit();
+          if (user) syncNow().catch(function () {});
+        });
+        emit();
+        return status;
+      });
+    }).catch(function (err) {
+      status.error = "Cloud unavailable (" + (err && err.message ? err.message : "offline") + "). Local mode continues.";
+      emit();
+      return status;
+    });
+  }
+
+  function requireFb() {
+    if (!fb) return Promise.reject(new Error(status.configured ? "Cloud is still loading or unavailable." : "Cloud sync not configured yet."));
+    return Promise.resolve(fb);
+  }
+  function signInGoogle() {
+    return requireFb().then(function (f) {
+      return f.authMod.signInWithPopup(f.auth, new f.authMod.GoogleAuthProvider());
+    });
+  }
+  function signInEmail(email, password) {
+    return requireFb().then(function (f) { return f.authMod.signInWithEmailAndPassword(f.auth, email, password); });
+  }
+  function signUpEmail(email, password) {
+    return requireFb().then(function (f) { return f.authMod.createUserWithEmailAndPassword(f.auth, email, password); });
+  }
+  function signOut() {
+    return requireFb().then(function (f) { return f.authMod.signOut(f.auth); });
+  }
+
+  function docRef(f) { return f.fsMod.doc(f.db, "users", status.user.uid); }
+  function push() {
+    if (!fb || !status.user || !hooks.getState) return Promise.resolve(false);
+    var state = hooks.getState();
+    return fb.fsMod.setDoc(docRef(fb), { state: state, stateUpdatedAt: state.updatedAt }, { merge: true })
+      .then(function () {
+        status.lastSyncedAt = new Date().toISOString();
+        if (state.sync) state.sync.lastSyncedAt = status.lastSyncedAt;
+        emit(); return true;
+      });
+  }
+  function syncNow() {
+    if (!fb || !status.user || !hooks.getState || !hooks.setState) return Promise.resolve(false);
+    status.syncing = true; emit();
+    return fb.fsMod.getDoc(docRef(fb)).then(function (snap) {
+      var remote = snap.exists() ? (snap.data() || {}).state : null;
+      if (remote) hooks.setState(mergeStates(hooks.getState(), remote));
+      return push();
+    }).then(function (ok) { status.syncing = false; status.error = null; emit(); return ok; })
+      .catch(function (err) {
+        status.syncing = false;
+        status.error = "Sync failed: " + (err && err.message ? err.message : err);
+        emit(); throw err;
+      });
+  }
+  /* Debounced auto-push after local state changes (signed-in only). */
+  function schedulePush() {
+    if (!fb || !status.user) return;
+    clearTimeout(pushTimer);
+    pushTimer = setTimeout(function () { push().catch(function () {}); }, 4000);
+  }
+
+  var api = { init: init, status: status, signInGoogle: signInGoogle, signInEmail: signInEmail,
+    signUpEmail: signUpEmail, signOut: signOut, syncNow: syncNow, schedulePush: schedulePush,
+    mergeStates: mergeStates };
+  global.DD_CLOUD = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof window !== "undefined" ? window : globalThis);

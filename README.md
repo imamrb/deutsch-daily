@@ -43,15 +43,64 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
 - Installable PWA, works offline, progress stored only in your browser, export/import backup
-- No account, no backend, no cost. Repo is public for free GitHub Pages; it contains no personal data.
+- Local profile (name/email, no password) + optional Firebase sign-in/sync; guest mode works fully offline. Repo is public for free GitHub Pages; it contains no personal data or secrets.
 
 ## Tech
 
 Plain HTML/CSS/JavaScript, **no build step** — fewer deploy failures, instant loading, lessons are data files.
 Content is organised as level packs: `js/data/level-a1.js`, `level-a2.js`, `level-b1.js`, later `level-b2.js` …
-Deployed by GitHub Actions to GitHub Pages on every push to `main`.
+Deployed to GitHub Pages from the `main` branch (root folder) on every push.
 
 ---
+
+## Account, progress & sync architecture
+
+- **Local profile:** first-run setup (name, optional email, target level, pace). Stored on the
+  device only — honestly labelled "profile on this device", no password. Sign out keeps progress.
+- **Progress page** (`#/progress`): level progress, lessons, words, SRS retention, streak calendar,
+  minutes chart, test/mock scores, projected finish, milestones.
+- **Storage adapter:** all persistence goes through `js/store.js`
+  (`load / save / exportState / importState / migrate`). State schema v2 is sync-ready:
+  `state.version`, `state.user`, `state.updatedAt`, and per-record `id` + `updatedAt`
+  (notes via `notesMeta`, questions, journal, custom cards, test scores, mistakes).
+  Old `deutschdaily.v1` data migrates without loss.
+- **Cloud sync (optional):** Firebase Auth + Firestore via `js/cloud.js`. On sign-in, remote
+  progress merges with local (completed days union, cards by reps/due, records by id+updatedAt,
+  plan/settings newest), then pushes; changes auto-push (debounced) while signed in.
+  Without configuration the app is fully local/guest.
+
+## Firebase setup (optional sign-in + sync)
+
+One-time setup by the owner (~10 minutes); afterwards sign-in just works:
+
+1. Go to [console.firebase.google.com](https://console.firebase.google.com) → **Add project**
+   (name e.g. `deutsch-daily`; Google Analytics can stay off).
+2. In the project, click the **Web** icon (`</>`) → register app (nickname `deutsch-daily`,
+   no Firebase Hosting needed) → copy the `firebaseConfig` object shown.
+3. Paste it into `js/firebase-config.js`, replacing `null`:
+   `export const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };`
+   These values are public identifiers, safe to commit — security comes from the rules below.
+4. **Authentication** → Get started → enable **Google** and **Email/Password** providers.
+5. Authentication → Settings → **Authorized domains** → add `imamrb.github.io`
+   (`localhost` is already allowed for local testing).
+6. **Firestore Database** → Create database → production mode → pick a region (e.g. `eur3`).
+7. Firestore → **Rules** → replace with exactly this, then Publish:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
+```
+
+8. Push the config change. Open the site → Settings → Account → sign in with Google or
+   email/password. Progress syncs to Firestore document `users/{your-uid}` and merges
+   with whatever is on the device.
+
 
 ## Implementation plan — 3 steps, each reviewed before the next
 
