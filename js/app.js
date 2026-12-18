@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v42";
+  var APP_VERSION = "v43";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -743,8 +743,16 @@
   /* Force reload: drop SW + Cache Storage only. localStorage (progress)
      and IndexedDB (recordings) are never touched. */
   function forceReloadHtml() {
-    return '<button type="button" class="btn small quiet-btn" data-force-reload aria-label="Force reload — clear cached app files, keep progress">' +
-      ICON.repeat + ' Force reload</button> <span class="muted small">Deutsch Daily ' + APP_VERSION + "</span>";
+    /* Owner 18 Dec: version at top; Force reload lives at the bottom
+       of Settings (About / Advanced), small and secondary. */
+    return '<span class="muted small">Deutsch Daily ' + APP_VERSION + "</span>";
+  }
+  function aboutHtml() {
+    return '<details class="accordion"><summary>About / Advanced</summary>' +
+      '<p class="small muted">Deutsch Daily ' + APP_VERSION + "</p>" +
+      '<button type="button" class="btn small quiet-btn" data-force-reload aria-label="Force reload — clear cached app files, keep progress">' +
+      ICON.repeat + " Force reload</button>" +
+      '<p class="small muted">Clears cached app files and loads the newest version. Progress stays.</p></details>';
   }
   function bindForceReload(root) {
     $all("[data-force-reload]", root).forEach(function (b) {
@@ -3886,7 +3894,8 @@
       '<label class="btn">Import words<input type="file" id="vocab-import" accept="application/json" hidden aria-label="Import derwortschatz JSON"></label></div></details>' +
       '<details class="accordion"><summary>Danger</summary>' +
       '<p class="small muted">Deletes progress, notes, cards and journal here.</p>' +
-      '<button class="btn danger" id="reset">Reset everything</button></details>';
+      '<button class="btn danger" id="reset">Reset everything</button></details>' +
+      aboutHtml();
     bindCommon(el); bindAccount(el); bindForceReload(el);
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () {
       var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
