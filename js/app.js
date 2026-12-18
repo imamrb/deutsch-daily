@@ -108,6 +108,43 @@
     var b = document.getElementById("toast-undo");
     if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
   }
+  /* Focus mode (lesson/exam): hide tab nav, slim floating Continue pill
+     that auto-hides on scroll down, swipe between steps where safe. */
+  function focusNav(nav) {
+    if (!nav) return;
+    if (window.__ddFocusScroll) window.removeEventListener("scroll", window.__ddFocusScroll);
+    var lastY = window.scrollY, pauseT = null;
+    window.__ddFocusScroll = function () {
+      var y = window.scrollY, nearEnd = y + innerHeight >= document.documentElement.scrollHeight - 140;
+      if (nearEnd || y < lastY - 6 || y < 120) nav.classList.remove("nav-hidden");
+      else if (y > lastY + 6 && y > 160) nav.classList.add("nav-hidden");
+      lastY = y;
+      clearTimeout(pauseT);
+      pauseT = setTimeout(function () { nav.classList.remove("nav-hidden"); }, 1100);
+    };
+    window.addEventListener("scroll", window.__ddFocusScroll, { passive: true });
+  }
+  function focusSwipe(el, onNext, onPrev, canSwipe) {
+    if (window.__ddSwipeEl === el && window.__ddSwipeHandlers) {
+      el.removeEventListener("touchstart", window.__ddSwipeHandlers[0]);
+      el.removeEventListener("touchend", window.__ddSwipeHandlers[1]);
+    }
+    var x0 = 0, y0 = 0, ok = false;
+    function ts(e) {
+      var t = e.target;
+      ok = !(t.closest && t.closest("input,textarea,select,button,a,details,.flip-scene,.option,.modal"));
+      if (ok && canSwipe && !canSwipe()) ok = false;
+      x0 = e.changedTouches[0].clientX; y0 = e.changedTouches[0].clientY;
+    }
+    function te(e) {
+      if (!ok) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      if (Math.abs(dx) > 72 && Math.abs(dy) < 56) { if (dx < 0) onNext(); else onPrev(); }
+    }
+    el.addEventListener("touchstart", ts, { passive: true });
+    el.addEventListener("touchend", te, { passive: true });
+    window.__ddSwipeEl = el; window.__ddSwipeHandlers = [ts, te];
+  }
   /* Daily activity log (sync-ready): state.activity[date] = {minutes,lessons,cards,exercises} */
   function activityDay(date) {
     if (!S.activity) S.activity = {};
@@ -465,7 +502,7 @@
     modal("<h2>" + articleHtml(w) + '</h2><p>' + esc(w.en) + (w.plural ? ' · plural: <b>' + esc(w.plural) + "</b>" : "") + "</p>" +
       (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" : "") +
       (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
-      (w.note ? '<p class="small muted">' + esc(w.note) + "</p>" : "") +
+      (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
       '<div class="row"><button class="btn" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + starBtn("word:" + w.de, w.de) + "</div>" +
       '<label>Note<textarea id="pop-note" placeholder="Mnemonic, example…">' + esc(S.notes["word:" + w.de] || "") + "</textarea></label>" +
       '<button class="btn primary block" id="pop-save" aria-label="Save note and add to flashcards">Save + add</button>');
@@ -487,7 +524,7 @@
   function viewHome(el) {
     var c = planCalc(), days = todaysLessons(), due = SRS.dueCards(S.cards, today());
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
-    var minsToday = S.studyLog[today()] || 0;
+    var minsToday = Math.max(S.studyLog[today()] || 0, (S.activity[today()] || {}).minutes || 0);
     var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
     var dueTomorrow = Object.keys(S.cards).filter(function (k) { return S.cards[k].due && S.cards[k].due <= tomorrow.toISOString().slice(0, 10); }).length;
     var active7 = 0;
@@ -517,7 +554,7 @@
       (dueTomorrow ? " · " + dueTomorrow + " cards tomorrow" : "") + "</p></div></div>" +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
       item(lessonDone, "#/lesson/" + d0, "Lesson · Day " + d0, cd0 ? esc(cd0.phase) : "") +
-      item(!due.queue.length, "#/flashcards", "Cards", due.queue.length ? due.queue.length + " due" : "done") +
+      item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "done" : "start")) +
       item(testDone, "#/test/" + week, "Test · Week " + week, testDone ? "done" : "") +
       "</div>" +
       (lightToday
@@ -705,7 +742,7 @@
       acc("Daily routine",
         "<p>Open <b>Home</b>, tap <b>Continue</b> — the only decision. Each lesson: " +
         "<b>Words → Grammar → Dialogue → Exercises → Listening → Speaking &amp; Writing → Finish</b>. " +
-        "Back / Continue at the bottom. Your place is remembered.</p>" +
+        "Floating Continue pill bottom-right (swipe steps too). Your place is remembered.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
@@ -1217,9 +1254,13 @@
             (b.dataset.rating === "Need review" ? " — words queued in flashcards" : "");
         });
       });
+      cards.forEach(function (c) { var h = c.querySelector("h2");
+        if (h && /^(Words|Dialogue|Exercises|Listening|Finish)\b/.test(h.textContent)) h.classList.add("dup-head"); });
       var bar = document.createElement("div");
       bar.className = "lesson-steps";
-      bar.innerHTML = '<div class="row between step-head"><span data-step-label></span>' +
+      bar.innerHTML = '<div class="row between step-head"><span class="step-head-left">' +
+        '<button type="button" class="step-back" data-step-back aria-label="Previous step" hidden>‹ Back</button>' +
+        '<span data-step-label></span></span>' +
         '<button type="button" class="btn small icon-only" data-step-menu aria-label="Lesson actions: note, ask, save" aria-haspopup="dialog">' + ICON.dots + "</button></div>" +
         '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="' + (current + 1) + '"><i></i></div>';
       var h1 = el.querySelector("h1");
@@ -1238,8 +1279,7 @@
       sections.forEach(function (sec) { bar.parentNode.appendChild(sec); });
       var nav = document.createElement("div");
       nav.className = "lesson-nav";
-      nav.innerHTML = '<button type="button" class="btn" id="step-back">Back</button>' +
-        '<button type="button" class="btn primary" id="step-next">Continue</button>';
+      nav.innerHTML = '<button type="button" class="btn primary" id="step-next">Continue →</button>';
       el.appendChild(nav);
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
@@ -1248,11 +1288,16 @@
         bar.querySelector(".progress").setAttribute("aria-valuenow", current + 1);
         bar.querySelector(".progress i").style.width = Math.round((current + 1) / 8 * 100) + "%";
         bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">Step ' + (current + 1) + "/8</span>";
-        $("#step-back", nav).disabled = current === 0;
-        $("#step-next", nav).textContent = current === 7 ? "Done" : "Continue";
+        bar.querySelector("[data-step-back]").hidden = current === 0;
+        $("#step-next", nav).textContent = current === 7 ? "Done ✓" : "Continue →";
+        nav.classList.remove("nav-hidden");
         if (focus) { window.scrollTo(0, 0); }
       }
-      $("#step-back", nav).addEventListener("click", function () { show(current - 1, true); });
+      bar.querySelector("[data-step-back]").addEventListener("click", function () { show(current - 1, true); });
+      focusNav(nav);
+      focusSwipe(el, function () { $("#step-next", nav).click(); },
+        function () { if (current > 0) show(current - 1, true); },
+        function () { return current !== 4; }); /* no swipe on exercises */
       $("#step-next", nav).addEventListener("click", function () {
         if (doneSteps.indexOf(current) < 0) doneSteps.push(current);
         S.lessonStepsDone[day] = doneSteps;
@@ -1293,7 +1338,7 @@
         });
       });
       el.addEventListener("dd-goto-step", function (e) { show(+e.detail || 0, true); });
-      show(current, false);
+      show(current, true);
     })();
     bindCommon(el);
     $all("[data-block]", el).forEach(function (cb) { cb.addEventListener("change", function () { S.blocks[day][cb.dataset.block] = cb.checked; save(); }); });
@@ -1493,10 +1538,12 @@
     function draw(q) {
       var list = keys.filter(function (k) { return !q || (k + " " + S.notes[k]).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
       $("#note-list", el).innerHTML = list.length ? list.map(function (k) {
-        return '<div class="card"><b>' + esc(k.replace("lesson:", "Day ").replace("word:", "")) + '</b>' +
-          '<textarea data-note="' + esc(k) + '">' + esc(S.notes[k]) + '</textarea>' +
-          '<div class="row"><button class="btn small" data-note-save="' + esc(k) + '">Save</button>' +
-          '<button class="btn small danger" data-note-del="' + esc(k) + '">Delete</button></div></div>';
+        return '<div class="card note-card"><b>' + esc(k.replace("lesson:", "Day ").replace("word:", "")) + '</b>' +
+          '<p class="note-text">' + esc(S.notes[k]) + '</p>' +
+          '<details class="why"><summary>Edit</summary>' +
+          '<textarea data-note="' + esc(k) + '" aria-label="Edit note">' + esc(S.notes[k]) + '</textarea>' +
+          '<div class="row"><button class="btn small primary" data-note-save="' + esc(k) + '">Save</button>' +
+          '<button class="btn small quiet-btn danger-text" data-note-del="' + esc(k) + '">Delete</button></div></details></div>';
       }).join("") : emptyState("No notes yet", "Tap the note icon on any word in a lesson. A dot marks words with notes.", "#/lesson/" + nextLessonDay(), "Continue");
       $all("[data-note-save]", el).forEach(function (b) { b.addEventListener("click", function () {
         var ta = $('textarea[data-note="' + CSS.escape(b.dataset.noteSave) + '"]', el);
@@ -1516,9 +1563,9 @@
   function viewQuestions(el) {
     el.innerHTML = "<h1>Questions</h1>" +
       (S.questions.length ? S.questions.map(function (q, i) {
-        return '<div class="card"><p><b>' + esc(q.context) + '</b> <span class="muted small">' + fmtDate(q.askedAt) + "</span></p><p>" + esc(q.text) + "</p>" +
+        return '<div class="card"><p>' + (q.context ? '<b>' + esc(q.context) + '</b> ' : '') + '<span class="muted small">' + fmtDate(q.askedAt || q.date) + "</span></p><p>" + esc(q.text) + "</p>" +
           '<label class="check"><input type="checkbox" data-q-done="' + i + '"' + (q.answered ? " checked" : "") + "><span>Answered</span></label>" +
-          '<button class="btn small danger" data-q-del="' + i + '">Delete</button></div>';
+          '<button class="btn small quiet-btn danger-text" data-q-del="' + i + '">Delete</button></div>';
       }).join("") : emptyState("No questions yet", "Use ••• → Ask inside any lesson.", "#/lesson/" + nextLessonDay(), "Continue")) +
       '<div class="row"><button class="btn primary" id="q-copy" aria-label="Copy all questions for chat">Copy</button><button class="btn" id="q-export" aria-label="Export questions as Markdown">Export</button></div>';
     $all("[data-q-done]", el).forEach(function (cb) { cb.addEventListener("change", function () { var q = S.questions[+cb.dataset.qDone]; q.answered = cb.checked; q.updatedAt = STORE.nowIso(); save(); }); });
@@ -1534,6 +1581,7 @@
   function viewBookmarks(el) {
     var words = allWords();
     el.innerHTML = "<h1>Saved</h1>" + (S.bookmarks.length ? S.bookmarks.map(function (k) {
+      k = String((k && k.key) || k || "");
       var label = k.replace(/^(word|grammar|lesson):/, "");
       var w = k.indexOf("word:") === 0 ? words[label.toLowerCase()] : null;
       return '<div class="card"><div class="row between"><b>' + (w ? articleHtml(w) : esc(label)) + "</b>" + starBtn(k, label) + "</div>" +
@@ -1552,14 +1600,18 @@
       el.innerHTML = "<h1>Words</h1><p class='quiet-line'>" + wb.words.length + " words" +
         infoBtn("One canonical set shared with derwortschatz.com — same words and examples in lessons, cards and dictionary.", "Words") + "</p>" +
         "<label>Search<input type='search' id='words-q' enterkeyhint='search' placeholder='Hund, dog, Bahnhof…'></label>" +
-        '<div class="row"><label>Group<select id="words-group"><option value="">All groups</option>' +
+        '<div class="row filter-selects"><label>Group<select id="words-group"><option value="">All groups</option>' +
         groups.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + "</option>"; }).join("") + "</select></label>" +
         '<label>Level<select id="words-level"><option value="">All levels</option><option>A1</option><option>A2</option><option>B1</option></select></label></div>' +
         "<div id='words-results'></div>";
       function draw() {
         var q = $("#words-q", el).value.trim().toLowerCase();
         var g = $("#words-group", el).value, lv = $("#words-level", el).value;
-        var hits = wb.words.filter(function (w) {
+        var lvlRank = { A1: 0, A2: 1, B1: 2 };
+        var hits = wb.words.slice().sort(function (a, b) {
+          return ((lvlRank[a.level] != null ? lvlRank[a.level] : 9) - (lvlRank[b.level] != null ? lvlRank[b.level] : 9)) ||
+            String(a.d).localeCompare(String(b.d), "de");
+        }).filter(function (w) {
           return (!g || (w.tags || []).indexOf(g) >= 0) && (!lv || w.level === lv) &&
             (!q || (w.d + " " + w.e).toLowerCase().indexOf(q) >= 0);
         });
@@ -1584,13 +1636,19 @@
     });
   }
   function viewSearch(el) {
-    el.innerHTML = "<h1>Search</h1><label>Search<input type='search' id='search-q' enterkeyhint='search' placeholder='Bahnhof, station, Perfekt…' aria-label='Word, lesson or grammar, German or English'></label><div id='search-results'></div>";
+    el.innerHTML = "<h1>Search</h1><label>Search<input type='search' id='search-q' enterkeyhint='search' placeholder='Bahnhof, station, Perfekt…' aria-label='Word, lesson or grammar, German or English'></label>" +
+      '<div class="chip-row" aria-label="Suggestions">' + ["Bahnhof", "Wohnung", "Perfekt", "Arzt", "Wetter"].map(function (t) {
+        return '<button type="button" class="filter-chip" data-search-suggest="' + t + '">' + t + "</button>"; }).join("") + "</div><div id='search-results'></div>";
     var words = allWords();
     loadWordbank().then(function () { words = allWords(); var i = $("#search-q", el); if (i && i.value.trim().length >= 2) i.dispatchEvent(new Event("input")); });
+    $all("[data-search-suggest]", el).forEach(function (b) { b.addEventListener("click", function () {
+      var i = $("#search-q", el); i.value = b.dataset.searchSuggest; i.dispatchEvent(new Event("input")); }); });
     $("#search-q", el).addEventListener("input", function () {
       var q = this.value.trim().toLowerCase(), out = $("#search-results", el);
       if (q.length < 2) { out.innerHTML = ""; return; }
-      var wh = Object.keys(words).filter(function (k) { var w = words[k]; return (w.de + " " + w.en).toLowerCase().indexOf(q) >= 0; }).slice(0, 30)
+      var seenDe = {}, wh = Object.keys(words).filter(function (k) { var w = words[k];
+        if ((w.de + " " + w.en).toLowerCase().indexOf(q) < 0 || seenDe[w.de]) return false;
+        seenDe[w.de] = 1; return true; }).slice(0, 30)
         .map(function (k) { var w = words[k]; return '<div class="card"><b>' + articleHtml(w) + "</b> — " + esc(w.en) + (w.day ? ' <a href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : " (custom)") +
           (w.group ? ' <span class="chip">' + esc(w.group) + "</span>" : "") +
           '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
@@ -1606,7 +1664,7 @@
   function viewGrammar(el) {
     el.innerHTML = "<h1>Grammar</h1>" + DATA.grammarSheets.map(function (g) {
       return '<details class="accordion"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p>" + esc(g.intro) + "</p>" +
-        "<table><thead><tr>" + g.table.head.map(function (h) { return "<th>" + esc(h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        "<table><thead><tr>" + g.table.head.map(function (h) { return "<th>" + esc({masculine:"Masc.",feminine:"Fem.",neuter:"Neut.",plural:"Pl."}[h] || h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         g.table.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
         "</tbody></table><ul>" + g.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
         starBtn("grammar:" + g.title, g.title) + "</details>";
@@ -1617,7 +1675,7 @@
     var verbs = DATA.verbs, drill = null;
     el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + "</span></div>" +
       '<div class="card"><p id="verb-prompt" class="objective"></p>' +
-      '<label>Form<input type="text" id="verb-input" autocomplete="off" autocapitalize="off" aria-label="Your verb form"></label>' +
+      '<label>Your form<input type="text" id="verb-input" autocomplete="off" autocapitalize="off" aria-label="Your verb form"></label>' +
       '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn" id="verb-next" aria-label="Next verb">Next</button>' +
       '<span class="muted small" id="verb-score"></span></div>' +
       '<p class="feedback" id="verb-fb"></p></div>' +
@@ -1631,8 +1689,10 @@
     }
     function drawTable(q) {
       var list = verbs.filter(function (v) { return !q || (v.inf + " " + v.en).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
-      $("#verb-table", el).innerHTML = "<table><thead><tr><th>Verb</th><th>ich</th><th>du</th><th>er/sie/es</th><th>wir</th><th>ihr</th><th>sie/Sie</th><th>Perfekt</th></tr></thead><tbody>" +
-        list.map(function (v) { return "<tr><td><b>" + esc(v.inf) + "</b><br><span class='muted small'>" + esc(v.en) + "</span></td><td>" + esc(v.present.ich) + "</td><td>" + esc(v.present.du) + "</td><td>" + esc(v.present.er) + "</td><td>" + esc(v.present.wir) + "</td><td>" + esc(v.present.ihr) + "</td><td>" + esc(v.present.sie) + "</td><td>" + esc(v.perfekt) + "</td></tr>"; }).join("") +
+      $("#verb-table", el).innerHTML = "<table class='verb-table'><thead><tr><th>Verb</th><th>ich</th><th>du</th><th>er/sie/es</th><th>wir</th><th>ihr</th><th>sie/Sie</th><th>Perfekt</th></tr></thead><tbody>" +
+        list.map(function (v) { return "<tr><td class='verb-name'><b>" + esc(v.inf) + "</b> <span class='muted small'>" + esc(v.en) + "</span></td>" +
+          [["ich", v.present.ich], ["du", v.present.du], ["er/sie/es", v.present.er], ["wir", v.present.wir], ["ihr", v.present.ihr], ["sie/Sie", v.present.sie], ["Perfekt", v.perfekt]]
+          .map(function (c) { return "<td data-label='" + c[0] + "'>" + esc(c[1]) + "</td>"; }).join("") + "</tr>"; }).join("") +
         "</tbody></table>";
     }
     newDrill(); drawTable("");
@@ -1652,7 +1712,7 @@
   /* ---------- Stats / Journal ---------- */
   function viewStats(el) {
     var c = planCalc(), days = [], max = 1;
-    for (var i = 13; i >= 0; i--) { var d = addDaysStr(today(), -i), m = S.studyLog[d] || 0; days.push({ d: d, m: m }); if (m > max) max = m; }
+    for (var i = 13; i >= 0; i--) { var d = addDaysStr(today(), -i), m = Math.max(S.studyLog[d] || 0, (S.activity[d] || {}).minutes || 0); days.push({ d: d, m: m }); if (m > max) max = m; }
     var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
     var expected = Math.min(c.totalLessons, Math.max(0, Math.floor(Math.max(0, daysBetween(S.plan.startDate, today())) / 7 * S.plan.daysPerWeek * c.lessonsPerDay)));
     el.innerHTML = "<h1>Stats</h1>" +
@@ -1661,7 +1721,7 @@
       '<div class="stat"><b>' + retention + "%</b><span>retention · " + S.reviews.total + "</span></div>" +
       '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + "</b><span>lessons · plan ~" + expected + "</span></div></div>" +
       '<h2 class="section-title">Minutes · 14 days</h2><div class="bars">' +
-      days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min"><span>' + x.m + "</span></div>"; }).join("") +
+      days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min">' + (x.m ? "<span>" + x.m + "</span>" : "") + "</div>"; }).join("") +
       '</div><p class="small muted">Target ' + S.plan.minutesPerDay + " min/day</p>" +
       '<h2 class="section-title">Scores</h2>' + (S.testScores.length
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
@@ -1678,7 +1738,8 @@
     el.innerHTML = "<h1>Journal</h1><h2>Writing</h2>" + (S.journal.length
       ? S.journal.slice().reverse().map(function (j, ri) {
           var i = S.journal.length - 1 - ri;
-          return '<div class="card"><p class="muted small">Day ' + j.day + " · " + fmtDate(j.date) + " · " + j.words + " words</p><p><b>" + esc(j.prompt) + "</b></p><p>" + esc(j.text) + '</p><button class="btn small danger" data-j-del="' + i + '">Delete</button></div>';
+          var wc = j.words || String(j.text || "").split(/\s+/).filter(Boolean).length;
+          return '<div class="card"><p class="muted small">' + (j.day ? "Day " + j.day + " · " : "") + fmtDate(j.date) + " · " + wc + " words</p><p><b>" + esc(j.prompt) + "</b></p><p>" + esc(j.text) + '</p><button class="btn small quiet-btn danger-text" data-j-del="' + i + '">Delete</button></div>';
         }).join("")
       : emptyState("No writing yet", "Lesson writing tasks save here.", "#/lesson/" + nextLessonDay(), "Continue")) +
       '<h2 class="section-title">Speaking</h2><div id="rec-list"><p class="muted">Loading…</p></div>' +
@@ -1730,7 +1791,7 @@
     });
   }
   function examPicker(el, X) {
-    stopExamTimer();
+    stopExamTimer(); document.body.classList.remove("focus-mode");
     var modeId = "telc";
     var last = (S.examResults || []).slice(-1)[0];
     function draw() {
@@ -1747,7 +1808,7 @@
         (last ? '<p class="quiet-line">Last: <b>' + esc(last.label) + " · " + esc(last.prediction) +
           "</b> <span class=\"muted small\">" + fmtDate(last.date) + "</span></p>" : "") +
         '<button type="button" class="btn primary block" id="exam-start">Start ' + esc(m.label) + "</button>" +
-        '<p class="quiet-line"><a href="#/progress">Past results</a></p>';
+        '<p class="quiet-line"><a class="btn small quiet-btn" href="#/progress">Past results</a></p>';
       bindCommon(el);
       $all("[data-exam-mode]", el).forEach(function (b) {
         b.addEventListener("click", function () { modeId = b.dataset.examMode; draw(); });
@@ -1850,8 +1911,12 @@
     function draw() {
       var sec = mode.sections[SESS.idx], lastSec = SESS.idx === mode.sections.length - 1;
       var speakingParts = sec.id === "speaking" && SESS.speakPart < sec.parts.length;
+      document.body.classList.add("focus-mode");
       el.innerHTML =
-        '<div class="row between"><h1>' + esc(sec.title) + "</h1>" +
+        '<div class="row between exam-head">' +
+        ((SESS.idx > 0 || (sec.id === "speaking" && SESS.speakPart > 0))
+          ? '<button type="button" class="step-back" id="exam-back" aria-label="Previous section">‹ Back</button>' : "<span></span>") +
+        '<h1>' + esc(sec.title) + "</h1>" +
         '<span class="chip" id="exam-clock" aria-label="Time left in section"></span></div>' +
         '<p class="chip-row">' + examSkillChip(sec.id) +
         '<span class="chip">Section ' + (SESS.idx + 1) + "/" + mode.sections.length + "</span>" +
@@ -1861,12 +1926,13 @@
         mode.sections.length + '" aria-valuenow="' + (SESS.idx + 1) + '"><i style="width:' +
         Math.round((SESS.idx + 1) / mode.sections.length * 100) + '%"></i></div>' +
         sectionBody(sec) +
-        '<div class="row exam-nav">' +
-        (SESS.idx > 0 || (sec.id === "speaking" && SESS.speakPart > 0)
-          ? '<button type="button" class="btn" id="exam-back">Back</button>' : "") +
-        '<button type="button" class="btn primary" id="exam-next">' +
-        (speakingParts ? "Next part" : lastSec ? "Finish" : "Next section") + "</button></div>";
+        '<div class="exam-nav"><button type="button" class="btn primary" id="exam-next">' +
+        (speakingParts ? "Next part →" : lastSec ? "Finish ✓" : "Next section →") + "</button></div>";
       bindCommon(el); bindSection(sec);
+      focusNav($(".exam-nav", el));
+      focusSwipe(el, function () { advance(); },
+        function () { var b = $("#exam-back", el); if (b) b.click(); },
+        function () { return sec.id !== "writing"; });
       startSectionTimer(sec, function () { advance(); });
       window.scrollTo(0, 0);
     }
@@ -2019,6 +2085,7 @@
       prediction: prediction, detail: detail };
   }
   function examResults(el, X, mode, SESS) {
+    document.body.classList.remove("focus-mode");
     var r = examScore(X, mode, SESS);
     if (!SESS.saved) {
       SESS.saved = true;
@@ -2093,11 +2160,25 @@
     }
     var qs = buildTest(fromDay, toDay, count, fromDay * 31 + count);
     el.innerHTML = "<h1>" + esc(label) + '</h1><p class="quiet-line"><span class="chip">' + qs.length + ' questions</span>' +
-      '<span class="chip">Days ' + written[0] + "–" + written[written.length - 1] + "</span></p>" +
-      '<div class="card">' + qs.map(function (ex, i) { return exerciseHtml(ex, i, "t"); }).join("") +
-      '<button class="btn primary block" id="test-finish" aria-label="Finish and save score">Finish</button><p class="feedback" id="test-result"></p></div>';
+      '<span class="chip">Days ' + written[0] + "–" + written[written.length - 1] + '</span><span class="chip" id="test-pos"></span></p>' +
+      '<div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="1"><i id="test-bar"></i></div>' +
+      '<div class="card" id="test-card">' + qs.map(function (ex, i) { return exerciseHtml(ex, i, "t"); }).join("") +
+      '<div class="row between test-nav"><button type="button" class="btn" id="test-prev">Back</button>' +
+      '<button type="button" class="btn primary" id="test-next">Next</button></div>' +
+      '<button class="btn primary block" id="test-finish" aria-label="Finish and save score" hidden>Finish</button><p class="feedback" id="test-result"></p></div>';
     bindCommon(el);
-    var score = bindExercises(el, qs, {});
+    var score = bindExercises(el, qs, {}), tIdx = 0;
+    function showQ() {
+      $all("#test-card .exercise", el).forEach(function (b, i) { b.hidden = i !== tIdx; });
+      $("#test-pos", el).textContent = (tIdx + 1) + " / " + qs.length;
+      $("#test-bar", el).style.width = ((tIdx + 1) / qs.length * 100) + "%";
+      $("#test-prev", el).disabled = tIdx === 0;
+      $("#test-next", el).hidden = tIdx === qs.length - 1;
+      $("#test-finish", el).hidden = tIdx !== qs.length - 1;
+    }
+    $("#test-prev", el).addEventListener("click", function () { if (tIdx > 0) { tIdx--; showQ(); } });
+    $("#test-next", el).addEventListener("click", function () { if (tIdx < qs.length - 1) { tIdx++; showQ(); } });
+    showQ();
     $("#test-finish", el).addEventListener("click", function () {
       var pct = qs.length ? Math.round(score.right / qs.length * 100) : 0;
       S.testScores.push(STORE.stamp({ label: label, score: pct, date: today() }));
@@ -2215,7 +2296,7 @@
       LEVEL_ORDER.slice(1, LEVEL_ORDER.indexOf(lv)).forEach(function (x) { startAt += levelLessons(x); });
       var doneIn = Math.max(0, Math.min(total, S.completedDays.filter(function (x) { return x > startAt && x <= startAt + total; }).length));
       var lp = total ? Math.round(doneIn / total * 100) : 0;
-      return '<div class="row between"><span><b>' + lv + '</b> <span class="muted small">' + doneIn + " / " + total + ' lessons</span></span><span class="muted small">' + lp + '%</span></div>' +
+      return '<div class="row between"><span><b>' + (lv === "B1" ? "B1 + exam" : lv) + '</b> <span class="muted small">' + doneIn + " / " + total + ' lessons</span></span><span class="muted small">' + lp + '%</span></div>' +
         '<div class="progress"><i style="width:' + lp + '%"></i></div>';
     }).join("");
   }
@@ -2241,7 +2322,7 @@
   function viewProfile(el) {
     var u = S.user || {}, c = planCalc();
     var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
-    var totalMin = Object.keys(S.studyLog || {}).reduce(function (a, d) { return a + (S.studyLog[d] || 0); }, 0);
+    var totalMin = Object.keys(S.activity || {}).reduce(function (a, d) { return a + Math.max((S.activity[d] || {}).minutes || 0, (S.studyLog || {})[d] || 0); }, 0);
     var completions = (S.lessonHistory || []).filter(function (h) { return h.action === "completed"; }).length;
     el.innerHTML = "<h1>Profile</h1>" +
       '<div class="card"><div class="row"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
@@ -2267,7 +2348,7 @@
     var c = planCalc(), pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
     var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
     var days = [], max = 1, i, d, m;
-    for (i = 13; i >= 0; i--) { d = addDaysStr(today(), -i); m = S.studyLog[d] || 0; days.push({ d: d, m: m }); if (m > max) max = m; }
+    for (i = 13; i >= 0; i--) { d = addDaysStr(today(), -i); m = Math.max(S.studyLog[d] || 0, (S.activity[d] || {}).minutes || 0); days.push({ d: d, m: m }); if (m > max) max = m; }
     var levelRows = levelProgressRows();
     var milestones = [[1, "First lesson"], [42, "A1 complete · A1 mock"], [84, "A2 complete · A2 mock"],
       [132, "B1 lessons complete · B1 mock"], [156, "Exam prep complete"]];
@@ -2285,7 +2366,7 @@
       '<h2 class="section-title">Levels</h2>' + levelRows +
       '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
       '<h2 class="section-title">Minutes · 14 days</h2><div class="bars">' +
-      days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min"><span>' + x.m + "</span></div>"; }).join("") +
+      days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min">' + (x.m ? "<span>" + x.m + "</span>" : "") + "</div>"; }).join("") +
       '</div><p class="small muted">Target ' + S.plan.minutesPerDay + " min/day</p>" +
       ((S.examResults || []).length
         ? '<h2 class="section-title">Exam</h2>' + S.examResults.slice().reverse().slice(0, 5).map(function (r) {
@@ -2566,6 +2647,7 @@
     var routeChanged = hash !== lastHash;
     lastHash = hash;
     var el = $("#app"), route = parts[0] || "";
+    if (route !== "exam") document.body.classList.toggle("focus-mode", route === "lesson");
     if (routeChanged && route !== "exam") stopExamTimer();
     closeModal();
     try {
@@ -2632,6 +2714,33 @@
     }
   });
   if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("sw.js").then(function (reg) {
+        reg.update().catch(function () {});
+        reg.addEventListener("updatefound", function () {
+          var nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener("statechange", function () {
+            if (nw.state === "installed" && navigator.serviceWorker.controller) {
+              var t = $("#toast");
+              t.innerHTML = 'New version ready <button type="button" class="toast-undo" id="sw-reload">Reload</button>';
+              t.classList.add("show");
+              document.getElementById("sw-reload").addEventListener("click", function () { location.reload(); });
+            }
+          });
+        });
+      }).catch(function () {});
+      var refreshed = false, hadController = !!navigator.serviceWorker.controller;
+      navigator.serviceWorker.addEventListener("controllerchange", function () {
+        if (refreshed || !hadController) return;
+        /* new SW took over (skipWaiting+claim): offer, don't yank mid-lesson */
+        var t = $("#toast");
+        if (t && !document.getElementById("sw-reload")) {
+          t.innerHTML = 'Updated <button type="button" class="toast-undo" id="sw-reload">Reload</button>';
+          t.classList.add("show");
+          document.getElementById("sw-reload").addEventListener("click", function () { refreshed = true; location.reload(); });
+        }
+      });
+    });
   }
 })();

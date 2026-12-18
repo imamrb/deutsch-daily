@@ -152,6 +152,14 @@ Monthly: deep review (full research refresh, mock calibration vs official
 telc/DTZ formats, experiment results). Decisions are logged in the README
 roadmap with dates.
 
+## Visual QA screenshots (owner rule, 18 Dec 2026)
+
+Every UI batch: mobile screenshots (390×844) of every route/step/theme,
+reviewed as images (clutter, cut-off pills/tables, overlap, tap targets),
+fixed and re-screenshotted before push. Lesson/exam focus mode: no tab nav,
+slim floating Continue pill (auto-hide on scroll down), ‹ Back in header,
+swipe steps where safe. SW updates must prompt Reload (no stale UI).
+
 ## Palette
 
 Reading palette + themes per rule 9 (README has rationale + contrast ratios). The

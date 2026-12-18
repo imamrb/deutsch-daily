@@ -251,6 +251,10 @@ ones) → Listening (dictation, slow replay, word-level diff, transcript
 reveal) → Speaking & Writing (sentence starters, 60-second speaking timer,
 writing self-check + correction export, model comparison) → Finish
 (summary, can-do self-rating that feeds flashcards, next-lesson preview).
+Focus mode: lesson/exam hide the tab nav; a slim floating Continue pill
+(bottom-right, auto-hides while scrolling down) + small ‹ Back in the step
+header + swipe between steps (not on exercises/writing) maximise reading space.
+Service worker updates prompt Reload instead of serving stale UI silently.
 Presentation is derived from existing lesson data — no schema change;
 hand-written per-lesson objectives/explanations are a future enrichment.
 
