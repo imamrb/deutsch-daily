@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v52";
+  var APP_VERSION = "v53";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -1516,8 +1516,8 @@
           (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-          '<button type="button" class="emoji-btn emoji-btn-sm emoji-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know"><span aria-hidden="true">✅</span></button>' +
-          '<button type="button" class="emoji-btn emoji-btn-sm emoji-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning"><span aria-hidden="true">🌱</span></button>' +
+          '<button type="button" class="emoji-btn emoji-btn-sm emoji-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know"><span aria-hidden="true">✅</span><small>Know</small></button>' +
+          '<button type="button" class="emoji-btn emoji-btn-sm emoji-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning"><span aria-hidden="true">🌱</span><small>Learning</small></button>' +
           '<span class="chip state-chip" data-state-chip hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +

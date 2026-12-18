@@ -1783,3 +1783,31 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 .step-head .step-back .arr-badge{background:transparent;color:var(--muted)}
 :is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-head .step-head-label{
   background:var(--gold-fill);color:var(--gold-on-fill);border-color:var(--gold-line)}
+
+/* ===== v53 compact Know/Learning pills in word LIST rows (owner) =====
+   Root cause of oversized list buttons: v49 ".emoji-btn{width:76px;height:80px}"
+   came after ".emoji-btn-sm{44px}" at equal specificity and won the cascade.
+   List pills are now small, specific, and labelled. */
+.word-row-state{gap:6px;margin-top:8px}
+.word-row-state .emoji-btn-sm{width:auto;height:36px;min-height:36px;border-radius:999px;
+  flex-direction:row;gap:5px;padding:0 12px;border-width:1.5px;box-shadow:none}
+.word-row-state .emoji-btn-sm span{font-size:1rem}
+.word-row-state .emoji-btn-sm small{font-size:.8rem;font-weight:700;color:var(--text);padding:0}
+.word-row-state .emoji-btn-sm:hover{transform:none}
+.word-row-actions{gap:2px}
+.word-row-actions .btn.icon-only{width:38px;height:38px;min-height:38px;border-radius:10px}
+.word-row{padding:12px 14px;gap:12px}
+.word-row-emoji{flex-basis:38px;width:38px;height:38px}
+.word-row-ex summary{min-height:30px;font-size:.85rem}
+@media(min-width:1024px){.word-list-rows{grid-template-columns:1fr 1fr;align-items:start}}
+
+/* ===== v53 segmented Lesson|step tab bar (owner: pills too disconnected) ===== */
+.step-head{display:flex;gap:0;background:var(--surface2);border:1.5px solid var(--border);
+  border-radius:999px;padding:3px;min-height:0}
+.step-head .step-back,.step-head .step-head-label{flex:1 1 0;height:38px;min-height:38px;
+  border:none;box-shadow:none;border-radius:999px}
+.step-head .step-back{background:transparent;color:var(--muted)}
+.step-head .step-head-label{margin-left:0;position:relative}
+.step-head .step-head-label::before{content:"";position:absolute;left:-1px;top:8px;bottom:8px;
+  width:1px;background:var(--border)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-head .step-head-label::before{background:var(--gold-line)}
