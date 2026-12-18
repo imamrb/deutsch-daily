@@ -233,6 +233,8 @@
     generation++;
     if (synth) try { synth.cancel(); } catch (e) {}
   }
+  function pauseSpeaking() { if (synth) try { synth.pause(); } catch (e) {} }
+  function resumeSpeaking() { if (synth) try { synth.resume(); } catch (e) {} }
   /* IndexedDB recordings store */
   function openDb() {
     return new Promise(function (resolve, reject) {
@@ -288,5 +290,5 @@
       return { stop: function () { rec.stop(); return stopped; } };
     }).catch(function () { throw new Error("Microphone permission denied. Allow mic access, or read the model aloud."); });
   }
-  global.DD_AUDIO = { speak: speak, stopSpeaking: stopSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
+  global.DD_AUDIO = { speak: speak, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
 })(typeof window !== "undefined" ? window : globalThis);

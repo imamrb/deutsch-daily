@@ -42,6 +42,9 @@
     headphones: ic('<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>'),
     flag: ic('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'),
     layers: ic('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
+    play: ic('<path d="M7 4.5v15l13-7.5z"/>', true),
+    pause: ic('<path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/>', true),
+    stop: ic('<rect x="6" y="6" width="12" height="12" rx="2"/>', true),
     pencil: ic('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m13.5 6.5 3 3"/>')
   };
   /* Declutter patterns (owner rule): explanations live behind an (i)
@@ -80,7 +83,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v75";
+  var APP_VERSION = "v76";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -1923,6 +1926,59 @@
         setPref("dialogue", pref("dialogue", "focus") === "list" ? "focus" : "list"); drawDialogue();
       });
       dToggle.classList.add("dlg-ctrl"); dCard.appendChild(dToggle); drawDialogue();
+      /* Play all (v76): sequential lines, highlight + reveal, pause/stop.
+         Button lives in header row-2 slot (where Words List sits). */
+      var playCtl = document.createElement("span");
+      playCtl.className = "dlg-play-ctl"; playCtl.dataset.dlgPlayCtl = "";
+      playCtl.innerHTML = '<button type="button" class="btn small primary dlg-play-btn" data-dlg-play data-no-sfx aria-label="Play dialogue">' +
+        ICON.play + "Play</button>" +
+        '<button type="button" class="curr-toggle dlg-stop-btn" data-dlg-stop data-no-sfx aria-label="Stop dialogue" title="Stop" hidden>' +
+        ICON.stop + "</button>";
+      dCard.appendChild(playCtl);
+      var playBtn = playCtl.querySelector("[data-dlg-play]"), stopBtn = playCtl.querySelector("[data-dlg-stop]");
+      var dlgState = "idle", dlgIdx = 0, dlgGen = 0;
+      function dlgUi() {
+        playBtn.innerHTML = (dlgState === "playing" ? ICON.pause + "Pause" :
+          dlgState === "paused" ? ICON.play + "Resume" : ICON.play + "Play");
+        playBtn.setAttribute("aria-label", dlgState === "playing" ? "Pause dialogue" : "Play dialogue");
+        stopBtn.hidden = dlgState === "idle";
+      }
+      function dlgHighlight(i) {
+        lines.forEach(function (l, j) { l.classList.toggle("dlg-playing", j === i); });
+      }
+      function dlgStop() {
+        dlgGen++; dlgState = "idle"; AUD.stopSpeaking(); dlgHighlight(-1); dlgUi();
+      }
+      window.__ddDlgStop = dlgStop;
+      function dlgPlayLine(i) {
+        if (i >= lines.length) {
+          dlgState = "idle"; dlgHighlight(-1); dlgUi();
+          shown = lines.length; markEvidence(day, 3); prog(3, shown, lines.length); drawDlgPager();
+          return;
+        }
+        dlgIdx = i;
+        lines[i].hidden = false;
+        if (shown < i + 1) shown = i + 1;
+        dlgHighlight(i); ensureVisible(lines[i], 18);
+        prog(3, shown, lines.length); drawDlgPager();
+        var gen = ++dlgGen;
+        var ok = AUD.speak(lesson.dialogue[i].de, S.settings.voiceRate,
+          { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
+            onEnd: function () { if (gen === dlgGen && dlgState === "playing") dlgPlayLine(i + 1); },
+            onError: function (err) {
+              if (gen !== dlgGen) return;
+              dlgState = "idle"; dlgHighlight(-1); dlgUi(); toast(audioHint(), 7000);
+            } });
+        if (!ok) { dlgState = "idle"; dlgHighlight(-1); dlgUi(); toast(audioHint(), 7000); }
+      }
+      playBtn.addEventListener("click", function () {
+        if (S.settings.muted) { toast("Audio is muted — turn it on in Settings → Audio."); return; }
+        if (dlgState === "playing") { dlgState = "paused"; AUD.pauseSpeaking(); dlgUi(); return; }
+        if (dlgState === "paused") { dlgState = "playing"; AUD.resumeSpeaking(); dlgUi(); return; }
+        dlgState = "playing"; dlgUi(); dlgPlayLine(0);
+      });
+      stopBtn.addEventListener("click", dlgStop);
+      dlgUi();
     }
     /* 4 Exercises: one at a time + retry wrong */
     var eCard = cardByTitle("Exercises");
@@ -2355,8 +2411,11 @@
         bar.querySelector("[data-step-label]").textContent = STEP_NAMES[current];
         var slot = bar.querySelector("[data-step-toggle-slot]");
         var tog = el.querySelector("[data-w-toggle]");
+        var playCtl = el.querySelector("[data-dlg-play-ctl]");
+        if (current !== 3 && window.__ddDlgStop) window.__ddDlgStop();
         if (slot && tog && current === 1) slot.appendChild(tog);
         else if (tog) { var wb = el.querySelector(".word-bar"); if (wb) wb.appendChild(tog); }
+        if (slot && playCtl && current === 3) slot.appendChild(playCtl);
         var ip = partProg[current] || initialProgress(current);
         setProgress(current, ip[0], ip[1]);
         if (focus) window.scrollTo(0, 0);
