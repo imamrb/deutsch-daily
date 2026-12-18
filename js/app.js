@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v33";
+  var APP_VERSION = "v34";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -239,9 +239,11 @@
       wasDone: S.completedDays.indexOf(day) >= 0,
       blocks: JSON.parse(JSON.stringify(S.blocks[day] || {})),
       attempts: S.exerciseAttempts && S.exerciseAttempts[day] ? JSON.parse(JSON.stringify(S.exerciseAttempts[day])) : null,
+      stepsDone: S.lessonStepsDone && S.lessonStepsDone[day] ? S.lessonStepsDone[day].slice() : null,
       mistakes: S.mistakes.filter(function (m) { return m.day === day; })
     };
     S.completedDays = S.completedDays.filter(function (d) { return d !== day; });
+    if (S.lessonStepsDone) delete S.lessonStepsDone[day];
     S.blocks[day] = {};
     if (S.exerciseAttempts) delete S.exerciseAttempts[day];
     S.mistakes = S.mistakes.filter(function (m) { return m.day !== day; });
@@ -253,6 +255,7 @@
           S.completedDays.push(day); S.completedDays.sort(function (a, b) { return a - b; });
         }
         S.blocks[day] = snapshot.blocks;
+        if (snapshot.stepsDone) { S.lessonStepsDone = S.lessonStepsDone || {}; S.lessonStepsDone[day] = snapshot.stepsDone; }
         if (snapshot.attempts) { S.exerciseAttempts = S.exerciseAttempts || {}; S.exerciseAttempts[day] = snapshot.attempts; }
         snapshot.mistakes.forEach(function (m) { S.mistakes.push(m); });
         recordHistory(day, "completed");
@@ -740,23 +743,47 @@
 
   /* ---------- Views ---------- */
 
-  /* Home learning path (owner screenshot, kasusknacker-style): today's
-     lesson as a unit card + winding path of its 8 step nodes. NEXT =
-     first incomplete step; completing a step advances it. Tap = jump. */
+  /* Lesson tree (owner, 18 Dec): the winding step path lives INSIDE the
+     lesson (#/lesson/:day) as its main navigation — Tree or List view.
+     Home keeps only a today overview (unit card + dots) linking to it. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
   var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic", "flag"];
-  function homePathHtml(day) {
-    var cd = curriculumDay(day), lesson = LESSONS[day];
+  function lessonStepState(day) {
     var lessonDone = S.completedDays.indexOf(day) >= 0;
     var doneSteps = ((S.lessonStepsDone || {})[day] || []).filter(function (i, j, a) {
       return i >= 0 && i < 8 && a.indexOf(i) === j;
     });
-    var doneCount = lessonDone ? 8 : doneSteps.length;
     var nextIdx = -1;
     if (!lessonDone) {
       for (var i = 0; i < 8; i++) if (doneSteps.indexOf(i) < 0) { nextIdx = i; break; }
       if (nextIdx < 0) nextIdx = 7;
     }
+    return { lessonDone: lessonDone, doneSteps: doneSteps,
+      doneCount: lessonDone ? 8 : doneSteps.length, nextIdx: nextIdx };
+  }
+  function stepDetail(day, i, lesson) {
+    if (!lesson) return "";
+    var att = S.exerciseAttempts && S.exerciseAttempts[day];
+    return [canDo(lesson), lesson.words.length + " words", lesson.grammar.title,
+      lesson.dialogue.length + " lines",
+      att ? "Score " + att.right + "/" + att.total : lesson.exercises.length + " questions",
+      lesson.dictation.length + " sentences", "Speak + write", "Review + complete"][i] || "";
+  }
+  function unitCardHtml(day, asLink) {
+    var cd = curriculumDay(day), lesson = LESSONS[day], st = lessonStepState(day);
+    var goal = lesson ? canDo(lesson) : (cd ? cd.grammar : "");
+    var inner = '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
+      ' <span class="unit-count">' + st.doneCount + '/8 done</span></span>' +
+      '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
+      (goal ? '<span class="unit-goal">' + esc(goal.charAt(0).toUpperCase() + goal.slice(1)) + "</span>" : "") +
+      '</span><span class="unit-ic" aria-hidden="true">' + (st.lessonDone ? ICON.check : ICON.book) + "</span>";
+    if (!asLink) return '<div class="unit-card" data-phase="' + esc(cd ? cd.phase : "") + '">' + inner + "</div>";
+    return '<a class="unit-card" data-phase="' + esc(cd ? cd.phase : "") + '" href="#/lesson/' + day +
+      '" aria-label="Day ' + day + " · " + esc(cd ? cd.title : "") + " — open lesson tree" +
+      (st.nextIdx >= 0 ? ", next step " + HOME_STEP_NAMES[st.nextIdx] : ", completed") + '">' + inner + "</a>";
+  }
+  function lessonPathHtml(day) {
+    var st = lessonStepState(day), lessonDone = st.lessonDone, doneSteps = st.doneSteps, nextIdx = st.nextIdx;
     var xs = [50, 68, 76, 68, 50, 32, 24, 32], rowH = 84;
     function pt(i) { return [xs[i], 42 + i * rowH]; }
     function smooth(upto) {
@@ -770,16 +797,7 @@
       }
       return d;
     }
-    var goal = lesson ? canDo(lesson) : (cd ? cd.grammar : "");
-    var html = '<a class="unit-card" data-phase="' + esc(cd ? cd.phase : "") + '" href="#/lesson/' + day +
-      (nextIdx >= 0 ? "/step/" + nextIdx : "") + '" aria-label="Day ' + day + " · " + esc(cd ? cd.title : "") +
-      (nextIdx >= 0 ? " — next step " + HOME_STEP_NAMES[nextIdx] : " — completed") + '">' +
-      '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
-      ' <span class="unit-count">' + doneCount + '/8 done</span></span>' +
-      '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
-      (goal ? '<span class="unit-goal">' + esc(goal.charAt(0).toUpperCase() + goal.slice(1)) + "</span>" : "") +
-      '</span><span class="unit-ic" aria-hidden="true">' + (lessonDone ? ICON.check : ICON.book) + "</span></a>";
-    html += '<ol class="home-path" aria-label="Day ' + day + ' lesson steps">' +
+    return '<ol class="home-path lesson-tree" aria-label="Day ' + day + ' lesson steps">' +
       '<svg class="path-line" viewBox="0 0 100 672" preserveAspectRatio="none" aria-hidden="true">' +
       '<path class="path-track" d="' + smooth(7) + '"/>' +
       (nextIdx > 0 ? '<path class="path-done" d="' + smooth(nextIdx) + '"/>' :
@@ -799,6 +817,47 @@
           (done && !cur ? ICON.check : ICON[HOME_STEP_ICONS[i]]) + "</span>" +
           '<span class="path-label">' + n + "</span></a></li>";
       }).join("") + "</ol>";
+  }
+  function lessonListHtml(day) {
+    var st = lessonStepState(day), lesson = LESSONS[day];
+    return '<ol class="tree-list" aria-label="Day ' + day + ' lesson steps">' +
+      HOME_STEP_NAMES.map(function (n, i) {
+        var done = st.lessonDone || st.doneSteps.indexOf(i) >= 0;
+        var cur = i === st.nextIdx;
+        var status = done && !cur ? "Done" : cur ? "NEXT" : "Upcoming";
+        return '<li><a class="tree-row' + (cur ? " current" : done ? " done" : "") +
+          '" data-path-step="' + i + '" href="#/lesson/' + day + "/step/" + i + '"' +
+          (cur ? ' aria-current="step"' : "") + ' aria-label="' + n + ", " + status.toLowerCase() +
+          ' — open Day ' + day + " " + n + '">' +
+          '<span class="tree-ic" aria-hidden="true">' +
+          (done && !cur ? ICON.check : ICON[HOME_STEP_ICONS[i]]) + "</span>" +
+          '<span class="tree-main"><span class="tree-name">' + n + "</span>" +
+          '<span class="tree-detail">' + esc(stepDetail(day, i, lesson)) + "</span></span>" +
+          '<span class="chip' + (cur ? " next-chip" : done ? " done-chip" : "") + '">' + status + "</span></a></li>";
+      }).join("") + "</ol>";
+  }
+  /* Step/lesson completion celebration, shown where the user lands:
+     lesson tree after a step, Home after Finish. */
+  function celebrateToast(day) {
+    var c = window.__ddCelebrate;
+    if (!c) return false;
+    if (day == null ? !c.lessonComplete : c.day !== day || c.lessonComplete) return false;
+    window.__ddCelebrate = null;
+    toast(c.lessonComplete
+      ? "🎉 Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
+      : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") + " — pick NEXT", 3600);
+    if (c.xp) confetti();
+    return true;
+  }
+  function homePathHtml(day) {
+    var st = lessonStepState(day);
+    var html = unitCardHtml(day, true) +
+      '<div class="step-dots" aria-hidden="true">' + HOME_STEP_NAMES.map(function (n, i) {
+        var done = st.lessonDone || st.doneSteps.indexOf(i) >= 0;
+        return '<span class="step-dot' + (i === st.nextIdx ? " current" : done ? " done" : "") + '"></span>';
+      }).join("") +
+      '<span class="step-dots-label">' +
+      (st.nextIdx >= 0 ? "NEXT · " + HOME_STEP_NAMES[st.nextIdx] : "Lesson complete ✓") + "</span></div>";
     /* neighbouring lessons as unit cards: previous done, tomorrow, next */
     var units = [];
     if (day > 1 && S.completedDays.indexOf(day - 1) >= 0) units.push([day - 1, "done"]);
@@ -874,18 +933,7 @@
         ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
         : "Exam booking reminder appears around day 100.") + "</p></details>";
     bindTimer(el); bindCommon(el);
-    var celebrate = window.__ddCelebrate;
-    if (celebrate) {
-      window.__ddCelebrate = null;
-      toast("✓ " + celebrate.step + " done" + (celebrate.xp ? " · +" + celebrate.xp + " XP" : "") +
-        " — pick NEXT on the path", 3600);
-      if (celebrate.xp) confetti();
-    }
-    setTimeout(function () {
-      var node = $(".path-node.current", el);
-      if (node && (celebrate || node.getBoundingClientRect().bottom > window.innerHeight - 72))
-        node.scrollIntoView({ block: "center", behavior: "auto" });
-    }, 60);
+    celebrateToast(null); /* lesson-complete celebration lands on Home */
     var ld = $("#light-day", el);
     if (ld) ld.addEventListener("click", function () {
       S.lightDays = S.lightDays || {};
@@ -1050,10 +1098,11 @@
     }
     el.innerHTML = "<h1>Help</h1>" +
       acc("Daily routine",
-        "<p>Open <b>Home</b> and tap the <b>NEXT</b> node on the path — the only decision. " +
-        "Each part (Words, Grammar, Dialogue, Exercises, Listening, Speaking &amp; Writing, Finish) " +
-        "shows only its own content and progress. Tap <b>✓ Done</b> when finished and you return " +
-        "to the Home path to pick the next part. ‹ Home leaves without marking done.</p>" +
+        "<p>Open today's lesson — its <b>tree</b> shows every part (Intro, Words, Grammar, " +
+        "Dialogue, Exercises, Listening, Speaking, Finish): ✓ done, <b>NEXT</b> highlighted. " +
+        "Switch to <b>List</b> view if you prefer rows. Each part shows only its own content " +
+        "and progress; tap <b>✓ Done</b> and you return to the tree to pick NEXT. " +
+        "‹ Lesson leaves without marking done.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
@@ -1482,6 +1531,54 @@
     }
   }
 
+  /* Lesson tree page (#/lesson/:day): canonical lesson navigation.
+     Tree (winding nodes) or List (rows), preference remembered. */
+  function viewLessonTree(el, day) {
+    var cd = curriculumDay(day), lesson = LESSONS[day];
+    if (!cd) { el.innerHTML = "<h1>Lesson not found</h1><a class='btn' href='#/curriculum'>Back to curriculum</a>"; return; }
+    if (!lesson) {
+      var c = planCalc();
+      el.innerHTML = '<div class="tree-head"><a class="step-back" href="#/curriculum" aria-label="Back to lessons">‹ Lessons</a></div>' +
+        '<p class="lesson-kicker">Day ' + day + " · " + esc(cd.phase) + "</p><h1 class=\"lesson-title\">" + esc(cd.title) + "</h1>" +
+        '<p class="muted">Coming soon <span class="chip">Soon</span></p>' +
+        '<details class="accordion"><summary>Details</summary><p class="small muted">Grammar: ' + esc(cd.grammar) +
+        ". Projected finish " + fmtDate(c.projectedFinish) + ". New batches land weekly, ahead of pace.</p></details>" +
+        '<a class="btn primary block" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson · Day ' + nextLessonDay() + "</a>";
+      return;
+    }
+    var st = lessonStepState(day);
+    var mode = pref("lessonTree", "tree") === "list" ? "list" : "tree";
+    el.innerHTML =
+      '<div class="tree-head">' +
+      '<a class="step-back" href="#/" aria-label="Back to Home">‹ Home</a>' +
+      '<div class="view-toggle" role="group" aria-label="Lesson view">' +
+      '<button type="button" data-tree-view="tree" aria-pressed="' + (mode === "tree") + '">Tree</button>' +
+      '<button type="button" data-tree-view="list" aria-pressed="' + (mode === "list") + '">List</button>' +
+      "</div></div>" +
+      unitCardHtml(day, false) +
+      (mode === "tree" ? lessonPathHtml(day) : lessonListHtml(day)) +
+      (st.lessonDone
+        ? '<div class="card okbox"><p><b>Lesson complete</b> <span class="chip done-chip">✓ Done</span></p>' +
+          '<div class="row">' +
+          (day < DATA.curriculum.length
+            ? '<a class="btn primary" href="#/lesson/' + (day + 1) + '">Next lesson · Day ' + (day + 1) + "</a>" : "") +
+          '<button type="button" class="btn" id="tree-redo" aria-label="Redo lesson — resets completion and steps, keeps notes">Redo</button>' +
+          "</div></div>"
+        : "");
+    $all("[data-tree-view]", el).forEach(function (b) {
+      b.addEventListener("click", function () { setPref("lessonTree", b.dataset.treeView); render(); });
+    });
+    var redo = $("#tree-redo", el);
+    if (redo) redo.addEventListener("click", function () { redoLesson(day); render(); });
+    bindCommon(el);
+    var celebrated = celebrateToast(day);
+    setTimeout(function () {
+      var node = $(".path-node.current, .tree-row.current", el);
+      if (node && (celebrated || node.getBoundingClientRect().bottom > window.innerHeight - 72))
+        node.scrollIntoView({ block: "center", behavior: "auto" });
+    }, 60);
+  }
+
   function viewLesson(el, day, step) {
     if (step != null && !isNaN(step)) { S.lessonStep = S.lessonStep || {}; S.lessonStep[day] = Math.min(7, Math.max(0, step)); }
     var cd = curriculumDay(day), lesson = LESSONS[day];
@@ -1612,14 +1709,14 @@
       });
       cards.forEach(function (c) { var h = c.querySelector("h2");
         if (h && /^(Words|Dialogue|Exercises|Listening|Finish)\b/.test(h.textContent)) h.classList.add("dup-head"); });
-      /* IA (owner): lesson screen = slim top bar + current part only.
-         Overall progress/next/completed live on the Home path. */
+      /* IA (owner): step screen = slim top bar + current part only.
+         Overall progress/next/completed live on the lesson tree. */
       var kicker = el.querySelector(".lesson-kicker"), h1 = el.querySelector("h1");
       if (kicker) kicker.remove();
       var bar = document.createElement("div");
       bar.className = "lesson-steps";
       bar.innerHTML = '<div class="step-head">' +
-        '<button type="button" class="step-back" data-step-back aria-label="Back to Home path">‹ Home</button>' +
+        '<button type="button" class="step-back" data-step-back aria-label="Back to lesson tree">‹ Lesson</button>' +
         '<span class="step-head-label" data-step-label></span>' +
         '<span class="step-count" data-step-count></span></div>' +
         '<div class="progress step-progress" role="progressbar" aria-label="Progress in this part" ' +
@@ -1635,7 +1732,7 @@
         var doneBar = document.createElement("div");
         doneBar.className = "step-done-bar";
         doneBar.innerHTML = '<button type="button" class="btn primary step-done" data-step-done="' + i +
-          '" aria-label="Mark ' + esc(n) + ' done and return to Home path">' +
+          '" aria-label="Mark ' + esc(n) + ' done and return to lesson tree">' +
           (i === 7 ? "✓ Finish lesson" : "✓ Done") + "</button>";
         sec.appendChild(doneBar);
         bar.parentNode.insertBefore(sec, bar.nextSibling);
@@ -1678,15 +1775,19 @@
           doneSteps.push(i);
           xp = awardXP(5, "Step", "step:" + day + ":" + i);
         }
-        S.lessonStepsDone[day] = doneSteps;
-        var label = STEP_NAMES[i];
-        if (i === 7 && S.completedDays.indexOf(day) < 0) {
-          completeLesson(day, { quiet: true });
-          label = "Day " + day + " lesson";
+        if (i === 7) {
+          doneSteps = [0, 1, 2, 3, 4, 5, 6, 7];
+          if (S.completedDays.indexOf(day) < 0) completeLesson(day, { quiet: true });
         }
+        S.lessonStepsDone[day] = doneSteps;
         save();
-        window.__ddCelebrate = { step: label, xp: xp };
-        location.hash = "#/";
+        if (i === 7) {
+          window.__ddCelebrate = { day: day, xp: xp, lessonComplete: true };
+          location.hash = "#/"; /* celebration + next lesson on Home */
+        } else {
+          window.__ddCelebrate = { day: day, step: STEP_NAMES[i], xp: xp };
+          location.hash = "#/lesson/" + day; /* back to tree, NEXT advanced */
+        }
       }
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
@@ -1698,7 +1799,7 @@
         if (focus) window.scrollTo(0, 0);
       }
       bar.querySelector("[data-step-back]").addEventListener("click", function () {
-        location.hash = "#/";
+        location.hash = "#/lesson/" + day;
       });
       $all("[data-step-done]", el).forEach(function (b) {
         b.addEventListener("click", function () { completeStep(+b.dataset.stepDone); });
@@ -3532,7 +3633,7 @@
     var routeChanged = hash !== lastHash;
     lastHash = hash;
     var el = $("#app"), route = parts[0] || "";
-    if (route !== "exam" && route !== "speaking") document.body.classList.toggle("focus-mode", route === "lesson");
+    if (route !== "exam" && route !== "speaking") document.body.classList.toggle("focus-mode", route === "lesson" && parts[2] === "step");
     document.body.classList.toggle("welcome-mode", route === "welcome" || !S.user || !S.user.signedIn);
     if (routeChanged && route !== "exam") stopExamTimer();
     if (routeChanged && route !== "speaking") stopSpeakingLoop();
@@ -3542,7 +3643,8 @@
       else if (route === "welcome") viewWelcome(el);
       else if (route === "") viewHome(el);
       else if (route === "plan") viewPlan(el);
-      else if (route === "lesson") viewLesson(el, Math.max(1, +parts[1] || 1), parts[2] === "step" ? +parts[3] : null);
+      else if (route === "lesson" && parts[2] === "step") viewLesson(el, Math.max(1, +parts[1] || 1), +parts[3]);
+      else if (route === "lesson") viewLessonTree(el, Math.max(1, +parts[1] || 1));
       else if (route === "flashcards") viewFlashcards(el);
       else if (route === "curriculum") viewCurriculum(el);
       else if (route === "notes") viewNotes(el);

@@ -35,7 +35,8 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 
 ## Features
 
-- Dashboard: **learning path** — today's lesson as a unit card (Day/level/title/goal, x/8 done) + winding path of its 8 step nodes (✓ completed, pulsing NEXT = first incomplete step, tap node jumps to that step `#/lesson/:day/step/:i`, completing a step advances NEXT), neighbouring lessons as unit cards below (previous ✓, tomorrow, next); Today checklist (cards/test), quests/XP compact below; streak, progress A1→target
+- Dashboard: today overview — unit card (Day/level/title/goal, x/8 done) + step dots + NEXT label, tap opens the lesson tree; neighbouring lessons as unit cards below (previous ✓, tomorrow, next); Today checklist (cards/test), quests/XP compact below; streak, progress A1→target
+- Lesson tree (`#/lesson/:day`): canonical lesson navigation — unit header + winding 8-node path (Intro/Words/Grammar/Dialogue/Exercises/Listening/Speaking/Finish, ✓ done, pulsing NEXT, tap node → step) with Tree/List toggle (list = icon/label/detail/status rows), preference remembered; step screen = slim bar (‹ Lesson · part · within-part progress) + content + ✓ Done → back to tree, NEXT advanced; Finish → celebration on Home with next lesson ready
 - **Notes** on every lesson/word · **"Ask about this"** questions list for tutor/Muse sessions
 - Bookmarks, custom flashcards (your own words), tap-a-word dictionary, search
 - Grammar cheat sheets, verb conjugation trainer (~120 core verbs)
@@ -295,3 +296,4 @@ Deutsch Daily no longer uses the derwortschatz gold accent as primary (owner dec
 carry over. The canonical word set is still shared with derwortschatz.com.
 
 - v33: Home-path parts flow (✓ Done → Home), slim lesson bar, Words/flashcards list-default with Swipe toggle, straight resting cards, version in Settings.
+- v34: lesson tree inside lessons as main navigation (Tree/List toggle), Home = today overview, ✓ Done → tree, Finish → Home celebration.
