@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v39";
+  var APP_VERSION = "v40";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -731,7 +731,40 @@
     if (first) first.focus();
     $("#modal-back").addEventListener("click", function (e) { if (e.target.id === "modal-back") closeModal(); });
   }
-  function closeModal() { $("#modal-root").innerHTML = ""; }
+    function closeModal() { $("#modal-root").innerHTML = ""; }
+  /* Force reload: drop SW + Cache Storage only. localStorage (progress)
+     and IndexedDB (recordings) are never touched. */
+  function forceReloadHtml() {
+    return '<button type="button" class="btn small quiet-btn" data-force-reload aria-label="Force reload — clear cached app files, keep progress">' +
+      ICON.repeat + ' Force reload</button> <span class="muted small">Deutsch Daily ' + APP_VERSION + "</span>";
+  }
+  function bindForceReload(root) {
+    $all("[data-force-reload]", root).forEach(function (b) {
+      b.addEventListener("click", function () {
+        modal("<h2>Force reload?</h2><p>Clears cached app files and loads the newest version. " +
+          "<b>Your progress, notes, cards and recordings stay on this device.</b></p>" +
+          '<button class="btn primary block" id="force-reload-yes">' + ICON.repeat + " Force reload</button>");
+        $("#force-reload-yes").addEventListener("click", function () {
+          var btn = $("#force-reload-yes"); btn.disabled = true; btn.textContent = "Reloading…";
+          save(); /* flush state before leaving */
+          var jobs = [];
+          if ("serviceWorker" in navigator)
+            jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+              return Promise.all(regs.map(function (r) { return r.unregister(); }));
+            }).catch(function () {}));
+          if (window.caches)
+            jobs.push(caches.keys().then(function (keys) {
+              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+            }).catch(function () {}));
+          Promise.all(jobs).then(function () {
+            var u = new URL(location.href);
+            u.searchParams.set("fresh", Date.now());
+            location.replace(u.toString());
+          });
+        });
+      });
+    });
+  }
   function wordPopup(raw) {
     if (!window.DD_WORDBANK) { loadWordbank().then(function () { wordPopup(raw); }); return; }
     var words = allWords(), key = null;
@@ -3788,7 +3821,7 @@
   }
   function viewSettings(el) {
     el.innerHTML = "<h1>Settings</h1>" +
-      '<p class="small muted">Deutsch Daily ' + APP_VERSION + "</p>" +
+      '<div class="row">' + forceReloadHtml() + "</div>" +
       '<p class="quiet-line">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " +
       S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml() +
@@ -3836,7 +3869,7 @@
       '<details class="accordion"><summary>Danger</summary>' +
       '<p class="small muted">Deletes progress, notes, cards and journal here.</p>' +
       '<button class="btn danger" id="reset">Reset everything</button></details>';
-    bindCommon(el); bindAccount(el);
+    bindCommon(el); bindAccount(el); bindForceReload(el);
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () {
       var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
       var sel = $("#set-voice-uri", el); if (sel) sel.innerHTML = voiceOptionsHtml();
