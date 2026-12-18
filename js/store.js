@@ -28,7 +28,7 @@
       settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "light" }, designV2: true,
       completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
-      mistakes: [], testScores: [], journal: [], studyLog: {}, achievements: [],
+      mistakes: [], testScores: [], examResults: [], journal: [], studyLog: {}, achievements: [],
       activity: {}, lessonHistory: [], exerciseAttempts: {},
       reviews: { total: 0, correct: 0 }
     };
@@ -48,7 +48,7 @@
     s.sync = Object.assign(d.sync, s.sync || {});
     if (!hadDesignV2) { s.settings.theme = "light"; s.designV2 = true; } /* professional redesign: light default, once */
     /* sync-ready records: stable ids + updatedAt (deterministic legacy ids) */
-    ["questions", "journal", "customCards", "testScores", "mistakes", "lessonHistory"].forEach(function (list) {
+    ["questions", "journal", "customCards", "testScores", "examResults", "mistakes", "lessonHistory"].forEach(function (list) {
       if (!Array.isArray(s[list])) s[list] = [];
       s[list].forEach(function (rec, i) {
         if (!rec.id) rec.id = "legacy-" + list + "-" + i + "-" + String(rec.date || rec.askedAt || "");

@@ -45,7 +45,7 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
   option, tap-again-to-stop, test audio + voice status; speaking recorder + log, writing journal
 - **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
   group/level filters, bookmark, add to flashcards, notes + verb forms
-- Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
+- Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
 - **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + step dots, sticky Back/Continue, place remembered per lesson; secondary actions (note/ask/save) in a ••• bottom sheet; word notes via compact note icon (dot when a note exists)
 - **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
@@ -215,7 +215,8 @@ Sync workflow: **direct repo-to-repo** — derwortschatz is on GitHub as the
 private repo `imamrb/derwortschatz`. Canonical words that originated in
 Deutsch Daily live there as the **Deutsch Daily** lektionen group
 (`public/words/lektionen/deutsch-daily/deutsch-daily.json`, 249 words synced
-18 Dec 2026; both sites now hold the identical 2,920-word canonical set —
+18 Dec 2026 + 123 B1 (lessons 91–102) words = 372 in the group; both sites
+now hold the identical 3,043-word canonical set —
 derwortschatz's other groups already matched it word-for-word, examples
 included). Future word additions: add once to `js/data/wordbank.js` here,
 then sync the new entries into that group file in imamrb/derwortschatz,
@@ -235,7 +236,7 @@ Step 2 live (18 Dec 2026): full app. **A1 + A2 complete + B1 lessons 85–102:
 102 lessons, 1,501 words, 1,007 exercises** (batches added 18 Dec 2026: Perfekt,
 housing, jobs/applications, media/phone/internet, holidays/nature/environment,
 services/bank/post/authorities, A2 consolidation + mock, B1 opinions/society/news
-with Konjunktiv II). Canonical word bank: 2,920 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
+with Konjunktiv II). Canonical word bank: 3,043 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
 tests/mocks engine already built. Mark-complete/redo, activity calendar and profile page
 added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
 
@@ -262,9 +263,10 @@ North Star: exam-ready study days per week.
 counts), light-day mode, tomorrow's-reviews forecast, pace early-warning,
 exam-booking reminder (~day 100), dictation word-level diff, writing
 self-check + one-tap correction export, keyboard shortcuts, print stylesheet
-*(shipped 18 Dec 2026)*. Exam simulator v1 data ready (js/data/exam.js, integration next); next in Now: exam simulator UI (true telc + DTZ task
-types, section timers, real scoring/pass prediction, listening played once),
-speaking loop (timed Teil 1–3 tasks, rubric self-score, shadowing mode,
+*(shipped 18 Dec 2026)*. Exam simulator v1 shipped 18 Dec 2026 (`#/exam`: telc + DTZ modes, section
+timers, TTS listening with replay count, writing timer + self-check, speaking
+Teil timers + recorder + rubric, real scoring/pass prediction, results in
+Progress). Next in Now: speaking loop (timed Teil 1–3 tasks, rubric self-score, shadowing mode,
 speech-recognition check with graceful fallback).
 
 **Next (P1)** — real-audio listening page (DW Top-Thema / slow news / Nicos

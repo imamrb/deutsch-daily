@@ -125,7 +125,7 @@ review gate with known bugs, dead buttons, placeholder screens or broken layouts
 ## Current status
 
 Live 18 Dec 2026: app + **A1 + A2 complete + B1 lessons 85–102 (102 lessons, 1,501 words,
-1,007 exercises; canonical wordbank 2,920 words, B1 91–102 words pending wordbank/derwortschatz sync)**, professional
+1,007 exercises; canonical wordbank 3,043 words incl. B1 91–102, synced to derwortschatz group (372); exam simulator v1 live at #/exam)**, professional
 redesign, vocabulary emojis, local profile, progress page, store adapter + Firebase-ready sync
 (config pending owner setup). Step 3: content batches +12 lessons/week (A2, B1, exam),
 bump sw.js CACHE each push. Mark-complete/redo + activity heatmap + profile live 18 Dec 2026.

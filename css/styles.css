@@ -603,3 +603,13 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
   .top-actions{gap:var(--s1)}
   .brand-sub{display:none}
 }
+
+/* Exam simulator: reuse theme variables/pills only */
+.option.selected{background:var(--vocab-tint);box-shadow:inset 0 0 0 2px var(--accent);color:var(--text)}
+.exam-nav{margin-top:var(--s4)}
+.exam-nav .btn.primary{flex:1}
+.check-row{display:flex;gap:var(--s2);align-items:center;min-height:44px;padding:var(--s1) 0}
+.check-row input{width:22px;height:22px;flex:0 0 auto;accent-color:var(--accent)}
+.exam-score-row{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0}
+.exam-score-row .progress{flex:1}
+.exam-score-row .chip{min-width:92px;text-align:center}

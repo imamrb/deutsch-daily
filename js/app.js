@@ -554,7 +554,7 @@
       '<div class="menu-list">' +
       '<a href="#/test/' + week + '">Weekly test ' + week + ICON.chevron + "</a>" +
       '<a href="#/mock/42">A1 mock' + ICON.chevron + '</a><a href="#/mock/84">A2 mock' + ICON.chevron + "</a>" +
-      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/progress">Progress' + ICON.chevron + "</a></div>" +
+      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/exam">Exam simulator' + ICON.chevron + '</a><a href="#/progress">Progress' + ICON.chevron + "</a></div>" +
       '<p class="small muted">' + (c.done >= 100
         ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
         : "Exam booking reminder appears around day 100.") + "</p></details>";
@@ -706,7 +706,7 @@
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>More</h1>" +
-      group("Learn", [["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
+      group("Learn", [["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/profile", "journal", "Profile"], ["#/progress", "chart", "Progress"],
         ["#/journal", "journal", "Journal"]]) +
@@ -1727,6 +1727,370 @@
     });
   }
 
+  /* ---------- Exam simulator (telc B1 + DTZ, data: js/data/exam.js) ---------- */
+  var examTimer = null, examDataPromise = null;
+  function stopExamTimer() { if (examTimer) { clearInterval(examTimer); examTimer = null; } }
+  function loadExamData() {
+    if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
+    if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
+      var sc = document.createElement("script");
+      sc.src = "js/data/exam.js";
+      sc.onload = function () { resolve(window.DD_EXAM || null); };
+      sc.onerror = function () { examDataPromise = null; resolve(null); };
+      document.head.appendChild(sc);
+    });
+    return examDataPromise;
+  }
+  function examSkillChip(id) {
+    var skill = { reading: "reading", listening: "listening", language: "reading",
+      writing: "writing", speaking: "speaking" }[id] || "reading";
+    return '<span class="chip skill-chip skill-' + skill + '">' + esc(id) + "</span>";
+  }
+  function viewExam(el) {
+    stopExamTimer();
+    el.innerHTML = "<h1>Exam</h1><p class=\"muted\">Loading…</p>";
+    loadExamData().then(function (X) {
+      if (!X) { el.innerHTML = "<h1>Exam</h1>" + emptyState("Could not load", "Check connection, then retry.", "#/exam", "Retry"); return; }
+      if ((location.hash || "") !== "#/exam") return;
+      examPicker(el, X);
+    });
+  }
+  function examPicker(el, X) {
+    stopExamTimer();
+    var modeId = "telc";
+    var last = (S.examResults || []).slice(-1)[0];
+    function draw() {
+      var m = X.modes[modeId], mins = m.sections.reduce(function (a, s) { return a + s.practiceMinutes; }, 0);
+      el.innerHTML = "<h1>Exam</h1>" +
+        '<div class="filter-row" role="group" aria-label="Exam type">' +
+        Object.keys(X.modes).map(function (k) {
+          return '<button type="button" class="filter-chip' + (k === modeId ? " active" : "") +
+            '" data-exam-mode="' + k + '" aria-pressed="' + (k === modeId) + '">' + esc(X.modes[k].label) + "</button>";
+        }).join("") + "</div>" +
+        '<p class="chip-row">' + m.sections.map(function (s) { return examSkillChip(s.id); }).join("") +
+        '<span class="chip">' + ICON.clock + " ~" + mins + " min</span>" +
+        infoBtn(m.passSummary + " Listening is device text-to-speech; writing and speaking are self-scored, so the result is an estimate, not a guarantee.", m.label) + "</p>" +
+        (last ? '<p class="quiet-line">Last: <b>' + esc(last.label) + " · " + esc(last.prediction) +
+          "</b> <span class=\"muted small\">" + fmtDate(last.date) + "</span></p>" : "") +
+        '<button type="button" class="btn primary block" id="exam-start">Start ' + esc(m.label) + "</button>" +
+        '<p class="quiet-line"><a href="#/progress">Past results</a></p>';
+      bindCommon(el);
+      $all("[data-exam-mode]", el).forEach(function (b) {
+        b.addEventListener("click", function () { modeId = b.dataset.examMode; draw(); });
+      });
+      $("#exam-start", el).addEventListener("click", function () { examSession(el, X, modeId); });
+    }
+    draw();
+  }
+  function examSession(el, X, modeId) {
+    var mode = X.modes[modeId];
+    var SESS = { idx: 0, answers: {}, replays: 0, startedAt: Date.now(),
+      writingText: "", writingChecked: {}, ratings: {}, speakPart: 0, saved: false };
+    function itemsOf(sec) {
+      var out = [];
+      (sec.texts || sec.clips || []).forEach(function (t) { t.items.forEach(function (i) { out.push(i); }); });
+      if (sec.cloze) sec.cloze.items.forEach(function (i) { out.push(i); });
+      return out;
+    }
+    function itemHtml(it) {
+      var picked = SESS.answers[it.id];
+      return '<div class="exercise"><p><b>' + esc(it.q) + '</b></p><div class="options" role="group" aria-label="' + esc(it.q) + '">' +
+        it.options.map(function (o) {
+          return '<button type="button" class="option' + (picked === o ? " selected" : "") +
+            '" data-exam-answer="' + esc(it.id) + '" data-value="' + esc(o) + '" aria-pressed="' + (picked === o) + '">' + esc(o) + "</button>";
+        }).join("") + "</div></div>";
+    }
+    function captureWriting() {
+      var ta = $("#exam-writing", el);
+      if (ta) SESS.writingText = ta.value;
+      $all("[data-exam-check]", el).forEach(function (c) { SESS.writingChecked[c.dataset.examCheck] = c.checked; });
+    }
+    function startSectionTimer(sec, onExpire) {
+      stopExamTimer();
+      var left = sec.practiceMinutes * 60, node = $("#exam-clock", el);
+      function show() {
+        if (node) node.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0");
+        if (node) node.classList.toggle("warn-chip", left <= 60);
+      }
+      show();
+      examTimer = setInterval(function () {
+        left--; show();
+        if (left <= 0) { stopExamTimer(); toast("Time up — next section"); onExpire(); }
+      }, 1000);
+    }
+    function sectionBody(sec) {
+      var h = "";
+      if (sec.id === "reading") sec.texts.forEach(function (t) {
+        h += '<article class="card"><h3>' + esc(t.title) + "</h3>" +
+          t.body.split("\n\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</article>" +
+          t.items.map(itemHtml).join("");
+      });
+      else if (sec.id === "listening") sec.clips.forEach(function (c, ci) {
+        h += '<div class="card"><h3>' + esc(c.title) + '</h3><div class="row">' +
+          '<button type="button" class="btn" data-exam-play="' + ci + '">' + ICON.speaker + " Play</button>" +
+          '<span class="chip" data-exam-replays>Replays: ' + SESS.replays + "</span></div></div>" +
+          c.items.map(itemHtml).join("");
+      });
+      else if (sec.id === "language") {
+        h += '<article class="card"><h3>' + esc(sec.cloze.title) + "</h3>" +
+          sec.cloze.passage.split("\n\n").map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</article>" +
+          sec.cloze.items.map(itemHtml).join("");
+      } else if (sec.id === "writing") {
+        var t = sec.task, words = SESS.writingText.trim() ? SESS.writingText.trim().split(/\s+/).length : 0;
+        h += '<div class="card"><h3>' + esc(t.title) + "</h3><p>" + esc(t.situation) + "</p><p><b>" + esc(t.prompt) + "</b></p><ul>" +
+          t.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" +
+          '<label>Your text <span class="chip" id="exam-wordcount">' + words + " / " + t.targetWords.min + "–" + t.targetWords.max + " words</span>" +
+          '<textarea id="exam-writing" rows="9" aria-label="Your exam writing">' + esc(SESS.writingText) + "</textarea></label>" +
+          '<h3>Self-check</h3>' + t.checklist.map(function (c) {
+            return '<label class="check-row"><input type="checkbox" data-exam-check="' + esc(c.id) + '"' +
+              (SESS.writingChecked[c.id] ? " checked" : "") + "> " + esc(c.label) + "</label>";
+          }).join("");
+      } else if (sec.id === "speaking") {
+        if (SESS.speakPart < sec.parts.length) {
+          var p = sec.parts[SESS.speakPart];
+          h += '<p class="chip-row"><span class="chip">Teil ' + p.teil + " · " + (SESS.speakPart + 1) + "/" + sec.parts.length + "</span>" +
+            '<span class="chip">Prep ' + Math.round(p.prepSeconds / 60 * 10) / 10 + " min</span>" +
+            '<span class="chip">Speak ' + Math.round(p.speakSeconds / 60 * 10) / 10 + " min</span></p>" +
+            '<div class="card"><h3>' + esc(p.title) + "</h3><p>" + esc(p.task) + "</p>" +
+            (p.pictureDescription ? "<p>" + esc(p.pictureDescription) + "</p>" : "") +
+            (p.points && p.points.length ? "<ul>" + p.points.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+            (p.partnerNote ? '<p class="small muted">' + esc(p.partnerNote) + "</p>" : "") + "</div>" +
+            '<div class="timer" id="exam-speak-clock" aria-label="Speaking timer">0:00</div>' +
+            '<div class="row"><button type="button" class="btn" id="exam-prep">Prep timer</button>' +
+            '<button type="button" class="btn" id="exam-rec" aria-pressed="false">Record</button></div>' +
+            '<p class="small muted" id="exam-rec-status" role="status"></p><div id="exam-rec-play"></div>';
+        } else {
+          h += "<h3>Rate yourself</h3>" + X.rubric.map(function (r) {
+            return '<div class="exercise"><p><b>' + esc(r.label) + '</b> <span class="muted small">' + esc(r.labelDe) + "</span>" +
+              infoBtn("1: " + r.anchors[1] + " 3: " + r.anchors[3] + " 5: " + r.anchors[5], r.label) +
+              '</p><div class="filter-row" role="group" aria-label="' + esc(r.label) + ' rating">' +
+              [1, 2, 3, 4, 5].map(function (n) {
+                return '<button type="button" class="filter-chip' + (SESS.ratings[r.id] === n ? " active" : "") +
+                  '" data-exam-rate="' + r.id + '" data-value="' + n + '" aria-pressed="' + (SESS.ratings[r.id] === n) + '">' + n + "</button>";
+              }).join("") + "</div></div>";
+          }).join("");
+        }
+      }
+      return h;
+    }
+    function draw() {
+      var sec = mode.sections[SESS.idx], lastSec = SESS.idx === mode.sections.length - 1;
+      var speakingParts = sec.id === "speaking" && SESS.speakPart < sec.parts.length;
+      el.innerHTML =
+        '<div class="row between"><h1>' + esc(sec.title) + "</h1>" +
+        '<span class="chip" id="exam-clock" aria-label="Time left in section"></span></div>' +
+        '<p class="chip-row">' + examSkillChip(sec.id) +
+        '<span class="chip">Section ' + (SESS.idx + 1) + "/" + mode.sections.length + "</span>" +
+        infoBtn(sec.instructions + " Real exam: " + sec.realExam.label + ". " + sec.realExam.note +
+          (sec.advice ? " Tip: " + sec.advice : ""), sec.title) + "</p>" +
+        '<div class="progress" role="progressbar" aria-label="Exam progress" aria-valuemin="0" aria-valuemax="' +
+        mode.sections.length + '" aria-valuenow="' + (SESS.idx + 1) + '"><i style="width:' +
+        Math.round((SESS.idx + 1) / mode.sections.length * 100) + '%"></i></div>' +
+        sectionBody(sec) +
+        '<div class="row exam-nav">' +
+        (SESS.idx > 0 || (sec.id === "speaking" && SESS.speakPart > 0)
+          ? '<button type="button" class="btn" id="exam-back">Back</button>' : "") +
+        '<button type="button" class="btn primary" id="exam-next">' +
+        (speakingParts ? "Next part" : lastSec ? "Finish" : "Next section") + "</button></div>";
+      bindCommon(el); bindSection(sec);
+      startSectionTimer(sec, function () { advance(); });
+      window.scrollTo(0, 0);
+    }
+    function bindSection(sec) {
+      $all("[data-exam-answer]", el).forEach(function (b) {
+        b.addEventListener("click", function () {
+          SESS.answers[b.dataset.examAnswer] = b.dataset.value;
+          $all("[data-exam-answer]", el).forEach(function (x) {
+            if (x.dataset.examAnswer === b.dataset.examAnswer) {
+              var on = x === b; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", on);
+            }
+          });
+        });
+      });
+      $all("[data-exam-play]", el).forEach(function (b) {
+        b.addEventListener("click", function () {
+          var clip = sec.clips[+b.dataset.examPlay];
+          SESS.replays++;
+          $all("[data-exam-replays]", el).forEach(function (n) { n.textContent = "Replays: " + SESS.replays; });
+          speak(clip.script.replace(/^[A-ZÄÖÜ][\wÄÖÜäöüß ]{0,20}:\s*/gm, ""), b);
+        });
+      });
+      var ta = $("#exam-writing", el);
+      if (ta) ta.addEventListener("input", function () {
+        SESS.writingText = ta.value;
+        var n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0;
+        $("#exam-wordcount", el).textContent = n + " / " + sec.task.targetWords.min + "–" + sec.task.targetWords.max + " words";
+      });
+      $all("[data-exam-check]", el).forEach(function (c) {
+        c.addEventListener("change", function () { SESS.writingChecked[c.dataset.examCheck] = c.checked; });
+      });
+      $all("[data-exam-rate]", el).forEach(function (b) {
+        b.addEventListener("click", function () { SESS.ratings[b.dataset.examRate] = +b.dataset.value; drawKeepTimer(sec); });
+      });
+      var prep = $("#exam-prep", el), speakClock = $("#exam-speak-clock", el), partTimer = null;
+      function countdown(seconds, doneMsg) {
+        if (partTimer) clearInterval(partTimer);
+        var left = seconds;
+        function show() { if (speakClock) speakClock.textContent = Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"); }
+        show();
+        partTimer = setInterval(function () {
+          left--; show();
+          if (left <= 0) { clearInterval(partTimer); partTimer = null; toast(doneMsg);
+            try { navigator.vibrate && navigator.vibrate(200); } catch (e) {} }
+        }, 1000);
+      }
+      if (prep) prep.addEventListener("click", function () {
+        countdown(sec.parts[SESS.speakPart].prepSeconds, "Prep done — speak now");
+      });
+      var recBtn = $("#exam-rec", el), recorder = null;
+      if (recBtn) recBtn.addEventListener("click", function () {
+        var status = $("#exam-rec-status", el);
+        if (!recorder) {
+          status.textContent = "Starting microphone…";
+          AUD.startRecorder().then(function (r) {
+            recorder = r; recBtn.textContent = "Stop"; recBtn.setAttribute("aria-pressed", "true");
+            status.textContent = "Recording — speak now.";
+            countdown(sec.parts[SESS.speakPart].speakSeconds, "Speaking time done");
+          }).catch(function (e) { status.textContent = e.message; });
+        } else {
+          recorder.stop().then(function (blob) {
+            recorder = null; recBtn.textContent = "Record again"; recBtn.setAttribute("aria-pressed", "false");
+            $("#exam-rec-play", el).innerHTML = '<audio controls src="' + URL.createObjectURL(blob) + '" style="width:100%"></audio>';
+            status.textContent = "Saved to your speaking log ✓";
+            AUD.saveRecording(blob, { day: 0, prompt: mode.label + " Teil " + sec.parts[SESS.speakPart].teil }).catch(function () {
+              status.textContent = "Playback ready (storage unavailable in this browser).";
+            });
+          });
+        }
+      });
+      var back = $("#exam-back", el);
+      if (back) back.addEventListener("click", function () {
+        captureWriting();
+        if (sec.id === "speaking" && SESS.speakPart > 0) SESS.speakPart--;
+        else SESS.idx--;
+        draw();
+      });
+      $("#exam-next", el).addEventListener("click", advance);
+    }
+    /* Re-draw (rubric tap) without resetting the section clock. */
+    function drawKeepTimer(sec) {
+      var clock = $("#exam-clock", el), left = clock ? clock.textContent : "";
+      draw();
+      var node = $("#exam-clock", el);
+      if (node && left) { /* restart from displayed mm:ss */
+        var p = left.split(":").map(Number);
+        stopExamTimer();
+        var secs = p[0] * 60 + p[1];
+        examTimer = setInterval(function () {
+          secs--;
+          if (node) node.textContent = Math.floor(Math.max(0, secs) / 60) + ":" + String(Math.max(0, secs) % 60).padStart(2, "0");
+          if (secs <= 0) { stopExamTimer(); toast("Time up — next section"); advance(); }
+        }, 1000);
+      }
+    }
+    function advance() {
+      var sec = mode.sections[SESS.idx];
+      captureWriting();
+      if (sec.id === "speaking" && SESS.speakPart < sec.parts.length) { SESS.speakPart++; draw(); return; }
+      if (SESS.idx < mode.sections.length - 1) { SESS.idx++; draw(); return; }
+      stopExamTimer(); examResults(el, X, mode, SESS);
+    }
+    draw();
+  }
+  function examScore(X, mode, SESS) {
+    var pct = {};
+    mode.sections.forEach(function (sec) {
+      if (sec.id === "writing") {
+        var t = sec.task, words = SESS.writingText.trim() ? SESS.writingText.trim().split(/\s+/).length : 0;
+        var checked = t.checklist.filter(function (c) { return SESS.writingChecked[c.id]; }).length;
+        var wordShare = words >= t.targetWords.min && words <= t.targetWords.max ? 1
+          : words < t.targetWords.min ? words / t.targetWords.min
+          : Math.max(0.6, 1 - (words - t.targetWords.max) / t.targetWords.max);
+        pct.writing = Math.round(100 * (X.writingScoring.checklistWeight * checked / t.checklist.length +
+          X.writingScoring.wordCountWeight * wordShare));
+      } else if (sec.id === "speaking") {
+        var sum = X.rubric.reduce(function (a, r) { return a + (SESS.ratings[r.id] || 0); }, 0);
+        pct.speaking = Math.round(sum / (X.rubric.length * 5) * 100);
+      } else {
+        var items = [];
+        (sec.texts || sec.clips || []).forEach(function (t) { items = items.concat(t.items); });
+        if (sec.cloze) items = items.concat(sec.cloze.items);
+        var right = items.filter(function (i) { return SESS.answers[i.id] === i.answer; }).length;
+        pct[sec.id] = items.length ? Math.round(right / items.length * 100) : 0;
+      }
+    });
+    var writtenPct, oralPct, detail = "";
+    if (mode.scoring.type === "points") {
+      var pts = 0;
+      Object.keys(mode.scoring.written.sectionPoints).forEach(function (k) {
+        pts += pct[k] / 100 * mode.scoring.written.sectionPoints[k];
+      });
+      var oralPts = pct.speaking / 100 * mode.scoring.oral.max;
+      writtenPct = Math.round(pts / mode.scoring.written.max * 100);
+      oralPct = pct.speaking;
+      detail = "Written " + Math.round(pts) + "/" + mode.scoring.written.max + " (pass " +
+        mode.scoring.written.pass + ") · Oral " + Math.round(oralPts) + "/" + mode.scoring.oral.max +
+        " (pass " + mode.scoring.oral.pass + ")";
+    } else {
+      writtenPct = Math.round(mode.scoring.written.sections.reduce(function (a, k) { return a + pct[k]; }, 0) /
+        mode.scoring.written.sections.length);
+      oralPct = pct.speaking;
+      detail = "Written " + writtenPct + "% · Speaking " + oralPct + "% (B1 line " +
+        mode.scoring.speaking.passPct + "% each; speaking is a gate)";
+    }
+    var weaker = Math.min(writtenPct, oralPct);
+    var prediction = weaker >= X.prediction.likelyMinPct ? "Likely pass"
+      : weaker >= X.prediction.borderlineMinPct ? "Borderline" : "Not yet";
+    return { pct: pct, writtenPct: writtenPct, oralPct: oralPct, weaker: weaker,
+      prediction: prediction, detail: detail };
+  }
+  function examResults(el, X, mode, SESS) {
+    var r = examScore(X, mode, SESS);
+    if (!SESS.saved) {
+      SESS.saved = true;
+      S.examResults = S.examResults || [];
+      S.examResults.push(STORE.stamp({ label: mode.label, mode: mode.id, date: today(),
+        sections: r.pct, writtenPct: r.writtenPct, oralPct: r.oralPct,
+        prediction: r.prediction, replays: SESS.replays }));
+      S.testScores.push(STORE.stamp({ label: mode.label + " exam", score: r.weaker, date: today() }));
+      logMinutes(Math.max(1, Math.round((Date.now() - SESS.startedAt) / 60000)));
+      logActivity("exercises", 1); touchStreak(); save();
+    }
+    var chipCls = r.prediction === "Likely pass" ? "done-chip" : r.prediction === "Borderline" ? "warn-chip" : "";
+    var review = mode.sections.filter(function (s) { return s.texts || s.clips || s.cloze; }).map(function (sec) {
+      var items = [];
+      (sec.texts || sec.clips || []).forEach(function (t) { items = items.concat(t.items); });
+      if (sec.cloze) items = items.concat(sec.cloze.items);
+      return "<h3>" + esc(sec.title) + "</h3>" + items.map(function (i) {
+        var ok = SESS.answers[i.id] === i.answer;
+        return "<p>" + (ok ? "✓" : "✗") + " <b>" + esc(i.q) + "</b><br>" +
+          (ok ? "" : '<span class="muted">You: ' + esc(SESS.answers[i.id] || "—") + "</span><br>") +
+          "Answer: " + esc(i.answer) + (i.explain ? '<br><span class="muted small">' + esc(i.explain) + "</span>" : "") + "</p>";
+      }).join("");
+    }).join("");
+    var writingSec = mode.sections.filter(function (s) { return s.id === "writing"; })[0];
+    el.innerHTML = "<h1>Result</h1>" +
+      '<p class="chip-row"><span class="chip ' + chipCls + '">' + esc(r.prediction) + "</span>" +
+      '<span class="chip">' + esc(mode.label) + "</span>" +
+      infoBtn("Estimate only: listening was device text-to-speech (replays: " + SESS.replays +
+        "), writing/speaking self-scored. " + mode.passSummary, "Result") + "</p>" +
+      "<p><b>" + esc(r.detail) + "</b></p>" +
+      mode.sections.map(function (sec) {
+        return '<div class="exam-score-row">' + examSkillChip(sec.id) +
+          '<div class="progress" role="progressbar" aria-label="' + esc(sec.title) + ' score" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' +
+          r.pct[sec.id] + '"><i style="width:' + r.pct[sec.id] + '%"></i></div><b>' + r.pct[sec.id] + "%</b></div>";
+      }).join("") +
+      '<details class="accordion"><summary>Review answers</summary>' + review +
+      (writingSec && writingSec.task.usefulPhrases
+        ? "<h3>Useful phrases</h3><ul>" + writingSec.task.usefulPhrases.map(function (p) {
+            return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : "") + "</details>" +
+      '<a class="btn primary block" href="#/progress">Progress</a>' +
+      '<button type="button" class="btn block" id="exam-again">Retake</button>';
+    bindCommon(el);
+    $("#exam-again", el).addEventListener("click", function () { examPicker(el, X); });
+    window.scrollTo(0, 0);
+  }
+
   /* ---------- Tests & mocks (generated from written lessons) ---------- */
   function seededShuffle(arr, seed) {
     var a = arr.slice(), s = seed || 42;
@@ -1949,13 +2313,19 @@
       '<h2 class="section-title">Minutes · 14 days</h2><div class="bars">' +
       days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min"><span>' + x.m + "</span></div>"; }).join("") +
       '</div><p class="small muted">Target ' + S.plan.minutesPerDay + " min/day</p>" +
+      ((S.examResults || []).length
+        ? '<h2 class="section-title">Exam</h2>' + S.examResults.slice().reverse().slice(0, 5).map(function (r) {
+            return "<p><b>" + esc(r.label) + "</b> · " + esc(r.prediction) +
+              ' <span class="muted small">written ' + r.writtenPct + "% · oral " + r.oralPct + "% · " + fmtDate(r.date) + "</span></p>";
+          }).join("")
+        : "") +
       '<h2 class="section-title">Scores</h2>' + (S.testScores.length
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
         : emptyState("No scores yet", "Weekly tests and mocks live on Home.", "#/", "Home")) +
       '<div class="menu-list">' +
       '<a href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test' + ICON.chevron + "</a>" +
       '<a href="#/mock/42">A1 mock' + ICON.chevron + '</a><a href="#/mock/84">A2 mock' + ICON.chevron + "</a>" +
-      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/stats">Stats' + ICON.chevron + "</a></div>" +
+      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/exam">Exam simulator' + ICON.chevron + '</a><a href="#/stats">Stats' + ICON.chevron + "</a></div>" +
       '<h2 class="section-title">Milestones</h2>' + milestones.map(function (ms) {
         var hit = S.completedDays.length >= ms[0];
         return '<p>' + (hit ? ICON.check : ICON.chevron) + " Day " + ms[0] + " — " + ms[1] +
@@ -2222,6 +2592,7 @@
     var routeChanged = hash !== lastHash;
     lastHash = hash;
     var el = $("#app"), route = parts[0] || "";
+    if (routeChanged && route !== "exam") stopExamTimer();
     closeModal();
     try {
       if ((!S.user || !S.user.signedIn) && route !== "welcome") viewWelcome(el);
@@ -2245,6 +2616,7 @@
       else if (route === "settings") viewSettings(el);
       else if (route === "more") viewMore(el);
       else if (route === "help") viewHelp(el);
+      else if (route === "exam") viewExam(el);
       else if (route === "test") { var w = Math.max(1, +parts[1] || 1); viewTest(el, "Weekly test " + w, (w - 1) * 6 + 1, w * 6, 18); }
       else if (route === "mock") { var m = +parts[1] || 42; viewTest(el, (m === 42 ? "A1" : m === 84 ? "A2" : "B1") + " mock exam", Math.max(1, m - 41), m, 30); }
       else viewHome(el);
