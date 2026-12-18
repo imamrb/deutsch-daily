@@ -30,6 +30,7 @@
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
       mistakes: [], testScores: [], examResults: [], speakingSessions: [], journal: [], studyLog: {}, achievements: [],
       activity: {}, lessonHistory: [], exerciseAttempts: {},
+      gamification: { xp: 0, xpLog: {}, xpEvents: {}, combo: 0, bestCombo: 0, perfectLessons: [], revengeCleared: 0, unlocks: [], frame: "", leaderboard: { xp: 0, level: 1, title: "A1 Starter", updatedAt: null } },
       reviews: { total: 0, correct: 0 }
     };
   }
@@ -71,6 +72,11 @@
       var a = s.activity[d];
       ["minutes", "lessons", "cards", "exercises"].forEach(function (k) { if (typeof a[k] !== "number") a[k] = 0; });
     });
+    if (!s.gamification || typeof s.gamification !== "object") s.gamification = d.gamification;
+    s.gamification = Object.assign(d.gamification, s.gamification);
+    ["xpLog","xpEvents"].forEach(function(k){ if(!s.gamification[k]||typeof s.gamification[k]!=="object") s.gamification[k]={}; });
+    ["perfectLessons","unlocks"].forEach(function(k){ if(!Array.isArray(s.gamification[k])) s.gamification[k]=[]; });
+    if (!s.gamification.leaderboard) s.gamification.leaderboard = d.gamification.leaderboard;
     s.version = 3;
     if (!s.updatedAt) s.updatedAt = nowIso();
     return s;

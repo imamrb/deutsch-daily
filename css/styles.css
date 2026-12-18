@@ -754,3 +754,39 @@ details.accordion td:first-child{width:36%}
 .teil-row .chip-row{flex-wrap:nowrap;gap:var(--s1)}
 .teil-row .chip{font-size:.72rem;padding:.22rem .45rem;white-space:nowrap}
 @media(max-width:360px){.teil-row .chip{font-size:.66rem}}
+
+/* UX review 2 + gamification + swipe cards (18 Dec) */
+body.welcome-mode .bottom-nav{display:none}
+body.welcome-mode{padding-bottom:24px}
+body.focus-mode{padding-bottom:calc(118px + env(safe-area-inset-bottom))}
+.filter-row{flex-wrap:nowrap;overflow-x:auto}
+.filter-chip{flex:0 0 auto}
+.check{min-height:44px;align-items:center}
+.check input{width:26px;height:26px}
+table{font-size:.88rem}
+table th,table td{word-break:normal;overflow-wrap:normal}
+.lesson-row{min-height:52px}
+.game-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:var(--s3);margin:var(--s3) 0}
+.game-card .progress{margin:var(--s2) 0}
+.xp-chip{font-weight:800}
+.quest-row{display:flex;gap:.45rem;flex-wrap:wrap;margin:var(--s2) 0}
+.quest{display:inline-flex;align-items:center;min-height:44px;padding:.45rem .7rem;border:1px solid var(--border);border-radius:999px;background:var(--surface-2,var(--surface));color:var(--ink);text-decoration:none;font-weight:700;font-size:.9rem}
+.quest.done{opacity:.65;text-decoration:line-through}
+.badge-shelf{display:flex;gap:.5rem;flex-wrap:wrap;margin:var(--s2) 0 var(--s4)}
+.badge{display:flex;flex-direction:column;align-items:center;gap:2px;width:76px;padding:.55rem .3rem;border:1px solid var(--border);border-radius:14px;background:var(--surface);font-size:1.25rem;text-align:center;opacity:.45;filter:grayscale(1)}
+.badge small{font-size:.68rem;line-height:1.15;color:var(--muted);font-weight:700}
+.badge.on{opacity:1;filter:none;border-color:var(--accent)}
+.avatar.frame-bronze{box-shadow:0 0 0 3px #b0793f}
+.avatar.frame-silver{box-shadow:0 0 0 3px #9aa3ad}
+.avatar.frame-gold{box-shadow:0 0 0 3px #c8860a}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:confetti-fall 2s ease-in forwards}
+@keyframes confetti-fall{to{transform:translateY(105vh) rotate(560deg);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.confetti{display:none}}
+/* Swipe cards */
+.swipe-card{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform}
+.swipe-card::before{content:"";position:absolute;inset:10px -6px -10px 6px;border-radius:20px;background:var(--surface);border:1px solid var(--border);opacity:.55;z-index:-1;transform:rotate(1.2deg)}
+.swipe-ind{position:absolute;top:16px;z-index:5;padding:.4rem .7rem;border-radius:10px;font-weight:900;opacity:0;pointer-events:none;background:var(--surface)}
+.swipe-ind.right{left:14px;color:var(--das);border:2px solid var(--das);transform:rotate(-8deg)}
+.swipe-ind.left{right:14px;color:var(--warn);border:2px solid var(--warn);transform:rotate(8deg)}
+.card-nav{align-items:center;margin-top:var(--s2)}

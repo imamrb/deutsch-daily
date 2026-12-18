@@ -33,6 +33,14 @@
     out.completedDays = Array.from(new Set([].concat(local.completedDays || [], remote.completedDays || []))).sort(function (a, b) { return a - b; });
     out.bookmarks = Array.from(new Set([].concat(local.bookmarks || [], remote.bookmarks || [])));
     out.achievements = Array.from(new Set([].concat(local.achievements || [], remote.achievements || [])));
+    (function(){var lg=local.gamification||{},rg=remote.gamification||{},g=JSON.parse(JSON.stringify((lg.xp||0)>=(rg.xp||0)?lg:rg));
+      g.xp=Math.max(lg.xp||0,rg.xp||0);g.bestCombo=Math.max(lg.bestCombo||0,rg.bestCombo||0);
+      g.revengeCleared=Math.max(lg.revengeCleared||0,rg.revengeCleared||0);
+      g.perfectLessons=Array.from(new Set([].concat(lg.perfectLessons||[],rg.perfectLessons||[])));
+      g.unlocks=Array.from(new Set([].concat(lg.unlocks||[],rg.unlocks||[])));
+      g.xpLog={};[lg.xpLog||{},rg.xpLog||{}].forEach(function(m){Object.keys(m).forEach(function(k){g.xpLog[k]=Math.max(g.xpLog[k]||0,m[k]||0);});});
+      g.xpEvents=Object.assign({},rg.xpEvents||{},lg.xpEvents||{});
+      out.gamification=g;})();
     out.cards = {};
     [local.cards || {}, remote.cards || {}].forEach(function (cards) {
       Object.keys(cards).forEach(function (k) {

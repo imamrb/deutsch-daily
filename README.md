@@ -45,6 +45,7 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
   option, tap-again-to-stop, test audio + voice status; speaking recorder + log, writing journal
 - **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
   group/level filters, bookmark, add to flashcards, notes + verb forms
+- **Gamification** — XP/levels/titles (A1 Starter → B1 Champion), daily + weekly quests, streak flame/freezes, 18 badges, combo + perfect-lesson bonus, mistake-revenge quest, avatar frames, level-up confetti; Tinder-style swipe cards (→ Know, ← Again, ↑ Easy, ↓ Hard, undo) on flashcards + lesson Words
 - Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), **speaking loop** (`#/speaking`: timed Teil 1–3, shadowing, speech-recognition check, rubric history), mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
 - **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + step dots, sticky Back/Continue, place remembered per lesson; secondary actions (note/ask/save) in a ••• bottom sheet; word notes via compact note icon (dot when a note exists)
