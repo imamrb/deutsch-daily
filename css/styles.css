@@ -1630,3 +1630,29 @@ input,select,textarea{font-size:1rem;line-height:1.45}
 [data-f="humanist"]{font-family:"Atkinson Hyperlegible",Frutiger,"Segoe UI",Candara,"Trebuchet MS",Verdana,sans-serif}
 [data-f="serif"]{font-family:Georgia,"Iowan Old Style",Palatino,"Times New Roman",serif}
 [data-f="rounded"]{font-family:ui-rounded,"SF Pro Rounded",Quicksand,Comfortaa,"Segoe UI",sans-serif}
+
+/* ===== v44 pager: paired Previous/Next (owner) =====
+   Previous outlined secondary, Next filled primary; equal height/
+   radius/padding/typography, >=52px, in-flow at content end. */
+.pager{display:flex;gap:10px;margin-top:var(--s3);width:100%}
+.pager .btn{flex:1 1 0;min-height:52px;padding:.7rem 1rem;border-radius:999px;
+  font-size:1rem;font-weight:750;letter-spacing:.01em;line-height:1.2;
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem}
+.pager-prev{background:var(--surface);color:var(--text);
+  border:1.5px solid color-mix(in srgb,var(--muted) 55%,var(--border))}
+.pager-prev:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.pager .btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none;transform:none}
+.word-actions,.ex-tools,.fc-tools{margin-top:var(--s3);gap:10px}
+.word-actions .btn{flex:1 1 0;min-height:52px;border-radius:999px}
+.ex-tools .btn,.fc-tools .btn{min-height:44px;border-radius:999px}
+.card-nav,.ex-nav,.word-nav{width:100%}
+/* exam / shadowing inline next: proper primary pill, not bare text */
+.step-inline-next{justify-content:flex-end}
+.step-inline-next button{background:var(--accent);color:var(--accent-text);
+  border:1.5px solid var(--accent);border-radius:999px;min-height:52px;
+  padding:.7rem 1.4rem;font-size:1rem;font-weight:750;letter-spacing:.01em;
+  box-shadow:0 1px 3px color-mix(in srgb,var(--accent) 30%,transparent)}
+.step-inline-next button:hover{text-decoration:none;background:var(--accent-hover);border-color:var(--accent-hover)}
+@media(max-width:360px){.pager .btn{padding:.7rem .6rem;font-size:.95rem}}
+.word-nav{display:block}
+.word-nav .btn{padding:.7rem 1rem;font-size:1rem}

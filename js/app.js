@@ -78,7 +78,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v43";
+  var APP_VERSION = "v44";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -1483,11 +1483,12 @@
       var wh = wordsCard.querySelector("h2");
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
       var wNav = document.createElement("div");
-      wNav.className = "row word-nav";
-      wNav.innerHTML = '<button type="button" class="btn small" data-w-prev aria-label="Previous word">← Prev</button>' +
-        '<button type="button" class="btn small" data-w-know>Know</button>' +
-        '<button type="button" class="btn small" data-w-learn aria-label="Still learning — queue in flashcards">Learning</button>' +
-        '<button type="button" class="btn small" data-w-next aria-label="Next word">Next ›</button>';
+      wNav.className = "word-nav";
+      wNav.innerHTML = '<div class="row word-actions">' +
+        '<button type="button" class="btn" data-w-know>Know</button>' +
+        '<button type="button" class="btn" data-w-learn aria-label="Still learning — queue in flashcards">Learning</button></div>' +
+        '<div class="pager"><button type="button" class="btn pager-prev" data-w-prev aria-label="Previous word">‹ Previous</button>' +
+        '<button type="button" class="btn primary pager-next" data-w-next aria-label="Next word">Next ›</button></div>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
       /* List view = clean rows (emoji anchor, article colour, plural,
@@ -1566,6 +1567,8 @@
         chunkHeads.forEach(function (h) { h.hidden = true; });
         listWrap.hidden = focus;
         wNav.hidden = !focus;
+        wNav.querySelector("[data-w-prev]").disabled = wIdx === 0;
+        wNav.querySelector("[data-w-next]").disabled = wIdx >= wordEls.length - 1;
         var search = wBar.querySelector("[data-w-search]");
         search.closest("label").hidden = focus;
         var q = search.value.trim().toLowerCase(), shown = 0;
@@ -1674,22 +1677,33 @@
     if (dCard) {
       var lines = $all(".dialogue-line", dCard), shown = 1;
       lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
-      var dBtn = document.createElement("button");
-      dBtn.type = "button"; dBtn.className = "btn small";
-      dBtn.textContent = "Reveal line";
-      dBtn.setAttribute("aria-label", "Reveal next dialogue line");
-      dBtn.classList.add("dlg-ctrl"); dCard.appendChild(dBtn);
+      var dPager = document.createElement("div");
+      dPager.className = "pager dlg-ctrl";
+      dPager.innerHTML = '<button type="button" class="btn pager-prev" data-dlg-prev aria-label="Previous dialogue line">‹ Previous</button>' +
+        '<button type="button" class="btn primary pager-next" data-dlg-next aria-label="Reveal next dialogue line">Next line ›</button>';
+      dCard.appendChild(dPager);
+      var dBtn = dPager.querySelector("[data-dlg-next]");
+      var dPrev = dPager.querySelector("[data-dlg-prev]");
+      function drawDlgPager() {
+        dPrev.disabled = shown <= 1;
+        dBtn.disabled = shown >= lines.length;
+        dBtn.textContent = shown >= lines.length ? "All shown ✓" : "Next line ›";
+      }
       dBtn.addEventListener("click", function () {
         if (shown < lines.length) { lines[shown].hidden = false; shown++; }
-        if (shown >= lines.length) { dBtn.textContent = "All shown"; markEvidence(day, 3); }
-        prog(3, shown, lines.length);
+        if (shown >= lines.length) markEvidence(day, 3);
+        prog(3, shown, lines.length); drawDlgPager();
+      });
+      dPrev.addEventListener("click", function () {
+        if (shown > 1) { shown--; lines[shown].hidden = true; }
+        prog(3, shown, lines.length); drawDlgPager();
       });
       var dToggle = document.createElement("button");
-      dToggle.type = "button"; dToggle.className = "btn small";
+      dToggle.type = "button"; dToggle.className = "btn small quiet-btn";
       function drawDialogue() {
         var full = pref("dialogue", "focus") === "list";
         lines.forEach(function (l, i) { l.hidden = !full && i >= shown; });
-        dBtn.hidden = full;
+        dPager.hidden = full; drawDlgPager();
         dToggle.textContent = full ? "Line by line" : "All lines";
         if (full) markEvidence(day, 3);
         prog(3, full ? lines.length : shown, lines.length);
@@ -1707,11 +1721,16 @@
       var cur = Math.min(exs.length - 1, Math.max(0, S.exerciseIndex[day] || 0));
       exs.forEach(function (x, i) { x.hidden = i !== cur; });
       var nav = document.createElement("div");
-      nav.className = "row";
-      nav.innerHTML = '<button type="button" class="btn small" id="ex-next" aria-label="Next question">Next ›</button>' +
-        '<button type="button" class="btn small" id="ex-all" aria-label="Show all exercises">All</button>' +
-        '<button type="button" class="btn small" id="ex-retry" aria-label="Retry wrong exercises">Retry wrong</button>';
+      nav.className = "ex-nav";
+      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" id="ex-prev" aria-label="Previous question">‹ Previous</button>' +
+        '<button type="button" class="btn primary pager-next" id="ex-next" aria-label="Next question">Next ›</button></div>' +
+        '<div class="row ex-tools"><button type="button" class="btn small quiet-btn" id="ex-all" aria-label="Show all exercises">All</button>' +
+        '<button type="button" class="btn small quiet-btn" id="ex-retry" aria-label="Retry wrong exercises">Retry wrong</button></div>';
       eCard.appendChild(nav);
+      nav.querySelector("#ex-prev").addEventListener("click", function () {
+        if (cur > 0) { exs[cur].hidden = true; cur--; exs[cur].hidden = false;
+          S.exerciseIndex = S.exerciseIndex || {}; S.exerciseIndex[day] = cur; save(); drawExercises(); }
+      });
       nav.querySelector("#ex-next").addEventListener("click", function () {
         if (cur < exs.length - 1) { exs[cur].hidden = true; cur++; exs[cur].hidden = false;
           S.exerciseIndex = S.exerciseIndex || {}; S.exerciseIndex[day] = cur; save(); drawExercises(); return; }
@@ -1722,6 +1741,7 @@
         else toast(answered + "/" + exs.length + " answered — finish them, or Skip below (no XP)");
       });
       function drawExercises() {
+        nav.querySelector("#ex-prev").disabled = cur === 0;
         var overview = pref("exercises", "focus") === "list";
         exs.forEach(function (x, i) { x.hidden = !overview && i !== cur; });
         var answered = exs.filter(function (x) {
@@ -2426,12 +2446,14 @@
       $all("[data-grade]", area).forEach(function (b) {
         b.addEventListener("click", function () { grade(+b.dataset.grade); });
       });
-      var nav = document.createElement("div"); nav.className = "row card-nav";
-      nav.innerHTML = '<button type="button" class="btn small" data-fc-prev ' + (idx===0?"disabled":"") + '>← Prev</button>' +
-        '<button type="button" class="btn small" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
-        '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span>';
+      var nav = document.createElement("div"); nav.className = "card-nav";
+      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" data-fc-prev ' + (idx===0?"disabled":"") + ' aria-label="Previous card">‹ Previous</button>' +
+        '<button type="button" class="btn primary pager-next" data-fc-next ' + (idx>=queue.length-1?"disabled":"") + ' aria-label="Next card without grading">Next ›</button></div>' +
+        '<div class="row fc-tools"><button type="button" class="btn small quiet-btn" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
+        '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span></div>';
       area.appendChild(nav);
       nav.querySelector("[data-fc-prev]").addEventListener("click", function () { if (idx>0){idx--;flipped=false;draw();} });
+      nav.querySelector("[data-fc-next]").addEventListener("click", function () { if (idx<queue.length-1){idx++;flipped=false;draw();} });
       nav.querySelector("[data-fc-undo]").addEventListener("click", function () {
         if (!lastGrade) return;
         S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
@@ -2605,7 +2627,7 @@
     el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + "</span></div>" +
       '<div class="card"><p id="verb-prompt" class="objective"></p>' +
       '<label>Your form<input type="text" id="verb-input" autocomplete="off" autocapitalize="off" aria-label="Your verb form"></label>' +
-      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn" id="verb-next" aria-label="Next verb">Next</button>' +
+      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn primary" id="verb-next" aria-label="Next verb">Next ›</button>' +
       '<span class="muted small" id="verb-score"></span></div>' +
       '<p class="feedback" id="verb-fb"></p></div>' +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label><div id="verb-table"></div>';
@@ -3379,7 +3401,7 @@
         (rec.durationSec ? '<span class="chip">' + rec.durationSec + "s recorded</span>" : "") + "</p>" +
         "<p><b>" + esc(rec.title) + "</b></p>" +
         (partIdx < sec.parts.length - 1
-          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + " →</button>" : "") +
+          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + " ›</button>" : "") +
         '<a class="btn block" href="#/progress">Progress</a>' +
         '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
       bindCommon(el);
@@ -3491,8 +3513,8 @@
       '<span class="chip">Days ' + written[0] + "–" + written[written.length - 1] + '</span><span class="chip" id="test-pos"></span></p>' +
       '<div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="1"><i id="test-bar"></i></div>' +
       '<div class="card" id="test-card">' + qs.map(function (ex, i) { return exerciseHtml(ex, i, "t"); }).join("") +
-      '<div class="row between test-nav"><button type="button" class="btn" id="test-prev">Back</button>' +
-      '<button type="button" class="btn primary" id="test-next">Next</button></div>' +
+      '<div class="pager test-nav"><button type="button" class="btn pager-prev" id="test-prev" aria-label="Previous question">‹ Previous</button>' +
+      '<button type="button" class="btn primary pager-next" id="test-next" aria-label="Next question">Next ›</button></div>' +
       '<button class="btn primary block" id="test-finish" aria-label="Finish and save score" hidden>Finish</button><p class="feedback" id="test-result"></p></div>';
     bindCommon(el);
     var score = bindExercises(el, qs, {}), tIdx = 0;
