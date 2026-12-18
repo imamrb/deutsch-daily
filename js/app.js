@@ -593,7 +593,7 @@
       '<div class="card"><h2>Notes, questions &amp; bookmarks</h2><p>Tap the note icon on any word to add a mnemonic — words with notes show a dot. ' +
       "Use <b>Ask about this</b> in a lesson to collect questions, then copy the list from More → Questions into chat for correction. " +
       "Save words and grammar with the star; find them under Bookmarks. Tap any German word in a dialogue for its dictionary entry.</p></div>" +
-      '<div class="card"><h2>Audio</h2><p>Speaker buttons read German aloud. Choose voice, speed and pitch in Settings → Audio. If you hear nothing: check volume/silent switch. iPhone: Settings → Accessibility → Spoken Content → Voices → German (download a voice). Android: Settings → Accessibility → Text-to-speech output (install a German voice).</p>' +
+      '<div class="card"><h2>Audio</h2><p>Speaker buttons read German aloud. Choose voice, speed and pitch in Settings → Audio. If you hear nothing on iPhone: silent switch OFF + volume up (the silent switch mutes web speech). iPhone voice: Settings → Accessibility → Spoken Content → Voices → German (download a voice). Android: Settings → Accessibility → Text-to-speech output (install a German voice).</p>' +
       '<a class="btn" href="#/settings">Test audio in Settings</a></div>' +
       '<div class="card"><h2>Progress, backup &amp; sync</h2><p>Profile shows your activity calendar; Progress shows levels, streak and projected finish. ' +
       "Progress is saved on this device. Export a backup in Settings regularly, or add Firebase sign-in later for cloud sync — your data carries over.</p>" +
@@ -1572,7 +1572,7 @@
       '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label>" +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
       '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + " Test audio</button>" +
-      '<p class="small muted">Tap a speaker button again to stop playback.</p></div>' +
+      '<p class="small muted">Tap a speaker button again to stop playback. iPhone: silent switch OFF + volume up — the silent switch mutes web speech.</p></div>' +
       accountHtml() +
       '<div class="card"><h2>Backup</h2><p class="muted">Export a backup file regularly, or use cloud sync above.</p>' +
       '<div class="row"><button class="btn" id="backup-export">Export backup (JSON)</button>' +
