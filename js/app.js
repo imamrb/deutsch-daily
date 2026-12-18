@@ -80,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v71";
+  var APP_VERSION = "v74";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -1317,42 +1317,99 @@
     });
   }
 
-  var curriculumFilter = "all", curriculumLimit = 48;
+  /* Lessons tab (v72 overhaul): level segmented tabs, week units,
+     per-level progress, search + status, compact complete/redo. */
+  var curriculumTab = null, curriculumStatus = "all", curriculumQuery = "", curriculumLimit = 60;
+  function phaseTab(phase) { return phase === "Exam prep" ? "Exam" : phase; }
   function viewCurriculum(el) {
-    var todayDay = nextLessonDay();
-    var filters = [["all", "All"], ["today", "Today"], ["todo", "To do"], ["done", "Done"], ["soon", "Soon"]];
-    var avail = DATA.levels.filter(function (l) { return l.available; }).map(function (l) { return l.id; });
+    var todayDay = nextLessonDay(), todayCd = curriculumDay(todayDay);
+    if (!curriculumTab) curriculumTab = todayCd ? phaseTab(todayCd.phase) : "A1";
+    var tabs = ["All", "A1", "A2", "B1", "Exam"];
     var soon = DATA.levels.filter(function (l) { return !l.available; }).map(function (l) { return l.id; });
+    function inTab(d) { return curriculumTab === "All" || phaseTab(d.phase) === curriculumTab; }
+    var tabDays = DATA.curriculum.filter(inTab);
+    var tabDone = tabDays.filter(function (d) { return S.completedDays.indexOf(d.day) >= 0; }).length;
+    var pct = tabDays.length ? Math.round(tabDone / tabDays.length * 100) : 0;
     var html = '<div class="row between"><h1>Lessons</h1>' +
-      '<a class="btn small primary" href="#/lesson/' + todayDay + '">Today · Day ' + todayDay + "</a></div>" +
-      '<p class="quiet-line">' + avail.join(" · ") + (soon.length ? ' <span class="chip">' + soon.join("–") + " soon</span>" : "") +
-      infoBtn("Finished lessons stay open for review. Mark complete / redo is inside each lesson.", "Lessons") + "</p>" +
-      '<div class="filter-row" role="group" aria-label="Filter lessons">' + filters.map(function (f) {
-        return '<button type="button" class="filter-chip' + (curriculumFilter === f[0] ? " active" : "") + '" data-filter="' + f[0] + '" aria-pressed="' + (curriculumFilter === f[0]) + '">' + f[1] + "</button>";
-      }).join("") + "</div>";
-    var lastPhase = "", shown = 0;
+      '<a class="btn small primary" href="#/lesson/' + todayDay + '">Today \u00b7 Day ' + todayDay + "</a></div>" +
+      '<div class="level-tabs" role="tablist" aria-label="Level">' + tabs.map(function (t) {
+        var days = DATA.curriculum.filter(function (d) { return t === "All" || phaseTab(d.phase) === t; });
+        var dn = days.filter(function (d) { return S.completedDays.indexOf(d.day) >= 0; }).length;
+        return '<button type="button" role="tab" class="level-tab' + (curriculumTab === t ? " active" : "") +
+          '" data-tab="' + t + '" aria-selected="' + (curriculumTab === t) + '">' + t +
+          '<small>' + dn + "/" + days.length + "</small></button>";
+      }).join("") + "</div>" +
+      (soon.length ? '<p class="soon-line">' + soon.map(function (id) {
+        return '<span class="chip soon-chip" aria-disabled="true">' + id + " soon</span>";
+      }).join(" ") + "</p>" : "") +
+      '<div class="curr-progress"><span>' + (curriculumTab === "All" ? "All levels" : curriculumTab) +
+      " \u00b7 " + tabDone + "/" + tabDays.length + " done</span>" +
+      '<span class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
+      '<span style="width:' + pct + '%"></span></span><span>' + pct + "%</span></div>" +
+      '<div class="curr-tools"><input type="search" id="curr-search" placeholder="Search lessons\u2026" ' +
+      'aria-label="Search lessons" value="' + esc(curriculumQuery) + '">' +
+      '<div class="filter-row" role="group" aria-label="Status">' +
+      [["all", "All"], ["todo", "To do"], ["done", "Done"]].map(function (f) {
+        return '<button type="button" class="filter-chip' + (curriculumStatus === f[0] ? " active" : "") +
+          '" data-status="' + f[0] + '" aria-pressed="' + (curriculumStatus === f[0]) + '">' + f[1] + "</button>";
+      }).join("") + "</div></div>";
+    var q = curriculumQuery.trim().toLowerCase(), shown = 0, lastWeek = null, listOpen = false;
     DATA.curriculum.forEach(function (d) {
-      var done = S.completedDays.indexOf(d.day) >= 0, written = !!LESSONS[d.day];
-      var show = curriculumFilter === "all" || (curriculumFilter === "today" && d.day === todayDay) ||
-        (curriculumFilter === "todo" && written && !done) || (curriculumFilter === "done" && done) ||
-        (curriculumFilter === "soon" && !written);
-      if (!show) return;
+      if (!inTab(d)) return;
+      var done = S.completedDays.indexOf(d.day) >= 0;
+      if (curriculumStatus === "todo" && done) return;
+      if (curriculumStatus === "done" && !done) return;
+      if (q && (d.title + " " + d.grammar + " " + d.theme + " day " + d.day).toLowerCase().indexOf(q) < 0) return;
       shown++; if (shown > curriculumLimit) return;
-      if (d.phase !== lastPhase) { html += '<h2 class="section-title">' + esc(d.phase) + "</h2>"; lastPhase = d.phase; }
-      html += '<a class="lesson-row' + (done ? " done" : written ? "" : " locked") + '" data-phase="' + esc(d.phase) + '" href="#/lesson/' + d.day + '">' +
-        '<span class="lesson-title"><b>Day ' + d.day + "</b> · " + esc(d.title) + "</span>" +
-        '<span class="lesson-meta">' +
-        (done ? '<span class="chip done-chip">Done</span>' : d.day === todayDay ? '<span class="chip today-chip">Today</span>' :
-          written ? "" : '<span class="chip">Soon</span>') + "</span></a>";
+      var wk = d.phase + "-" + d.week;
+      if (wk !== lastWeek) {
+        if (listOpen) html += "</div>";
+        var weekDays = DATA.curriculum.filter(function (x) { return x.phase === d.phase && x.week === d.week; });
+        var weekDone = weekDays.filter(function (x) { return S.completedDays.indexOf(x.day) >= 0; }).length;
+        html += '<h2 class="unit-head"><span>Week ' + d.week + (curriculumTab === "All" ? " \u00b7 " + esc(d.phase) : "") +
+          '</span><span class="unit-theme">' + esc(d.theme) + '</span><span class="chip">' +
+          weekDone + "/" + weekDays.length + '</span></h2><div class="curr-list">';
+        lastWeek = wk; listOpen = true;
+      }
+      var isToday = d.day === todayDay;
+      html += '<div class="lesson-row' + (done ? " done" : "") + (isToday ? " today" : "") + '">' +
+        '<a class="lesson-main" href="#/lesson/' + d.day + '">' +
+        '<span class="day-badge' + (done ? " done" : isToday ? " today" : "") + '">' +
+        (done ? ICON.check : d.day) + "</span>" +
+        '<span class="lesson-text"><span class="lesson-title">' + esc(d.title) +
+        (isToday ? ' <span class="chip today-chip">Today</span>' : "") + "</span>" +
+        '<span class="lesson-grammar">' + esc(d.grammar) + "</span></span></a>" +
+        '<button type="button" class="curr-toggle" data-toggle-day="' + d.day + '" aria-label="' +
+        (done ? "Redo day " + d.day : "Mark day " + d.day + " complete") + '" title="' +
+        (done ? "Redo" : "Mark complete") + '">' + (done ? ICON.repeat : ICON.check) + "</button></div>";
     });
-    if (shown > curriculumLimit) html += '<button type="button" class="btn block" id="curr-more">Show more (' + (shown - curriculumLimit) + ')</button>';
-    if (!shown) html += emptyState("Nothing here", "No lessons match this filter.", "#/lesson/" + todayDay, "Today's lesson");
+    if (listOpen) html += "</div>";
+    if (shown > curriculumLimit) html += '<button type="button" class="btn block" id="curr-more">Show more (' + (shown - curriculumLimit) + ")</button>";
+    if (!shown) html += emptyState("Nothing here", "No lessons match.", "#/lesson/" + todayDay, "Today's lesson");
     el.innerHTML = html;
     bindCommon(el);
-    $all("[data-filter]", el).forEach(function (b) {
-      b.addEventListener("click", function () { curriculumFilter = b.dataset.filter; curriculumLimit = 48; render(); });
+    $all("[data-tab]", el).forEach(function (b) {
+      b.addEventListener("click", function () { curriculumTab = b.dataset.tab; curriculumLimit = 60; render(); });
+    });
+    $all("[data-status]", el).forEach(function (b) {
+      b.addEventListener("click", function () { curriculumStatus = b.dataset.status; curriculumLimit = 60; render(); });
+    });
+    var search = $("#curr-search", el);
+    if (search) search.addEventListener("input", function () {
+      curriculumQuery = search.value; curriculumLimit = 60;
+      var pos = search.selectionStart; render();
+      var again = $("#curr-search", el); if (again) { again.focus(); again.setSelectionRange(pos, pos); }
+    });
+    $all("[data-toggle-day]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        var day = +b.dataset.toggleDay;
+        if (S.completedDays.indexOf(day) >= 0) redoLesson(day); else completeLesson(day);
+        render();
+      });
     });
     var cm = $("#curr-more", el); if (cm) cm.addEventListener("click", function () { curriculumLimit += 96; render(); });
+    var todayRow = $(".lesson-row.today", el);
+    if (todayRow && !q && curriculumStatus === "all") ensureVisible(todayRow, 18);
   }
 
   function viewMore(el) {
@@ -1386,7 +1443,7 @@
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
         "Split morning/evening if you like. Tick blocks on Finish; the Home timer logs minutes.</p>") +
       acc("Flashcard grades",
-        "<p>Cards open as a list — Reveal, then Again/Good. Tap <b>Swipe</b> for one-by-one cards; your choice is remembered.</p>" +
+        "<p>Cards open in <b>Swipe</b> — flip, then grade. Tap <b>List</b> for all cards; your choice is remembered.</p>" +
         "<ul><li><b>Again</b> — forgot; back today.</li><li><b>Hard</b> — effort; short interval.</li>" +
         "<li><b>Good</b> — normal recall.</li><li><b>Easy</b> — instant; longest interval.</li></ul>" +
         '<p class="muted">Caps: 15 new, 120 reviews/day.</p><a class="btn" href="#/flashcards">Cards</a>') +
@@ -2451,7 +2508,7 @@
   /* ---------- Flashcards ---------- */
   function viewFlashcards(el) {
     var due = SRS.dueCards(S.cards, today()), queue = due.queue.slice(), words = allWords(), idx = 0, flipped = false, lastGrade = null;
-    var fcMode = pref("flashcards", "list");
+    var fcMode = pref("flashcards", "swipe"); /* v74: Cards swipe default, explicit choice remembered */
     el.innerHTML = '<div class="row between"><h1>Cards</h1>' +
       '<span class="small muted" id="fc-meta"></span>' +
       '<button type="button" class="btn small" id="fc-mode" aria-label="Switch card view"></button></div>' +
@@ -3827,28 +3884,53 @@
   }
 
   /* ---------- Profile ---------- */
+  /* Profile (v73 visual-first): avatar+ring hero, chips, tiles,
+     heatmap, level bars, icon badges; detail in drawer. */
   function viewProfile(el) {
-    var u = S.user || {}, c = planCalc();
+    var u = S.user || {}, c = planCalc(), li = levelInfo(), g = game();
     var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
     var totalMin = Object.keys(S.activity || {}).reduce(function (a, d) { return a + Math.max((S.activity[d] || {}).minutes || 0, (S.studyLog || {})[d] || 0); }, 0);
-    var completions = (S.lessonHistory || []).filter(function (h) { return h.action === "completed"; }).length;
-    el.innerHTML = "<h1>Profile</h1>" +
-      questHtml() + '<div class="card"><div class="row"><span class="avatar big ' + (game().unlocks.indexOf("frame-gold")>=0?"frame-gold":game().unlocks.indexOf("frame-silver")>=0?"frame-silver":game().unlocks.indexOf("frame-bronze")>=0?"frame-bronze":"") + '" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
-      "<span><b>" + esc(u.name || "Guest") + "</b>" + (u.email ? '<br><span class="muted small">' + esc(u.email) + "</span>" : "") +
-      '<br><span class="muted small">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " +
-      S.plan.minutesPerDay + " min/day, " + S.plan.daysPerWeek + " days/week · finish ~" + fmtDate(c.projectedFinish) + "</span></span></div>" +
-      '<div class="row"><a class="btn small quiet-btn" href="#/plan">Plan</a><a class="btn small quiet-btn" href="#/settings">Settings</a><a class="btn small quiet-btn" href="#/progress">Progress</a></div></div>' +
-      '<div class="grid">' +
-      '<div class="stat"><b>' + S.streak.count + '</b><span>day streak</span></div>' +
-      '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons</span></div>' +
-      '<div class="stat"><b>' + Object.keys(S.cards).length + '</b><span>words</span></div>' +
-      '<div class="stat"><b>' + (totalMin>=60 ? Math.round(totalMin/60*10)/10 + 'h' : totalMin + '′') + '</b><span>study time</span></div>' +
-      '<div class="stat"><b>' + retention + '%</b><span>retention · ' + S.reviews.total + '</span></div>' +
-      '<div class="stat"><b>' + completions + '</b><span>completions</span></div></div>' +
-      badgeShelfHtml() +
-      '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
+    var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
+    var frame = g.unlocks.indexOf("frame-gold") >= 0 ? "frame-gold" : g.unlocks.indexOf("frame-silver") >= 0 ? "frame-silver" : g.unlocks.indexOf("frame-bronze") >= 0 ? "frame-bronze" : "";
+    var badges = badgeDefs(), earned = badges.filter(function (d) { return S.achievements.indexOf(d[0]) >= 0 || d[3]; }).length;
+    function tile(icon, val, label) {
+      return '<div class="stat tile"><span class="tile-ic" aria-hidden="true">' + icon + "</span><b>" + val + "</b><span>" + label + "</span></div>";
+    }
+    el.innerHTML = '<div class="profile-hero card"><span class="avatar big ' + frame + '" aria-hidden="true">' +
+      esc(initials(u.name || "Guest")) + "</span>" +
+      '<span class="profile-id"><b>' + esc(u.name || "Guest") + "</b>" +
+      '<span class="chip">' + esc(S.plan.currentLevel) + " \u2192 " + esc(S.plan.targetLevel) + "</span></span>" +
+      ringHtml(pct, pct + "% of lessons") + "</div>" +
+      '<div class="chip-row">' +
+      '<span class="chip">\uD83D\uDD25 ' + S.streak.count + "</span>" +
+      '<span class="chip">\u2744\uFE0F ' + S.streak.freezes + "</span>" +
+      '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span>" +
+      '<span class="chip">Lv ' + li.level + " \u00b7 " + esc(li.title) + "</span></div>" +
+      '<div class="quest-row">' + dailyQuests().map(function (q) {
+        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '">' +
+          (q.done ? "\u2713 " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></a>";
+      }).join("") + "</div>" +
+      '<div class="grid tiles">' +
+      tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "lessons") +
+      tile("\uD83C\uDCCF", Object.keys(S.cards).length, "words") +
+      tile("\u23F1\uFE0F", totalMin >= 60 ? Math.round(totalMin / 60 * 10) / 10 + "h" : totalMin + "\u2032", "study") +
+      tile("\uD83C\uDFAF", retention + "%", "retention") + "</div>" +
+      '<h2 class="section-title">Activity</h2><div class="profile-heat">' + heatmapHtml(26) + '</div>' +
       '<h2 class="section-title">Levels</h2>' + levelProgressRows() +
-      '<h2 class="section-title">Recent</h2>' + recentActivityHtml(12);
+      '<h2 class="section-title">Badges <span class="muted">' + earned + "/" + badges.length + '</span></h2>' +
+      '<div class="badge-shelf icons-only">' + badges.map(function (d) {
+        var on = S.achievements.indexOf(d[0]) >= 0 || d[3];
+        return '<span class="badge' + (on ? " on" : "") + '" title="' + esc(d[2]) + (on ? "" : " (locked)") +
+          '" aria-label="' + esc(d[2]) + (on ? "" : " locked") + '">' + d[1] + "</span>";
+      }).join("") + "</div>" +
+      '<details class="accordion"><summary>Details</summary>' +
+      (u.email ? '<p class="small muted">' + esc(u.email) + "</p>" : "") +
+      '<p class="small muted">' + S.plan.minutesPerDay + " min/day \u00b7 " + S.plan.daysPerWeek +
+      " days/week \u00b7 finish ~" + fmtDate(c.projectedFinish) + "</p>" +
+      recentActivityHtml(6) +
+      '<div class="row"><a class="btn small quiet-btn" href="#/plan">Plan</a>' +
+      '<a class="btn small quiet-btn" href="#/progress">Progress</a>' +
+      '<a class="btn small quiet-btn" href="#/settings">Settings</a></div></details>';
     bindCommon(el);
   }
 
