@@ -1952,3 +1952,21 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .top-actions .avatar{width:44px;height:44px;flex:0 0 44px;border:1.5px solid var(--border);
   display:grid;place-items:center;font-size:.95rem;line-height:1;padding:0}
 .topbar #profile-link{border:0;background:transparent}
+
+/* ===== v71 header B minimal (owner pick): small icon+title, plain icons.
+   Calm Apple-like: no circled search, smaller mark/avatar, 44px tap
+   targets kept invisibly, fixed 52px bar on every page/theme. ===== */
+:root{--topbar-h:calc(52px + env(safe-area-inset-top))}
+.topbar,body.focus-mode .topbar{height:var(--topbar-h);min-height:var(--topbar-h);
+  padding:env(safe-area-inset-top) 16px 0;box-shadow:0 1px 0 var(--border)}
+.brand,body.focus-mode .brand{gap:9px;height:44px;min-height:44px}
+.brand-mark,body.focus-mode .brand-mark{width:34px;height:34px;flex:0 0 34px;
+  border-radius:9px;font-size:1.05rem}
+.brand-text{font-size:1.125rem;font-weight:650;height:44px;letter-spacing:-.01em;flex-direction:row;align-items:center;justify-content:center}
+.top-actions{gap:2px}
+.topbar .icon-btn,body.focus-mode .topbar .icon-btn{width:44px;height:44px;min-width:44px;
+  min-height:44px;max-height:44px;flex:0 0 44px;border-radius:50%}
+.topbar .icon-btn[href="#/search"]{border:0;background:transparent;color:var(--text)}
+.topbar .icon-btn[href="#/search"]:hover{background:var(--surface)}
+.topbar .icon-btn svg{width:21px;height:21px}
+.top-actions .avatar{width:36px;height:36px;flex:0 0 36px;border:0;font-size:.85rem}
