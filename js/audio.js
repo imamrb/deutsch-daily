@@ -23,6 +23,8 @@
   var generation = 0; /* increments per speak() call; stale callbacks ignored */
   var lastError = "";
   var isAndroid = /Android/i.test((global.navigator && global.navigator.userAgent) || "");
+  var pickedCache = { key: null, voice: null }; /* v81 latency: no getVoices+sort per tap */
+  var warmed = false;
 
   function loadVoices() {
     if (!synth) return cachedVoices;
@@ -55,21 +57,45 @@
     });
   }
   function pickVoice(voiceURI, mode) {
-    var list = sortedVoices(), i;
+    var cacheKey = (mode || "auto") + "|" + (voiceURI || "");
+    if (mode !== "random" && pickedCache.key === cacheKey && cachedVoices.length)
+      return pickedCache.voice;
+    var list = sortedVoices(), i, picked = null;
     if (mode === "random") {
       var de = list.filter(isGerman);
       if (de.length) return de[Math.floor(Math.random() * de.length)];
     }
     if (mode === "specific" && voiceURI) {
-      for (i = 0; i < list.length; i++) if ((list[i].voiceURI || list[i].name) === voiceURI) return list[i];
+      for (i = 0; i < list.length; i++) if ((list[i].voiceURI || list[i].name) === voiceURI) { picked = list[i]; break; }
       /* saved voice not on this device (iOS vs Android differ): fall through */
     }
-    for (i = 0; i < list.length; i++) if (isGerman(list[i])) return list[i];
-    return null;
+    if (!picked) for (i = 0; i < list.length; i++) if (isGerman(list[i])) { picked = list[i]; break; }
+    if (mode !== "random" && list.length) pickedCache = { key: cacheKey, voice: picked };
+    return picked;
+  }
+  /* v81 latency: prime engine+voices on first user interaction anywhere,
+     so first word tap doesn't pay iOS voice-load/engine-start cost.
+     Silent utterance (volume 0); real speak() cancels it synchronously. */
+  function warmUp(voiceURI, mode) {
+    if (warmed || !synth) return;
+    warmed = true;
+    loadVoices();
+    pickVoice(voiceURI, mode === "random" ? "auto" : mode);
+    try {
+      if (!synth.speaking && !synth.pending &&
+          typeof global.SpeechSynthesisUtterance !== "undefined") {
+        var u = new global.SpeechSynthesisUtterance(" ");
+        u.lang = "de-DE"; u.volume = 0; u.rate = 1;
+        var v = pickVoice(voiceURI, mode === "random" ? "auto" : mode);
+        if (v) u.voice = v;
+        synth.speak(u);
+      }
+    } catch (e) { /* priming is best-effort */ }
   }
   if (synth) {
     loadVoices();
     var onVoices = function () {
+      pickedCache = { key: null, voice: null };
       loadVoices();
       voiceListeners.slice().forEach(function (cb) { try { cb(status()); } catch (e) {} });
     };
@@ -183,21 +209,20 @@
     }
     function startQueue() {
       if (gen !== generation) return;
-      loadVoices(); /* refresh cache, never block on it */
-      voice = pickVoice(opts.voiceURI, opts.voiceMode);
       try {
         var busy = synth.speaking || synth.pending;
         if (synth.paused && typeof synth.resume === "function") synth.resume();
-        if (busy) {
+        if (busy && isAndroid) {
           synth.cancel();
-          /* Android/HyperOS: cancel-then-speak in the same tick can swallow
-             the new utterance; a short delay lets the engine reset. */
+          /* Android/HyperOS only: cancel-then-speak same tick can swallow
+             the new utterance; 50ms lets the engine reset. */
           setTimeout(function () {
             if (gen !== generation) return;
             if (typeof synth.resume === "function") synth.resume();
             queueAll();
-          }, isAndroid ? 80 : 0);
+          }, 50);
         } else {
+          if (busy) synth.cancel(); /* iOS: cancel+speak same tick, no timer */
           queueAll(); /* synchronous speak() inside the tap handler */
         }
       } catch (e) { cleanup(); if (opts.onError) opts.onError("exception"); }
@@ -290,5 +315,5 @@
       return { stop: function () { rec.stop(); return stopped; } };
     }).catch(function () { throw new Error("Microphone permission denied. Allow mic access, or read the model aloud."); });
   }
-  global.DD_AUDIO = { speak: speak, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
+  global.DD_AUDIO = { speak: speak, warmUp: warmUp, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -83,7 +83,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v80";
+  var APP_VERSION = "v81";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -410,6 +410,11 @@
     return "Audio could not play. Check volume and that a German text-to-speech voice is installed on this device, then tap again.";
   }
   var activeSpeakBtn = null;
+  /* v81: warm TTS voices/engine on first touch anywhere (silent prime),
+     so word-audio tap plays instantly instead of paying iOS load cost. */
+  document.addEventListener("pointerdown", function () {
+    if (AUD.warmUp) AUD.warmUp(S.settings.voiceURI, S.settings.voiceMode);
+  }, { once: true, capture: true, passive: true });
   function speak(text, btn) {
     if (S.settings.muted) { toast("Audio is muted — turn it on in Settings → Audio."); return; }
     if (btn && btn === activeSpeakBtn && btn.classList.contains("playing")) {
