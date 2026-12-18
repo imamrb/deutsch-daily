@@ -63,7 +63,7 @@
   function $(sel, root) { return (root || document).querySelector(sel); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
   var toastTimer = null;
-  function toast(msg) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600); }
+  function toast(msg, ms) { var t = $("#toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, ms || 2600); }
   function toastUndo(msg, undoFn) {
     var t = $("#toast");
     t.innerHTML = esc(msg) + ' <button type="button" class="toast-undo" id="toast-undo">Undo</button>';
@@ -132,7 +132,20 @@
   function fmtDate(s) { if (!s) return "—"; var p = s.split("-"); return p[2] + "." + p[1] + "." + p[0]; }
   function addDaysStr(s, n) { return SRS.addDays(s, n); }
   function daysBetween(a, b) { var pa = a.split("-").map(Number), pb = b.split("-").map(Number); return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000); }
-  function speak(text) { AUD.speak(text, S.settings.voiceRate); }
+  var AUDIO_HINT = "Audio could not play. Check the silent switch / volume. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download a German voice, then tap again.";
+  function speak(text, btn) {
+    if (btn) { btn.classList.add("playing"); btn.setAttribute("aria-pressed", "true"); }
+    var safety = null;
+    function done() { if (safety) clearTimeout(safety); if (btn) { btn.classList.remove("playing"); btn.removeAttribute("aria-pressed"); } }
+    var ok = AUD.speak(text, S.settings.voiceRate, {
+      onStart: function () {},
+      onEnd: done,
+      onError: function () { done(); toast(AUDIO_HINT, 7000); }
+    });
+    if (!ok) { done(); toast(AUDIO_HINT, 7000); }
+    /* Safety: never leave a button stuck in playing state. */
+    safety = setTimeout(done, 30000);
+  }
   function applySettings() {
     document.documentElement.dataset.theme = S.settings.theme;
     document.documentElement.style.setProperty("--font", S.settings.fontSize + "px");
@@ -227,7 +240,7 @@
     return '<button type="button" class="btn small" data-star="' + esc(key) + '" aria-label="Bookmark ' + esc(label || key) + '" aria-pressed="' + on + '">' + (on ? ICON.starFill + " Saved" : ICON.star + " Save") + "</button>";
   }
   function bindCommon(root) {
-    $all("[data-speak]", root).forEach(function (b) { b.addEventListener("click", function () { speak(b.dataset.speak); }); });
+    $all("[data-speak]", root).forEach(function (b) { b.addEventListener("click", function () { speak(b.dataset.speak, b); }); });
     $all("[data-star]", root).forEach(function (b) {
       b.addEventListener("click", function () {
         var k = b.dataset.star, i = S.bookmarks.indexOf(k);
@@ -1175,6 +1188,14 @@
       window.DD_CLOUD.signOut().then(function () { render(); }).catch(cloudErr);
     });
   }
+  function audioStatusText() {
+    if (!AUD.status) return "";
+    var st = AUD.status();
+    if (!st.supported) return "Audio: speech is not supported in this browser.";
+    if (st.germanVoice) return "Audio: German voice ready (" + st.germanVoice.name + ", " + st.germanVoice.lang + "). Tap Test audio — you should hear German.";
+    if (st.voicesLoaded) return "Audio: no German voice found on this device yet. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download one, then reopen this page.";
+    return "Audio: loading voices… tap Test audio; if silent, check the silent switch and download a German voice in iOS Settings > Accessibility > Spoken Content > Voices.";
+  }
   function viewSettings(el) {
     el.innerHTML = "<h1>Settings</h1>" +
       '<div class="card"><h2>Study plan</h2><p class="muted">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + ", " + S.plan.minutesPerDay + " min/day, " + S.plan.daysPerWeek + " days/week</p>" +
@@ -1183,7 +1204,8 @@
       '<label>Theme<select id="set-theme"><option value="dark"' + (S.settings.theme === "dark" ? " selected" : "") + '>Dark</option><option value="light"' + (S.settings.theme === "light" ? " selected" : "") + ">Light</option></select></label>" +
       '<label>Font size<input type="number" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
       '<label>Voice speed (0.6 slow – 1.1 fast)<input type="number" id="set-voice" min="0.6" max="1.1" step="0.05" value="' + S.settings.voiceRate + '"></label>' +
-      '<div class="row"><button class="btn" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + ' Test voice</button>' +
+      '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
+      '<div class="row"><button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + ' Test audio</button>' +
       '<button class="btn primary" id="set-save">Save settings</button></div></div>' +
       accountHtml() +
       '<div class="card"><h2>Backup</h2><p class="muted">Export a backup file regularly, or use cloud sync above.</p>' +
@@ -1193,6 +1215,7 @@
       '<div class="card warn"><h2>Reset</h2><p class="muted">Deletes progress, notes, cards and journal in this browser.</p>' +
       '<button class="btn danger" id="reset">Reset everything</button></div>';
     bindCommon(el); bindAccount(el);
+    if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () { var a = $("#audio-status", el); if (a) a.textContent = audioStatusText(); });
     $("#set-save", el).addEventListener("click", function () {
       S.settings.theme = $("#set-theme", el).value;
       S.settings.fontSize = Math.min(22, Math.max(14, +$("#set-font", el).value || 17));
