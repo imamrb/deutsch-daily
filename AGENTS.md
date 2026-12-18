@@ -226,3 +226,11 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   lesson Words list rows (last in Vocabulary/Search rows) — expanding grows
   downward only; word text + buttons measure 0px shift open/close. Never put
   an expanding element above action buttons in a row.
+
+- v86 Profile tab (owner): bottom-nav More replaced by Profile (person icon);
+  header = app icon + title + search only, NO profile icon in header.
+  `#/profile` = basic profile header card (avatar/name/level/%/streak/XP)
+  + former More menu grouped below (Learn/Track/Plan, nothing lost);
+  tapping header opens full detailed profile at `#/profile/detail`
+  (unchanged). Legacy `#/more` renders Profile tab. Mobile: Profile-tab
+  routes highlight Profile; desktop sidebar highlights its own item.

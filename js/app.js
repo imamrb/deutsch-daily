@@ -89,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v85";
+  var APP_VERSION = "v86";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -130,18 +130,6 @@
   }
   function initials(name) {
     return String(name || "G").trim().split(/\s+/).slice(0, 2).map(function (x) { return x[0].toUpperCase(); }).join("") || "G";
-  }
-  function renderHeaderProfile() {
-    ensureThemeToggle();
-    var a = document.getElementById("profile-link");
-    if (!a) return;
-    if (S.user && S.user.signedIn && S.user.name) {
-      a.innerHTML = '<span class="avatar" aria-hidden="true">' + esc(initials(S.user.name)) + "</span>";
-      a.setAttribute("aria-label", "Profile: " + S.user.name);
-    } else {
-      a.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/></svg>';
-      a.setAttribute("aria-label", "Profile");
-    }
   }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1478,17 +1466,30 @@
     if (todayRow && !q && curriculumStatus === "all") ensureVisible(todayRow, 18);
   }
 
-  function viewMore(el) {
+  /* Profile tab (v86, owner): replaces More. Basic profile header card
+     on top (tap -> full detailed profile #/profile/detail, unchanged),
+     former More menu grouped below. Header has no profile icon. */
+  function viewProfileTab(el) {
+    var u = S.user || {}, c = planCalc(), g = game();
+    var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
+    var chev = '<span class="menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
     function group(title, items) {
       return '<h2 class="section-title">' + title + '</h2><div class="menu-list">' + items.map(function (i) {
-        return '<a href="' + i[0] + '"><span class="menu-ic" aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] + "</a>";
+        return '<a href="' + i[0] + '"><span class="menu-ic" aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] + chev + "</a>";
       }).join("") + "</div>";
     }
-    el.innerHTML = "<h1>More</h1>" +
+    el.innerHTML = "<h1>Profile</h1>" +
+      '<a class="profile-tab-head card" href="#/profile/detail" aria-label="Open full profile">' +
+      '<span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
+      '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
+      '<span class="muted small">' + esc(S.plan.currentLevel) + " \u2192 " + esc(S.plan.targetLevel) +
+      " \u00b7 " + pct + "%</span>" +
+      '<span class="profile-tab-chips"><span class="chip">\uD83D\uDD25 ' + S.streak.count + "</span>" +
+      '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span></span></span>" +
+      ringHtml(pct, pct + "% of lessons") + chev + "</a>" +
       group("Learn", [["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
-      group("Track", [["#/profile", "journal", "Profile"], ["#/progress", "chart", "Progress"],
-        ["#/journal", "journal", "Journal"]]) +
+      group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"]]) +
       group("Plan", [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"],
         ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
   }
@@ -1515,7 +1516,7 @@
         '<p class="muted">Caps: 15 new, 120 reviews/day.</p><a class="btn" href="#/flashcards">Cards</a>') +
       acc("Notes &amp; questions",
         "<p>Note icon on any word adds a mnemonic (dot = note saved). Lesson note/question: Finish → Note &amp; question. " +
-        "Copy questions from More → Questions for correction. Tap a German word for its dictionary entry.</p>") +
+        "Copy questions from Profile → Questions for correction. Tap a German word for its dictionary entry.</p>") +
       acc("Audio",
         "<p>Speaker buttons read German aloud; voice/speed in Settings → Audio. No sound on iPhone: " +
         "silent switch OFF + volume up. German voice: Settings → Accessibility → Spoken Content → Voices. " +
@@ -2812,7 +2813,7 @@
       var v = $("#lesson-q", el).value.trim();
       if (!v) { toast("Type your question first"); return; }
       S.questions.push(STORE.stamp({ day: day, context: "Day " + day + ": " + lesson.title, text: v, askedAt: today(), answered: false }));
-      $("#lesson-q", el).value = ""; save(); toast("Question added See More → Questions");
+      $("#lesson-q", el).value = ""; save(); toast("Question added See Profile → Questions");
     });
     var completeBtn = $("#lesson-complete", el) || $("#lesson-complete-again", el);
     if (completeBtn) completeBtn.addEventListener("click", function () {
@@ -4122,14 +4123,14 @@
       S.user = { id: (S.user && S.user.id && !guest) ? S.user.id : STORE.uid(), name: name,
         email: guest ? null : ($("#welcome-email", el).value.trim() || null), guest: !!guest,
         signedIn: true, createdAt: (S.user && S.user.createdAt) || STORE.nowIso(), updatedAt: STORE.nowIso() };
-      save(); renderHeaderProfile(); location.hash = "#/"; render();
+      save(); location.hash = "#/"; render();
     }
     $("#welcome-save", el).addEventListener("click", function () { finish(false); });
     $("#welcome-guest", el).addEventListener("click", function () { finish(true); });
     var back = $("#welcome-back", el);
     if (back) back.addEventListener("click", function () {
       S.user.signedIn = true; S.user.updatedAt = STORE.nowIso();
-      save(); renderHeaderProfile(); location.hash = "#/"; render();
+      save(); location.hash = "#/"; render();
     });
   }
 
@@ -4374,12 +4375,12 @@
       if (!name) { toast("Name cannot be empty"); return; }
       S.user.name = name; S.user.email = $("#profile-email", el).value.trim() || null;
       S.user.guest = false; S.user.updatedAt = STORE.nowIso();
-      save(); renderHeaderProfile(); toast("Profile saved"); render();
+      save(); toast("Profile saved"); render();
     });
     var out = $("#profile-signout", el);
     if (out) out.addEventListener("click", function () {
       S.user.signedIn = false; S.user.updatedAt = STORE.nowIso();
-      save(); renderHeaderProfile(); location.hash = "#/welcome"; render();
+      save(); location.hash = "#/welcome"; render();
     });
     function cloudErr(e) { toast(e && e.message ? e.message : "Cloud sign-in failed"); }
     var g = $("#cloud-google", el);
@@ -4548,7 +4549,7 @@
     $("#backup-import", el).addEventListener("change", function () {
       var f = this.files[0]; if (!f) return;
       f.text().then(function (t) {
-        S = STORE.importState(t); save(); applySettings(); renderHeaderProfile(); toast("Backup imported"); render();
+        S = STORE.importState(t); save(); applySettings(); toast("Backup imported"); render();
       }).catch(function () { toast("That file is not a valid backup"); });
     });
     $("#ics", el).addEventListener("click", function () {
@@ -4601,13 +4602,29 @@
       modal("<h2>Reset everything?</h2><p>This deletes all progress in this browser. Export a backup first if unsure.</p>" +
         '<button class="btn danger block" id="reset-yes">Delete everything</button>', "confirm");
       $("#reset-yes").addEventListener("click", function () {
-        S = defaults(); save(); applySettings(); renderHeaderProfile(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
+        S = defaults(); save(); applySettings(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
       });
     });
   }
 
   /* ---------- Router ---------- */
-  var lastHash = null, scrollPos = {}, navStack = [];
+  var lastHash = null, scrollPos = {}, navStack = [], currentRoute = "";
+  /* v86: Profile tab replaces More. On mobile, routes reached from the
+     Profile tab highlight Profile; on desktop the sidebar item itself
+     highlights (Speaking/Exam/Progress/Settings are sidebar-only). */
+  function applyNav(route) {
+    var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
+      notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings" };
+    var desktop = window.matchMedia("(min-width:1024px)").matches;
+    var active = navMap[route] || "profile";
+    if (!desktop && ["speaking", "exam", "progress", "settings"].indexOf(route) >= 0) active = "profile";
+    $all(".bottom-nav a").forEach(function (a) {
+      var on = a.dataset.nav === active;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+  window.addEventListener("resize", function () { applyNav(currentRoute); });
   function render() {
     var hash = location.hash || "#/", parts = hash.replace(/^#\//, "").split("/");
     var routeChanged = hash !== lastHash;
@@ -4639,10 +4656,11 @@
       else if (route === "verbs") viewVerbs(el);
       else if (route === "stats") viewStats(el);
       else if (route === "progress") viewProgress(el);
-      else if (route === "profile") viewProfile(el);
+      else if (route === "profile" && parts[1] === "detail") viewProfile(el);
+      else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
-      else if (route === "more") viewMore(el);
+      else if (route === "more") viewProfileTab(el); /* legacy #/more */
       else if (route === "help") viewHelp(el);
       else if (route === "exam") viewExam(el);
       else if (route === "speaking") viewSpeaking(el);
@@ -4656,14 +4674,9 @@
       el.innerHTML = "<h1>Something went wrong</h1><p class='muted'>" + esc(err.message) + "</p><a class='btn primary' href='#/'>Back home</a>";
     }
     el.dataset.route = route || "home";
-    var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
-      notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings" };
-    var active = navMap[route] || "more";
-    $all(".bottom-nav a").forEach(function (a) {
-      if (a.dataset.nav === active) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
-    });
-    $all(".bottom-nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.nav === active); });
-    renderHeaderProfile();
+    currentRoute = route;
+    applyNav(route);
+    
     if (routeChanged) window.scrollTo(0, isBack && scrollPos[hash] ? scrollPos[hash] : 0);
   }
   window.addEventListener("hashchange", render);

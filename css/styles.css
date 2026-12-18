@@ -2337,3 +2337,24 @@ input[type=text],input[type=search],input[type=email],input[type=password],texta
   font:inherit;font-weight:650;cursor:pointer;padding:8px 10px}
 .ex-seg button.active{background:color-mix(in srgb,var(--text) 14%,var(--surface2));
   color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.25)}
+
+/* v86 Profile tab replaces More (owner): basic profile header card on top
+   (tap = full profile detail), former More menu as inset grouped rows.
+   Header = app icon + title + search only (no profile icon). */
+.profile-tab-head{display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text);
+  margin-top:var(--s3);min-height:88px}
+.profile-tab-head .avatar.big{width:56px;height:56px;flex:0 0 56px;font-size:1.25rem}
+.profile-tab-id{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+.profile-tab-id b{font-size:1.15rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.profile-tab-chips{display:flex;gap:6px;margin-top:3px}
+.menu-chev{margin-left:auto;color:var(--muted);display:grid;place-items:center;flex:0 0 auto}
+.menu-chev svg{width:17px;height:17px}
+.profile-tab-head .menu-chev{margin-left:0}
+.menu-list{background:var(--surface);border:0;border-radius:16px;overflow:hidden}
+.menu-list a{min-height:54px;background:none;border-radius:0}
+.menu-list a+a{border-top:.5px solid var(--border)}
+@media(min-width:1024px){
+  .menu-list{background:none;overflow:visible}
+  .menu-list a{background:var(--surface);border-radius:14px}
+  .menu-list a+a{border-top:0}
+}
