@@ -584,8 +584,12 @@
       card.style.transition = animate && !reduced ? "transform .25s ease" : "";
       card.style.transform = "";
       indR.style.opacity = 0; indL.style.opacity = 0;
-      setTimeout(function () { card.style.transition = ""; }, 260);
+      setTimeout(function () { card.style.transition = ""; card.style.transform = ""; }, 260);
     }
+    card.__swipeReset = function () { dragging = false; dx = dy = 0; reset(false); };
+    card.addEventListener("transitionend", function (e) {
+      if (e.propertyName === "transform" && !dragging && !card.style.transform) card.style.transition = "";
+    });
     card.addEventListener("pointerdown", function (e) {
       if (e.target.closest("button,a,input,textarea,select,details,summary,label,.tap-word")) return;
       pid = e.pointerId; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; dragging = true; moved = false;
@@ -617,6 +621,7 @@
       if (reduced) { reset(false); return; }
       card.style.transition = "transform .22s ease";
       card.style.transform = "translate(" + (dir * 420) + "px,0) rotate(" + (dir * 14) + "deg)";
+      setTimeout(function () { reset(false); }, 240);
     }
     card.addEventListener("pointerup", end);
     card.addEventListener("pointercancel", function () { dragging = false; reset(true); });
@@ -1256,6 +1261,7 @@
         inner.appendChild(front); inner.appendChild(back); scene.appendChild(inner);
         we.innerHTML = ""; we.appendChild(scene);
         function flip() {
+          if (scene.__swipeReset) scene.__swipeReset();
           var on = scene.classList.toggle("flipped");
           scene.setAttribute("aria-pressed", String(on));
         }
@@ -1293,6 +1299,8 @@
         wordsCard.classList.toggle("words-list", !focus);
         $all(".word-flip", wordsCard).forEach(function (sc) {
           sc.classList.remove("flipped"); sc.setAttribute("aria-pressed", "false");
+          if (sc.__swipeReset) sc.__swipeReset();
+          sc.style.transform = ""; sc.style.transition = "";
         });
         wordEls.forEach(function (we, i) { we.hidden = focus && i !== wIdx; });
         chunkHeads.forEach(function (h) { h.hidden = focus; });
@@ -1905,7 +1913,7 @@
           }).join("") + "</div>" : "");
       bindCommon(area);
       var fc = $("#fc", area);
-      function flip() { if (!flipped) { flipped = true; draw(); var n = $("#fc", area); if (n) n.focus(); } }
+      function flip() { if (fc.__swipeReset) fc.__swipeReset(); if (!flipped) { flipped = true; draw(); var n = $("#fc", area); if (n) n.focus(); } }
       fc.addEventListener("click", function (e) { if (!e.target.closest("button,details,summary,a")) flip(); });
       fc.addEventListener("keydown", function (e) {
         if ((e.key === "Enter" || e.key === " ") && e.target === fc) { e.preventDefault(); flip(); }
