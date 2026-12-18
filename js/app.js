@@ -83,7 +83,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v79";
+  var APP_VERSION = "v80";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -1756,7 +1756,7 @@
           var w = lesson.words[+b.dataset.wordLearn];
           sfx("learning");
           S.knownWords = S.knownWords.filter(function (x) { return x !== w.de; });
-          addWordsToSrs([w]); save(); toast("Queued in flashcards: " + w.de); drawWords();
+          addWordsToSrs([w]); save(); drawWords(); /* silent marking (owner): Learning queues, no popup */
         });
       });
       wBar.querySelector("[data-w-search]").addEventListener("input", function () { drawWords(); });
@@ -1818,7 +1818,7 @@
         var w = lesson.words[wIdx];
         if (w) { addWordsToSrs([w]); save(); }
         if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
-        toast("Queued in flashcards: " + w.de);
+        /* silent marking (owner): Learning queues, no popup */
         wIdx++; drawWords();
       });
       drawWords();
