@@ -65,7 +65,12 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
 - Canonical vocabulary: `js/data/wordbank.js` is the single word/example source shared with
   derwortschatz.com (schema `{d,e,type,a,p,m,xd,xe,note,v,f}` + level/tags/section, lazy-loaded).
   Add new words once there (emoji + example + note); lesson/flashcard/dictionary/search must
-  use the canonical example. Export/import derwortschatz JSON lives in Settings → Backup.
+  use the canonical example. derwortschatz is the private GitHub repo
+  `imamrb/derwortschatz`: sync new canonical words repo-to-repo into its
+  Deutsch Daily lektionen group
+  (`public/words/lektionen/deutsch-daily/deutsch-daily.json`), bump its
+  index-lektionen count, run its check-counts.py. Its live site deploys via
+  GitLab CI, not GitHub. Export/import JSON in Settings → Backup is fallback.
 - Bump service-worker cache version on every content push, or users won't see new lessons.
 - Accessibility: contrast ≥4.5:1, focus states, labels on icon buttons, font-size setting respected.
 - Commit messages: `step2: lesson engine`, `content: A1 days 15-26`, `fix: srs due dates`.

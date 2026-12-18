@@ -177,10 +177,17 @@ sentence (`xd`/`xe`) is used in lessons, flashcards, dictionary, search and the 
 bank (lesson words are enriched from the canonical entry at runtime).
 Vocabulary enriched from derwortschatz.com (owner's site).
 
-Sync workflow: Settings → Backup → **Export vocabulary (derwortschatz JSON)** downloads
-the canonical set in derwortschatz import format (`group`/`section`/`words`) to import
-into derwortschatz.com; **Import derwortschatz JSON** brings words back into Deutsch
-Daily flashcards. New words are added once, to the canonical set, with emoji + example + note.
+Sync workflow: **direct repo-to-repo** — derwortschatz is on GitHub as the
+private repo `imamrb/derwortschatz`. Canonical words that originated in
+Deutsch Daily live there as the **Deutsch Daily** lektionen group
+(`public/words/lektionen/deutsch-daily/deutsch-daily.json`, 249 words synced
+18 Dec 2026; both sites now hold the identical 2,920-word canonical set —
+derwortschatz's other groups already matched it word-for-word, examples
+included). Future word additions: add once to `js/data/wordbank.js` here,
+then sync the new entries into that group file in imamrb/derwortschatz,
+bump its index count and run its `scripts/check-counts.py`. (derwortschatz.com
+deploys via GitLab CI, so a GitHub push alone does not deploy it.)
+Settings → Backup export/import of derwortschatz JSON remains as a fallback.
 
 ## Content & quality rules
 
