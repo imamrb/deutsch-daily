@@ -1860,3 +1860,10 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .speed-grid .btn{width:100%;min-height:44px;justify-content:center}
 @media(min-width:1024px){.speed-grid{grid-template-columns:repeat(4,1fr)}}
 .speed-grid .btn.selected{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:800}
+
+/* ===== v62 Apple-inspired polish: material blur, springy press ===== */
+.topbar,.bottom-nav{background:color-mix(in srgb,var(--surface) 82%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.btn,button,.emoji-btn,.path-node .path-circle{transition:transform .18s cubic-bezier(.34,1.4,.64,1),background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.btn:active,button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){.btn,button,.emoji-btn{transition:none}.btn:active,button:active{transform:none}}

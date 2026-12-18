@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v61";
+  var APP_VERSION = "v62";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -147,33 +147,81 @@
     if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
   }
 
-  /* Sound effects (owner): subtle WebAudio, no files. Default on, low
-     volume, respects Mute audio. Context created/resumed on first tap
-     (iOS unlock). */
-  var sfxCtx = null;
+  /* Sound effects (owner, Apple-inspired): soft sine/triangle tones,
+     short natural decay, gentle envelopes, master compressor so nothing
+     clips or startles. No files, no copied sounds. Default on, respects
+     Mute + Sound effects toggle + volume. iOS unlock on first tap. */
+  var sfxCtx = null, sfxMaster = null;
+  function sfxInit() {
+    var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    if (!sfxCtx) {
+      sfxCtx = new AC();
+      var comp = sfxCtx.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.knee.value = 18; comp.ratio.value = 8;
+      comp.attack.value = 0.003; comp.release.value = 0.18;
+      sfxMaster = sfxCtx.createGain();
+      sfxMaster.connect(comp); comp.connect(sfxCtx.destination);
+    }
+    if (sfxCtx.state === "suspended") sfxCtx.resume();
+    var vol = S.settings && S.settings.soundFxVolume != null ? +S.settings.soundFxVolume : 0.7;
+    sfxMaster.gain.value = Math.min(1, Math.max(0, vol)) * 0.9;
+    return true;
+  }
+  function sfxTone(freq, delay, dur, type, peak, glideTo) {
+    var t = sfxCtx.currentTime + delay;
+    var o = sfxCtx.createOscillator(), g = sfxCtx.createGain();
+    o.type = type || "sine";
+    o.frequency.setValueAtTime(freq, t);
+    if (glideTo) o.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.008);       /* soft attack */
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);        /* natural decay */
+    o.connect(g); g.connect(sfxMaster); o.start(t); o.stop(t + dur + 0.03);
+  }
+  function sfxNoise(delay, dur, fromHz, toHz, peak) { /* flip whoosh */
+    var t = sfxCtx.currentTime + delay;
+    var len = Math.max(1, Math.floor(sfxCtx.sampleRate * dur));
+    var buf = sfxCtx.createBuffer(1, len, sfxCtx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    var src = sfxCtx.createBufferSource(); src.buffer = buf;
+    var f = sfxCtx.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.1;
+    f.frequency.setValueAtTime(fromHz, t);
+    f.frequency.exponentialRampToValueAtTime(toHz, t + dur);
+    var g = sfxCtx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(sfxMaster); src.start(t);
+  }
   function sfx(name) {
     try {
       if (!S.settings || S.settings.muted || S.settings.soundFx === false) return;
-      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      if (!sfxCtx) sfxCtx = new AC();
-      if (sfxCtx.state === "suspended") sfxCtx.resume();
-      var notes = { tap: [[660, 0, .05]], flip: [[440, 0, .06], [587, .05, .07]],
-        correct: [[659, 0, .09], [880, .08, .12]], wrong: [[220, 0, .12], [185, .1, .14]],
-        complete: [[523, 0, .1], [659, .09, .1], [784, .18, .16]] }[name] || [];
-      notes.forEach(function (n) {
-        var o = sfxCtx.createOscillator(), g = sfxCtx.createGain(), t = sfxCtx.currentTime + n[1];
-        o.type = "sine"; o.frequency.value = n[0];
-        g.gain.setValueAtTime(0.0001, t);
-        g.gain.exponentialRampToValueAtTime(0.045, t + 0.012);
-        g.gain.exponentialRampToValueAtTime(0.0001, t + n[2]);
-        o.connect(g); g.connect(sfxCtx.destination); o.start(t); o.stop(t + n[2] + 0.02);
-      });
+      if (!sfxInit()) return;
+      var T = sfxTone;
+      if (name === "tap") T(740, 0, .07, "sine", .028, 660);
+      else if (name === "nav") { T(587, 0, .09, "sine", .022); T(880, .045, .1, "sine", .018); }
+      else if (name === "toggle") T(980, 0, .06, "triangle", .03, 1240);
+      else if (name === "flip") { sfxNoise(0, .16, 900, 2600, .05); T(520, .02, .1, "sine", .014, 760); }
+      else if (name === "know") { T(784, 0, .14, "sine", .04); T(1175, .07, .2, "sine", .032); }
+      else if (name === "learning") { T(392, 0, .18, "triangle", .034, 349); T(523, .09, .16, "sine", .02); }
+      else if (name === "correct") { T(659, 0, .12, "sine", .04); T(880, .07, .14, "sine", .04); T(1319, .14, .2, "sine", .028); }
+      else if (name === "wrong") { T(196, 0, .2, "sine", .05, 147); T(98, 0, .22, "triangle", .035, 82); }
+      else if (name === "complete") { [523, 659, 784, 1047].forEach(function (f, i) { T(f, i * .085, .26, "sine", .038); }); T(1568, .34, .3, "sine", .02); }
+      else if (name === "undo") T(660, 0, .1, "sine", .026, 440);
     } catch (e) {}
   }
   document.addEventListener("pointerdown", function (e) {
-    var t = e.target;
-    if (t.closest && t.closest(".flip-scene")) { sfx("flip"); return; }
-    if (t.closest && t.closest("button,.btn,a.today-item,a.quest,summary")) sfx("tap");
+    var t = e.target; if (!t.closest) return;
+    if (t.closest("[data-w-know],[data-word-know]")) { sfx("know"); return; }
+    if (t.closest("[data-w-learn],[data-word-learn]")) { sfx("learning"); return; }
+    var grade = t.closest("[data-grade]");
+    if (grade) { sfx(grade.dataset.grade === "again" ? "learning" : "know"); return; }
+    if (t.closest(".flip-scene")) { sfx("flip"); return; }
+    if (t.closest(".bottom-nav a,.sidebar a")) { sfx("nav"); return; }
+    if (t.closest("input[type=checkbox],input[type=radio],summary,.view-toggle button")) { sfx("toggle"); return; }
+    if (t.closest(".toast-undo")) { sfx("undo"); return; }
+    if (t.closest("button,.btn,a.today-item,a.quest")) sfx("tap");
   }, true);
   /* Focus mode (lesson/exam/speaking): no tab nav, NO Continue pill.
      Navigation = swipe, tappable progress segments/step pills, quiet
@@ -1371,7 +1419,7 @@
         }
         fb.innerHTML = (ok ? "✓ Richtig!" : "✗ Correct: <b>" + esc(ex.answer) + "</b>") +
           (ex.explain ? '<details class="why"><summary>Why?</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
-        fb.className = "feedback " + (ok ? "ok" : "bad"); sfx(ok ? "correct" : "wrong"); sfx(ok ? "correct" : "wrong");
+        fb.className = "feedback " + (ok ? "ok" : "bad"); sfx(ok ? "correct" : "wrong");
         if (ctx.onScore) ctx.onScore(score);
         return ok;
       }
@@ -3956,6 +4004,7 @@
       '<option value="word-example"' + (S.settings.flashcardAudio === "word-example" ? " selected" : "") + ">Word + example</option>" +
       '<option value="word"' + (S.settings.flashcardAudio === "word" ? " selected" : "") + ">Word only</option></select></label>" +
       '<label class="check"><input type="checkbox" id="set-soundfx"' + (S.settings.soundFx !== false ? " checked" : "") + '><span>Sound effects</span></label>' +
+      '<label>Sound volume<input type="range" id="set-soundfx-vol" min="0" max="1" step="0.1" value="' + (S.settings.soundFxVolume != null ? S.settings.soundFxVolume : 0.7) + '" aria-label="Sound effects volume"></label>' +
       '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label>" +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
       '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin." aria-label="Test audio">' + ICON.speaker + " Test</button>" +
@@ -4006,6 +4055,7 @@
       S.settings.flashcardAudio = $("#set-fc-audio", el).value;
       S.settings.muted = $("#set-muted", el).checked;
       S.settings.soundFx = $("#set-soundfx", el).checked;
+      S.settings.soundFxVolume = Math.min(1, Math.max(0, +$("#set-soundfx-vol", el).value));
       S.settings.voiceRate = Math.min(1.5, Math.max(0.5, +$("#set-voice", el).value || 0.9));
       S.settings.voicePitch = Math.min(1.2, Math.max(0.8, +$("#set-pitch", el).value || 1));
       $("#voice-rate-label", el).textContent = S.settings.voiceRate.toFixed(2) + "×";
@@ -4017,7 +4067,7 @@
       b.addEventListener("click", function () { $("#set-voice", el).value = b.dataset.ratePreset; saveAudioSettings();
         $all("[data-rate-preset]", el).forEach(function (x) { var on = x === b; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", on); }); });
     });
-    ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted", "#set-soundfx"].forEach(function (sel) {
+    ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted", "#set-soundfx", "#set-soundfx-vol"].forEach(function (sel) {
       var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }
     });
     $all('input[name="theme"]', el).forEach(function (r) {
