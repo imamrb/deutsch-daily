@@ -1,4 +1,4 @@
-/* Deutsch Daily A1 level pack — lessons written so far (days 1-14). Append new lessons to this array. */
+/* Deutsch Daily A1 level pack — lessons written so far (days 1-26). Append new lessons to this array. */
 window.DD_LESSONS = [
  {
   "day": 1,
@@ -4326,6 +4326,3661 @@ window.DD_LESSONS = [
     "Use muss/musst/müssen correctly",
     "Use am for days",
     "Use um for clock times"
+   ]
+  }
+ },
+ {
+  "day": 15,
+  "level": "A1",
+  "title": "At the market",
+  "topic": "Buying fruit, vegetables and bread at a Berlin weekly market, asking prices and quantities.",
+  "grammar": {
+   "title": "Accusative articles: den/die/das, einen/eine/ein",
+   "explanation": "After verbs like kaufen, nehmen, möchten and haben, the object is in the accusative. Only the masculine article changes: der becomes den and ein becomes einen. Feminine die/eine, neuter das/ein and plural die stay the same as in the nominative.",
+   "examples": [
+    {
+     "de": "Ich kaufe den Apfel.",
+     "en": "I am buying the apple."
+    },
+    {
+     "de": "Anna nimmt eine Banane.",
+     "en": "Anna takes a banana."
+    },
+    {
+     "de": "Wir möchten das Brot.",
+     "en": "We would like the bread."
+    },
+    {
+     "de": "Ben hat einen Käse und ein Ei.",
+     "en": "Ben has a cheese and an egg."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "der Markt",
+    "article": "der",
+    "plural": "die Märkte",
+    "en": "market",
+    "example": "Der Markt ist am Samstag in Berlin.",
+    "exampleEn": "The market is in Berlin on Saturday."
+   },
+   {
+    "de": "der Apfel",
+    "article": "der",
+    "plural": "die Äpfel",
+    "en": "apple",
+    "example": "Ich kaufe einen Apfel.",
+    "exampleEn": "I am buying an apple."
+   },
+   {
+    "de": "die Banane",
+    "article": "die",
+    "plural": "die Bananen",
+    "en": "banana",
+    "example": "Die Banane ist gelb.",
+    "exampleEn": "The banana is yellow."
+   },
+   {
+    "de": "die Tomate",
+    "article": "die",
+    "plural": "die Tomaten",
+    "en": "tomato",
+    "example": "Ich nehme die Tomaten.",
+    "exampleEn": "I will take the tomatoes."
+   },
+   {
+    "de": "die Kartoffel",
+    "article": "die",
+    "plural": "die Kartoffeln",
+    "en": "potato",
+    "example": "Wir kaufen ein Kilo Kartoffeln.",
+    "exampleEn": "We are buying a kilo of potatoes."
+   },
+   {
+    "de": "die Zwiebel",
+    "article": "die",
+    "plural": "die Zwiebeln",
+    "en": "onion",
+    "example": "Die Zwiebel kostet fünfzig Cent.",
+    "exampleEn": "The onion costs fifty cents."
+   },
+   {
+    "de": "das Brot",
+    "article": "das",
+    "plural": "die Brote",
+    "en": "bread / loaf",
+    "example": "Ich möchte ein Brot.",
+    "exampleEn": "I would like a loaf of bread."
+   },
+   {
+    "de": "der Käse",
+    "article": "der",
+    "plural": "die Käse",
+    "en": "cheese",
+    "example": "Ben isst den Käse gern.",
+    "exampleEn": "Ben likes eating the cheese."
+   },
+   {
+    "de": "das Ei",
+    "article": "das",
+    "plural": "die Eier",
+    "en": "egg",
+    "example": "Wir haben sechs Eier.",
+    "exampleEn": "We have six eggs."
+   },
+   {
+    "de": "das Kilo",
+    "article": "das",
+    "plural": "die Kilo",
+    "en": "kilo",
+    "example": "Ein Kilo Äpfel kostet drei Euro.",
+    "exampleEn": "A kilo of apples costs three euros."
+   },
+   {
+    "de": "der Preis",
+    "article": "der",
+    "plural": "die Preise",
+    "en": "price",
+    "example": "Der Preis ist gut.",
+    "exampleEn": "The price is good."
+   },
+   {
+    "de": "die Verkäuferin",
+    "article": "die",
+    "plural": "die Verkäuferinnen",
+    "en": "saleswoman / seller (female)",
+    "example": "Die Verkäuferin ist freundlich.",
+    "exampleEn": "The saleswoman is friendly."
+   },
+   {
+    "de": "kaufen",
+    "article": null,
+    "plural": null,
+    "en": "to buy",
+    "example": "Imam kauft Gemüse auf dem Markt.",
+    "exampleEn": "Imam buys vegetables at the market."
+   },
+   {
+    "de": "kosten",
+    "article": null,
+    "plural": null,
+    "en": "to cost",
+    "example": "Was kostet das Brot?",
+    "exampleEn": "How much does the bread cost?"
+   },
+   {
+    "de": "frisch",
+    "article": null,
+    "plural": null,
+    "en": "fresh",
+    "example": "Die Tomaten sind frisch.",
+    "exampleEn": "The tomatoes are fresh."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Imam",
+    "de": "Guten Morgen! Die Äpfel sehen gut aus. Was kostet das Kilo?",
+    "en": "Good morning! The apples look good. How much is a kilo?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ein Kilo kostet drei Euro fünfzig. Möchtest du auch Bananen?",
+    "en": "A kilo costs three euros fifty. Would you like bananas too?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, ich nehme ein Kilo Äpfel und eine Banane.",
+    "en": "Yes, I will take a kilo of apples and a banana."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Und ich kaufe die Tomaten und einen Käse.",
+    "en": "And I am buying the tomatoes and a cheese."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Brauchen wir noch Brot?",
+    "en": "Do we still need bread?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ja, nimm bitte ein Brot und sechs Eier.",
+    "en": "Yes, please take a loaf of bread and six eggs."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Gut. Was kostet alles zusammen?",
+    "en": "Good. How much is everything together?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Alles zusammen kostet zwölf Euro. Hier ist das Geld.",
+    "en": "Everything together costs twelve euros. Here is the money."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Ich kaufe ___ Apfel.",
+    "options": [
+     "der",
+     "den",
+     "das",
+     "die"
+    ],
+    "answer": "den",
+    "explain": "Apfel is masculine (der), so in the accusative der becomes den."
+   },
+   {
+    "type": "mcq",
+    "q": "Anna nimmt ___ Banane.",
+    "options": [
+     "einen",
+     "ein",
+     "eine",
+     "einem"
+    ],
+    "answer": "eine",
+    "explain": "Banane is feminine (die), so the accusative is eine."
+   },
+   {
+    "type": "mcq",
+    "q": "Wir möchten ___ Brot.",
+    "options": [
+     "den",
+     "die",
+     "das",
+     "einen"
+    ],
+    "answer": "das",
+    "explain": "Brot is neuter (das) and does not change in the accusative."
+   },
+   {
+    "type": "mcq",
+    "q": "Ben hat ___ Käse.",
+    "options": [
+     "einen",
+     "eine",
+     "ein",
+     "der"
+    ],
+    "answer": "einen",
+    "explain": "Käse is masculine, so ein becomes einen in the accusative."
+   },
+   {
+    "type": "fill",
+    "q": "Ich nehme ___ Tomaten. (the)",
+    "answer": "die",
+    "explain": "Plural die does not change in the accusative."
+   },
+   {
+    "type": "fill",
+    "q": "Imam kauft ___ Ei. (a/an)",
+    "answer": "ein",
+    "explain": "Ei is neuter, so the accusative is ein."
+   },
+   {
+    "type": "fill",
+    "q": "Sie möchte ___ Preis wissen. (the)",
+    "answer": "den",
+    "explain": "Preis is masculine: der becomes den in the accusative."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: einen / ich / Apfel / kaufe",
+    "options": [
+     "einen",
+     "ich",
+     "Apfel",
+     "kaufe"
+    ],
+    "answer": "Ich kaufe einen Apfel.",
+    "explain": "Subject, verb, then the accusative object einen Apfel."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: das / möchten / wir / Brot",
+    "options": [
+     "das",
+     "möchten",
+     "wir",
+     "Brot"
+    ],
+    "answer": "Wir möchten das Brot.",
+    "explain": "Möchten is in second position; das Brot is the object."
+   },
+   {
+    "type": "dictation",
+    "q": "Listen and type",
+    "answer": "Ich kaufe einen Apfel und eine Banane.",
+    "explain": "Listen for einen (masculine) and eine (feminine)."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Was kostet das Kilo?",
+    "en": "How much is a kilo?"
+   },
+   {
+    "de": "Ich nehme die Tomaten.",
+    "en": "I will take the tomatoes."
+   },
+   {
+    "de": "Wir kaufen ein Brot und einen Käse.",
+    "en": "We are buying a loaf of bread and a cheese."
+   }
+  ],
+  "speaking": {
+   "prompt": "You are at a market in Berlin. Say what you are buying, ask a price, and say the total. Speak for about 30 seconds.",
+   "model": "Guten Morgen! Ich bin auf dem Markt in Berlin. Ich kaufe einen Apfel, eine Banane und ein Brot. Die Tomaten sind frisch, aber sie sind teuer. Ein Kilo Kartoffeln kostet zwei Euro. Alles zusammen kostet zehn Euro.",
+   "modelEn": "Good morning! I am at the market in Berlin. I am buying an apple, a banana and a loaf of bread. The tomatoes are fresh, but they are expensive. A kilo of potatoes costs two euros. Everything together costs ten euros."
+  },
+  "writing": {
+   "prompt": "Write a short shopping list as full sentences: five things you buy at the market, with einen/eine/ein or den/die/das.",
+   "model": "Ich kaufe einen Käse und ein Brot. Ich nehme die Tomaten und eine Banane. Ich brauche auch sechs Eier. Alles zusammen kostet elf Euro.",
+   "checklist": [
+    "Use einen for masculine nouns in the accusative",
+    "Use eine for feminine and ein for neuter nouns",
+    "Write full sentences with the verb in second position"
+   ]
+  }
+ },
+ {
+  "day": 16,
+  "level": "A1",
+  "title": "Clothes & sizes",
+  "topic": "Trying on clothes in a Berlin shop, talking about sizes, colours and fit.",
+  "grammar": {
+   "title": "Accusative pronouns: mich/dich/ihn/sie/es",
+   "explanation": "Accusative pronouns replace the object: ich becomes mich, du becomes dich, er/der becomes ihn, sie/die becomes sie and es/das becomes es. They come after the verb, just like a noun object. Note that sie can mean 'her' or 'them', so the context tells you which.",
+   "examples": [
+    {
+     "de": "Siehst du mich?",
+     "en": "Do you see me?"
+    },
+    {
+     "de": "Ich finde die Jacke schön. Ich nehme sie.",
+     "en": "I think the jacket is nice. I will take it."
+    },
+    {
+     "de": "Der Pullover ist warm. Ben kauft ihn.",
+     "en": "The jumper is warm. Ben is buying it."
+    },
+    {
+     "de": "Das Hemd ist neu. Imam trägt es heute.",
+     "en": "The shirt is new. Imam is wearing it today."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "die Jacke",
+    "article": "die",
+    "plural": "die Jacken",
+    "en": "jacket",
+    "example": "Die Jacke ist blau.",
+    "exampleEn": "The jacket is blue."
+   },
+   {
+    "de": "die Hose",
+    "article": "die",
+    "plural": "die Hosen",
+    "en": "trousers",
+    "example": "Ich probiere die Hose an.",
+    "exampleEn": "I am trying on the trousers."
+   },
+   {
+    "de": "das Hemd",
+    "article": "das",
+    "plural": "die Hemden",
+    "en": "shirt",
+    "example": "Das Hemd ist weiß.",
+    "exampleEn": "The shirt is white."
+   },
+   {
+    "de": "das Kleid",
+    "article": "das",
+    "plural": "die Kleider",
+    "en": "dress",
+    "example": "Anna kauft ein Kleid.",
+    "exampleEn": "Anna is buying a dress."
+   },
+   {
+    "de": "der Pullover",
+    "article": "der",
+    "plural": "die Pullover",
+    "en": "jumper / sweater",
+    "example": "Der Pullover ist warm.",
+    "exampleEn": "The jumper is warm."
+   },
+   {
+    "de": "das T-Shirt",
+    "article": "das",
+    "plural": "die T-Shirts",
+    "en": "T-shirt",
+    "example": "Das T-Shirt ist neu.",
+    "exampleEn": "The T-shirt is new."
+   },
+   {
+    "de": "der Schuh",
+    "article": "der",
+    "plural": "die Schuhe",
+    "en": "shoe",
+    "example": "Die Schuhe sind schwarz.",
+    "exampleEn": "The shoes are black."
+   },
+   {
+    "de": "die Größe",
+    "article": "die",
+    "plural": "die Größen",
+    "en": "size",
+    "example": "Welche Größe hast du?",
+    "exampleEn": "What size are you?"
+   },
+   {
+    "de": "die Farbe",
+    "article": "die",
+    "plural": "die Farben",
+    "en": "colour",
+    "example": "Die Farbe ist schön.",
+    "exampleEn": "The colour is nice."
+   },
+   {
+    "de": "anprobieren",
+    "article": null,
+    "plural": null,
+    "en": "to try on",
+    "example": "Ich probiere die Jacke an.",
+    "exampleEn": "I am trying on the jacket."
+   },
+   {
+    "de": "passen",
+    "article": null,
+    "plural": null,
+    "en": "to fit",
+    "example": "Die Hose passt gut.",
+    "exampleEn": "The trousers fit well."
+   },
+   {
+    "de": "tragen",
+    "article": null,
+    "plural": null,
+    "en": "to wear (er trägt)",
+    "example": "Ben trägt einen Pullover.",
+    "exampleEn": "Ben is wearing a jumper."
+   },
+   {
+    "de": "eng",
+    "article": null,
+    "plural": null,
+    "en": "tight / narrow",
+    "example": "Die Hose ist zu eng.",
+    "exampleEn": "The trousers are too tight."
+   },
+   {
+    "de": "weit",
+    "article": null,
+    "plural": null,
+    "en": "wide / loose",
+    "example": "Das Hemd ist zu weit.",
+    "exampleEn": "The shirt is too loose."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Imam, die Jacke ist schön. Probierst du sie an?",
+    "en": "Imam, the jacket is nice. Will you try it on?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, gern. Welche Größe ist das?",
+    "en": "Yes, gladly. What size is that?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Das ist Größe M. Hier, nimm sie.",
+    "en": "That is size M. Here, take it."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Sie passt gut, aber sie ist ein bisschen eng.",
+    "en": "It fits well, but it is a bit tight."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Dann nimm die große Größe. Siehst du den Pullover dort?",
+    "en": "Then take the large size. Do you see the jumper over there?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, ich sehe ihn. Die Farbe ist schön.",
+    "en": "Yes, I see it. The colour is nice."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ich kaufe ihn für Ben. Und das Kleid? Findest du es schön?",
+    "en": "I am buying it for Ben. And the dress? Do you think it is nice?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, es ist sehr schön. Nimm es!",
+    "en": "Yes, it is very nice. Take it!"
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Die Jacke ist schön. Ich nehme ___.",
+    "options": [
+     "ihn",
+     "sie",
+     "es",
+     "mich"
+    ],
+    "answer": "sie",
+    "explain": "Jacke is feminine (die), so the accusative pronoun is sie."
+   },
+   {
+    "type": "mcq",
+    "q": "Der Pullover ist warm. Ben kauft ___.",
+    "options": [
+     "sie",
+     "es",
+     "ihn",
+     "dich"
+    ],
+    "answer": "ihn",
+    "explain": "Pullover is masculine (der), so the pronoun is ihn."
+   },
+   {
+    "type": "mcq",
+    "q": "Das Hemd ist neu. Imam trägt ___.",
+    "options": [
+     "ihn",
+     "sie",
+     "es",
+     "mich"
+    ],
+    "answer": "es",
+    "explain": "Hemd is neuter (das), so the pronoun is es."
+   },
+   {
+    "type": "mcq",
+    "q": "Anna, ich sehe ___ im Kaufhaus.",
+    "options": [
+     "du",
+     "dich",
+     "dir",
+     "dein"
+    ],
+    "answer": "dich",
+    "explain": "After sehen, du becomes dich in the accusative."
+   },
+   {
+    "type": "fill",
+    "q": "Siehst du ___? Ich bin hier. (me)",
+    "answer": "mich",
+    "explain": "Ich becomes mich in the accusative."
+   },
+   {
+    "type": "fill",
+    "q": "Die Schuhe sind gut. Ich nehme ___. (them)",
+    "answer": "sie",
+    "explain": "Plural objects also use sie in the accusative."
+   },
+   {
+    "type": "fill",
+    "q": "Das Kleid ist schön. Anna kauft ___. (it)",
+    "answer": "es",
+    "explain": "Kleid is neuter (das), so the pronoun is es."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: sie / ich / an / probiere",
+    "options": [
+     "sie",
+     "ich",
+     "an",
+     "probiere"
+    ],
+    "answer": "Ich probiere sie an.",
+    "explain": "The pronoun sie comes after the verb; an goes to the end."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: ihn / kauft / Ben",
+    "options": [
+     "ihn",
+     "kauft",
+     "Ben"
+    ],
+    "answer": "Ben kauft ihn.",
+    "explain": "Subject, verb, accusative pronoun ihn."
+   },
+   {
+    "type": "dictation",
+    "q": "Listen and type",
+    "answer": "Die Hose passt gut, aber sie ist eng.",
+    "explain": "Listen for sie, which replaces die Hose."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Welche Größe hast du?",
+    "en": "What size are you?"
+   },
+   {
+    "de": "Ich probiere die Jacke an.",
+    "en": "I am trying on the jacket."
+   },
+   {
+    "de": "Der Pullover ist warm. Ich nehme ihn.",
+    "en": "The jumper is warm. I will take it."
+   }
+  ],
+  "speaking": {
+   "prompt": "Describe clothes you like: name three items, their colours, your size, and say if they fit. Speak for about 30 seconds.",
+   "model": "Ich trage heute eine Jacke und eine Hose. Die Jacke ist blau und sie passt gut. Meine Größe ist M. Der Pullover ist warm, aber er ist ein bisschen eng. Ich nehme ihn nicht. Ich kaufe das Hemd, denn es ist neu und schön.",
+   "modelEn": "Today I am wearing a jacket and trousers. The jacket is blue and it fits well. My size is M. The jumper is warm, but it is a bit tight. I am not taking it. I am buying the shirt because it is new and nice."
+  },
+  "writing": {
+   "prompt": "Write about shopping for clothes: three items, sizes or colours, and use ihn, sie and es at least once each.",
+   "model": "Ich kaufe eine Jacke. Sie ist blau und passt gut. Der Pullover ist eng, ich nehme ihn nicht. Das Hemd ist weiß. Ich trage es morgen.",
+   "checklist": [
+    "Use sie for feminine and plural objects",
+    "Use ihn for masculine and es for neuter objects",
+    "Mention a size or a colour"
+   ]
+  }
+ },
+ {
+  "day": 17,
+  "level": "A1",
+  "title": "Finding your way",
+  "topic": "Asking for and understanding directions in Berlin: left, right and straight on.",
+  "grammar": {
+   "title": "Modals dürfen/sollen, links/rechts/geradeaus",
+   "explanation": "Dürfen means 'to be allowed to': ich darf, du darfst, er darf, wir dürfen, ihr dürft, sie dürfen. Sollen means 'should / to be supposed to': ich soll, du sollst, er soll, wir sollen, ihr sollt, sie sollen. Like können and müssen, the modal is in second position and the main verb goes to the end as an infinitive. For directions say links (left), rechts (right) and geradeaus (straight on), often with nach: nach links, nach rechts.",
+   "examples": [
+    {
+     "de": "Hier darfst du nicht parken.",
+     "en": "You are not allowed to park here."
+    },
+    {
+     "de": "Wir sollen um neun Uhr am Bahnhof sein.",
+     "en": "We are supposed to be at the station at nine o'clock."
+    },
+    {
+     "de": "Du musst geradeaus gehen und dann nach links abbiegen.",
+     "en": "You have to go straight on and then turn left."
+    },
+    {
+     "de": "Darf ich hier ein Foto machen?",
+     "en": "May I take a photo here?"
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "die Straße",
+    "article": "die",
+    "plural": "die Straßen",
+    "en": "street",
+    "example": "Die Straße ist lang.",
+    "exampleEn": "The street is long."
+   },
+   {
+    "de": "die Kreuzung",
+    "article": "die",
+    "plural": "die Kreuzungen",
+    "en": "crossroads / junction",
+    "example": "An der Kreuzung musst du links abbiegen.",
+    "exampleEn": "At the crossroads you have to turn left."
+   },
+   {
+    "de": "die Ampel",
+    "article": "die",
+    "plural": "die Ampeln",
+    "en": "traffic light",
+    "example": "Die Ampel ist rot.",
+    "exampleEn": "The traffic light is red."
+   },
+   {
+    "de": "der Bahnhof",
+    "article": "der",
+    "plural": "die Bahnhöfe",
+    "en": "train station",
+    "example": "Der Bahnhof ist nicht weit.",
+    "exampleEn": "The station is not far."
+   },
+   {
+    "de": "die Brücke",
+    "article": "die",
+    "plural": "die Brücken",
+    "en": "bridge",
+    "example": "Die Brücke ist über der Spree.",
+    "exampleEn": "The bridge is over the Spree."
+   },
+   {
+    "de": "der Platz",
+    "article": "der",
+    "plural": "die Plätze",
+    "en": "square / plaza",
+    "example": "Der Alexanderplatz ist in Berlin-Mitte.",
+    "exampleEn": "Alexanderplatz is in central Berlin."
+   },
+   {
+    "de": "die Ecke",
+    "article": "die",
+    "plural": "die Ecken",
+    "en": "corner",
+    "example": "Das Café ist an der Ecke.",
+    "exampleEn": "The café is on the corner."
+   },
+   {
+    "de": "der Weg",
+    "article": "der",
+    "plural": "die Wege",
+    "en": "way / path",
+    "example": "Der Weg zum Bahnhof ist kurz.",
+    "exampleEn": "The way to the station is short."
+   },
+   {
+    "de": "dürfen",
+    "article": null,
+    "plural": null,
+    "en": "to be allowed to / may (ich darf, du darfst)",
+    "example": "Hier dürfen wir nicht parken.",
+    "exampleEn": "We are not allowed to park here."
+   },
+   {
+    "de": "sollen",
+    "article": null,
+    "plural": null,
+    "en": "should / to be supposed to (ich soll, du sollst)",
+    "example": "Du sollst heute lernen.",
+    "exampleEn": "You should study today."
+   },
+   {
+    "de": "abbiegen",
+    "article": null,
+    "plural": null,
+    "en": "to turn (left/right)",
+    "example": "An der Ampel biegen wir rechts ab.",
+    "exampleEn": "At the traffic light we turn right."
+   },
+   {
+    "de": "geradeaus",
+    "article": null,
+    "plural": null,
+    "en": "straight on",
+    "example": "Geh geradeaus bis zur Brücke.",
+    "exampleEn": "Go straight on as far as the bridge."
+   },
+   {
+    "de": "links",
+    "article": null,
+    "plural": null,
+    "en": "left / on the left",
+    "example": "Das Museum ist links.",
+    "exampleEn": "The museum is on the left."
+   },
+   {
+    "de": "rechts",
+    "article": null,
+    "plural": null,
+    "en": "right / on the right",
+    "example": "Die Bank ist rechts.",
+    "exampleEn": "The bank is on the right."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Imam",
+    "de": "Entschuldigung, Anna. Wo ist der Bahnhof? Ich finde den Weg nicht.",
+    "en": "Excuse me, Anna. Where is the station? I cannot find the way."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Kein Problem. Du musst hier geradeaus gehen.",
+    "en": "No problem. You have to go straight on here."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Und dann? An der Kreuzung links oder rechts?",
+    "en": "And then? At the crossroads, left or right?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "An der Ampel musst du nach rechts abbiegen.",
+    "en": "At the traffic light you have to turn right."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ist der Bahnhof dann links oder rechts?",
+    "en": "Is the station then on the left or on the right?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Er ist links, an der Ecke. Du kannst ihn nicht verpassen.",
+    "en": "It is on the left, on the corner. You cannot miss it."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Darf ich hier mit dem Fahrrad fahren?",
+    "en": "May I ride my bike here?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Nein, hier darfst du nicht fahren. Du sollst zu Fuß gehen.",
+    "en": "No, you are not allowed to ride here. You should walk."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Hier ___ du nicht parken.",
+    "options": [
+     "darfst",
+     "darfen",
+     "dürfst",
+     "dürft"
+    ],
+    "answer": "darfst",
+    "explain": "Dürfen with du is darfst."
+   },
+   {
+    "type": "mcq",
+    "q": "Wir ___ um neun Uhr am Bahnhof sein.",
+    "options": [
+     "sollt",
+     "sollen",
+     "sollst",
+     "soll"
+    ],
+    "answer": "sollen",
+    "explain": "Sollen with wir is sollen."
+   },
+   {
+    "type": "mcq",
+    "q": "An der Ampel musst du nach ___ abbiegen. (right)",
+    "options": [
+     "links",
+     "geradeaus",
+     "rechts",
+     "weit"
+    ],
+    "answer": "rechts",
+    "explain": "Rechts means right."
+   },
+   {
+    "type": "mcq",
+    "q": "___ ich hier ein Foto machen?",
+    "options": [
+     "Darf",
+     "Darfst",
+     "Dürfen",
+     "Dürft"
+    ],
+    "answer": "Darf",
+    "explain": "Dürfen with ich is darf."
+   },
+   {
+    "type": "fill",
+    "q": "Du ___ heute lernen. (sollen, du-form)",
+    "answer": "sollst",
+    "explain": "Sollen with du is sollst."
+   },
+   {
+    "type": "fill",
+    "q": "Ihr ___ hier nicht parken. (dürfen, ihr-form)",
+    "answer": "dürft",
+    "explain": "Dürfen with ihr is dürft."
+   },
+   {
+    "type": "fill",
+    "q": "Geh ___ bis zur Brücke. (straight on)",
+    "answer": "geradeaus",
+    "explain": "Geradeaus means straight on."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: geradeaus / musst / du / gehen",
+    "options": [
+     "geradeaus",
+     "musst",
+     "du",
+     "gehen"
+    ],
+    "answer": "Du musst geradeaus gehen.",
+    "explain": "Modal musst in second position, infinitive gehen at the end."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: links / an / biegen / der / Kreuzung / wir / ab",
+    "options": [
+     "links",
+     "an",
+     "biegen",
+     "der",
+     "Kreuzung",
+     "wir",
+     "ab"
+    ],
+    "answer": "Wir biegen an der Kreuzung links ab.",
+    "explain": "Abbiegen is separable: biegen ... ab."
+   },
+   {
+    "type": "dictation",
+    "q": "Listen and type",
+    "answer": "Du musst an der Ampel nach rechts abbiegen.",
+    "explain": "Listen for nach rechts and abbiegen at the end."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Wo ist der Bahnhof?",
+    "en": "Where is the station?"
+   },
+   {
+    "de": "Hier darfst du nicht parken.",
+    "en": "You are not allowed to park here."
+   },
+   {
+    "de": "Wir sollen geradeaus gehen.",
+    "en": "We are supposed to go straight on."
+   }
+  ],
+  "speaking": {
+   "prompt": "Give directions from your home to the nearest station or supermarket. Use geradeaus, links and rechts, and one sentence with dürfen or sollen. Speak for about 30 seconds.",
+   "model": "Mein Bahnhof ist nicht weit. Ich muss zuerst geradeaus gehen. An der Kreuzung biege ich nach links ab. Dann gehe ich über die Brücke. Der Bahnhof ist rechts an der Ecke, und hier darf ich nicht mit dem Fahrrad fahren. Ich soll zu Fuß gehen.",
+   "modelEn": "My station is not far. First I have to go straight on. At the crossroads I turn left. Then I go over the bridge. The station is on the right on the corner, and I am not allowed to ride my bike here. I should walk."
+  },
+  "writing": {
+   "prompt": "Write directions for a friend: from the station to your flat. Use geradeaus, links, rechts and one modal verb.",
+   "model": "Du musst am Bahnhof geradeaus gehen. An der Ampel biegst du nach rechts ab. Dann gehst du über die Brücke. Meine Wohnung ist links, an der Ecke. Du sollst mich anrufen.",
+   "checklist": [
+    "Use geradeaus, links and rechts correctly",
+    "Put the modal verb in second position and the infinitive at the end",
+    "Use dürfen or sollen with the correct form"
+   ]
+  }
+ },
+ {
+  "day": 18,
+  "level": "A1",
+  "title": "Transport & tickets",
+  "topic": "Trains, S-Bahn and U-Bahn in Berlin, buying tickets and changing trains.",
+  "grammar": {
+   "title": "Modals review, accusative after für/ohne",
+   "explanation": "You now know five modals: können (can), müssen (must), dürfen (may), sollen (should) and möchten (would like); all take an infinitive at the end of the sentence. The prepositions für (for) and ohne (without) always take the accusative, so say für den Zug, für die Fahrt, für das Ticket and ohne einen Fahrschein. Pronouns follow the same rule: für mich, für dich, ohne ihn.",
+   "examples": [
+    {
+     "de": "Ich muss heute eine Fahrkarte kaufen.",
+     "en": "I must buy a ticket today."
+    },
+    {
+     "de": "Die Fahrkarte ist für den Zug nach Potsdam.",
+     "en": "The ticket is for the train to Potsdam."
+    },
+    {
+     "de": "Ohne einen Fahrschein darfst du nicht fahren.",
+     "en": "Without a ticket you are not allowed to travel."
+    },
+    {
+     "de": "Kannst du ein Ticket für mich kaufen?",
+     "en": "Can you buy a ticket for me?"
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "die Fahrkarte",
+    "article": "die",
+    "plural": "die Fahrkarten",
+    "en": "ticket (for travel)",
+    "example": "Die Fahrkarte kostet drei Euro.",
+    "exampleEn": "The ticket costs three euros."
+   },
+   {
+    "de": "der Fahrschein",
+    "article": "der",
+    "plural": "die Fahrscheine",
+    "en": "ticket (for bus/train)",
+    "example": "Ich habe einen Fahrschein.",
+    "exampleEn": "I have a ticket."
+   },
+   {
+    "de": "der Zug",
+    "article": "der",
+    "plural": "die Züge",
+    "en": "train",
+    "example": "Der Zug fährt um zehn Uhr ab.",
+    "exampleEn": "The train leaves at ten o'clock."
+   },
+   {
+    "de": "die S-Bahn",
+    "article": "die",
+    "plural": "die S-Bahnen",
+    "en": "S-Bahn (city train)",
+    "example": "Die S-Bahn ist schnell.",
+    "exampleEn": "The S-Bahn is fast."
+   },
+   {
+    "de": "die U-Bahn",
+    "article": "die",
+    "plural": "die U-Bahnen",
+    "en": "underground / metro",
+    "example": "Wir fahren mit der U-Bahn.",
+    "exampleEn": "We are travelling by underground."
+   },
+   {
+    "de": "der Bus",
+    "article": "der",
+    "plural": "die Busse",
+    "en": "bus",
+    "example": "Der Bus kommt gleich.",
+    "exampleEn": "The bus is coming soon."
+   },
+   {
+    "de": "die Haltestelle",
+    "article": "die",
+    "plural": "die Haltestellen",
+    "en": "stop (bus/tram)",
+    "example": "Die Haltestelle ist an der Ecke.",
+    "exampleEn": "The stop is on the corner."
+   },
+   {
+    "de": "der Fahrplan",
+    "article": "der",
+    "plural": "die Fahrpläne",
+    "en": "timetable",
+    "example": "Der Fahrplan hängt am Bahnhof.",
+    "exampleEn": "The timetable is posted at the station."
+   },
+   {
+    "de": "fahren",
+    "article": null,
+    "plural": null,
+    "en": "to travel / drive (er fährt)",
+    "example": "Imam fährt mit dem Zug nach Potsdam.",
+    "exampleEn": "Imam travels to Potsdam by train."
+   },
+   {
+    "de": "umsteigen",
+    "article": null,
+    "plural": null,
+    "en": "to change (trains)",
+    "example": "Am Alexanderplatz steigen wir um.",
+    "exampleEn": "We change at Alexanderplatz."
+   },
+   {
+    "de": "abfahren",
+    "article": null,
+    "plural": null,
+    "en": "to depart / leave (er fährt ab)",
+    "example": "Der Bus fährt um acht Uhr ab.",
+    "exampleEn": "The bus leaves at eight o'clock."
+   },
+   {
+    "de": "ankommen",
+    "article": null,
+    "plural": null,
+    "en": "to arrive",
+    "example": "Der Zug kommt um elf Uhr an.",
+    "exampleEn": "The train arrives at eleven o'clock."
+   },
+   {
+    "de": "für",
+    "article": null,
+    "plural": null,
+    "en": "for (+ accusative)",
+    "example": "Das Ticket ist für Ben.",
+    "exampleEn": "The ticket is for Ben."
+   },
+   {
+    "de": "ohne",
+    "article": null,
+    "plural": null,
+    "en": "without (+ accusative)",
+    "example": "Ohne Fahrkarte darfst du nicht fahren.",
+    "exampleEn": "Without a ticket you are not allowed to travel."
+   },
+   {
+    "de": "pünktlich",
+    "article": null,
+    "plural": null,
+    "en": "on time / punctual",
+    "example": "Die S-Bahn ist heute pünktlich.",
+    "exampleEn": "The S-Bahn is on time today."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Ben",
+    "de": "Imam, wir müssen eine Fahrkarte kaufen. Der Zug fährt um zehn Uhr ab.",
+    "en": "Imam, we must buy a ticket. The train leaves at ten o'clock."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Kannst du ein Ticket für mich kaufen? Ich habe kein Geld dabei.",
+    "en": "Can you buy a ticket for me? I have no money with me."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ja, klar. Eine Fahrkarte für dich und eine für mich.",
+    "en": "Yes, of course. One ticket for you and one for me."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Danke! Müssen wir am Alexanderplatz umsteigen?",
+    "en": "Thanks! Do we have to change at Alexanderplatz?"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ja, dort steigen wir in die S-Bahn um.",
+    "en": "Yes, there we change to the S-Bahn."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Darf ich ohne Fahrschein fahren? Nur eine Station?",
+    "en": "May I travel without a ticket? Just one stop?"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Nein, das darfst du nicht. Ohne einen Fahrschein ist es verboten.",
+    "en": "No, you must not do that. Without a ticket it is forbidden."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Gut, ich soll immer ein Ticket haben. Wann kommen wir an?",
+    "en": "OK, I should always have a ticket. When do we arrive?"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Wir kommen um elf Uhr in Potsdam an, wenn der Zug pünktlich ist.",
+    "en": "We arrive in Potsdam at eleven o'clock if the train is on time."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Die Fahrkarte ist für ___ Zug.",
+    "options": [
+     "der",
+     "den",
+     "dem",
+     "das"
+    ],
+    "answer": "den",
+    "explain": "Für takes the accusative: der Zug becomes den Zug."
+   },
+   {
+    "type": "mcq",
+    "q": "Ohne ___ Fahrschein darfst du nicht fahren.",
+    "options": [
+     "ein",
+     "eine",
+     "einen",
+     "einem"
+    ],
+    "answer": "einen",
+    "explain": "Ohne takes the accusative; Fahrschein is masculine, so einen."
+   },
+   {
+    "type": "mcq",
+    "q": "Kannst du ein Ticket für ___ kaufen? (me)",
+    "options": [
+     "ich",
+     "mich",
+     "mir",
+     "mein"
+    ],
+    "answer": "mich",
+    "explain": "After für, ich becomes mich."
+   },
+   {
+    "type": "mcq",
+    "q": "Wir ___ am Alexanderplatz umsteigen.",
+    "options": [
+     "müssen",
+     "müsst",
+     "musst",
+     "muss"
+    ],
+    "answer": "müssen",
+    "explain": "Müssen with wir is müssen; the infinitive goes to the end."
+   },
+   {
+    "type": "fill",
+    "q": "Ich kaufe eine Fahrkarte für ___ Fahrt. (the)",
+    "answer": "die",
+    "explain": "Feminine die does not change in the accusative."
+   },
+   {
+    "type": "fill",
+    "q": "Er fährt ohne ___ Ticket. (a/an, neuter)",
+    "answer": "ein",
+    "explain": "Ticket is neuter, so ohne ein Ticket."
+   },
+   {
+    "type": "fill",
+    "q": "Du ___ heute pünktlich sein. (sollen, du-form)",
+    "answer": "sollst",
+    "explain": "Sollen with du is sollst."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: für / ein / Ticket / mich / kaufst / du",
+    "options": [
+     "für",
+     "ein",
+     "Ticket",
+     "mich",
+     "kaufst",
+     "du"
+    ],
+    "answer": "Du kaufst ein Ticket für mich.",
+    "explain": "Für mich comes after the object ein Ticket."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: um / zehn / Uhr / fährt / der / Zug / ab",
+    "options": [
+     "um",
+     "zehn",
+     "Uhr",
+     "fährt",
+     "der",
+     "Zug",
+     "ab"
+    ],
+    "answer": "Der Zug fährt um zehn Uhr ab.",
+    "explain": "Abfahren is separable: fährt ... ab."
+   },
+   {
+    "type": "dictation",
+    "q": "Listen and type",
+    "answer": "Ohne einen Fahrschein darfst du nicht fahren.",
+    "explain": "Listen for ohne einen and darfst ... fahren."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Der Zug fährt um zehn Uhr ab.",
+    "en": "The train leaves at ten o'clock."
+   },
+   {
+    "de": "Wir müssen am Alexanderplatz umsteigen.",
+    "en": "We must change at Alexanderplatz."
+   },
+   {
+    "de": "Das Ticket ist für mich.",
+    "en": "The ticket is for me."
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about a trip by train or S-Bahn: where you go, when the train leaves, if you must change, and your ticket. Speak for about 30 seconds.",
+   "model": "Ich fahre heute mit der S-Bahn nach Potsdam. Der Zug fährt um zehn Uhr ab. Am Alexanderplatz muss ich umsteigen. Ich habe eine Fahrkarte für die Fahrt. Ohne einen Fahrschein darf ich nicht fahren. Wir kommen um elf Uhr an.",
+   "modelEn": "Today I am travelling to Potsdam by S-Bahn. The train leaves at ten o'clock. At Alexanderplatz I must change. I have a ticket for the journey. Without a ticket I am not allowed to travel. We arrive at eleven o'clock."
+  },
+  "writing": {
+   "prompt": "Write about your way to work or to your German course: transport, times, changing trains, and one sentence with für or ohne.",
+   "model": "Ich fahre mit der U-Bahn zur Arbeit. Der Zug fährt um acht Uhr ab. Ich muss nicht umsteigen. Ich kaufe eine Fahrkarte für den Monat. Ohne ein Ticket fahre ich nie.",
+   "checklist": [
+    "Use für and ohne with the accusative",
+    "Use a modal verb with the infinitive at the end",
+    "Give a departure or arrival time"
+   ]
+  }
+ },
+ {
+  "day": 19,
+  "level": "A1",
+  "title": "My flat & furniture",
+  "topic": "Rooms and furniture in a Berlin flat, moving in and tidying up.",
+  "grammar": {
+   "title": "Separable verbs aufräumen/einziehen",
+   "explanation": "Separable verbs split in a main clause: the conjugated part is in second position and the prefix goes to the very end, as in Ich räume das Zimmer auf. With a modal verb the whole infinitive stays together at the end: Ich muss das Zimmer aufräumen. Einziehen works the same way: Wir ziehen am Samstag in die neue Wohnung ein.",
+   "examples": [
+    {
+     "de": "Anna räumt die Küche auf.",
+     "en": "Anna tidies up the kitchen."
+    },
+    {
+     "de": "Imam zieht am Samstag in die Wohnung ein.",
+     "en": "Imam moves into the flat on Saturday."
+    },
+    {
+     "de": "Wir müssen das Zimmer aufräumen.",
+     "en": "We must tidy up the room."
+    },
+    {
+     "de": "Wann ziehst du ein?",
+     "en": "When do you move in?"
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "die Wohnung",
+    "article": "die",
+    "plural": "die Wohnungen",
+    "en": "flat / apartment",
+    "example": "Die Wohnung ist in Berlin-Marzahn.",
+    "exampleEn": "The flat is in Berlin-Marzahn."
+   },
+   {
+    "de": "das Zimmer",
+    "article": "das",
+    "plural": "die Zimmer",
+    "en": "room",
+    "example": "Das Zimmer ist hell.",
+    "exampleEn": "The room is bright."
+   },
+   {
+    "de": "die Küche",
+    "article": "die",
+    "plural": "die Küchen",
+    "en": "kitchen",
+    "example": "Die Küche ist klein, aber neu.",
+    "exampleEn": "The kitchen is small but new."
+   },
+   {
+    "de": "das Badezimmer",
+    "article": "das",
+    "plural": "die Badezimmer",
+    "en": "bathroom",
+    "example": "Das Badezimmer hat ein Fenster.",
+    "exampleEn": "The bathroom has a window."
+   },
+   {
+    "de": "der Tisch",
+    "article": "der",
+    "plural": "die Tische",
+    "en": "table",
+    "example": "Der Tisch steht in der Küche.",
+    "exampleEn": "The table is in the kitchen."
+   },
+   {
+    "de": "der Stuhl",
+    "article": "der",
+    "plural": "die Stühle",
+    "en": "chair",
+    "example": "Wir haben vier Stühle.",
+    "exampleEn": "We have four chairs."
+   },
+   {
+    "de": "das Bett",
+    "article": "das",
+    "plural": "die Betten",
+    "en": "bed",
+    "example": "Das Bett ist groß und bequem.",
+    "exampleEn": "The bed is big and comfortable."
+   },
+   {
+    "de": "der Schrank",
+    "article": "der",
+    "plural": "die Schränke",
+    "en": "wardrobe / cupboard",
+    "example": "Der Schrank ist im Zimmer.",
+    "exampleEn": "The wardrobe is in the room."
+   },
+   {
+    "de": "das Sofa",
+    "article": "das",
+    "plural": "die Sofas",
+    "en": "sofa",
+    "example": "Das Sofa ist grau.",
+    "exampleEn": "The sofa is grey."
+   },
+   {
+    "de": "die Lampe",
+    "article": "die",
+    "plural": "die Lampen",
+    "en": "lamp",
+    "example": "Die Lampe steht auf dem Tisch.",
+    "exampleEn": "The lamp is on the table."
+   },
+   {
+    "de": "einziehen",
+    "article": null,
+    "plural": null,
+    "en": "to move in (separable)",
+    "example": "Ben zieht morgen in die Wohnung ein.",
+    "exampleEn": "Ben moves into the flat tomorrow."
+   },
+   {
+    "de": "aufräumen",
+    "article": null,
+    "plural": null,
+    "en": "to tidy up (separable)",
+    "example": "Ich räume mein Zimmer auf.",
+    "exampleEn": "I tidy up my room."
+   },
+   {
+    "de": "hell",
+    "article": null,
+    "plural": null,
+    "en": "bright / light",
+    "example": "Die Wohnung ist hell.",
+    "exampleEn": "The flat is bright."
+   },
+   {
+    "de": "gemütlich",
+    "article": null,
+    "plural": null,
+    "en": "cosy / comfortable",
+    "example": "Das Sofa ist gemütlich.",
+    "exampleEn": "The sofa is cosy."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Imam",
+    "de": "Anna, am Samstag ziehe ich in meine neue Wohnung ein.",
+    "en": "Anna, on Saturday I am moving into my new flat."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Toll! Ist die Wohnung groß?",
+    "en": "Great! Is the flat big?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Sie hat zwei Zimmer, eine Küche und ein Badezimmer.",
+    "en": "It has two rooms, a kitchen and a bathroom."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Hast du schon ein Bett und einen Tisch?",
+    "en": "Do you already have a bed and a table?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, und ein Sofa und einen Schrank. Nur eine Lampe brauche ich noch.",
+    "en": "Yes, and a sofa and a wardrobe. I only still need a lamp."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ich helfe dir am Samstag. Zuerst räumen wir die Küche auf.",
+    "en": "I will help you on Saturday. First we tidy up the kitchen."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Danke! Das Zimmer räume ich heute schon auf.",
+    "en": "Thanks! I am tidying up the room today already."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Gut. Dann ist die Wohnung am Sonntag hell und gemütlich.",
+    "en": "Good. Then on Sunday the flat will be bright and cosy."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Ich ___ mein Zimmer ___.",
+    "options": [
+     "räume ... auf",
+     "aufräume ...",
+     "räume ... ein",
+     "ziehe ... auf"
+    ],
+    "answer": "räume ... auf",
+    "explain": "Aufräumen splits: räume in second position, auf at the end."
+   },
+   {
+    "type": "mcq",
+    "q": "Ben ___ morgen in die Wohnung ___.",
+    "options": [
+     "räumt ... auf",
+     "zieht ... ein",
+     "einzieht ...",
+     "zieht ... auf"
+    ],
+    "answer": "zieht ... ein",
+    "explain": "Einziehen splits: zieht ... ein."
+   },
+   {
+    "type": "mcq",
+    "q": "Wir müssen die Küche ___.",
+    "options": [
+     "aufräumen",
+     "räumen auf",
+     "aufgeräumt",
+     "räume auf"
+    ],
+    "answer": "aufräumen",
+    "explain": "After a modal, the whole infinitive aufräumen goes to the end."
+   },
+   {
+    "type": "mcq",
+    "q": "Wann ___ du ___? (einziehen)",
+    "options": [
+     "ziehst ... ein",
+     "einziehst ...",
+     "ziehst ... auf",
+     "räumst ... ein"
+    ],
+    "answer": "ziehst ... ein",
+    "explain": "In a question the conjugated part comes first and ein goes to the end."
+   },
+   {
+    "type": "fill",
+    "q": "Anna ___ die Küche auf. (aufräumen)",
+    "answer": "räumt",
+    "explain": "Aufräumen with Anna (sie) is räumt ... auf."
+   },
+   {
+    "type": "fill",
+    "q": "Wir ___ am Samstag ein. (einziehen)",
+    "answer": "ziehen",
+    "explain": "Einziehen with wir is ziehen ... ein."
+   },
+   {
+    "type": "fill",
+    "q": "Ich muss mein Zimmer ___. (aufräumen)",
+    "answer": "aufräumen",
+    "explain": "After muss, use the full infinitive aufräumen."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: auf / ich / das / Zimmer / räume",
+    "options": [
+     "auf",
+     "ich",
+     "das",
+     "Zimmer",
+     "räume"
+    ],
+    "answer": "Ich räume das Zimmer auf.",
+    "explain": "Verb in second position, prefix auf at the end."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: ein / am / Samstag / zieht / Imam",
+    "options": [
+     "ein",
+     "am",
+     "Samstag",
+     "zieht",
+     "Imam"
+    ],
+    "answer": "Imam zieht am Samstag ein.",
+    "explain": "Zieht is in second position, ein at the end."
+   },
+   {
+    "type": "dictation",
+    "q": "Listen and type",
+    "answer": "Am Samstag ziehe ich in die neue Wohnung ein.",
+    "explain": "Listen for ziehe ... ein at the end."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Die Wohnung hat zwei Zimmer.",
+    "en": "The flat has two rooms."
+   },
+   {
+    "de": "Ich räume die Küche auf.",
+    "en": "I tidy up the kitchen."
+   },
+   {
+    "de": "Das Sofa ist gemütlich.",
+    "en": "The sofa is cosy."
+   }
+  ],
+  "speaking": {
+   "prompt": "Describe your flat or your dream flat: rooms, furniture, and when you move in or tidy up. Speak for about 30 seconds.",
+   "model": "Meine Wohnung ist in Berlin und sie ist hell. Sie hat ein Zimmer, eine Küche und ein Badezimmer. Im Zimmer stehen ein Bett, ein Tisch und ein Schrank. Das Sofa ist grau und gemütlich. Am Samstag räume ich die Wohnung auf. Ich ziehe nächste Woche ein.",
+   "modelEn": "My flat is in Berlin and it is bright. It has one room, a kitchen and a bathroom. In the room there are a bed, a table and a wardrobe. The sofa is grey and cosy. On Saturday I tidy up the flat. I move in next week."
+  },
+  "writing": {
+   "prompt": "Write about a flat: rooms, three pieces of furniture, and one sentence each with aufräumen and einziehen.",
+   "model": "Die Wohnung hat zwei Zimmer und eine Küche. Im Zimmer stehen ein Bett und ein Schrank. Am Freitag ziehe ich ein. Am Samstag räume ich die Küche auf.",
+   "checklist": [
+    "Split aufräumen and einziehen in main clauses",
+    "Name at least three pieces of furniture with articles",
+    "Keep the conjugated verb in second position"
+   ]
+  }
+ },
+ {
+  "day": 20,
+  "level": "A1",
+  "title": "Household chores",
+  "topic": "Cleaning, washing up and taking out the rubbish at home in Berlin.",
+  "grammar": {
+   "title": "Separable verbs and main-clause word order",
+   "explanation": "In a main clause the conjugated verb is always in second position and the separable prefix goes to the end: Ich wasche das Geschirr ab. If the sentence starts with a time expression, the verb still comes second and the subject follows it: Morgen bringe ich den Müll weg. With a modal verb, the full infinitive goes to the end instead: Ich muss den Müll wegbringen.",
+   "examples": [
+    {
+     "de": "Anna wäscht das Geschirr ab.",
+     "en": "Anna washes up the dishes."
+    },
+    {
+     "de": "Heute räumen wir die Wohnung auf.",
+     "en": "Today we tidy up the flat."
+    },
+    {
+     "de": "Ben muss den Müll wegbringen.",
+     "en": "Ben must take out the rubbish."
+    },
+    {
+     "de": "Machst du bitte das Licht an?",
+     "en": "Will you please turn on the light?"
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "die Mülltonne",
+    "article": "die",
+    "plural": "die Mülltonnen",
+    "en": "rubbish bin",
+    "example": "Die Mülltonne steht vor dem Haus.",
+    "exampleEn": "The rubbish bin is in front of the house."
+   },
+   {
+    "de": "das Geschirr",
+    "article": "das",
+    "plural": "die Geschirre",
+    "en": "dishes / crockery",
+    "example": "Das Geschirr ist schmutzig.",
+    "exampleEn": "The dishes are dirty."
+   },
+   {
+    "de": "der Eimer",
+    "article": "der",
+    "plural": "die Eimer",
+    "en": "bucket",
+    "example": "Der Eimer ist im Badezimmer.",
+    "exampleEn": "The bucket is in the bathroom."
+   },
+   {
+    "de": "der Staubsauger",
+    "article": "der",
+    "plural": "die Staubsauger",
+    "en": "vacuum cleaner",
+    "example": "Der Staubsauger ist neu.",
+    "exampleEn": "The vacuum cleaner is new."
+   },
+   {
+    "de": "der Besen",
+    "article": "der",
+    "plural": "die Besen",
+    "en": "broom",
+    "example": "Der Besen steht in der Küche.",
+    "exampleEn": "The broom is in the kitchen."
+   },
+   {
+    "de": "das Fenster",
+    "article": "das",
+    "plural": "die Fenster",
+    "en": "window",
+    "example": "Ich mache das Fenster auf.",
+    "exampleEn": "I open the window."
+   },
+   {
+    "de": "der Boden",
+    "article": "der",
+    "plural": "die Böden",
+    "en": "floor",
+    "example": "Der Boden ist sauber.",
+    "exampleEn": "The floor is clean."
+   },
+   {
+    "de": "die Aufgabe",
+    "article": "die",
+    "plural": "die Aufgaben",
+    "en": "task / chore",
+    "example": "Das ist meine Aufgabe heute.",
+    "exampleEn": "That is my task today."
+   },
+   {
+    "de": "abwaschen",
+    "article": null,
+    "plural": null,
+    "en": "to wash up (separable, er wäscht ab)",
+    "example": "Ich wasche das Geschirr ab.",
+    "exampleEn": "I wash up the dishes."
+   },
+   {
+    "de": "wegbringen",
+    "article": null,
+    "plural": null,
+    "en": "to take away / take out (separable)",
+    "example": "Ben bringt den Müll weg.",
+    "exampleEn": "Ben takes out the rubbish."
+   },
+   {
+    "de": "einkaufen",
+    "article": null,
+    "plural": null,
+    "en": "to go shopping (separable)",
+    "example": "Am Samstag kaufen wir ein.",
+    "exampleEn": "On Saturday we go shopping."
+   },
+   {
+    "de": "anmachen",
+    "article": null,
+    "plural": null,
+    "en": "to turn on (separable)",
+    "example": "Mach bitte das Licht an.",
+    "exampleEn": "Please turn on the light."
+   },
+   {
+    "de": "ausmachen",
+    "article": null,
+    "plural": null,
+    "en": "to turn off (separable)",
+    "example": "Ich mache den Computer aus.",
+    "exampleEn": "I turn off the computer."
+   },
+   {
+    "de": "putzen",
+    "article": null,
+    "plural": null,
+    "en": "to clean",
+    "example": "Wir putzen das Badezimmer.",
+    "exampleEn": "We clean the bathroom."
+   },
+   {
+    "de": "sauber",
+    "article": null,
+    "plural": null,
+    "en": "clean",
+    "example": "Die Küche ist jetzt sauber.",
+    "exampleEn": "The kitchen is clean now."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Imam, heute räumen wir die Wohnung auf. Was machst du zuerst?",
+    "en": "Imam, today we are tidying up the flat. What are you doing first?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Zuerst wasche ich das Geschirr ab. Und du?",
+    "en": "First I wash up the dishes. And you?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ich putze das Badezimmer und die Fenster.",
+    "en": "I clean the bathroom and the windows."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Danach bringe ich den Müll weg.",
+    "en": "After that I take out the rubbish."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Gut. Ben kauft heute ein, und ich mache die Wäsche.",
+    "en": "Good. Ben is going shopping today, and I am doing the laundry."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Machst du bitte das Licht an? Die Küche ist dunkel.",
+    "en": "Will you please turn on the light? The kitchen is dark."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ja, klar. Und am Abend machen wir den Computer aus.",
+    "en": "Yes, of course. And in the evening we turn off the computer."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Dann ist die Wohnung sauber und gemütlich.",
+    "en": "Then the flat is clean and cosy."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Morgen ___ ich den Müll ___.",
+    "options": [
+     "bringe ... weg",
+     "wegbringe ...",
+     "bringe ... ab",
+     "mache ... weg"
+    ],
+    "answer": "bringe ... weg",
+    "explain": "Time first, verb second, prefix weg at the end."
+   },
+   {
+    "type": "mcq",
+    "q": "Anna ___ das Geschirr ___.",
+    "options": [
+     "wäscht ... ab",
+     "abwäscht ...",
+     "wascht ... ab",
+     "wäscht ... weg"
+    ],
+    "answer": "wäscht ... ab",
+    "explain": "Abwaschen: sie wäscht ... ab, with ä."
+   },
+   {
+    "type": "mcq",
+    "q": "Wir müssen heute ___.",
+    "options": [
+     "einkaufen",
+     "kaufen ein",
+     "eingekauft",
+     "kaufe ein"
+    ],
+    "answer": "einkaufen",
+    "explain": "After müssen, the full infinitive einkaufen goes to the end."
+   },
+   {
+    "type": "mcq",
+    "q": "___ du bitte das Licht ___? (anmachen)",
+    "options": [
+     "Machst ... an",
+     "Anmachst ...",
+     "Machst ... aus",
+     "Macht ... an"
+    ],
+    "answer": "Machst ... an",
+    "explain": "Anmachen with du: Machst du ... an?"
+   },
+   {
+    "type": "fill",
+    "q": "Heute ___ wir die Wohnung auf. (aufräumen)",
+    "answer": "räumen",
+    "explain": "Heute first, then the verb räumen, subject wir after it."
+   },
+   {
+    "type": "fill",
+    "q": "Ben ___ den Müll weg. (wegbringen)",
+    "answer": "bringt",
+    "explain": "Wegbringen with Ben (er) is bringt ... weg."
+   },
+   {
+    "type": "fill",
+    "q": "Ich muss das Geschirr ___. (abwaschen)",
+    "answer": "abwaschen",
+    "explain": "After muss, use the full infinitive abwaschen."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: weg / morgen / den / Müll / bringe / ich",
+    "options": [
+     "weg",
+     "morgen",
+     "den",
+     "Müll",
+     "bringe",
+     "ich"
+    ],
+    "answer": "Morgen bringe ich den Müll weg.",
+    "explain": "Time expression first, verb second, prefix at the end."
+   },
+   {
+    "type": "order",
+    "q": "Put in order: ab / das / Geschirr / wäscht / Anna",
+    "options": [
+     "ab",
+     "das",
+     "Geschirr",
+     "wäscht",
+     "Anna"
+    ],
+    "answer": "Anna wäscht das Geschirr ab.",
+    "explain": "Wäscht in second position, ab at the end."
+   },
+   {
+    "type": "dictation",
+    "q": "Listen and type",
+    "answer": "Heute wasche ich das Geschirr ab.",
+    "explain": "Listen for wasche ... ab."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Ben bringt den Müll weg.",
+    "en": "Ben takes out the rubbish."
+   },
+   {
+    "de": "Am Samstag kaufen wir ein.",
+    "en": "On Saturday we go shopping."
+   },
+   {
+    "de": "Die Küche ist jetzt sauber.",
+    "en": "The kitchen is clean now."
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about your household chores this week: who does what, and when. Use two separable verbs and start one sentence with a time word. Speak for about 30 seconds.",
+   "model": "Heute räume ich meine Wohnung auf. Zuerst wasche ich das Geschirr ab. Danach bringe ich den Müll weg. Am Samstag kaufe ich ein und putze das Badezimmer. Am Abend mache ich den Computer aus. Dann ist alles sauber.",
+   "modelEn": "Today I tidy up my flat. First I wash up the dishes. After that I take out the rubbish. On Saturday I go shopping and clean the bathroom. In the evening I turn off the computer. Then everything is clean."
+  },
+  "writing": {
+   "prompt": "Write a chore plan for the week: four tasks, with days, using separable verbs and one sentence starting with a time expression.",
+   "model": "Am Montag wasche ich das Geschirr ab. Am Mittwoch bringe ich den Müll weg. Am Samstag kaufe ich ein. Heute putze ich die Küche und mache die Fenster auf.",
+   "checklist": [
+    "Put the separable prefix at the end of the clause",
+    "Keep the verb in second position after a time expression",
+    "Use at least three different separable verbs"
+   ]
+  }
+ },
+ {
+  "day": 21,
+  "level": "A1",
+  "title": "Weather forecast",
+  "topic": "Talking about rain, sun and what to wear in Berlin.",
+  "grammar": {
+   "title": "möchten + infinitive; separable anziehen and mitnehmen",
+   "explanation": "Use möchten to say politely what you would like to do, and put the second verb in its infinitive form at the end of the sentence. Anziehen (to put on) and mitnehmen (to take along) are separable, so their prefixes an- and mit- move to the end in a main clause. When möchten and a separable verb appear together, the separable verb stays whole as an infinitive at the end. Note the stem change in mitnehmen: du nimmst, er/sie nimmt.",
+   "examples": [
+    {
+     "de": "Ich möchte heute zu Hause bleiben.",
+     "en": "I would like to stay at home today."
+    },
+    {
+     "de": "Möchtest du einen Regenschirm mitnehmen?",
+     "en": "Would you like to take an umbrella with you?"
+    },
+    {
+     "de": "Ich ziehe eine Jacke an.",
+     "en": "I am putting on a jacket."
+    },
+    {
+     "de": "Ben nimmt seine Jacke mit.",
+     "en": "Ben is taking his jacket with him."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "der Regen",
+    "article": "der",
+    "plural": "die Regen",
+    "en": "rain",
+    "example": "Der Regen ist kalt.",
+    "exampleEn": "The rain is cold."
+   },
+   {
+    "de": "die Sonne",
+    "article": "die",
+    "plural": "die Sonnen",
+    "en": "sun",
+    "example": "Die Sonne scheint heute.",
+    "exampleEn": "The sun is shining today."
+   },
+   {
+    "de": "der Wind",
+    "article": "der",
+    "plural": "die Winde",
+    "en": "wind",
+    "example": "Der Wind ist stark.",
+    "exampleEn": "The wind is strong."
+   },
+   {
+    "de": "die Wolke",
+    "article": "die",
+    "plural": "die Wolken",
+    "en": "cloud",
+    "example": "Viele Wolken sind am Himmel.",
+    "exampleEn": "There are many clouds in the sky."
+   },
+   {
+    "de": "der Schnee",
+    "article": "der",
+    "plural": null,
+    "en": "snow",
+    "example": "Im Winter gibt es Schnee in Berlin.",
+    "exampleEn": "In winter there is snow in Berlin."
+   },
+   {
+    "de": "das Wetter",
+    "article": "das",
+    "plural": null,
+    "en": "weather",
+    "example": "Das Wetter ist heute schön.",
+    "exampleEn": "The weather is nice today."
+   },
+   {
+    "de": "die Jacke",
+    "article": "die",
+    "plural": "die Jacken",
+    "en": "jacket",
+    "example": "Ich ziehe eine Jacke an.",
+    "exampleEn": "I am putting on a jacket."
+   },
+   {
+    "de": "der Regenschirm",
+    "article": "der",
+    "plural": "die Regenschirme",
+    "en": "umbrella",
+    "example": "Imam nimmt einen Regenschirm mit.",
+    "exampleEn": "Imam is taking an umbrella with him."
+   },
+   {
+    "de": "die Temperatur",
+    "article": "die",
+    "plural": "die Temperaturen",
+    "en": "temperature",
+    "example": "Die Temperatur ist zehn Grad.",
+    "exampleEn": "The temperature is ten degrees."
+   },
+   {
+    "de": "anziehen",
+    "article": null,
+    "plural": null,
+    "en": "to put on (clothes)",
+    "example": "Wir ziehen unsere Jacken an.",
+    "exampleEn": "We are putting on our jackets."
+   },
+   {
+    "de": "mitnehmen",
+    "article": null,
+    "plural": null,
+    "en": "to take along (du nimmst, er nimmt)",
+    "example": "Nimmst du deine Tasche mit?",
+    "exampleEn": "Are you taking your bag with you?"
+   },
+   {
+    "de": "regnen",
+    "article": null,
+    "plural": null,
+    "en": "to rain",
+    "example": "Es regnet am Nachmittag.",
+    "exampleEn": "It is raining in the afternoon."
+   },
+   {
+    "de": "scheinen",
+    "article": null,
+    "plural": null,
+    "en": "to shine",
+    "example": "Die Sonne scheint am Morgen.",
+    "exampleEn": "The sun shines in the morning."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Wie ist das Wetter heute in Berlin?",
+    "en": "What is the weather like in Berlin today?"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Es regnet am Morgen, aber später scheint die Sonne.",
+    "en": "It is raining in the morning, but later the sun will shine."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ich möchte in den Park gehen.",
+    "en": "I would like to go to the park."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Dann nimm einen Regenschirm mit!",
+    "en": "Then take an umbrella with you!"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Und zieh eine Jacke an. Es ist windig.",
+    "en": "And put on a jacket. It is windy."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Gute Idee. Möchtet ihr mitkommen?",
+    "en": "Good idea. Would you like to come along?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ja, gern. Ich ziehe meine Jacke an.",
+    "en": "Yes, gladly. I am putting on my jacket."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ich nehme auch einen Regenschirm mit.",
+    "en": "I am taking an umbrella too."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Ich ___ heute zu Hause bleiben.",
+    "options": [
+     "möchte",
+     "möchtest",
+     "möchten"
+    ],
+    "answer": "möchte",
+    "explain": "With ich, möchten becomes möchte."
+   },
+   {
+    "type": "mcq",
+    "q": "Anna zieht eine Jacke ___.",
+    "options": [
+     "an",
+     "mit",
+     "aus"
+    ],
+    "answer": "an",
+    "explain": "Anziehen is separable: zieht ... an."
+   },
+   {
+    "type": "mcq",
+    "q": "What does 'Es regnet' mean?",
+    "options": [
+     "It is raining.",
+     "It is snowing.",
+     "It is sunny."
+    ],
+    "answer": "It is raining.",
+    "explain": "Regnen means to rain."
+   },
+   {
+    "type": "fill",
+    "q": "Ben ___ einen Regenschirm mit. (mitnehmen)",
+    "answer": "nimmt",
+    "explain": "Mitnehmen changes its stem: er nimmt ... mit."
+   },
+   {
+    "type": "fill",
+    "q": "Wir ___ unsere Jacken an. (anziehen)",
+    "answer": "ziehen",
+    "explain": "Wir ziehen ... an; the prefix an goes to the end."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "einen",
+     "möchte",
+     "Regenschirm",
+     "ich",
+     "mitnehmen"
+    ],
+    "answer": "Ich möchte einen Regenschirm mitnehmen.",
+    "explain": "After möchte, the infinitive mitnehmen goes to the end."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "an",
+     "zieht",
+     "Anna",
+     "eine",
+     "Jacke"
+    ],
+    "answer": "Anna zieht eine Jacke an.",
+    "explain": "The separable prefix an goes to the end."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Es regnet heute in Berlin.",
+    "explain": "Listen for regnet and heute."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Die Sonne scheint am Nachmittag.",
+    "explain": "Listen for scheint and Nachmittag."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Der Wind ist stark.",
+    "en": "The wind is strong."
+   },
+   {
+    "de": "Ich ziehe meine Jacke an.",
+    "en": "I am putting on my jacket."
+   },
+   {
+    "de": "Möchtest du einen Regenschirm mitnehmen?",
+    "en": "Would you like to take an umbrella with you?"
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about the weather today and what you want to wear and take with you.",
+   "model": "Heute regnet es in Berlin. Es ist kalt und windig. Ich ziehe meine Jacke an. Ich nehme auch einen Regenschirm mit. Später möchte ich in den Park gehen.",
+   "modelEn": "It is raining in Berlin today. It is cold and windy. I am putting on my jacket. I am also taking an umbrella with me. Later I would like to go to the park."
+  },
+  "writing": {
+   "prompt": "Write 3-4 sentences about the weather today and your plans.",
+   "model": "Am Morgen regnet es in Berlin. Ich ziehe meine Jacke an und nehme einen Regenschirm mit. Am Nachmittag scheint die Sonne. Dann möchte ich in den Park gehen.",
+   "checklist": [
+    "Use es regnet or die Sonne scheint",
+    "Use anziehen or mitnehmen with the prefix at the end",
+    "Use möchten + infinitive for a plan"
+   ]
+  }
+ },
+ {
+  "day": 22,
+  "level": "A1",
+  "title": "Sports & clubs",
+  "topic": "Sports, clubs and weekly training times.",
+  "grammar": {
+   "title": "gern/lieber; möchten vs wollen; time expressions",
+   "explanation": "Put gern after the verb to say you like doing something, and lieber to say you prefer one activity over another. Möchten is polite for 'would like', while wollen (ich will, du willst, wir wollen) sounds stronger and more decided. Time expressions such as jeden Montag, morgens, abends and am Wochenende tell us when something happens. Careful: ich will means 'I want', not 'I will' in English.",
+   "examples": [
+    {
+     "de": "Ich spiele gern Fußball.",
+     "en": "I like playing football."
+    },
+    {
+     "de": "Anna schwimmt lieber.",
+     "en": "Anna prefers swimming."
+    },
+    {
+     "de": "Wir möchten am Wochenende Fußball spielen.",
+     "en": "We would like to play football at the weekend."
+    },
+    {
+     "de": "Imam will jeden Montag trainieren.",
+     "en": "Imam wants to train every Monday."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "der Sport",
+    "article": "der",
+    "plural": null,
+    "en": "sport",
+    "example": "Sport ist gesund.",
+    "exampleEn": "Sport is healthy."
+   },
+   {
+    "de": "der Fußball",
+    "article": "der",
+    "plural": "die Fußbälle",
+    "en": "football (soccer)",
+    "example": "Wir spielen am Samstag Fußball.",
+    "exampleEn": "We play football on Saturday."
+   },
+   {
+    "de": "das Schwimmen",
+    "article": "das",
+    "plural": null,
+    "en": "swimming",
+    "example": "Schwimmen macht Spaß.",
+    "exampleEn": "Swimming is fun."
+   },
+   {
+    "de": "der Verein",
+    "article": "der",
+    "plural": "die Vereine",
+    "en": "club (sports club)",
+    "example": "Der Verein hat ein Training am Montag.",
+    "exampleEn": "The club has a training session on Monday."
+   },
+   {
+    "de": "das Training",
+    "article": "das",
+    "plural": "die Trainings",
+    "en": "training session",
+    "example": "Das Training ist am Montag abends.",
+    "exampleEn": "The training session is on Monday evening."
+   },
+   {
+    "de": "die Mannschaft",
+    "article": "die",
+    "plural": "die Mannschaften",
+    "en": "team",
+    "example": "Unsere Mannschaft spielt heute.",
+    "exampleEn": "Our team is playing today."
+   },
+   {
+    "de": "der Spieler",
+    "article": "der",
+    "plural": "die Spieler",
+    "en": "player (male)",
+    "example": "Der Spieler läuft schnell.",
+    "exampleEn": "The player runs fast."
+   },
+   {
+    "de": "die Spielerin",
+    "article": "die",
+    "plural": "die Spielerinnen",
+    "en": "player (female)",
+    "example": "Die Spielerin trainiert jeden Dienstag.",
+    "exampleEn": "The player trains every Tuesday."
+   },
+   {
+    "de": "das Fahrrad",
+    "article": "das",
+    "plural": "die Fahrräder",
+    "en": "bicycle",
+    "example": "Ben fährt gern Fahrrad.",
+    "exampleEn": "Ben likes riding a bicycle."
+   },
+   {
+    "de": "der Ball",
+    "article": "der",
+    "plural": "die Bälle",
+    "en": "ball",
+    "example": "Der Ball ist neu.",
+    "exampleEn": "The ball is new."
+   },
+   {
+    "de": "laufen",
+    "article": null,
+    "plural": null,
+    "en": "to run (du läufst, er läuft)",
+    "example": "Anna läuft morgens gern.",
+    "exampleEn": "Anna likes running in the morning."
+   },
+   {
+    "de": "schwimmen",
+    "article": null,
+    "plural": null,
+    "en": "to swim",
+    "example": "Wir schwimmen am Wochenende.",
+    "exampleEn": "We swim at the weekend."
+   },
+   {
+    "de": "trainieren",
+    "article": null,
+    "plural": null,
+    "en": "to train",
+    "example": "Ich trainiere zweimal pro Woche.",
+    "exampleEn": "I train twice a week."
+   },
+   {
+    "de": "gewinnen",
+    "article": null,
+    "plural": null,
+    "en": "to win",
+    "example": "Unsere Mannschaft gewinnt das Spiel.",
+    "exampleEn": "Our team is winning the game."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Spielst du gern Fußball, Imam?",
+    "en": "Do you like playing football, Imam?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, aber ich schwimme lieber.",
+    "en": "Yes, but I prefer swimming."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ich will jeden Montag trainieren.",
+    "en": "I want to train every Monday."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Möchtest du mit uns trainieren?",
+    "en": "Would you like to train with us?"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ja, gern. Das Training ist abends.",
+    "en": "Yes, gladly. The training is in the evening."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ich laufe morgens und schwimme am Wochenende.",
+    "en": "I run in the morning and swim at the weekend."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ich spiele lieber Fußball. Unsere Mannschaft spielt am Samstag.",
+    "en": "I prefer playing football. Our team plays on Saturday."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Gut, ich komme auch. Wir wollen gewinnen!",
+    "en": "Good, I am coming too. We want to win!"
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Which sentence means 'I prefer swimming'?",
+    "options": [
+     "Ich schwimme gern.",
+     "Ich schwimme lieber.",
+     "Ich will schwimmen."
+    ],
+    "answer": "Ich schwimme lieber.",
+    "explain": "Lieber shows a preference."
+   },
+   {
+    "type": "mcq",
+    "q": "___ du am Samstag trainieren? (wollen)",
+    "options": [
+     "Willst",
+     "Will",
+     "Wollen"
+    ],
+    "answer": "Willst",
+    "explain": "With du, wollen becomes willst."
+   },
+   {
+    "type": "mcq",
+    "q": "___ Montag means 'every Monday'.",
+    "options": [
+     "Jeden",
+     "Jeder",
+     "Jedem"
+    ],
+    "answer": "Jeden",
+    "explain": "Jeden Montag is the fixed time expression."
+   },
+   {
+    "type": "fill",
+    "q": "Ich spiele gern Fußball, aber ich schwimme ___. (prefer)",
+    "answer": "lieber",
+    "explain": "Lieber means prefer / rather."
+   },
+   {
+    "type": "fill",
+    "q": "Wir ___ am Wochenende gewinnen. (wollen)",
+    "answer": "wollen",
+    "explain": "With wir, wollen stays wollen."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "jeden",
+     "ich",
+     "abends",
+     "Montag",
+     "trainiere"
+    ],
+    "answer": "Ich trainiere jeden Montag abends.",
+    "explain": "Verb second: Ich trainiere, then the time expressions."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "am",
+     "möchte",
+     "schwimmen",
+     "Anna",
+     "Wochenende"
+    ],
+    "answer": "Anna möchte am Wochenende schwimmen.",
+    "explain": "After möchte, the infinitive schwimmen goes to the end."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Ich spiele gern Fußball.",
+    "explain": "Listen for gern after spiele."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Wir trainieren jeden Dienstag.",
+    "explain": "Listen for jeden Dienstag."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Anna läuft morgens gern.",
+    "en": "Anna likes running in the morning."
+   },
+   {
+    "de": "Ich schwimme lieber am Wochenende.",
+    "en": "I prefer swimming at the weekend."
+   },
+   {
+    "de": "Unsere Mannschaft will gewinnen.",
+    "en": "Our team wants to win."
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about sport: what you like, what you prefer, and when you train.",
+   "model": "Ich mache gern Sport. Ich trainiere jeden Montag abends. Ich spiele gern Fußball, aber ich schwimme lieber. Am Wochenende möchte ich schwimmen gehen. Wir wollen unser Spiel gewinnen.",
+   "modelEn": "I like doing sport. I train every Monday evening. I like playing football, but I prefer swimming. At the weekend I would like to go swimming. We want to win our game."
+  },
+  "writing": {
+   "prompt": "Write 3-4 sentences about your favourite sport and your training times.",
+   "model": "Mein Lieblingssport ist Fußball. Ich spiele jeden Samstag Fußball. Ich laufe auch gern morgens. Am Wochenende möchte ich schwimmen gehen.",
+   "checklist": [
+    "Use gern for something you like",
+    "Use lieber for a preference",
+    "Use a time expression like jeden Samstag or am Wochenende"
+   ]
+  }
+ },
+ {
+  "day": 23,
+  "level": "A1",
+  "title": "Weekend plans",
+  "topic": "Making weekend plans in Berlin.",
+  "grammar": {
+   "title": "Word order: time before place (TeKaMoLo intro)",
+   "explanation": "In a German main clause, information usually comes in the order time, then place: first when, then where. This is the start of the TeKaMoLo pattern (temporal before local), so say Wir gehen am Sonntag in den Park. If the time expression comes first, the verb stays in second position and the subject follows it: Am Sonntag gehen wir in den Park.",
+   "examples": [
+    {
+     "de": "Wir gehen am Samstag in den Park.",
+     "en": "We are going to the park on Saturday."
+    },
+    {
+     "de": "Am Sonntag besuche ich ein Museum.",
+     "en": "On Sunday I am visiting a museum."
+    },
+    {
+     "de": "Imam fährt am Wochenende nach Potsdam.",
+     "en": "Imam is travelling to Potsdam at the weekend."
+    },
+    {
+     "de": "Anna und Ben gehen am Abend ins Kino.",
+     "en": "Anna and Ben are going to the cinema in the evening."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "das Wochenende",
+    "article": "das",
+    "plural": "die Wochenenden",
+    "en": "weekend",
+    "example": "Das Wochenende ist kurz.",
+    "exampleEn": "The weekend is short."
+   },
+   {
+    "de": "der Plan",
+    "article": "der",
+    "plural": "die Pläne",
+    "en": "plan",
+    "example": "Unser Plan ist gut.",
+    "exampleEn": "Our plan is good."
+   },
+   {
+    "de": "der Ausflug",
+    "article": "der",
+    "plural": "die Ausflüge",
+    "en": "trip, outing",
+    "example": "Wir machen am Sonntag einen Ausflug.",
+    "exampleEn": "We are going on a trip on Sunday."
+   },
+   {
+    "de": "das Picknick",
+    "article": "das",
+    "plural": "die Picknicks",
+    "en": "picnic",
+    "example": "Anna plant ein Picknick.",
+    "exampleEn": "Anna is planning a picnic."
+   },
+   {
+    "de": "der Markt",
+    "article": "der",
+    "plural": "die Märkte",
+    "en": "market",
+    "example": "Der Markt ist am Samstag offen.",
+    "exampleEn": "The market is open on Saturday."
+   },
+   {
+    "de": "das Museum",
+    "article": "das",
+    "plural": "die Museen",
+    "en": "museum",
+    "example": "Ich besuche am Sonntag ein Museum.",
+    "exampleEn": "I am visiting a museum on Sunday."
+   },
+   {
+    "de": "das Kino",
+    "article": "das",
+    "plural": "die Kinos",
+    "en": "cinema",
+    "example": "Wir gehen am Abend ins Kino.",
+    "exampleEn": "We are going to the cinema in the evening."
+   },
+   {
+    "de": "der See",
+    "article": "der",
+    "plural": "die Seen",
+    "en": "lake",
+    "example": "Der See ist schön.",
+    "exampleEn": "The lake is beautiful."
+   },
+   {
+    "de": "der Samstag",
+    "article": "der",
+    "plural": "die Samstage",
+    "en": "Saturday",
+    "example": "Am Samstag habe ich Zeit.",
+    "exampleEn": "I have time on Saturday."
+   },
+   {
+    "de": "der Sonntag",
+    "article": "der",
+    "plural": "die Sonntage",
+    "en": "Sunday",
+    "example": "Am Sonntag schlafe ich lange.",
+    "exampleEn": "On Sunday I sleep for a long time."
+   },
+   {
+    "de": "besuchen",
+    "article": null,
+    "plural": null,
+    "en": "to visit",
+    "example": "Ben besucht am Wochenende seine Freundin.",
+    "exampleEn": "Ben is visiting his girlfriend at the weekend."
+   },
+   {
+    "de": "planen",
+    "article": null,
+    "plural": null,
+    "en": "to plan",
+    "example": "Wir planen einen Ausflug.",
+    "exampleEn": "We are planning a trip."
+   },
+   {
+    "de": "treffen",
+    "article": null,
+    "plural": null,
+    "en": "to meet (du triffst, er trifft)",
+    "example": "Ich treffe Anna am Nachmittag.",
+    "exampleEn": "I am meeting Anna in the afternoon."
+   },
+   {
+    "de": "fahren",
+    "article": null,
+    "plural": null,
+    "en": "to travel, to drive (du fährst, er fährt)",
+    "example": "Imam fährt am Samstag nach Potsdam.",
+    "exampleEn": "Imam is travelling to Potsdam on Saturday."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Was machst du am Wochenende, Imam?",
+    "en": "What are you doing at the weekend, Imam?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ich fahre am Samstag nach Potsdam.",
+    "en": "I am travelling to Potsdam on Saturday."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Und ich gehe am Samstag auf den Markt.",
+    "en": "And I am going to the market on Saturday."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Gehen wir am Sonntag in den Park?",
+    "en": "Shall we go to the park on Sunday?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Gute Idee. Ich bringe Kuchen mit.",
+    "en": "Good idea. I will bring cake."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ich gehe am Sonntagabend ins Kino.",
+    "en": "I am going to the cinema on Sunday evening."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Dann gehen wir am Nachmittag in den Park und du gehst am Abend ins Kino.",
+    "en": "Then we will go to the park in the afternoon and you will go to the cinema in the evening."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Perfekt. Unser Plan ist gut.",
+    "en": "Perfect. Our plan is good."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Am Samstag ___ ich nach Potsdam.",
+    "options": [
+     "fahre",
+     "fahren",
+     "fährt"
+    ],
+    "answer": "fahre",
+    "explain": "Time first, verb second, then ich: Am Samstag fahre ich."
+   },
+   {
+    "type": "mcq",
+    "q": "___ Sonntag gehen wir ins Kino.",
+    "options": [
+     "Am",
+     "Im",
+     "Um"
+    ],
+    "answer": "Am",
+    "explain": "Days take am: am Sonntag."
+   },
+   {
+    "type": "mcq",
+    "q": "Ich besuche ___ ein Museum. (on Sunday)",
+    "options": [
+     "am Sonntag",
+     "Sonntag am",
+     "in Sonntag"
+    ],
+    "answer": "am Sonntag",
+    "explain": "Am Sonntag is the time expression."
+   },
+   {
+    "type": "fill",
+    "q": "Wir gehen am Samstag ___ den Park.",
+    "answer": "in",
+    "explain": "Time before place: am Samstag, then in den Park."
+   },
+   {
+    "type": "fill",
+    "q": "Am Wochenende ___ Ben ins Kino. (gehen)",
+    "answer": "geht",
+    "explain": "The verb stays second: Am Wochenende geht Ben."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "am",
+     "machen",
+     "Picknick",
+     "wir",
+     "Sonntag",
+     "ein"
+    ],
+    "answer": "Wir machen am Sonntag ein Picknick.",
+    "explain": "Subject, verb, then the time expression am Sonntag."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "fährt",
+     "nach",
+     "Samstag",
+     "Imam",
+     "am",
+     "Potsdam"
+    ],
+    "answer": "Am Samstag fährt Imam nach Potsdam.",
+    "explain": "Time first, verb second, subject third."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Ich gehe am Abend ins Kino.",
+    "explain": "Listen for am Abend and ins Kino."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Wir planen einen Ausflug am Wochenende.",
+    "explain": "Listen for einen Ausflug."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Am Sonntag besuche ich ein Museum.",
+    "en": "On Sunday I am visiting a museum."
+   },
+   {
+    "de": "Ben geht am Samstag auf den Markt.",
+    "en": "Ben is going to the market on Saturday."
+   },
+   {
+    "de": "Unser Plan ist gut.",
+    "en": "Our plan is good."
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about your weekend plans: say when first, then where.",
+   "model": "Am Wochenende habe ich viel Zeit. Am Samstag gehe ich auf den Markt. Am Nachmittag treffe ich Anna. Wir gehen am Sonntag in den Park. Dort machen wir ein Picknick.",
+   "modelEn": "I have a lot of time at the weekend. On Saturday I am going to the market. In the afternoon I am meeting Anna. We are going to the park on Sunday. We are having a picnic there."
+  },
+  "writing": {
+   "prompt": "Write 3-4 sentences about your weekend plans, with time before place.",
+   "model": "Am Samstag besuche ich einen Markt in Berlin. Am Nachmittag treffe ich Ben. Wir gehen am Sonntag in den Park. Am Abend möchte ich ins Kino gehen.",
+   "checklist": [
+    "Start one sentence with a time expression",
+    "Put time before place",
+    "Keep the verb in second position"
+   ]
+  }
+ },
+ {
+  "day": 24,
+  "level": "A1",
+  "title": "Inviting friends",
+  "topic": "Inviting friends to a birthday party.",
+  "grammar": {
+   "title": "Separable anrufen and einladen; möchten review",
+   "explanation": "Anrufen (to call) and einladen (to invite) are separable: the prefix goes to the end of a main clause, as in Ich rufe Ben an. Einladen changes its stem: du lädst ein and er/sie lädt ein. After möchten, the separable verb stays together as an infinitive at the end: Ich möchte Anna einladen.",
+   "examples": [
+    {
+     "de": "Ich rufe Anna am Abend an.",
+     "en": "I am calling Anna in the evening."
+    },
+    {
+     "de": "Ben lädt seine Freunde ein.",
+     "en": "Ben is inviting his friends."
+    },
+    {
+     "de": "Möchtest du Imam anrufen?",
+     "en": "Would you like to call Imam?"
+    },
+    {
+     "de": "Wir möchten eine Party feiern.",
+     "en": "We would like to have a party."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "die Einladung",
+    "article": "die",
+    "plural": "die Einladungen",
+    "en": "invitation",
+    "example": "Die Einladung ist schön.",
+    "exampleEn": "The invitation is nice."
+   },
+   {
+    "de": "die Party",
+    "article": "die",
+    "plural": "die Partys",
+    "en": "party",
+    "example": "Die Party ist am Samstag.",
+    "exampleEn": "The party is on Saturday."
+   },
+   {
+    "de": "der Geburtstag",
+    "article": "der",
+    "plural": "die Geburtstage",
+    "en": "birthday",
+    "example": "Anna hat am Samstag Geburtstag.",
+    "exampleEn": "Anna's birthday is on Saturday."
+   },
+   {
+    "de": "der Freund",
+    "article": "der",
+    "plural": "die Freunde",
+    "en": "friend (male)",
+    "example": "Ben ist mein Freund.",
+    "exampleEn": "Ben is my friend."
+   },
+   {
+    "de": "die Freundin",
+    "article": "die",
+    "plural": "die Freundinnen",
+    "en": "friend (female)",
+    "example": "Anna ist meine Freundin.",
+    "exampleEn": "Anna is my friend."
+   },
+   {
+    "de": "der Kuchen",
+    "article": "der",
+    "plural": "die Kuchen",
+    "en": "cake",
+    "example": "Ich bringe einen Kuchen mit.",
+    "exampleEn": "I am bringing a cake."
+   },
+   {
+    "de": "das Geschenk",
+    "article": "das",
+    "plural": "die Geschenke",
+    "en": "present, gift",
+    "example": "Das Geschenk ist für Anna.",
+    "exampleEn": "The present is for Anna."
+   },
+   {
+    "de": "die Wohnung",
+    "article": "die",
+    "plural": "die Wohnungen",
+    "en": "flat, apartment",
+    "example": "Meine Wohnung ist groß.",
+    "exampleEn": "My flat is big."
+   },
+   {
+    "de": "die Musik",
+    "article": "die",
+    "plural": null,
+    "en": "music",
+    "example": "Die Musik ist laut.",
+    "exampleEn": "The music is loud."
+   },
+   {
+    "de": "anrufen",
+    "article": null,
+    "plural": null,
+    "en": "to call (on the phone)",
+    "example": "Ich rufe Ben am Abend an.",
+    "exampleEn": "I am calling Ben in the evening."
+   },
+   {
+    "de": "einladen",
+    "article": null,
+    "plural": null,
+    "en": "to invite (du lädst ein, er lädt ein)",
+    "example": "Anna lädt Imam ein.",
+    "exampleEn": "Anna is inviting Imam."
+   },
+   {
+    "de": "feiern",
+    "article": null,
+    "plural": null,
+    "en": "to celebrate",
+    "example": "Wir feiern am Samstag.",
+    "exampleEn": "We are celebrating on Saturday."
+   },
+   {
+    "de": "mitbringen",
+    "article": null,
+    "plural": null,
+    "en": "to bring along",
+    "example": "Bringst du einen Kuchen mit?",
+    "exampleEn": "Are you bringing a cake?"
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Hallo Imam, ich habe am Samstag Geburtstag.",
+    "en": "Hi Imam, it is my birthday on Saturday."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Toll! Feierst du eine Party?",
+    "en": "Great! Are you having a party?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ja, eine Party zu Hause. Ich lade dich ein.",
+    "en": "Yes, a party in my flat. I am inviting you."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Danke! Möchtest du auch Ben einladen?",
+    "en": "Thanks! Would you like to invite Ben too?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ja, ich rufe ihn heute Abend an.",
+    "en": "Yes, I am calling him this evening."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Ich komme gern. Soll ich einen Kuchen mitbringen?",
+    "en": "I would love to come. Shall I bring a cake?"
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ja, bitte. Und Imam, bringst du Musik mit?",
+    "en": "Yes, please. And Imam, are you bringing music?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Gern. Ich komme am Samstag um sieben Uhr.",
+    "en": "Gladly. I am coming on Saturday at seven o'clock."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Ich rufe Ben ___.",
+    "options": [
+     "an",
+     "ein",
+     "mit"
+    ],
+    "answer": "an",
+    "explain": "Anrufen is separable: rufe ... an."
+   },
+   {
+    "type": "mcq",
+    "q": "Du ___ Anna ein. (einladen)",
+    "options": [
+     "lädst",
+     "ladest",
+     "lädt"
+    ],
+    "answer": "lädst",
+    "explain": "Einladen changes its stem: du lädst ein."
+   },
+   {
+    "type": "mcq",
+    "q": "Ich möchte Ben ___.",
+    "options": [
+     "einladen",
+     "lade ein",
+     "einlädst"
+    ],
+    "answer": "einladen",
+    "explain": "After möchte, use the whole infinitive at the end."
+   },
+   {
+    "type": "fill",
+    "q": "Anna ___ ihre Freunde ein. (einladen)",
+    "answer": "lädt",
+    "explain": "Er/sie lädt ... ein."
+   },
+   {
+    "type": "fill",
+    "q": "Wir möchten eine Party ___. (feiern)",
+    "answer": "feiern",
+    "explain": "After möchten, the infinitive feiern goes to the end."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "Anna",
+     "möchte",
+     "anrufen",
+     "ich"
+    ],
+    "answer": "Ich möchte Anna anrufen.",
+    "explain": "Möchte is second; anrufen stays whole at the end."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "seine",
+     "lädt",
+     "ein",
+     "Ben",
+     "Freunde"
+    ],
+    "answer": "Ben lädt seine Freunde ein.",
+    "explain": "The prefix ein goes to the end."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Ich rufe dich heute Abend an.",
+    "explain": "Listen for rufe ... an."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Die Party ist am Samstag.",
+    "explain": "Listen for am Samstag."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Anna lädt Ben ein.",
+    "en": "Anna is inviting Ben."
+   },
+   {
+    "de": "Möchtest du einen Kuchen mitbringen?",
+    "en": "Would you like to bring a cake?"
+   },
+   {
+    "de": "Mein Geburtstag ist am Samstag.",
+    "en": "My birthday is on Saturday."
+   }
+  ],
+  "speaking": {
+   "prompt": "Invite a friend to your birthday party and say who else you want to call.",
+   "model": "Am Samstag habe ich Geburtstag. Ich feiere eine Party zu Hause. Ich lade Anna und Ben ein. Ich rufe sie heute Abend an. Wir möchten zusammen Kuchen essen.",
+   "modelEn": "It is my birthday on Saturday. I am having a party in my flat. I am inviting Anna and Ben. I am calling them this evening. We would like to eat cake together."
+  },
+  "writing": {
+   "prompt": "Write a short invitation to a friend for your birthday party.",
+   "model": "Hallo Anna, ich habe am Samstag Geburtstag. Ich feiere eine Party zu Hause. Möchtest du kommen? Ich lade auch Ben ein.",
+   "checklist": [
+    "Say when the party is",
+    "Use einladen with the prefix at the end",
+    "Ask a question with möchten"
+   ]
+  }
+ },
+ {
+  "day": 25,
+  "level": "A1",
+  "title": "At the station",
+  "topic": "Finding your train at the station in Berlin.",
+  "grammar": {
+   "title": "Prepositions + accusative: durch, für, gegen, ohne, um",
+   "explanation": "The prepositions durch (through), für (for), gegen (against/towards), ohne (without) and um (around; at for clock times) always take the accusative. That means der becomes den and ein becomes einen, while die, das, eine and ein (neuter) do not change. Learn each preposition together with a fixed phrase, such as durch den Tunnel, ohne eine Fahrkarte and um neun Uhr.",
+   "examples": [
+    {
+     "de": "Wir gehen durch den Tunnel.",
+     "en": "We are walking through the tunnel."
+    },
+    {
+     "de": "Die Fahrkarte ist für dich.",
+     "en": "The ticket is for you."
+    },
+    {
+     "de": "Der Zug fährt um neun Uhr.",
+     "en": "The train leaves at nine o'clock."
+    },
+    {
+     "de": "Ohne eine Fahrkarte darfst du nicht fahren.",
+     "en": "You must not travel without a ticket."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "der Bahnhof",
+    "article": "der",
+    "plural": "die Bahnhöfe",
+    "en": "station",
+    "example": "Der Bahnhof ist groß.",
+    "exampleEn": "The station is big."
+   },
+   {
+    "de": "der Zug",
+    "article": "der",
+    "plural": "die Züge",
+    "en": "train",
+    "example": "Der Zug fährt um neun Uhr.",
+    "exampleEn": "The train leaves at nine o'clock."
+   },
+   {
+    "de": "das Gleis",
+    "article": "das",
+    "plural": "die Gleise",
+    "en": "platform, track",
+    "example": "Unser Zug ist auf Gleis drei.",
+    "exampleEn": "Our train is on platform three."
+   },
+   {
+    "de": "die Fahrkarte",
+    "article": "die",
+    "plural": "die Fahrkarten",
+    "en": "ticket",
+    "example": "Ich habe eine Fahrkarte für Berlin.",
+    "exampleEn": "I have a ticket for Berlin."
+   },
+   {
+    "de": "der Fahrplan",
+    "article": "der",
+    "plural": "die Fahrpläne",
+    "en": "timetable",
+    "example": "Der Fahrplan ist neu.",
+    "exampleEn": "The timetable is new."
+   },
+   {
+    "de": "der Eingang",
+    "article": "der",
+    "plural": "die Eingänge",
+    "en": "entrance",
+    "example": "Der Eingang ist dort.",
+    "exampleEn": "The entrance is over there."
+   },
+   {
+    "de": "der Ausgang",
+    "article": "der",
+    "plural": "die Ausgänge",
+    "en": "exit",
+    "example": "Wir suchen den Ausgang.",
+    "exampleEn": "We are looking for the exit."
+   },
+   {
+    "de": "der Tunnel",
+    "article": "der",
+    "plural": "die Tunnel",
+    "en": "tunnel",
+    "example": "Wir gehen durch den Tunnel.",
+    "exampleEn": "We are walking through the tunnel."
+   },
+   {
+    "de": "die Tür",
+    "article": "die",
+    "plural": "die Türen",
+    "en": "door",
+    "example": "Die Tür ist offen.",
+    "exampleEn": "The door is open."
+   },
+   {
+    "de": "der Automat",
+    "article": "der",
+    "plural": "die Automaten",
+    "en": "ticket machine",
+    "example": "Der Automat ist neu.",
+    "exampleEn": "The ticket machine is new."
+   },
+   {
+    "de": "einsteigen",
+    "article": null,
+    "plural": null,
+    "en": "to get on (a train)",
+    "example": "Wir steigen in den Zug ein.",
+    "exampleEn": "We are getting on the train."
+   },
+   {
+    "de": "aussteigen",
+    "article": null,
+    "plural": null,
+    "en": "to get off",
+    "example": "Anna steigt hier aus.",
+    "exampleEn": "Anna is getting off here."
+   },
+   {
+    "de": "warten",
+    "article": null,
+    "plural": null,
+    "en": "to wait",
+    "example": "Wir warten auf den Zug.",
+    "exampleEn": "We are waiting for the train."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Wo ist unser Zug?",
+    "en": "Where is our train?"
+   },
+   {
+    "speaker": "Ben",
+    "de": "Auf Gleis drei. Wir gehen durch den Tunnel.",
+    "en": "On platform three. We walk through the tunnel."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ich habe keine Fahrkarte.",
+    "en": "I do not have a ticket."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Dort ist ein Automat. Eine Fahrkarte für Potsdam, bitte.",
+    "en": "There is a ticket machine over there. A ticket for Potsdam, please."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Gut. Ohne eine Fahrkarte darf ich nicht fahren.",
+    "en": "Good. I must not travel without a ticket."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Der Zug fährt um neun Uhr. Es ist schon halb neun.",
+    "en": "The train leaves at nine o'clock. It is already half past eight."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Schnell, wir steigen jetzt ein!",
+    "en": "Quick, we are getting on now!"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ich habe die Fahrkarte. Gehen wir!",
+    "en": "I have the ticket. Let's go!"
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Wir gehen durch ___ Tunnel.",
+    "options": [
+     "den",
+     "der",
+     "dem"
+    ],
+    "answer": "den",
+    "explain": "Durch takes the accusative: durch den Tunnel."
+   },
+   {
+    "type": "mcq",
+    "q": "Ohne ___ Fahrkarte darfst du nicht fahren.",
+    "options": [
+     "eine",
+     "einen",
+     "einem"
+    ],
+    "answer": "eine",
+    "explain": "Die Fahrkarte is feminine: ohne eine Fahrkarte."
+   },
+   {
+    "type": "mcq",
+    "q": "Der Zug fährt ___ neun Uhr.",
+    "options": [
+     "um",
+     "am",
+     "in"
+    ],
+    "answer": "um",
+    "explain": "Clock times take um: um neun Uhr."
+   },
+   {
+    "type": "fill",
+    "q": "Die Fahrkarte ist für ___. (you, informal)",
+    "answer": "dich",
+    "explain": "Für takes the accusative: für dich."
+   },
+   {
+    "type": "fill",
+    "q": "Wir gehen um ___ Bahnhof. (der)",
+    "answer": "den",
+    "explain": "Um takes the accusative: um den Bahnhof."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "in",
+     "steigen",
+     "ein",
+     "wir",
+     "Zug",
+     "den"
+    ],
+    "answer": "Wir steigen in den Zug ein.",
+    "explain": "Einsteigen is separable: steigen ... ein."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "eine",
+     "darf",
+     "fahren",
+     "ohne",
+     "ich",
+     "Fahrkarte",
+     "nicht"
+    ],
+    "answer": "Ohne eine Fahrkarte darf ich nicht fahren.",
+    "explain": "The ohne phrase comes first, the verb darf stays second."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Der Zug fährt um zehn Uhr.",
+    "explain": "Listen for um zehn Uhr."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Wir gehen durch den Tunnel.",
+    "explain": "Listen for durch den Tunnel."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Ich warte auf den Zug.",
+    "en": "I am waiting for the train."
+   },
+   {
+    "de": "Das Gleis ist hier.",
+    "en": "The platform is here."
+   },
+   {
+    "de": "Die Fahrkarte ist für dich.",
+    "en": "The ticket is for you."
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about a train journey: the time, your ticket and getting on the train.",
+   "model": "Ich fahre heute nach Potsdam. Der Zug fährt um neun Uhr. Ich habe eine Fahrkarte für Potsdam. Wir gehen durch den Tunnel. Dann steigen wir in den Zug ein.",
+   "modelEn": "I am travelling to Potsdam today. The train leaves at nine o'clock. I have a ticket for Potsdam. We walk through the tunnel. Then we get on the train."
+  },
+  "writing": {
+   "prompt": "Write 3-4 sentences about being at the station and catching a train.",
+   "model": "Unser Zug ist auf Gleis drei. Wir gehen durch den Tunnel. Ich habe eine Fahrkarte für Berlin. Der Zug fährt um zehn Uhr.",
+   "checklist": [
+    "Use durch + accusative",
+    "Use um + a clock time",
+    "Use einsteigen with ein at the end"
+   ]
+  }
+ },
+ {
+  "day": 26,
+  "level": "A1",
+  "title": "A trip to Potsdam",
+  "topic": "A day trip from Berlin to Potsdam.",
+  "grammar": {
+   "title": "Prepositions + accusative in travel phrases",
+   "explanation": "In travel phrases, durch, für, gegen, ohne and um still take the accusative, and in also takes the accusative when you move into a place. Say durch den Park (through the park), um den See (around the lake), ohne ein Auto (without a car) and in die Stadt (into the city). Gegen Mittag means 'around midday', so gegen is not only 'against'.",
+   "examples": [
+    {
+     "de": "Wir fahren für einen Tag nach Potsdam.",
+     "en": "We are travelling to Potsdam for one day."
+    },
+    {
+     "de": "Anna und Ben gehen durch den Park.",
+     "en": "Anna and Ben are walking through the park."
+    },
+    {
+     "de": "Imam läuft um den See.",
+     "en": "Imam is running around the lake."
+    },
+    {
+     "de": "Gegen Mittag machen wir eine Pause.",
+     "en": "Around midday we are taking a break."
+    }
+   ]
+  },
+  "words": [
+   {
+    "de": "der Tagesausflug",
+    "article": "der",
+    "plural": "die Tagesausflüge",
+    "en": "day trip",
+    "example": "Unser Tagesausflug ist am Sonntag.",
+    "exampleEn": "Our day trip is on Sunday."
+   },
+   {
+    "de": "das Schloss",
+    "article": "das",
+    "plural": "die Schlösser",
+    "en": "palace, castle",
+    "example": "Das Schloss Sanssouci ist in Potsdam.",
+    "exampleEn": "Sanssouci Palace is in Potsdam."
+   },
+   {
+    "de": "der Park",
+    "article": "der",
+    "plural": "die Parks",
+    "en": "park",
+    "example": "Wir gehen durch den Park.",
+    "exampleEn": "We are walking through the park."
+   },
+   {
+    "de": "der See",
+    "article": "der",
+    "plural": "die Seen",
+    "en": "lake",
+    "example": "Ben läuft um den See.",
+    "exampleEn": "Ben is running around the lake."
+   },
+   {
+    "de": "die Stadt",
+    "article": "die",
+    "plural": "die Städte",
+    "en": "city, town",
+    "example": "Potsdam ist eine Stadt bei Berlin.",
+    "exampleEn": "Potsdam is a city near Berlin."
+   },
+   {
+    "de": "die Karte",
+    "article": "die",
+    "plural": "die Karten",
+    "en": "map (also: card, ticket)",
+    "example": "Ich habe eine Karte für Potsdam.",
+    "exampleEn": "I have a map of Potsdam."
+   },
+   {
+    "de": "der Weg",
+    "article": "der",
+    "plural": "die Wege",
+    "en": "path, way",
+    "example": "Der Weg ist lang.",
+    "exampleEn": "The path is long."
+   },
+   {
+    "de": "die Pause",
+    "article": "die",
+    "plural": "die Pausen",
+    "en": "break",
+    "example": "Wir machen gegen Mittag eine Pause.",
+    "exampleEn": "We are taking a break around midday."
+   },
+   {
+    "de": "das Foto",
+    "article": "das",
+    "plural": "die Fotos",
+    "en": "photo",
+    "example": "Anna macht ein Foto für ihre Freundin.",
+    "exampleEn": "Anna is taking a photo for her friend."
+   },
+   {
+    "de": "der Mittag",
+    "article": "der",
+    "plural": "die Mittage",
+    "en": "midday, noon",
+    "example": "Gegen Mittag essen wir.",
+    "exampleEn": "Around midday we eat."
+   },
+   {
+    "de": "fotografieren",
+    "article": null,
+    "plural": null,
+    "en": "to photograph",
+    "example": "Ben fotografiert das Schloss.",
+    "exampleEn": "Ben is photographing the palace."
+   },
+   {
+    "de": "wandern",
+    "article": null,
+    "plural": null,
+    "en": "to hike",
+    "example": "Wir wandern durch den Park.",
+    "exampleEn": "We are hiking through the park."
+   },
+   {
+    "de": "mieten",
+    "article": null,
+    "plural": null,
+    "en": "to rent, to hire",
+    "example": "Imam mietet ein Fahrrad für einen Tag.",
+    "exampleEn": "Imam is renting a bicycle for one day."
+   }
+  ],
+  "dialogue": [
+   {
+    "speaker": "Anna",
+    "de": "Fahren wir heute nach Potsdam?",
+    "en": "Are we travelling to Potsdam today?"
+   },
+   {
+    "speaker": "Imam",
+    "de": "Ja, für einen Tag. Der Zug fährt um neun Uhr.",
+    "en": "Yes, for one day. The train leaves at nine o'clock."
+   },
+   {
+    "speaker": "Ben",
+    "de": "In Potsdam gehen wir durch den Park.",
+    "en": "In Potsdam we will walk through the park."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Ich möchte das Schloss Sanssouci sehen.",
+    "en": "I would like to see Sanssouci Palace."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Und ich laufe um den See.",
+    "en": "And I will run around the lake."
+   },
+   {
+    "speaker": "Ben",
+    "de": "Gegen Mittag machen wir eine Pause ohne Stress.",
+    "en": "Around midday we will take a break without stress."
+   },
+   {
+    "speaker": "Anna",
+    "de": "Gut. Am Nachmittag fahren wir in die Stadt.",
+    "en": "Good. In the afternoon we will go into the city."
+   },
+   {
+    "speaker": "Imam",
+    "de": "Und am Abend fahren wir zurück nach Berlin.",
+    "en": "And in the evening we will travel back to Berlin."
+   }
+  ],
+  "exercises": [
+   {
+    "type": "mcq",
+    "q": "Wir wandern durch ___ Park.",
+    "options": [
+     "den",
+     "der",
+     "das"
+    ],
+    "answer": "den",
+    "explain": "Durch takes the accusative: durch den Park."
+   },
+   {
+    "type": "mcq",
+    "q": "Wir fahren für ___ Tag nach Potsdam.",
+    "options": [
+     "einen",
+     "ein",
+     "einem"
+    ],
+    "answer": "einen",
+    "explain": "Für takes the accusative: für einen Tag."
+   },
+   {
+    "type": "mcq",
+    "q": "'Gegen Mittag' means:",
+    "options": [
+     "around midday",
+     "against lunch",
+     "without midday"
+    ],
+    "answer": "around midday",
+    "explain": "Gegen + a time of day means around."
+   },
+   {
+    "type": "fill",
+    "q": "Ben läuft um ___ See. (der)",
+    "answer": "den",
+    "explain": "Um takes the accusative: um den See."
+   },
+   {
+    "type": "fill",
+    "q": "Wir fahren in ___ Stadt. (die)",
+    "answer": "die",
+    "explain": "Movement into a place: in die Stadt."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "machen",
+     "Mittag",
+     "eine",
+     "gegen",
+     "Pause",
+     "wir"
+    ],
+    "answer": "Gegen Mittag machen wir eine Pause.",
+    "explain": "Time phrase first, verb second, subject third."
+   },
+   {
+    "type": "order",
+    "q": "Put the words in order.",
+    "options": [
+     "das",
+     "fotografiert",
+     "Schloss",
+     "Anna"
+    ],
+    "answer": "Anna fotografiert das Schloss.",
+    "explain": "Subject, verb, accusative object."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Wir fahren für einen Tag nach Potsdam.",
+    "explain": "Listen for für einen Tag."
+   },
+   {
+    "type": "dictation",
+    "q": "Type what you hear.",
+    "answer": "Imam läuft um den See.",
+    "explain": "Listen for um den See."
+   }
+  ],
+  "dictation": [
+   {
+    "de": "Das Schloss ist in Potsdam.",
+    "en": "The palace is in Potsdam."
+   },
+   {
+    "de": "Wir gehen durch den Park.",
+    "en": "We are walking through the park."
+   },
+   {
+    "de": "Am Abend fahren wir zurück nach Berlin.",
+    "en": "In the evening we travel back to Berlin."
+   }
+  ],
+  "speaking": {
+   "prompt": "Talk about a day trip to Potsdam: travel, park, palace and a break.",
+   "model": "Heute machen wir einen Tagesausflug nach Potsdam. Der Zug fährt um neun Uhr. In Potsdam gehen wir durch den Park. Ich fotografiere das Schloss Sanssouci. Gegen Mittag machen wir eine Pause.",
+   "modelEn": "Today we are going on a day trip to Potsdam. The train leaves at nine o'clock. In Potsdam we walk through the park. I photograph Sanssouci Palace. Around midday we take a break."
+  },
+  "writing": {
+   "prompt": "Write 3-4 sentences about a day trip, using travel phrases with the accusative.",
+   "model": "Am Sonntag fahren wir für einen Tag nach Potsdam. Wir wandern durch den Park und ich laufe um den See. Gegen Mittag machen wir eine Pause. Am Abend fahren wir zurück nach Berlin.",
+   "checklist": [
+    "Use für einen Tag",
+    "Use durch or um + accusative",
+    "Use gegen Mittag for around midday"
    ]
   }
  }
