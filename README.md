@@ -46,8 +46,8 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
   group/level filters, bookmark, add to flashcards, notes + verb forms
 - Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
-- **Mark complete / Redo** any lesson (lesson page + curriculum, with undo; redo keeps notes/bookmarks)
-- **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + tappable steps, sticky Back/Continue, place remembered per lesson; word notes via compact note icon (dot when a note exists)
+- **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
+- **Guided lesson flow** — 7 steps (Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, progress bar + step dots, sticky Back/Continue, place remembered per lesson; secondary actions (note/ask/save) in a ••• bottom sheet; word notes via compact note icon (dot when a note exists)
 - **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
 - **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
@@ -147,9 +147,43 @@ service cloud.firestore {
 
 ## Design
 
-Professional education-product design (owner rule, 18 Dec 2026): clean light theme by default,
-one restrained accent, SVG icons, no emoji as UI icons (vocabulary words carry a mnemonic emoji as a learning aid — owner request), no gradients or decorative effects —
-it must not look AI-generated. Dark theme available in settings.
+Decluttered, reading-first (owner rules, 18 Dec 2026):
+
+- **One primary + max two secondary actions per screen.** Icon + 1–3 word labels
+  (full `aria-label`s), badges/chips for status instead of sentences, numbers over prose.
+  Dashboard ≤40 visible words; a lesson step ≤80 including learning content.
+- **Explanations are hidden, not deleted:** (i) popovers (tap on mobile, Esc/outside
+  dismisses), `<details>` accordions (grammar Why?, settings, help), ••• bottom sheet
+  for secondary lesson actions. No card-in-card; whitespace over borders; spacing
+  tokens 4/8/12/16/24/32/48; tap targets ≥44px; safe-area insets respected.
+- **Flashcards + lesson Words:** one large 3D flip card (Der Wortschatz spirit) —
+  front emoji + article-coloured word + audio, back meaning/plural/example/note;
+  tap/space/swipe to flip, 1–4 to grade, `prefers-reduced-motion` = instant swap.
+- **Typography:** two weights (400/700), H1 ink large, H2 small-caps accent,
+  subheadings muted, space above headings / tight below, `text-wrap: balance/pretty`,
+  German word bold + article colour, English muted, long compounds wrap at 375px.
+
+## Reading palette & themes
+
+Science-based colour coding replaces the gold accent as primary (warm paper feel kept).
+Warm cream background, near-black ink, body ≥16px, line-height 1.6, 45–75ch measure,
+left-aligned humanist sans. Colour is never the only signal (icon/label always paired,
+colourblind-safe): **der = blue, die = rose, das = teal** everywhere; primary = deep
+blue; success = green + ✓, warning = amber + !, error = red + ✕; grammar pattern =
+soft yellow tint, new vocab = soft blue tint, example = cream tint; skills: listening
+violet, speaking rose, writing teal, reading blue (chips/dots). No saturated
+backgrounds or gradients. All colours are CSS variables per theme — no hard-coded
+colours in pill/chip CSS.
+
+Themes (Settings → Appearance swatch picker, or header toggle; persisted in
+`state.settings.theme`, `theme-color` meta follows): **System** (prefers-color-scheme,
+default for new users), **Light cream**, **Dark soft** (not pure black), **Sepia
+reading**, **High contrast**. Existing light/dark choices migrate unchanged.
+
+Contrast (WCAG, computed from the CSS variables by `node tests/contrast-check.js`,
+which checks every pill/chip/badge/grade/skill pairing in all four themes):
+body text 16.1:1 (light), 14.6:1 (dark), 11.0:1 (sepia), 21:1 (contrast) — all ≥7:1;
+every UI/pill pairing ≥4.5:1. Run the check before pushing palette changes.
 
 ## Quality bar: interactive, responsive, bug-free, usable, easily extendable
 
@@ -197,8 +231,8 @@ Settings → Backup export/import of derwortschatz JSON remains as a fallback.
 
 ## Status
 
-Step 2 live (18 Dec 2026): full app. **A1 complete (42 lessons) + A2 complete (43–84) + B1 lessons 85–90:
-90 lessons, 1,321 words, 887 exercises** (batches added 18 Dec 2026: Perfekt,
+Step 2 live (18 Dec 2026): full app. **A1 + A2 complete + B1 lessons 85–102:
+102 lessons, 1,501 words, 1,007 exercises** (batches added 18 Dec 2026: Perfekt,
 housing, jobs/applications, media/phone/internet, holidays/nature/environment,
 services/bank/post/authorities, A2 consolidation + mock, B1 opinions/society/news
 with Konjunktiv II). Canonical word bank: 2,920 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
@@ -228,7 +262,7 @@ North Star: exam-ready study days per week.
 counts), light-day mode, tomorrow's-reviews forecast, pace early-warning,
 exam-booking reminder (~day 100), dictation word-level diff, writing
 self-check + one-tap correction export, keyboard shortcuts, print stylesheet
-*(shipped 18 Dec 2026)*. Next in Now: exam simulator v1 (true telc + DTZ task
+*(shipped 18 Dec 2026)*. Exam simulator v1 data ready (js/data/exam.js, integration next); next in Now: exam simulator UI (true telc + DTZ task
 types, section timers, real scoring/pass prediction, listening played once),
 speaking loop (timed Teil 1–3 tasks, rubric self-score, shadowing mode,
 speech-recognition check with graceful fallback).
@@ -245,10 +279,8 @@ B2 content pack after the B1 exam, public-launch decision after the exam.
 Explicitly not now: AI chat tutor, social/leagues, native app, gamification
 beyond streak/achievements.
 
-## Shared brand palette
+## Palette note
 
-Deutsch Daily and derwortschatz.com share one palette: warm paper
-(`--bg #f4efe6` / night `#161410`), ink `#18140e`/`#ede8df`, card
-`#fffdf7`/`#211f1a`, gold `#c8860a`/`#d4922a` (buttons use darkened gold
-`#9a6508` in light mode so text passes WCAG AA), article colours
-der `#1a5fa8`, die `#a81a5f`, das `#1a8a4a` (night: `#6ba3d6`/`#d4608a`/`#5aaa6e`).
+Deutsch Daily no longer uses the derwortschatz gold accent as primary (owner decision,
+18 Dec 2026 — see Reading palette above); the warm paper feel and article-colour idea
+carry over. The canonical word set is still shared with derwortschatz.com.

@@ -21,10 +21,24 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
    Sole CDN exception: Firebase modular SDK from gstatic, dynamically imported by
    `js/cloud.js` only when configured; app must work fully without it (guest mode).
 
-7. **Professional design, no AI vibe** (owner rule, 18 Dec 2026): light theme default, restrained
-   palette (one accent), SVG icons only — never emoji as UI icons (vocabulary `emoji` field is a
-   learning visual, required on every word), no flag emoji, no gradients,
-   glow or excessive pills. Plain professional copy. Think Goethe-Institut / DW, not an AI app.
+7. **Professional design, no AI vibe** (owner rule, 18 Dec 2026): SVG icons only — never emoji
+   as UI icons (vocabulary `emoji` field is a learning visual, required on every word), no flag
+   emoji, no gradients or glow. Plain professional copy. Think Goethe-Institut / DW, not an AI app.
+
+9. **Declutter + reading palette** (owner rules, 18 Dec 2026): max 1 primary + 2 secondary
+   actions per screen; icon + 1–3 word labels (aria-labels stay full); badges/numbers over
+   sentences; explanations behind (i) popovers / `<details>` / ••• bottom sheet, never inline
+   paragraphs on main screens; dashboard ≤40 visible words, lesson step ≤80. Science-based
+   colour coding replaces the gold accent: der=blue, die=rose, das=teal, primary=deep blue,
+   success=green+✓, warning=amber+!, error=red+✕, grammar=yellow tint, vocab=blue tint,
+   example=cream tint, skill hues (listening violet/speaking rose/writing teal/reading blue);
+   never colour alone. Themes: System (default new users) / Light cream / Dark soft / Sepia /
+   High contrast, swatch picker in Settings → Appearance + header toggle, persisted in
+   `state.settings.theme`. Body contrast ≥7:1, UI/pills ≥4.5:1 in every theme — run
+   `node tests/contrast-check.js` before pushing; colours only via CSS variables.
+   Typography: 2 weights, H2 small-caps accent, text-wrap balance/pretty, spacing tokens
+   4/8/12/16/24/32/48, tap targets ≥44px, safe-area insets, long German words wrap at 375px.
+   Flashcards + lesson Words are large 3D flip cards (reduced-motion = instant swap).
 
 8. **Firebase is the chosen backend** for sign-in/progress sync (owner decision, 18 Dec 2026):
    Auth (Google + email/password) + Firestore `users/{uid}`, owner-only rules (README).
@@ -110,8 +124,8 @@ review gate with known bugs, dead buttons, placeholder screens or broken layouts
 
 ## Current status
 
-Live 18 Dec 2026: app + **A1 + A2 complete + B1 lessons 85–90 (90 lessons, 1,321 words,
-887 exercises; canonical wordbank 2,920 words)**, professional
+Live 18 Dec 2026: app + **A1 + A2 complete + B1 lessons 85–102 (102 lessons, 1,501 words,
+1,007 exercises; canonical wordbank 2,920 words, B1 91–102 words pending wordbank/derwortschatz sync)**, professional
 redesign, vocabulary emojis, local profile, progress page, store adapter + Firebase-ready sync
 (config pending owner setup). Step 3: content batches +12 lessons/week (A2, B1, exam),
 bump sw.js CACHE each push. Mark-complete/redo + activity heatmap + profile live 18 Dec 2026.
@@ -138,9 +152,7 @@ Monthly: deep review (full research refresh, mock calibration vs official
 telc/DTZ formats, experiment results). Decisions are logged in the README
 roadmap with dates.
 
-## Shared brand palette
+## Palette
 
-Same palette as derwortschatz.com (warm paper, gold accent, der/die/das
-article colours — exact values in README). Keep both sites consistent;
-verify text contrast ≥4.5:1 when touching colours (darken gold/muted for
-small text while keeping hue).
+Reading palette + themes per rule 9 (README has rationale + contrast ratios). The
+derwortschatz gold accent is retired as primary; canonical words are still shared.
