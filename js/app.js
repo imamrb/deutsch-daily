@@ -433,7 +433,23 @@
       '<p class="muted">Day ' + Math.min(c.done + 1, c.totalLessons) + " of " + c.totalLessons + " · projected finish " + fmtDate(c.projectedFinish) + "</p>" +
       '<div class="progress" aria-label="Progress ' + pct + '%"><i style="width:' + pct + '%"></i></div><p class="small muted">' + pct + "% to " + esc(S.plan.targetLevel) +
       (milestone ? " · next milestone: day " + milestone : "") + "</p>" +
-      days.map(function (d, i) { var cd = curriculumDay(d); return '<a class="btn primary block next-lesson" href="#/lesson/' + d + '">' + (i === 0 ? (S.lessonStep && S.lessonStep[d] ? "Continue" : "Start") : "Also today") + " · Day " + d + ": " + esc(cd ? cd.title : "") + "</a>"; }).join("") +
+      days.map(function (d, i) { var cd = curriculumDay(d); return '<a class="btn primary block next-lesson" href="#/lesson/' + d + '">' + (i === 0 ? (S.lessonStep && S.lessonStep[d] ? "Continue lesson" : "Start lesson") : "Also today") + " · Day " + d + ": " + esc(cd ? cd.title : "") + "</a>"; }).join("") +
+      (function () {
+        var d0 = days[0], stepNames = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking & Writing", "Finish"];
+        var step = S.lessonStep && S.lessonStep[d0] ? S.lessonStep[d0] : 0;
+        var lessonDone = S.completedDays.indexOf(d0) >= 0;
+        var week = Math.max(1, Math.ceil(Math.max(1, c.done) / 6));
+        var testDue = c.done > 0 && c.done % 6 === 0;
+        function item(done, href, label) {
+          return '<a class="today-item' + (done ? " done" : "") + '" href="' + href + '"><span aria-hidden="true">' +
+            (done ? "✓" : "○") + "</span> " + label + "</a>";
+        }
+        return '<div class="today-list" aria-label="Today checklist"><h2>Today</h2>' +
+          item(lessonDone, "#/lesson/" + d0, (lessonDone ? "Lesson done" : "Lesson · Day " + d0 + " · step " + (step + 1) + "/8 " + stepNames[step])) +
+          item(!due.queue.length, "#/flashcards", due.queue.length ? "Review " + due.queue.length + " flashcards" : "Flashcards cleared") +
+          (testDue ? item(false, "#/test/" + week, "Weekly test " + week + " due") : "") +
+          "</div>";
+      })() +
       '<div class="row">' + (due.queue.length ? '<a class="btn" href="#/flashcards">Review ' + due.queue.length + " flashcards</a>" : '<a class="btn" href="#/flashcards">Flashcards</a>') +
       '<a class="btn" href="#/curriculum">All lessons</a><a class="btn" href="#/help">How it works</a></div></section>' +
       '<div class="grid">' +
@@ -798,8 +814,10 @@
     /* 4 Exercises: one at a time + retry wrong */
     var eCard = cardByTitle("Exercises");
     if (eCard) {
-      var exs = $all(".exercise", eCard), cur = 0;
-      exs.forEach(function (x, i) { if (i > 0) x.hidden = true; });
+      var exs = $all(".exercise", eCard);
+      S.exerciseIndex = S.exerciseIndex || {};
+      var cur = Math.min(exs.length - 1, Math.max(0, S.exerciseIndex[day] || 0));
+      exs.forEach(function (x, i) { x.hidden = i !== cur; });
       var nav = document.createElement("div");
       nav.className = "row";
       nav.innerHTML = '<button type="button" class="btn small primary" id="ex-next">Next exercise</button>' +
@@ -807,7 +825,8 @@
         '<button type="button" class="btn small" id="ex-retry">Retry wrong ones</button>';
       eCard.appendChild(nav);
       nav.querySelector("#ex-next").addEventListener("click", function () {
-        if (cur < exs.length - 1) { exs[cur].hidden = true; cur++; exs[cur].hidden = false; }
+        if (cur < exs.length - 1) { exs[cur].hidden = true; cur++; exs[cur].hidden = false;
+          S.exerciseIndex = S.exerciseIndex || {}; S.exerciseIndex[day] = cur; save(); }
         else toast("Last exercise — retry wrong ones or continue");
       });
       nav.querySelector("#ex-all").addEventListener("click", function () {
@@ -1029,11 +1048,12 @@
         });
         bar.querySelector(".progress").setAttribute("aria-valuenow", current + 1);
         bar.querySelector(".progress i").style.width = Math.round((current + 1) / 8 * 100) + "%";
-        bar.querySelector("[data-step-label]").textContent = "Step " + (current + 1) + " of 8 · " + STEP_NAMES[current] +
+        bar.querySelector("[data-step-label]").textContent = "Day " + day + " · Step " + (current + 1) + "/8 · " + STEP_NAMES[current] +
+          " · ~" + Math.max(2, Math.round(S.plan.minutesPerDay * (8 - current) / 8)) + " min left" +
           (current === 0 ? " · can-do + warm-up" : current === 4 ? " · one at a time, feedback explains why" : current === 7 ? " · summary and complete" : "");
         nav.querySelector("[data-step-count]").textContent = (current + 1) + " / 8";
         $("#step-back", nav).disabled = current === 0;
-        $("#step-next", nav).textContent = current === 7 ? "Done" : "Continue";
+        $("#step-next", nav).textContent = ["Learn " + lesson.words.length + " words", "Learn grammar", "Read dialogue", "Start exercises", "Listen & write", "Speak & write", "Finish lesson", "Done"][current];
         if (focus) { window.scrollTo(0, 0); }
       }
       $all("[data-step-go]", bar).forEach(function (b) {
