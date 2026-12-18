@@ -1725,3 +1725,18 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 /* v48: grades advance — Undo only, no redundant pager */
 .undo-row{display:flex;justify-content:center;margin-top:12px}
 .fc-tools{justify-content:center}
+
+/* ===== v49 lesson header: Lesson left, step highlighted right ===== */
+.step-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+.step-head-label{flex:0 1 auto;text-align:right;font-weight:800;font-size:1.08rem;
+  color:var(--accent);background:var(--surface2);border:1px solid var(--border);
+  padding:.32rem .85rem;border-radius:999px}
+.step-subbar{display:flex;align-items:center;gap:10px;margin-top:6px;min-height:36px}
+.step-count{font-weight:700;color:var(--muted);min-width:3ch}
+.step-toggle-slot{display:inline-flex}
+.step-toggle-slot:empty{display:none}
+.step-toggle-slot .btn{min-height:36px;padding:.3rem .9rem;border-radius:999px}
+.step-subbar .step-progress{flex:1;margin:0}
+.emoji-btn{width:76px;height:80px;padding:8px 4px 10px;overflow:visible}
+.emoji-btn span{font-size:1.75rem}
+.emoji-btn small{line-height:1.15;padding-bottom:1px}

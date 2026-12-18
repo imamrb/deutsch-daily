@@ -80,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v48";
+  var APP_VERSION = "v49";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -1482,6 +1482,7 @@
         '<label class="word-search"><span class="sr-only">Search words in this lesson</span>' +
         '<input type="search" data-w-search placeholder="Search words" aria-label="Search words in this lesson"></label>' +
         '<button type="button" class="btn small" data-w-toggle aria-label="Switch between list and swipe view"></button>';
+      var wToggleBtn = wBar.querySelector("[data-w-toggle]");
       var wh = wordsCard.querySelector("h2");
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
       var wNav = document.createElement("div");
@@ -1580,14 +1581,14 @@
           row.hidden = !hit; if (hit) shown++;
         });
         var marked = drawWordStates();
-        wBar.querySelector("[data-w-toggle]").textContent = focus ? "List" : "Swipe";
-        wBar.querySelector("[data-w-toggle]").setAttribute("aria-pressed", String(focus));
+        wToggleBtn.textContent = focus ? "List" : "Swipe";
+        wToggleBtn.setAttribute("aria-pressed", String(focus));
         wBar.querySelector("[data-w-progress]").textContent = focus
           ? (wIdx + 1) + "/" + wordEls.length
           : (q ? shown + " of " + wordEls.length : marked + "/" + wordEls.length + " marked");
         prog(1, focus ? wIdx + 1 : marked, wordEls.length);
       }
-      wBar.querySelector("[data-w-toggle]").addEventListener("click", function () {
+      wToggleBtn.addEventListener("click", function () {
         wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode); drawWords();
       });
       function wSnapshot() {
@@ -2011,10 +2012,11 @@
       bar.className = "lesson-steps";
       bar.innerHTML = '<div class="step-head">' +
         '<button type="button" class="step-back" data-step-back aria-label="Back to lesson tree">' + ICON.arrowL + 'Lesson</button>' +
-        '<span class="step-head-label" data-step-label></span>' +
-        '<span class="step-count" data-step-count></span></div>' +
+        '<span class="step-head-label" data-step-label></span></div>' +
+        '<div class="step-subbar"><span class="step-count" data-step-count></span>' +
+        '<span class="step-toggle-slot" data-step-toggle-slot></span>' +
         '<div class="progress step-progress" role="progressbar" aria-label="Progress in this part" ' +
-        'aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-step-progress><i style="width:0%"></i></div>';
+        'aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-step-progress><i style="width:0%"></i></div></div>';
       h1.parentNode.insertBefore(bar, h1);
       h1.remove();
       var sections = STEP_NAMES.map(function (n, i) {
@@ -2155,6 +2157,10 @@
         S.lessonStep[day] = current; save();
         sections.forEach(function (sec, j) { sec.hidden = j !== current; });
         bar.querySelector("[data-step-label]").textContent = STEP_NAMES[current];
+        var slot = bar.querySelector("[data-step-toggle-slot]");
+        var tog = el.querySelector("[data-w-toggle]");
+        if (slot && tog && current === 1) slot.appendChild(tog);
+        else if (tog) { var wb = el.querySelector(".word-bar"); if (wb) wb.appendChild(tog); }
         var ip = partProg[current] || initialProgress(current);
         setProgress(current, ip[0], ip[1]);
         if (focus) window.scrollTo(0, 0);
