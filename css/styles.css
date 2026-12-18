@@ -1695,3 +1695,21 @@ input,select,textarea{font-size:1rem;line-height:1.45}
 .btn:disabled .arr-badge{opacity:.45}
 @media(prefers-reduced-motion:reduce){.arr-badge{transition:none}
   .btn:hover .arr-r,.btn:hover .arr-l,.btn:active .arr-r,.btn:active .arr-l{transform:none}}
+
+/* ===== v46 neutral card borders in Deutschland themes (owner) ===== */
+html[data-theme="deutschland"]{--card-border:#D8D2C4;--border:#E3DCCB}
+html[data-theme="deutschland-nacht"]{--card-border:#37322B;--border:#2E2A24;
+  --card-shadow:0 1px 3px rgba(0,0,0,.35)}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .card,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .flip-face,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .unit-card,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .word-row,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .resume-card,
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .hero{
+  border-color:var(--card-border);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+html[data-theme="deutschland-nacht"] .card,
+html[data-theme="deutschland-nacht"] .flip-face,
+html[data-theme="deutschland-nacht"] .unit-card,
+html[data-theme="deutschland-nacht"] .word-row,
+html[data-theme="deutschland-nacht"] .resume-card,
+html[data-theme="deutschland-nacht"] .hero{box-shadow:0 1px 3px rgba(0,0,0,.35)}
