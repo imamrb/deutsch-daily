@@ -2095,3 +2095,19 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 
 /* ===== v78 header B flat: no border/divider/shadow ===== */
 .topbar,body.focus-mode .topbar{border:0;border-bottom:0;box-shadow:none}
+
+/* ===== v79 status in colour, not text (owner) =====
+   new=gold, due=red, done/know=green, learning=amber.
+   Dot + left edge; aria-label/title carry meaning. */
+.status-dot{display:inline-block;flex:0 0 auto;width:11px;height:11px;border-radius:50%;
+  vertical-align:middle;margin:0 2px}
+.status-dot.status-new{background:var(--gold,var(--amber))}
+.status-dot.status-due{background:var(--red)}
+.status-dot.status-done{background:var(--green)}
+.status-dot.status-learning{background:var(--amber)}
+.status-legend{display:flex;align-items:center;gap:5px;margin:2px 0 8px;
+  font-size:.72rem;color:var(--muted);font-weight:600}
+.status-legend .status-dot{width:8px;height:8px}
+.status-legend .status-dot.status-due{margin-left:10px}
+.fc-scene .flip-front .status-dot{position:absolute;top:16px;left:18px;width:12px;height:12px;margin:0}
+.fc-row-main .status-dot{margin-left:2px}

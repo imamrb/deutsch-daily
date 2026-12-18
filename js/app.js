@@ -83,7 +83,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v78";
+  var APP_VERSION = "v79";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -762,6 +762,11 @@
   }
 
   /* ---------- Shared UI ---------- */
+  /* v79 owner: card/word status in colour, not text — dot + edge,
+     aria-label/title carry the meaning (never colour alone for AT). */
+  function statusDot(kind, label) {
+    return '<span class="status-dot status-' + kind + '" role="img" aria-label="' + label + '" title="' + label + '"></span>';
+  }
   function emojiHtml(w) { return w.emoji ? '<span class="word-emoji" aria-hidden="true">' + esc(w.emoji) + "</span>" : ""; }
   function articleHtml(w) {
     if (w.article) return emojiHtml(w) + '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, ""));
@@ -773,9 +778,10 @@
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
     var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-    var state = (S.knownWords || []).indexOf(w.de) >= 0 ? '<span class="chip done-chip">Know ✓</span>'
-      : (S.cards && S.cards[w.de]) ? '<span class="chip warn-chip">Learning</span>' : "";
-    return '<div class="word-row"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+    var stateKind = (S.knownWords || []).indexOf(w.de) >= 0 ? "done"
+      : (S.cards && S.cards[w.de]) ? "learning" : "";
+    var state = stateKind ? statusDot(stateKind, stateKind === "done" ? "Know" : "Learning") : "";
+    return '<div class="word-row' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
       '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
       (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
@@ -1715,7 +1721,7 @@
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
           '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
           '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
-          '<span class="chip state-chip" data-state-chip hidden></span></div></div>' +
+          '<span data-state-dot hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
@@ -1727,10 +1733,9 @@
         $all("[data-word-row]", listWrap).forEach(function (row, i) {
           var st = wordState(lesson.words[i]);
           if (st) marked++;
-          var chip = row.querySelector("[data-state-chip]");
-          chip.hidden = !st;
-          chip.textContent = st === "know" ? "Know ✓" : st === "learning" ? "Learning" : "";
-          chip.className = "chip state-chip " + (st === "know" ? "done-chip" : "warn-chip");
+          var dot = row.querySelector("[data-state-dot]");
+          dot.hidden = !st;
+          dot.innerHTML = st ? statusDot(st === "know" ? "done" : "learning", st === "know" ? "Know" : "Learning") : "";
           row.querySelector("[data-word-know]").setAttribute("aria-pressed", String(st === "know"));
           row.querySelector("[data-word-learn]").setAttribute("aria-pressed", String(st === "learning"));
           row.classList.toggle("is-know", st === "know");
@@ -2571,6 +2576,8 @@
     el.innerHTML = '<div class="row between"><h1>Cards</h1>' +
       '<span class="small muted" id="fc-meta"></span>' +
       '<button type="button" class="btn small" id="fc-mode" aria-label="Switch card view"></button></div>' +
+      '<p class="status-legend" aria-label="Card status colours">' +
+      statusDot("new", "New card") + 'New ' + statusDot("due", "Due card") + 'Due</p>' +
       '<div id="card-area"></div>' +
       '<details class="accordion"><summary>Add word</summary>' +
       '<label>German<input type="text" id="custom-de" placeholder="der Bahnhof" aria-label="German, with article if noun"></label>' +
@@ -2598,12 +2605,12 @@
         var w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-        return '<div class="fc-row word-row"' + (w.article ? ' data-article="' + w.article + '"' : "") +
+        var stKind = S.cards[key].isNew ? "new" : "due";
+        return '<div class="fc-row word-row has-status status-edge-' + stKind + '"' + (w.article ? ' data-article="' + w.article + '"' : "") +
           '><div class="fc-row-top"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
           '<div class="fc-row-main"><b class="word-row-head">' + head + "</b>" +
           (w.plural ? '<span class="fc-plural muted">pl. ' + esc(w.plural.replace(/^die\s+/i, "")) + "</span>" : "") +
-          '<span class="chip ' + (S.cards[key].isNew ? "warn-chip" : "done-chip") + '">' +
-          (S.cards[key].isNew ? "New" : "Due") + "</span></div>" +
+          statusDot(stKind, stKind === "new" ? "New card" : "Due card") + "</div>" +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
           '<button type="button" class="btn small fc-reveal-btn" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button></div>' +
@@ -2681,13 +2688,13 @@
       meta.textContent = (idx + 1) + "/" + queue.length + " · " + (queue.length - idx) + " due";
       var frontAudio = S.settings.flashcardAudio === "word-example" && w.example ? w.de + ". " + w.example : w.de;
       area.innerHTML =
-        '<div class="flip-scene fc-scene' + (flipped ? " flipped" : "") + '" id="fc" role="button" tabindex="0"' + (w.article ? ' data-article="' + w.article + '"' : "") + ' ' +
+        '<div class="flip-scene fc-scene has-status status-edge-' + (S.cards[key].isNew ? "new" : "due") + (flipped ? " flipped" : "") + '" id="fc" role="button" tabindex="0"' + (w.article ? ' data-article="' + w.article + '"' : "") + ' ' +
         'aria-label="Flashcard ' + esc(w.de) + ' — tap or press space to flip" aria-pressed="' + flipped + '">' +
         '<div class="flip-inner">' +
         '<div class="flip-face flip-front">' +
         (w.emoji ? '<div class="fc-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
         '<div class="front">' + (w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, "")) : esc(w.de)) + "</div>" +
-        (S.cards[key].isNew ? '<span class="chip">New</span>' : "") +
+        statusDot(S.cards[key].isNew ? "new" : "due", S.cards[key].isNew ? "New card" : "Due card") +
         '<button class="btn" data-speak="' + esc(frontAudio) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
         '<p class="flip-hint">Tap to flip</p></div>' +
         '<div class="flip-face flip-back">' +
