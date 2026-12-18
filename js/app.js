@@ -237,24 +237,7 @@
       if (themePref() === "system") applySettings();
     });
   }
-  function ensureThemeToggle() {
-    if (document.getElementById("theme-toggle")) return;
-    var bar = document.querySelector(".top-actions");
-    if (!bar) return;
-    var b = document.createElement("button");
-    b.type = "button"; b.id = "theme-toggle"; b.className = "icon-btn";
-    b.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">' +
-      '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></svg>';
-    b.addEventListener("click", function () {
-      var order = THEMES.map(function (x) { return x[0]; });
-      var next = order[(order.indexOf(themePref()) + 1) % order.length];
-      setTheme(next);
-      toast("Theme: " + THEMES.filter(function (x) { return x[0] === next; })[0][1]);
-      if (location.hash === "#/settings") render();
-    });
-    bar.insertBefore(b, bar.firstChild);
-    applySettings();
-  }
+  function ensureThemeToggle() { /* theme picker: Settings → Appearance */ }
 
   /* ---------- Plan engine ---------- */
   function levelLessons(level) {
@@ -722,7 +705,7 @@
       acc("Daily routine",
         "<p>Open <b>Home</b>, tap <b>Continue</b> — the only decision. Each lesson: " +
         "<b>Words → Grammar → Dialogue → Exercises → Listening → Speaking &amp; Writing → Finish</b>. " +
-        "Back / Continue at the bottom; dots at the top jump between steps. Your place is remembered.</p>" +
+        "Back / Continue at the bottom. Your place is remembered.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
@@ -839,6 +822,11 @@
     if (w.indexOf("ß") >= 0) return "ß = sharp ss";
     return "";
   }
+  function canDo(lesson) {
+    var t = (lesson.topic || lesson.title || "").replace(/[.!?]+$/, "").trim();
+    if (!t) return "";
+    return t.charAt(0).toLowerCase() + t.slice(1);
+  }
   function enhanceLesson(el, lesson, day) {
     S.viewPrefs = S.viewPrefs || {};
     function pref(k, dflt) { return S.viewPrefs[k] || dflt; }
@@ -852,16 +840,16 @@
     var prev = LESSONS[day - 1];
     var warm = prev ? prev.words.slice(0, 3) : lesson.words.slice(0, 3);
     var intro = document.createElement("div");
-    intro.className = "card";
-    intro.innerHTML = "<h2>Intro</h2>" +
-      '<p class="objective"><b>You can:</b> ' + esc(lesson.title.toLowerCase()) + ".</p>" +
-      '<p class="chip-row"><span class="chip">' + lesson.words.length + ' words</span>' +
-      '<span class="chip">' + lesson.exercises.length + ' exercises</span>' +
-      '<span class="chip">~' + S.plan.minutesPerDay + " min</span></p>" +
+    intro.className = "card intro-card";
+    intro.innerHTML =
+      '<p class="objective"><b>Goal:</b> ' + esc(canDo(lesson)) + ".</p>" +
+      '<p class="lesson-stats"><span>📚 ' + lesson.words.length + ' words</span>' +
+      '<span>✏️ ' + lesson.exercises.length + ' exercises</span>' +
+      '<span>⏱ ~' + Math.max(15, Math.round(S.plan.minutesPerDay / 4)) + " min lesson</span></p>" +
       "<h3>Warm-up</h3>" +
       warm.map(function (w) {
-        return '<div class="row between"><span>' + esc(w.en) + '</span>' +
-          '<button type="button" class="btn small" data-warm="' + esc((w.article ? w.article + " " : "") + w.de) + '">Reveal</button></div>';
+        return '<div class="warm-row"><span>' + esc(w.en) + '</span>' +
+          '<button type="button" class="warm-reveal" data-warm="' + esc(w.de) + '" aria-label="Reveal German word">👁 Reveal</button></div>';
       }).join("");
     var h1 = el.querySelector("h1");
     h1.parentNode.insertBefore(intro, h1.nextSibling);
@@ -990,7 +978,7 @@
       var gh = gCard.querySelector("h2");
       gh.parentNode.insertBefore(pat, gh.nextSibling);
       pat.querySelector("#grammar-quick").addEventListener("click", function () {
-        var chip = document.querySelector('[data-step-go="4"]'); if (chip) chip.click();
+        el.dispatchEvent(new CustomEvent("dd-goto-step", { detail: 4 }));
       });
     }
     /* 3 Dialogue: line-by-line reveal + shadowing */
@@ -1204,7 +1192,7 @@
       var prevNext = el.lastElementChild;
       if (prevNext && prevNext.classList.contains("row")) finishNodes.push(prevNext);
       var stepNodes = [
-        [cardBy("Intro")], [cardBy("Words")], [cardBy("Grammar")], [cardBy("Dialogue")],
+        [el.querySelector(".intro-card")], [cardBy("Words")], [cardBy("Grammar")], [cardBy("Dialogue")],
         [cardBy("Exercises")], [cardBy("Listening")],
         [cardBy("Speaking"), cardBy("Writing")], finishNodes
       ];
@@ -1215,7 +1203,7 @@
         '<p class="chip-row"><span class="chip">' + lesson.words.length + ' words</span>' +
         (att ? '<span class="chip">Exercises ' + att.right + "/" + att.total + "</span>" : "") +
         '<span class="chip">' + esc(lesson.grammar.title) + "</span></p>" +
-        "<p><b>You can:</b> " + esc(lesson.title.toLowerCase()) + ".</p>" +
+        "<p><b>Goal:</b> " + esc(canDo(lesson)) + ".</p>" +
         '<div class="row" role="group" aria-label="How confident are you?">' + ["Confident", "Okay", "Need review"].map(function (r) {
           return '<button type="button" class="btn small" data-rating="' + r + '">' + r + "</button>";
         }).join("") + "</div>" +
@@ -1233,10 +1221,7 @@
       bar.className = "lesson-steps";
       bar.innerHTML = '<div class="row between step-head"><span data-step-label></span>' +
         '<button type="button" class="btn small icon-only" data-step-menu aria-label="Lesson actions: note, ask, save" aria-haspopup="dialog">' + ICON.dots + "</button></div>" +
-        '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="' + (current + 1) + '"><i></i></div>' +
-        '<div class="step-dots" role="group" aria-label="Lesson steps">' + STEP_NAMES.map(function (n, i) {
-          return '<button type="button" class="step-dot" data-step-go="' + i + '" aria-label="Step ' + (i + 1) + " of 8: " + n + '"><span aria-hidden="true"></span></button>';
-        }).join("") + "</div>";
+        '<div class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="1" aria-valuemax="8" aria-valuenow="' + (current + 1) + '"><i></i></div>';
       var h1 = el.querySelector("h1");
       h1.parentNode.insertBefore(bar, h1.nextSibling);
       var sections = STEP_NAMES.map(function (n, i) {
@@ -1254,31 +1239,19 @@
       var nav = document.createElement("div");
       nav.className = "lesson-nav";
       nav.innerHTML = '<button type="button" class="btn" id="step-back">Back</button>' +
-        '<span class="small muted" data-step-count></span>' +
         '<button type="button" class="btn primary" id="step-next">Continue</button>';
       el.appendChild(nav);
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
         S.lessonStep[day] = current; save();
         sections.forEach(function (sec, j) { sec.hidden = j !== current; });
-        $all("[data-step-go]", bar).forEach(function (b, j) {
-          b.classList.toggle("active", j === current);
-          b.classList.toggle("done", doneSteps.indexOf(j) >= 0);
-          if (j === current) b.setAttribute("aria-current", "step"); else b.removeAttribute("aria-current");
-        });
         bar.querySelector(".progress").setAttribute("aria-valuenow", current + 1);
         bar.querySelector(".progress i").style.width = Math.round((current + 1) / 8 * 100) + "%";
-        var skill = ["reading", "reading", "reading", "listening", "writing", "listening", "speaking", "reading"][current];
-        bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">' + (current + 1) + '/8</span> ' +
-          '<span class="chip skill-chip skill-' + skill + '">' + skill + "</span>";
-        nav.querySelector("[data-step-count]").textContent = (current + 1) + " / 8";
+        bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">Step ' + (current + 1) + "/8</span>";
         $("#step-back", nav).disabled = current === 0;
         $("#step-next", nav).textContent = current === 7 ? "Done" : "Continue";
         if (focus) { window.scrollTo(0, 0); }
       }
-      $all("[data-step-go]", bar).forEach(function (b) {
-        b.addEventListener("click", function () { show(+b.dataset.stepGo, true); });
-      });
       $("#step-back", nav).addEventListener("click", function () { show(current - 1, true); });
       $("#step-next", nav).addEventListener("click", function () {
         if (doneSteps.indexOf(current) < 0) doneSteps.push(current);
@@ -1319,6 +1292,7 @@
           save(); closeModal(); toast(i >= 0 ? "Removed from saved" : "Lesson saved");
         });
       });
+      el.addEventListener("dd-goto-step", function (e) { show(+e.detail || 0, true); });
       show(current, false);
     })();
     bindCommon(el);

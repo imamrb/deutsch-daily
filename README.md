@@ -215,8 +215,8 @@ Sync workflow: **direct repo-to-repo** — derwortschatz is on GitHub as the
 private repo `imamrb/derwortschatz`. Canonical words that originated in
 Deutsch Daily live there as the **Deutsch Daily** lektionen group
 (`public/words/lektionen/deutsch-daily/deutsch-daily.json`, 249 words synced
-18 Dec 2026 + 123 B1 (lessons 91–102) words = 372 in the group; both sites
-now hold the identical 3,043-word canonical set —
+18 Dec 2026 + 123 B1 (lessons 91–102) + 106 B1 (lessons 103–114) words = 478 in the group; both sites
+now hold the identical 3,149-word canonical set —
 derwortschatz's other groups already matched it word-for-word, examples
 included). Future word additions: add once to `js/data/wordbank.js` here,
 then sync the new entries into that group file in imamrb/derwortschatz,
@@ -232,11 +232,11 @@ Settings → Backup export/import of derwortschatz JSON remains as a fallback.
 
 ## Status
 
-Step 2 live (18 Dec 2026): full app. **A1 + A2 complete + B1 lessons 85–102:
-102 lessons, 1,501 words, 1,007 exercises** (batches added 18 Dec 2026: Perfekt,
+Step 2 live (18 Dec 2026): full app. **A1 + A2 complete + B1 lessons 85–114:
+114 lessons, 1,681 words, 1,127 exercises** (batches added 18 Dec 2026: Perfekt,
 housing, jobs/applications, media/phone/internet, holidays/nature/environment,
 services/bank/post/authorities, A2 consolidation + mock, B1 opinions/society/news
-with Konjunktiv II). Canonical word bank: 3,043 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
+with Konjunktiv II). Canonical word bank: 3,149 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
 tests/mocks engine already built. Mark-complete/redo, activity calendar and profile page
 added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
 

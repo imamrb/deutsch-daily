@@ -613,3 +613,35 @@ body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .exam-score-row{display:flex;align-items:center;gap:var(--s3);margin:var(--s2) 0}
 .exam-score-row .progress{flex:1}
 .exam-score-row .chip{min-width:92px;text-align:center}
+
+/* Owner screenshot fixes (18 Dec): compact header, one progress
+   indicator, lighter stats, compact warm-up, slim footer. */
+.topbar{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px}
+.brand{gap:8px;min-height:40px}
+.brand-mark{width:28px;height:28px;border-radius:7px;font-size:.95rem}
+.brand-text{font-size:1rem;white-space:nowrap;line-height:1}
+.top-actions{gap:2px}
+.icon-btn{width:40px;height:40px;border:0;background:transparent;border-radius:10px}
+.icon-btn svg{width:21px;height:21px}
+.app{padding-top:var(--s25)}
+.lesson-kicker{margin-top:0}
+.lesson-title{font-size:1.35rem;line-height:1.25;margin:0 0 var(--s1)}
+.lesson-steps{margin:var(--s1) 0 0}
+.step-head{min-height:36px}
+.step-head .btn.small{min-height:36px;min-width:40px;padding:4px 8px}
+.lesson-steps .progress{margin:2px 0 var(--s2);height:5px}
+.lesson-step .card{padding:var(--s3);margin:var(--s2) 0}
+.intro-card h3{margin:var(--s3) 0 var(--s1)}
+.objective{font-size:1.05rem;margin:0}
+.lesson-stats{display:flex;gap:var(--s3);flex-wrap:wrap;color:var(--muted);
+  font-size:.88rem;margin:var(--s2) 0 0}
+.warm-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  padding:7px 0;border-top:1px solid var(--border);min-height:40px}
+.warm-reveal{border:0;background:transparent;color:var(--accent);font-weight:700;
+  font-size:.88rem;min-height:36px;padding:4px 2px;cursor:pointer;white-space:nowrap}
+.lesson-nav{bottom:calc(62px + env(safe-area-inset-bottom));padding:6px;
+  margin:var(--s3) 0 0;gap:var(--s2)}
+#step-next{min-height:46px;font-size:1rem}
+#step-back{min-height:46px;padding:6px 14px}
+#step-back:disabled{opacity:1;color:var(--muted)}
+body{padding-bottom:calc(140px + env(safe-area-inset-bottom))}
