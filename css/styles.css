@@ -766,7 +766,6 @@ table th,table td{word-break:normal;overflow-wrap:normal}
 @media (prefers-reduced-motion:reduce){.confetti{display:none}}
 /* Swipe cards */
 .swipe-card{position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform;transform:none}
-.swipe-card::before{content:"";position:absolute;inset:4px 6px -8px;border-radius:20px;background:var(--surface);border:1px solid var(--border);opacity:.55;z-index:-1;transform:translateY(4px) scale(.99)}
 .swipe-ind{position:absolute;top:16px;z-index:5;padding:.4rem .7rem;border-radius:10px;font-weight:900;opacity:0;pointer-events:none;background:var(--surface)}
 .swipe-ind.right{left:14px;color:var(--das);border:2px solid var(--das);transform:rotate(-8deg)}
 .swipe-ind.left{right:14px;color:var(--warn);border:2px solid var(--warn);transform:rotate(8deg)}
@@ -846,7 +845,7 @@ details.accordion>*:not(summary){margin-bottom:16px}
 .dialogue-line,.option,.check{border:1px solid var(--border);border-radius:var(--card-radius-s)}
 /* word / flash cards: article edge */
 .flip-face{border:1px solid var(--border);border-radius:24px;
-  box-shadow:inset 5px 0 0 var(--card-edge),var(--card-shadow);padding:28px 20px}
+  box-shadow:var(--card-shadow);padding:28px 20px}
 .flip-scene[data-article="der"] .flip-face{--card-edge:var(--der)}
 .flip-scene[data-article="die"] .flip-face{--card-edge:var(--die)}
 .flip-scene[data-article="das"] .flip-face{--card-edge:var(--das)}
@@ -939,8 +938,7 @@ body.focus-mode .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 /* Words list view fix: flip-card min-height + swipe stack must not leak */
 .words-list .flip-scene{height:auto;min-height:0;margin:0;cursor:default}
 .words-list .flip-inner{height:auto;transform:none!important}
-.words-list .swipe-card::before{display:none}
-.words-list .swipe-ind{display:none}
+.words-list .words-list .swipe-ind{display:none}
 .words-list .word{border-top:1px solid var(--border);padding:14px 0}
 .words-list .word:first-of-type{border-top:0}
 .words-list .flip-face{position:static;visibility:visible!important;transform:none;
@@ -1130,11 +1128,10 @@ a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
   a.lesson-row:hover,a.unit-card:hover{transform:none}}
 /* flip / word cards: straight at rest, article edge 3px, calmer emoji */
 .flip-face{border-radius:18px;padding:24px 20px;
-  box-shadow:inset 3px 0 0 var(--card-edge),var(--card-shadow)}
+  box-shadow:var(--card-shadow)}
 .flip-scene{height:min(380px,52vh)}
 .fc-emoji{font-size:3.4rem}
 .word-head .word-emoji{font-size:3.2rem}
-.swipe-card::before{border-radius:18px;inset:3px 5px -7px;opacity:.45}
 .grade-btn{border-radius:12px;box-shadow:none}
 /* quests + badges: flat, no strikethrough clutter */
 .quest{background:var(--surface2);box-shadow:none;font-size:.88rem;padding:.4rem .75rem}
@@ -1160,3 +1157,18 @@ a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
   box-shadow:none;background:var(--surface2);border-radius:var(--card-radius-s);
   padding:12px 14px;margin:10px 0}
 .pattern,.example-line,.option,.check{border-radius:var(--card-radius-s)}
+
+/* v33: slim lesson bar, Done action, straight resting cards, list flashcards */
+.step-back{width:auto;padding:0 10px;font-size:.95rem;font-weight:700}
+.step-head-label{font-weight:700}
+.step-count{flex:0 0 auto;font-size:.85rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.step-progress{height:5px;margin-top:2px}
+.step-done-bar{margin-top:20px}
+.step-done{width:100%;min-height:52px;font-size:1.05rem;border-radius:14px}
+.swipe-card,.flip-scene,.flip-face,.word-entry,.card{transform:none}
+.fc-list{display:grid;gap:8px}
+.fc-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--card-radius-s);padding:10px 12px;transform:none}
+.fc-row-main{flex:1;min-width:0}
+.fc-row .fc-en{color:var(--muted)}
+.fc-row .btn{padding:.45rem .6rem;font-size:.88rem}

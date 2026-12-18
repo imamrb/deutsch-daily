@@ -166,3 +166,6 @@ derwortschatz gold accent is retired as primary; canonical words are still share
 
 - Gamification + swipe cards (owner, 18 Dec 2026): XP/quests/badges stay in chips/rings/toasts/profile — never clutter lesson content; `state.gamification` migrate + cloud merge (max XP, union unlocks/perfect); swipe right=Know/Good, left=Again, up=Easy, down=Hard, tap=flip, snap-back, reduced-motion safe, pan-y scroll-safe.
 - Home learning path (owner screenshot, 18 Dec 2026): unit card + winding 8-node step path on Home, NEXT = first incomplete step, node tap deep-links `#/lesson/:day/step/:i`; completing a step advances NEXT. No Continue pill anywhere.
+
+## Owner IA (2026-12-18, v33)
+Home path is the single source for overall progress/next/completed. Lesson screen = slim bar (‹ Home · part name · within-part count/progress) + current part content + in-flow ✓ Done → Home with XP toast, NEXT highlighted. No step map, Contents, title block, Next button/link, or swipe-to-next-step in lessons (exam/speaking keep internal flow). Words and flashcards default to list view; Swipe is opt-in and remembered only after explicit switch. Resting cards: transform:none, no peek pseudo-element, no accent-edge asymmetry. App version shown in Settings (v33) for cache verification.

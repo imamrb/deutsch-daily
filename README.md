@@ -293,3 +293,5 @@ beyond streak/achievements.
 Deutsch Daily no longer uses the derwortschatz gold accent as primary (owner decision,
 18 Dec 2026 — see Reading palette above); the warm paper feel and article-colour idea
 carry over. The canonical word set is still shared with derwortschatz.com.
+
+- v33: Home-path parts flow (✓ Done → Home), slim lesson bar, Words/flashcards list-default with Swipe toggle, straight resting cards, version in Settings.
