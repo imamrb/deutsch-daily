@@ -57,7 +57,7 @@
     pop.innerHTML = "<p>" + esc(text) + '</p><button type="button" class="btn small" id="info-close">Close</button>';
     document.body.appendChild(pop);
     pop.querySelector("#info-close").addEventListener("click", closeInfo);
-    pop.querySelector("#info-close").focus();
+    pop.querySelector("#info-close").focus({ preventScroll: true });
   }
   function closeInfo() { var p = document.getElementById("info-pop"); if (p) p.remove(); }
   document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeInfo(); });
@@ -79,7 +79,34 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v59";
+  var APP_VERSION = "v60";
+  /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
+     under the sticky header. ensureVisible scrolls the MINIMUM needed and
+     only when the element is outside the safe area between the sticky
+     header bottom and the bottom nav top. */
+  function stickyTop() {
+    var t = document.querySelector(".topbar"), y = t ? t.getBoundingClientRect().bottom : 0;
+    var ls = document.querySelector(".lesson-steps");
+    if (ls && ls.offsetParent !== null) y = Math.max(y, ls.getBoundingClientRect().bottom);
+    return y;
+  }
+  function ensureVisible(el, margin) {
+    if (!el) return;
+    margin = margin == null ? 14 : margin;
+    var r = el.getBoundingClientRect();
+    var top = stickyTop() + margin;
+    var nav = document.querySelector(".bottom-nav");
+    var bottom = (nav && getComputedStyle(nav).display !== "none"
+      ? nav.getBoundingClientRect().top : window.innerHeight) - margin;
+    if (r.top >= top && r.bottom <= bottom) return; /* already fully visible: no scroll */
+    var dy = r.top < top ? r.top - top : r.bottom - bottom;
+    window.scrollTo(0, Math.max(0, window.scrollY + dy));
+  }
+  function focusNoJump(el) {
+    if (!el) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    ensureVisible(el);
+  }
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -715,7 +742,7 @@
         if (!ed) return;
         ed.hidden = !ed.hidden;
         b.setAttribute("aria-expanded", String(!ed.hidden));
-        if (!ed.hidden) { var ta = $("textarea", ed); if (ta) ta.focus(); }
+        if (!ed.hidden) { var ta = $("textarea", ed); if (ta) focusNoJump(ta); }
       });
     });
     $all("[data-note-save-word]", root).forEach(function (b) {
@@ -766,7 +793,7 @@
     $("#modal-root").innerHTML = '<div class="modal-back" id="modal-back"><div class="modal" role="dialog" aria-modal="true">' + html + '<button class="btn block" id="modal-close">Close</button></div></div>';
     $("#modal-close").addEventListener("click", closeModal);
     var first = $("#modal-root textarea, #modal-root input, #modal-root button:not(#modal-close)") || $("#modal-close");
-    if (first) first.focus();
+    if (first) first.focus({ preventScroll: true });
     $("#modal-back").addEventListener("click", function (e) { if (e.target.id === "modal-back") closeModal(); });
   }
     function closeModal() { $("#modal-root").innerHTML = ""; }
@@ -821,7 +848,7 @@
     if (!key) {
       modal("<h2>" + esc(raw) + '</h2><p class="muted">Not in your words yet.</p>' +
         '<button class="btn primary block" id="pop-add">Add card</button>');
-      $("#pop-add").addEventListener("click", function () { closeModal(); location.hash = "#/flashcards"; setTimeout(function () { var i = $("#custom-de"); if (i) { var d = i.closest("details"); if (d) d.open = true; i.value = raw; i.focus(); } }, 60); });
+      $("#pop-add").addEventListener("click", function () { closeModal(); location.hash = "#/flashcards"; setTimeout(function () { var i = $("#custom-de"); if (i) { var d = i.closest("details"); if (d) d.open = true; i.value = raw; focusNoJump(i); } }, 60); });
       return;
     }
     var w = words[key];
@@ -1900,8 +1927,7 @@
     var celebrated = celebrateToast(day);
     setTimeout(function () {
       var node = $(".path-node.current, .tree-row.current", el);
-      if (node && (celebrated || node.getBoundingClientRect().bottom > window.innerHeight - 72))
-        node.scrollIntoView({ block: "center", behavior: "auto" });
+      if (node) ensureVisible(node, 18); /* no-op when NEXT already on screen */
     }, 60);
   }
 
@@ -2481,7 +2507,7 @@
           }).join("") + "</div>" : "");
       bindCommon(area);
       var fc = $("#fc", area);
-      function flip() { if (fc.__swipeReset) fc.__swipeReset(); if (!flipped) { flipped = true; draw(); var n = $("#fc", area); if (n) n.focus(); } }
+      function flip() { if (fc.__swipeReset) fc.__swipeReset(); if (!flipped) { flipped = true; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); } }
       fc.addEventListener("click", function (e) { if (!e.target.closest("button,details,summary,a")) flip(); });
       fc.addEventListener("keydown", function (e) {
         if ((e.key === "Enter" || e.key === " ") && e.target === fc) { e.preventDefault(); flip(); }
@@ -3507,7 +3533,7 @@
       $("#sp-next", el).addEventListener("click", function () {
         if (sess.matchPct != null) { matches.push(sess.matchPct); sess.matchPct = null; sess.transcript = ""; }
         stopSpeakingLoop();
-        if (idx < lines.length - 1) { idx++; draw(); window.scrollTo(0, 0); return; }
+        if (idx < lines.length - 1) { idx++; draw(); ensureVisible($(".shadow-line", el) || el.querySelector(".card")); return; }
         if (sess.saved) return;
         sess.saved = true;
         var avgMatch = matches.length ? Math.round(matches.reduce(function (a, b) { return a + b; }, 0) / matches.length) : null;
@@ -4078,10 +4104,13 @@
   }
 
   /* ---------- Router ---------- */
-  var lastHash = null;
+  var lastHash = null, scrollPos = {}, navStack = [];
   function render() {
     var hash = location.hash || "#/", parts = hash.replace(/^#\//, "").split("/");
     var routeChanged = hash !== lastHash;
+    if (routeChanged && lastHash) scrollPos[lastHash] = window.scrollY;
+    var isBack = routeChanged && navStack.length > 1 && navStack[navStack.length - 2] === hash;
+    if (routeChanged) { if (isBack) navStack.pop(); else navStack.push(hash); }
     lastHash = hash;
     var el = $("#app"), route = parts[0] || "";
     if (route !== "exam" && route !== "speaking") document.body.classList.toggle("focus-mode", route === "lesson" && parts[2] === "step");
@@ -4132,7 +4161,7 @@
     });
     $all(".bottom-nav a").forEach(function (a) { a.classList.toggle("active", a.dataset.nav === active); });
     renderHeaderProfile();
-    if (routeChanged) window.scrollTo(0, 0);
+    if (routeChanged) window.scrollTo(0, isBack && scrollPos[hash] ? scrollPos[hash] : 0);
   }
   window.addEventListener("hashchange", render);
   document.addEventListener("keydown", function (e) {

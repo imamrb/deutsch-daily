@@ -1843,3 +1843,14 @@ html,body,button,a,input,select,textarea,label,summary,.flip-scene,.swipe-card,.
 .home-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
 .home-chips .chip{font-size:.9rem;padding:.35rem .7rem}
 .home-quests{margin-top:12px}
+
+/* ===== v60 auto-scroll audit: no half-clipped buttons/text (owner) =====
+   scroll-padding/margin = sticky topbar (+ lesson header in focus mode)
+   + margin, so focus/anchor/scrollIntoView land fully below the header. */
+html{scroll-padding-top:calc(var(--topbar-h) + 16px)}
+body.focus-mode{scroll-padding-top:calc(var(--topbar-h) + 127px)}
+main :is(h1,h2,h3,.card,.unit-card,.resume-card,.path-node,.tree-row,.word-row,
+  button,a.btn,input,textarea,select,summary,details.accordion){
+  scroll-margin-top:calc(var(--topbar-h) + 16px)}
+body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,summary){
+  scroll-margin-top:calc(var(--topbar-h) + 127px)}
