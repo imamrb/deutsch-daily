@@ -1,0 +1,78 @@
+# AGENTS.md — Deutsch Daily
+
+Instructions for any AI agent (or human) working on this repository.
+Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the 3-step plan.
+
+## Golden rules
+
+1. **Review gates:** never start the next implementation step (or a large sub-step) until the owner
+   has reviewed and confirmed the previous one. Small fixes inside the current step are fine.
+2. **Mobile-first:** design and test at 375px width first; tap targets ≥44px; it must be pleasant
+   to study on a phone on the train. Desktop is a bonus, never the priority.
+3. **All levels, not just B1:** architecture must stay level-agnostic (A1–C2 content packs).
+   B1 is only the owner's current goal preset. Never hard-code "B1" into app logic.
+4. **Customizable plan:** current level, target level, duration/end date, minutes/day, days/week
+   and start date are user settings. The schedule is generated from them and re-plannable any time
+   without losing progress. Always show an honest realism check (hours needed vs. hours planned).
+5. **No backend, no accounts, no personal data** in the repo. User data lives in the browser
+   (localStorage/IndexedDB) with export/import backup. Repo is public only because GitHub Pages is free that way.
+6. **Plain HTML/CSS/JS, no build step, no frameworks, no external CDNs.** Lessons are data files.
+   If a feature seems to need a library, first try to do it in vanilla JS.
+
+## Roles
+
+- **Owner (Imam):** confirms each step, studies daily, reports errors/confusions, Sunday score review.
+- **Builder agent (Muse):** implements the current step, writes lesson content, QA, deploys, verifies live.
+- **Reviewer (owner + Muse):** at each gate, check the acceptance list below before proceeding.
+
+## Content rules (German quality)
+
+- Write all dialogues/examples fresh. Never copy textbook/website text. Vocabulary follows
+  Goethe wordlist themes for the level.
+- Every noun: article + plural. Every verb: correct conjugation; irregular forms noted.
+- Dialogue uses only grammar taught so far (+ max 3 glossed new words).
+- Exercise answer keys must be verified; exactly one correct answer for MCQ.
+- Recurring characters and Berlin settings (Marzahn, S-Bahn, mensa, VHS, Bürgeramt) so words recycle.
+- English translations natural, not word-for-word. Note false friends where relevant.
+- QA pass per batch: articles/plurals, verb forms, cases after prepositions, word order, answer keys.
+
+## Code conventions
+
+- Files: `index.html`, `css/styles.css`, `js/app.js`, `js/srs.js`, `js/audio.js`,
+  `js/data/curriculum.js`, `js/data/level-a1.js` … `level-c2.js`, `sw.js`, `manifest.webmanifest`.
+- Hash routing (`#/`, `#/lesson/:id`, `#/flashcards`, `#/curriculum`, `#/notes`, `#/stats`, `#/settings`).
+- State: single localStorage key `deutschdaily.v1` (versioned; migrate, never wipe).
+  Recordings in IndexedDB. Backup export includes notes/questions/journal/custom cards.
+- SRS: SM-2, caps 15 new + 120 reviews per day.
+- Audio: `speechSynthesis` de-DE with rate setting; recorder via MediaRecorder with graceful fallback.
+- Bump service-worker cache version on every content push, or users won't see new lessons.
+- Accessibility: contrast ≥4.5:1, focus states, labels on icon buttons, font-size setting respected.
+- Commit messages: `step2: lesson engine`, `content: A1 days 15-26`, `fix: srs due dates`.
+
+## Acceptance checklist (every step)
+
+Quality bar set by owner: **interactive, responsive, bug-free, usable, easily extendable.**
+No step passes its
+review gate with known bugs, dead buttons, placeholder screens or broken layouts.
+
+- [ ] Interactive: every control exercised end-to-end (lessons, flashcards, notes, questions,
+      bookmarks, timer, recorder, settings, backup) — instant feedback, state saved
+- [ ] Responsive: 375px phone, tablet, desktop; portrait + landscape; no horizontal scroll,
+      no overlap, tap targets ≥44px
+- [ ] Bug-free: all routes clicked through, console clean, edge cases checked
+      (empty states, denied mic, no German TTS voice, cleared storage, offline)
+- [ ] Usable: today's lesson reachable in one tap, clear progress/streak, readable type,
+      dark/light + font-size settings work
+- [ ] Easily extendable: new level/lesson/exercise type added by data file + curriculum entry
+      only; no app-logic rewrite; saved-state schema versioned with migrations; modules stay
+      small and single-purpose; schema documented in README/AGENTS
+- [ ] Works at 375px and desktop; no console errors
+- [ ] Progress persists across reload; backup export → clear → import restores
+- [ ] Offline reload opens app + today's lesson (from Step 2)
+- [ ] Audio plays German voice; recorder records/plays or fails gracefully
+- [ ] GitHub Actions deploy green; live URL verified after push
+- [ ] README status/checkboxes updated to match reality
+
+## Current status
+
+Step 1 (foundation & plan) — awaiting owner review before Step 2 (core app MVP).

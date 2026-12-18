@@ -1,0 +1,111 @@
+# Deutsch Daily 🇩🇪
+
+A personal, mobile-first German study website for **all CEFR levels (A1 → C2)** — not just one exam.
+Current goal preset: **basic → B1, intensive** (2 hrs/day, 6 days/week, 26 weeks, telc/DTZ exam late June 2027).
+Future levels (B2, C1, C2) plug in as content packs without changing the app.
+
+Live site (from Step 2): https://imamrb.github.io/deutsch-daily/
+
+## Customizable study plan
+
+The plan is generated from your settings, and can be changed any time:
+
+| Setting | Example (current preset) |
+|---|---|
+| Current level | Basic / A1 start |
+| Target level | B1 |
+| Duration | 26 weeks (or pick an end date) |
+| Minutes per day | 120 |
+| Study days per week | 6 |
+| Start date | 21 Dec 2026 |
+
+The app computes: lessons per day, daily blocks, projected finish date, and whether the pace is realistic
+(hours needed per level vs. hours planned — it warns honestly if the maths doesn't reach the target).
+Changing duration or minutes/day re-plans the remaining lessons; completed progress is never lost.
+Presets: **Intensive** (2 h/day), **Steady** (1 h/day), **Light** (30 min/day), plus fully custom.
+
+## How a study day works (intensive preset = 4 × 30 min blocks)
+
+1. **Core lesson** — 12–15 new words with audio, 1 grammar point, dialogue
+2. **Flashcards** — spaced repetition (SM-2), capped so reviews never flood you
+3. **Listening & reading** — dictation, comprehension
+4. **Speaking & writing** — record yourself, short writing with model answer
+
+Sunday: weekly test + mistake review. Blocks can split morning/evening.
+
+## Features
+
+- Dashboard: today's plan, streak, progress A1→target, words learned, flashcards due
+- **Notes** on every lesson/word · **"Ask about this"** questions list for tutor/Muse sessions
+- Bookmarks, custom flashcards (your own words), tap-a-word dictionary, search
+- Grammar cheat sheets, verb conjugation trainer (~120 core verbs)
+- Audio for every word/sentence (German TTS), speaking recorder + log, writing journal
+- Weekly tests, phase mocks in telc/DTZ format, mistake notebook, stats & pace check
+- Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
+- Installable PWA, works offline, progress stored only in your browser, export/import backup
+- No account, no backend, no cost. Repo is public for free GitHub Pages; it contains no personal data.
+
+## Tech
+
+Plain HTML/CSS/JavaScript, **no build step** — fewer deploy failures, instant loading, lessons are data files.
+Content is organised as level packs: `js/data/level-a1.js`, `level-a2.js`, `level-b1.js`, later `level-b2.js` …
+Deployed by GitHub Actions to GitHub Pages on every push to `main`.
+
+---
+
+## Implementation plan — 3 steps, each reviewed before the next
+
+> Rule: **no step starts until the previous step is reviewed and confirmed by the owner.**
+> Smaller sub-steps inside each step are also reviewable on request.
+
+### Step 1 — Foundation & plan ✅ (this README)
+- [x] Name, scope (all levels), customizable-plan design
+- [x] This README with the 3-step plan
+- [x] `AGENTS.md` — instructions/roles for any agent working on this repo
+- [x] Create GitHub repo `deutsch-daily` and push Step 1 files
+- **Review gate 1:** owner reads README + AGENTS.md, confirms name/scope/plan → proceed to Step 2
+
+### Step 2 — Core app MVP + first content + deploy
+- 2.1 App shell: mobile-first layout, routing, dashboard, settings
+- 2.2 Plan engine: level/duration/minutes settings → generated daily schedule + realism check
+- 2.3 Lesson engine: words, grammar, dialogue, exercises, audio, recorder
+- 2.4 Flashcards (SRS), notes, questions, bookmarks, custom cards, search, dictionary popup
+- 2.5 Progress/streak/timer/stats, backup export/import, PWA offline
+- 2.6 Content: full curriculum map (A1→B1) + first 14 lessons fully written
+- 2.7 Deploy to GitHub Pages, verify on iPhone (install, offline, audio, recorder)
+- **Review gate 2:** owner studies real lessons on the live site for a few days, confirms → proceed to Step 3
+
+### Step 3 — Content completion, exams & polish
+- 3.1 Weekly content batches (+12 lessons/week, always ≥1 week ahead of pace): A1 rest → A2 → B1
+- 3.2 Weekly tests, phase mocks (A1/A2/B1), telc/DTZ exam-format prep, mistake notebook
+- 3.3 Writing journal, speaking log, shadowing, dictation scoring, Anki export, weekly report
+- 3.4 Sunday loop: score review, plan adjustment, speaking/writing correction session
+- 3.5 Book real exam (~day 120 of the intensive preset); final mock week
+- 3.6 Later: B2/C1/C2 content packs using the same engine
+- **Review gate 3:** each content batch and mock is reviewed as it lands; exam result closes the B1 goal
+
+## Quality bar: interactive, responsive, bug-free, usable, easily extendable
+
+- **Interactive:** every button, card, exercise, flashcard, timer, recorder and setting actually works —
+  no dead UI, no placeholder screens. Instant feedback on answers; state always saved.
+- **Responsive:** mobile-first (375px), tablet and desktop layouts; no horizontal scrolling,
+  no overlapping text, tap targets ≥44px, works in portrait and landscape.
+- **Bug-free:** each step passes the acceptance checklist in `AGENTS.md` before the review gate —
+  all routes clicked through, console clean, progress persistence, offline reload, backup restore,
+  audio/recorder tested, live deploy verified. Bugs found in review are fixed before the next step.
+- **Usable:** one-thumb navigation, today's lesson in one tap, clear progress, readable type,
+  dark/light themes, font-size setting, honest empty states and error messages.
+- **Easily extendable:** new levels (B2/C1/C2), lessons, exercise types and features plug in as
+  data files/modules without rewriting the app — level packs, a documented lesson schema,
+  small single-purpose JS modules, versioned saved state with migrations. Adding a level =
+  adding one data file + one curriculum entry.
+
+## Content & quality rules
+
+- All dialogues/examples written fresh; vocabulary follows Goethe wordlist themes per level.
+- Every noun with article + plural; answer keys verified; recurring Berlin characters/settings.
+- German QA pass on every batch before push (see `AGENTS.md`).
+
+## Status
+
+Step 1 in progress (Dec 2026). Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
