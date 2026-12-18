@@ -1,11 +1,15 @@
 /* Deutsch Daily — German TTS + voice recorder (IndexedDB storage).
-   TTS notes (iOS Safari): voices load asynchronously (getVoices() is often []
-   until voiceschanged fires); synthesis can sit in a paused state; cancel()
-   immediately before speak() can swallow the first utterance; long utterances
-   get cut off. The speak() below handles all four: voice cache + voiceschanged,
-   cancel+resume, sentence chunking, and a no-start watchdog with one retry.
-   Utterances are created synchronously inside the click handler so iOS keeps
-   the user-gesture context. */
+   TTS notes (iOS Safari + Android Chrome): voices load asynchronously
+   (getVoices() is often [] until voiceschanged); synthesis can sit paused;
+   cancel() before speak() can swallow the first utterance; Chrome stalls on
+   long utterances (~15s) unless resume() is called periodically; Chrome may
+   garbage-collect utterances with no JS reference, silently killing speech.
+   speak() handles all of these: voice cache + voiceschanged, cancel+resume,
+   sentence chunking, no-start watchdog with one retry, resume() keep-alive
+   while speaking, and utterance references held until end/error. Utterances
+   are created synchronously inside the click handler (user-gesture context).
+   Voice choice: saved voiceURI if present on this device, else best German
+   voice (Google Deutsch / de-DE preferred) — voices differ iOS vs Android. */
 (function (global) {
   "use strict";
   var synth = ("speechSynthesis" in global) ? global.speechSynthesis : null;
@@ -21,12 +25,34 @@
     } catch (e) { /* keep cache */ }
     return cachedVoices;
   }
-  function pickVoice() {
-    var voices = loadVoices();
-    var i, v;
-    for (i = 0; i < voices.length; i++) { v = voices[i]; if (/^de[-_]DE$/i.test(v.lang || "")) return v; }
-    for (i = 0; i < voices.length; i++) { v = voices[i]; if (/^de([-_]|$)/i.test(v.lang || "")) return v; }
-    for (i = 0; i < voices.length; i++) { v = voices[i]; if (/german|deutsch/i.test(v.name || "")) return v; }
+  function isGerman(v) { return /^de([-_]|$)/i.test(v.lang || "") || /german|deutsch/i.test(v.name || ""); }
+  function voiceScore(v) {
+    var score = 0;
+    if (/^de[-_]DE$/i.test(v.lang || "")) score += 40;
+    else if (/^de([-_]|$)/i.test(v.lang || "")) score += 30;
+    if (/google deutsch/i.test(v.name || "")) score += 25; /* Android Chrome */
+    if (/anna|petra|markus|yannick|helena/i.test(v.name || "")) score += 10; /* iOS German voices */
+    if (v.default) score += 2;
+    return score;
+  }
+  function sortedVoices() {
+    return loadVoices().slice().sort(function (a, b) {
+      var d = (isGerman(b) ? 1 : 0) - (isGerman(a) ? 1 : 0);
+      return d || voiceScore(b) - voiceScore(a) || String(a.name).localeCompare(String(b.name));
+    });
+  }
+  function voices() {
+    return sortedVoices().map(function (v) {
+      return { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name, german: isGerman(v), isDefault: !!v.default };
+    });
+  }
+  function pickVoice(voiceURI) {
+    var list = sortedVoices(), i;
+    if (voiceURI) {
+      for (i = 0; i < list.length; i++) if ((list[i].voiceURI || list[i].name) === voiceURI) return list[i];
+      /* saved voice not on this device (iOS vs Android differ): fall through */
+    }
+    for (i = 0; i < list.length; i++) if (isGerman(list[i])) return list[i];
     return null;
   }
   if (synth) {
@@ -44,12 +70,15 @@
       if (loadVoices().length || polls >= 10) { clearInterval(poll); if (cachedVoices.length) onVoices(); }
     }, 300);
   }
-  function status() {
-    var v = synth ? pickVoice() : null;
+  function status(voiceURI) {
+    var v = synth ? pickVoice(voiceURI) : null;
+    var savedFound = false;
+    if (voiceURI) savedFound = loadVoices().some(function (x) { return (x.voiceURI || x.name) === voiceURI; });
     return {
       supported: !!synth,
       voicesLoaded: cachedVoices.length,
-      germanVoice: v ? { name: v.name, lang: v.lang } : null
+      germanVoice: v ? { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name } : null,
+      savedVoiceFound: savedFound
     };
   }
   function onVoicesChanged(cb) { if (typeof cb === "function") voiceListeners.push(cb); }
@@ -82,14 +111,16 @@
     var chunks = splitChunks(text);
     if (!chunks.length) return false;
     var gen = ++generation;
-    var voice = pickVoice(); /* may be null: lang de-DE still set, OS picks */
+    var voice = pickVoice(opts.voiceURI); /* may be null: lang de-DE still set, OS picks */
+    var liveUtterances = []; /* hold refs: Chrome GC bug kills unreferenced utterances */
+    var keepAlive = null;
     var started = false, finished = 0, retried = false, watchdog = null;
 
     function makeUtterance(chunk, isFirst) {
       var u = new global.SpeechSynthesisUtterance(chunk);
       u.lang = "de-DE";
-      u.rate = Math.min(1.1, Math.max(0.5, rate || 0.9));
-      u.pitch = 1;
+      u.rate = Math.min(1.5, Math.max(0.5, rate || 0.9));
+      u.pitch = Math.min(1.2, Math.max(0.8, opts.pitch || 1));
       u.volume = 1;
       if (voice) u.voice = voice;
       u.onstart = function () {
@@ -99,19 +130,31 @@
       u.onend = function () {
         if (gen !== generation) return;
         finished++;
-        if (finished >= chunks.length && opts.onEnd) opts.onEnd();
+        if (finished >= chunks.length) { cleanup(); if (opts.onEnd) opts.onEnd(); }
       };
       u.onerror = function (e) {
         if (gen !== generation) return;
         var err = (e && e.error) || "error";
         if (err === "canceled" || err === "interrupted") return; /* superseded */
-        if (watchdog) clearTimeout(watchdog);
+        cleanup();
         if (opts.onError) opts.onError(err);
       };
       return u;
     }
+    function cleanup() {
+      if (watchdog) clearTimeout(watchdog);
+      if (keepAlive) { clearInterval(keepAlive); keepAlive = null; }
+      liveUtterances = [];
+    }
     function queueAll() {
-      chunks.forEach(function (chunk, i) { synth.speak(makeUtterance(chunk, i === 0)); });
+      liveUtterances = chunks.map(function (chunk, i) { return makeUtterance(chunk, i === 0); });
+      liveUtterances.forEach(function (u) { synth.speak(u); });
+      /* Chrome long-utterance stall: periodic resume() keep-alive. */
+      if (keepAlive) clearInterval(keepAlive);
+      keepAlive = setInterval(function () {
+        if (gen !== generation) { clearInterval(keepAlive); keepAlive = null; return; }
+        try { if (typeof synth.resume === "function") synth.resume(); } catch (e) {}
+      }, 5000);
     }
     try {
       /* Clear any stuck/paused queue, then speak synchronously in the gesture. */
@@ -131,10 +174,11 @@
         synth.cancel();
         if (typeof synth.resume === "function") synth.resume();
         finished = 0;
-        voice = pickVoice();
+        voice = pickVoice(opts.voiceURI);
         queueAll();
         watchdog = setTimeout(function () {
           if (gen !== generation || started) return;
+          cleanup();
           if (opts.onError) opts.onError("no-start");
         }, 900);
       } catch (e) {
@@ -202,5 +246,5 @@
       return { stop: function () { rec.stop(); return stopped; } };
     }).catch(function () { throw new Error("Microphone permission denied. Allow mic access, or read the model aloud."); });
   }
-  global.DD_AUDIO = { speak: speak, stopSpeaking: stopSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
+  global.DD_AUDIO = { speak: speak, stopSpeaking: stopSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
 })(typeof window !== "undefined" ? window : globalThis);

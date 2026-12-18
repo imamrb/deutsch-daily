@@ -133,17 +133,22 @@
   function fmtDate(s) { if (!s) return "—"; var p = s.split("-"); return p[2] + "." + p[1] + "." + p[0]; }
   function addDaysStr(s, n) { return SRS.addDays(s, n); }
   function daysBetween(a, b) { var pa = a.split("-").map(Number), pb = b.split("-").map(Number); return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000); }
-  var AUDIO_HINT = "Audio could not play. Check the silent switch / volume. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download a German voice, then tap again.";
+  function audioHint() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "Audio could not play. Check the silent switch / volume. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download a German voice, then tap again.";
+    if (/Android/i.test(ua)) return "Audio could not play. Check media volume. On Android: Settings > Accessibility > Text-to-speech output — install/select a German voice (Google Speech Services), then tap again.";
+    return "Audio could not play. Check volume and that a German text-to-speech voice is installed on this device, then tap again.";
+  }
   function speak(text, btn) {
     if (btn) { btn.classList.add("playing"); btn.setAttribute("aria-pressed", "true"); }
     var safety = null;
     function done() { if (safety) clearTimeout(safety); if (btn) { btn.classList.remove("playing"); btn.removeAttribute("aria-pressed"); } }
-    var ok = AUD.speak(text, S.settings.voiceRate, {
+    var ok = AUD.speak(text, S.settings.voiceRate, { voiceURI: S.settings.voiceURI, pitch: S.settings.voicePitch,
       onStart: function () {},
       onEnd: done,
-      onError: function () { done(); toast(AUDIO_HINT, 7000); }
+      onError: function () { done(); toast(audioHint(), 7000); }
     });
-    if (!ok) { done(); toast(AUDIO_HINT, 7000); }
+    if (!ok) { done(); toast(audioHint(), 7000); }
     /* Safety: never leave a button stuck in playing state. */
     safety = setTimeout(done, 30000);
   }
@@ -522,8 +527,7 @@
       '<div class="card"><h2>Notes, questions &amp; bookmarks</h2><p>Tap the note icon on any word to add a mnemonic — words with notes show a dot. ' +
       "Use <b>Ask about this</b> in a lesson to collect questions, then copy the list from More → Questions into chat for correction. " +
       "Save words and grammar with the star; find them under Bookmarks. Tap any German word in a dialogue for its dictionary entry.</p></div>" +
-      '<div class="card"><h2>Audio</h2><p>Speaker buttons read German aloud. If you hear nothing on iPhone: check the silent switch and volume, then ' +
-      "Settings → Accessibility → Spoken Content → Voices → German and download a voice. Test it in Settings → Test audio.</p>" +
+      '<div class="card"><h2>Audio</h2><p>Speaker buttons read German aloud. Choose voice, speed and pitch in Settings → Audio. If you hear nothing: check volume/silent switch. iPhone: Settings → Accessibility → Spoken Content → Voices → German (download a voice). Android: Settings → Accessibility → Text-to-speech output (install a German voice).</p>' +
       '<a class="btn" href="#/settings">Test audio in Settings</a></div>' +
       '<div class="card"><h2>Progress, backup &amp; sync</h2><p>Profile shows your activity calendar; Progress shows levels, streak and projected finish. ' +
       "Progress is saved on this device. Export a backup in Settings regularly, or add Firebase sign-in later for cloud sync — your data carries over.</p>" +
@@ -1404,11 +1408,28 @@
   }
   function audioStatusText() {
     if (!AUD.status) return "";
-    var st = AUD.status();
+    var st = AUD.status(S.settings.voiceURI);
+    var ua = navigator.userAgent || "";
+    var hint = /Android/i.test(ua)
+      ? "On Android: Settings > Accessibility > Text-to-speech output — install a German voice."
+      : "On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download one, then reopen this page.";
     if (!st.supported) return "Audio: speech is not supported in this browser.";
-    if (st.germanVoice) return "Audio: German voice ready (" + st.germanVoice.name + ", " + st.germanVoice.lang + "). Tap Test audio — you should hear German.";
-    if (st.voicesLoaded) return "Audio: no German voice found on this device yet. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download one, then reopen this page.";
-    return "Audio: loading voices… tap Test audio; if silent, check the silent switch and download a German voice in iOS Settings > Accessibility > Spoken Content > Voices.";
+    if (st.germanVoice) {
+      var base = "German voice ready: " + st.germanVoice.name + " (" + st.germanVoice.lang + "). Tap Test audio — you should hear German.";
+      if (S.settings.voiceURI && !st.savedVoiceFound) base += " Your saved voice is not on this device, so the best German voice here is used.";
+      return base;
+    }
+    if (st.voicesLoaded) return "No German voice found on this device yet. " + hint;
+    return "Loading voices… tap Test audio; if silent, check volume/silent switch. " + hint;
+  }
+  function voiceOptionsHtml() {
+    var list = AUD.voices ? AUD.voices() : [];
+    var html = '<option value=""' + (!S.settings.voiceURI ? " selected" : "") + ">Auto (best German)</option>";
+    list.forEach(function (v) {
+      html += '<option value="' + esc(v.voiceURI) + '"' + (S.settings.voiceURI === v.voiceURI ? " selected" : "") + ">" +
+        esc(v.name) + " (" + esc(v.lang) + ")" + (v.german ? "" : " — not German") + "</option>";
+    });
+    return html;
   }
   function viewSettings(el) {
     el.innerHTML = "<h1>Settings</h1>" +
@@ -1417,10 +1438,15 @@
       '<div class="card"><h2>App</h2>' +
       '<label>Theme<select id="set-theme"><option value="dark"' + (S.settings.theme === "dark" ? " selected" : "") + '>Dark</option><option value="light"' + (S.settings.theme === "light" ? " selected" : "") + ">Light</option></select></label>" +
       '<label>Font size<input type="number" inputmode="numeric" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
-      '<label>Voice speed (0.6 slow – 1.1 fast)<input type="number" inputmode="decimal" id="set-voice" min="0.6" max="1.1" step="0.05" value="' + S.settings.voiceRate + '"></label>' +
+      '<div class="row"><button class="btn primary" id="set-save">Save settings</button></div></div>' +
+      '<div class="card"><h2>Audio</h2>' +
+      '<label>German voice<select id="set-voice-uri" aria-label="German voice">' + voiceOptionsHtml() + "</select></label>" +
+      '<label>Speed <span id="voice-rate-label">' + Number(S.settings.voiceRate).toFixed(2) + '×</span>' +
+      '<input type="range" id="set-voice" min="0.5" max="1.5" step="0.05" value="' + S.settings.voiceRate + '" aria-label="Voice speed"></label>' +
+      '<label>Pitch <span id="voice-pitch-label">' + Number(S.settings.voicePitch || 1).toFixed(2) + "</span>" +
+      '<input type="range" id="set-pitch" min="0.8" max="1.2" step="0.05" value="' + (S.settings.voicePitch || 1) + '" aria-label="Voice pitch"></label>' +
       '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
-      '<div class="row"><button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + ' Test audio</button>' +
-      '<button class="btn primary" id="set-save">Save settings</button></div></div>' +
+      '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin.">' + ICON.speaker + " Test audio</button></div>" +
       accountHtml() +
       '<div class="card"><h2>Backup</h2><p class="muted">Export a backup file regularly, or use cloud sync above.</p>' +
       '<div class="row"><button class="btn" id="backup-export">Export backup (JSON)</button>' +
@@ -1429,11 +1455,26 @@
       '<div class="card warn"><h2>Reset</h2><p class="muted">Deletes progress, notes, cards and journal in this browser.</p>' +
       '<button class="btn danger" id="reset">Reset everything</button></div>';
     bindCommon(el); bindAccount(el);
-    if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () { var a = $("#audio-status", el); if (a) a.textContent = audioStatusText(); });
+    if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () {
+      var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
+      var sel = $("#set-voice-uri", el); if (sel) sel.innerHTML = voiceOptionsHtml();
+    });
+    function saveAudioSettings() {
+      S.settings.voiceURI = $("#set-voice-uri", el).value;
+      S.settings.voiceRate = Math.min(1.5, Math.max(0.5, +$("#set-voice", el).value || 0.9));
+      S.settings.voicePitch = Math.min(1.2, Math.max(0.8, +$("#set-pitch", el).value || 1));
+      $("#voice-rate-label", el).textContent = S.settings.voiceRate.toFixed(2) + "×";
+      $("#voice-pitch-label", el).textContent = S.settings.voicePitch.toFixed(2);
+      save();
+      var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
+    }
+    ["#set-voice-uri", "#set-voice", "#set-pitch"].forEach(function (sel) {
+      var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }
+    });
     $("#set-save", el).addEventListener("click", function () {
       S.settings.theme = $("#set-theme", el).value;
       S.settings.fontSize = Math.min(22, Math.max(14, +$("#set-font", el).value || 17));
-      S.settings.voiceRate = Math.min(1.1, Math.max(0.6, +$("#set-voice", el).value || 0.9));
+      saveAudioSettings();
       save(); applySettings(); toast("Settings saved");
     });
     $("#backup-export", el).addEventListener("click", function () {
