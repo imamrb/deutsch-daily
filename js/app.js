@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v54";
+  var APP_VERSION = "v55";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -994,8 +994,7 @@
       " · " + st.doneCount + '/8 done</span>' +
       '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
       '<span class="unit-goal">' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
-      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + "</span></a>" +
-      '<p class="quiet-line"><a class="btn small quiet-btn" href="#/lesson/' + day + '">Lesson tree</a></p>';
+      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + "</span></a>";
   }
   function neighboursHtml(day) {
     var units = [];
