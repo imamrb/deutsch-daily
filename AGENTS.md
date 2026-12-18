@@ -19,6 +19,10 @@ Owner: Md Imam Hossain (GitHub: imamrb). Read `README.md` first — it holds the
 6. **Plain HTML/CSS/JS, no build step, no frameworks, no external CDNs.** Lessons are data files.
    If a feature seems to need a library, first try to do it in vanilla JS.
 
+7. **Professional design, no AI vibe** (owner rule, 18 Dec 2026): light theme default, restrained
+   palette (one accent), SVG icons only — never emoji as UI icons, no flag emoji, no gradients,
+   glow or excessive pills. Plain professional copy. Think Goethe-Institut / DW, not an AI app.
+
 ## Roles
 
 - **Owner (Imam):** confirms each step, studies daily, reports errors/confusions, Sunday score review.

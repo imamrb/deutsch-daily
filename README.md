@@ -1,4 +1,4 @@
-# Deutsch Daily 🇩🇪
+# Deutsch Daily
 
 A personal, mobile-first German study website for **all CEFR levels (A1 → C2)** — not just one exam.
 Current goal preset: **basic → B1, intensive** (2 hrs/day, 6 days/week, 26 weeks, telc/DTZ exam late June 2027).
@@ -58,14 +58,14 @@ Deployed by GitHub Actions to GitHub Pages on every push to `main`.
 > Rule: **no step starts until the previous step is reviewed and confirmed by the owner.**
 > Smaller sub-steps inside each step are also reviewable on request.
 
-### Step 1 — Foundation & plan ✅ (this README)
+### Step 1 — Foundation & plan (this README)
 - [x] Name, scope (all levels), customizable-plan design
 - [x] This README with the 3-step plan
 - [x] `AGENTS.md` — instructions/roles for any agent working on this repo
 - [x] Create GitHub repo `deutsch-daily` and push Step 1 files
 - **Review gate 1:** owner reads README + AGENTS.md, confirms name/scope/plan → proceed to Step 2
 
-### Step 2 — Core app MVP + first content + deploy ✅
+### Step 2 — Core app MVP + first content + deploy
 - [x] 2.1 App shell: mobile-first layout, routing, dashboard, settings
 - [x] 2.2 Plan engine: level/duration/minutes settings → generated daily schedule + realism check
 - [x] 2.3 Lesson engine: words, grammar, dialogue, exercises, audio, recorder
@@ -83,6 +83,12 @@ Deployed by GitHub Actions to GitHub Pages on every push to `main`.
 - 3.5 Book real exam (~day 120 of the intensive preset); final mock week
 - 3.6 Later: B2/C1/C2 content packs using the same engine
 - **Review gate 3:** each content batch and mock is reviewed as it lands; exam result closes the B1 goal
+
+## Design
+
+Professional education-product design (owner rule, 18 Dec 2026): clean light theme by default,
+one restrained accent, SVG icons, no emoji as UI icons, no gradients or decorative effects —
+it must not look AI-generated. Dark theme available in settings.
 
 ## Quality bar: interactive, responsive, bug-free, usable, easily extendable
 
