@@ -38,7 +38,9 @@
     list: ic('<path d="M9 6h11M9 12h11M9 18h11"/><path d="m4 6 1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/>'),
     chat: ic('<path d="M4 5h16v11H9l-5 4z"/>'),
     headphones: ic('<path d="M4 15v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="7" rx="2"/><rect x="17" y="14" width="4" height="7" rx="2"/>'),
-    flag: ic('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>')
+    flag: ic('<path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5"/>'),
+    layers: ic('<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>'),
+    pencil: ic('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m13.5 6.5 3 3"/>')
   };
   /* Declutter patterns (owner rule): explanations live behind an (i)
      popover / <details>, status is a badge, secondary actions in a sheet. */
@@ -114,10 +116,10 @@
     if (b) b.addEventListener("click", function () { t.classList.remove("show"); undoFn(); });
   }
   /* Focus mode (lesson/exam/speaking): no tab nav, NO Continue pill.
-     Navigation = swipe, tappable progress segments, subtle right-edge
-     chevron, quiet inline "Next: …" link at end of content, arrow keys,
-     ‹ Back in header. Maximises readable space; nothing floats over text
-     except the auto-fading edge chevron. */
+     Navigation = swipe, tappable progress segments/step pills, quiet
+     inline "Next: …" link at end of content, arrow keys, ‹ Back in
+     header. Maximises readable space; nothing floats over content
+     (owner screenshot 18 Dec: floating chevron removed). */
   function stepSegmentsHtml(names, current, done, attr) {
     return '<div class="step-segments" role="group" aria-label="Progress — tap a segment to jump">' +
       names.map(function (n, i) {
@@ -129,7 +131,7 @@
   }
   function swipeHintHtml() {
     if (S.viewPrefs && S.viewPrefs.swipeHintSeen) return "";
-    return '<p class="swipe-hint" data-swipe-hint>Swipe or tap › for next' +
+    return '<p class="swipe-hint" data-swipe-hint>Swipe for next step' +
       '<button type="button" data-swipe-hint-close aria-label="Dismiss hint">✕</button></p>';
   }
   function bindSwipeHint(root) {
@@ -138,26 +140,6 @@
       S.viewPrefs = S.viewPrefs || {}; S.viewPrefs.swipeHintSeen = true; save();
       var h = $("[data-swipe-hint]", root); if (h) h.remove();
     });
-  }
-  function edgeChevron(el, label, onNext) {
-    var old = $("[data-edge-chevron]", el); if (old) old.remove();
-    var b = document.createElement("button");
-    b.type = "button"; b.className = "edge-chevron"; b.dataset.edgeChevron = "1";
-    b.setAttribute("aria-label", label); b.innerHTML = ICON.chevron;
-    el.appendChild(b);
-    var fadeT = null;
-    function wake() {
-      b.classList.remove("faded");
-      clearTimeout(fadeT);
-      fadeT = setTimeout(function () { b.classList.add("faded"); }, 2600);
-    }
-    wake();
-    b.addEventListener("click", onNext);
-    b.addEventListener("focus", wake);
-    if (window.__ddChevronScroll) window.removeEventListener("scroll", window.__ddChevronScroll);
-    window.__ddChevronScroll = wake;
-    window.addEventListener("scroll", wake, { passive: true });
-    return { setLabel: function (l) { b.setAttribute("aria-label", l); }, wake: wake };
   }
   function bindStepKeys(onNext, onPrev) {
     if (window.__ddStepKeys) document.removeEventListener("keydown", window.__ddStepKeys);
@@ -759,7 +741,7 @@
      lesson as a unit card + winding path of its 8 step nodes. NEXT =
      first incomplete step; completing a step advances it. Tap = jump. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
-  var HOME_STEP_ICONS = ["book", "bookmark", "note", "chat", "list", "headphones", "mic", "flag"];
+  var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic", "flag"];
   function homePathHtml(day) {
     var cd = curriculumDay(day), lesson = LESSONS[day];
     var lessonDone = S.completedDays.indexOf(day) >= 0;
@@ -1023,7 +1005,7 @@
       if (d.phase !== lastPhase) { html += '<h2 class="section-title">' + esc(d.phase) + "</h2>"; lastPhase = d.phase; }
       html += '<a class="lesson-row' + (done ? " done" : written ? "" : " locked") + '" data-phase="' + esc(d.phase) + '" href="#/lesson/' + d.day + '">' +
         '<span class="lesson-title"><b>Day ' + d.day + "</b> · " + esc(d.title) + "</span>" +
-        '<span class="lesson-meta"><span class="small muted">' + esc(d.phase) + "</span>" +
+        '<span class="lesson-meta">' +
         (done ? '<span class="chip done-chip">Done</span>' : d.day === todayDay ? '<span class="chip today-chip">Today</span>' :
           written ? ICON.chevron : '<span class="chip">Soon</span>') + "</span></a>";
     });
@@ -1357,7 +1339,7 @@
       dBtn.type = "button"; dBtn.className = "btn small";
       dBtn.textContent = "Next line";
       dBtn.setAttribute("aria-label", "Reveal next dialogue line");
-      dCard.appendChild(dBtn);
+      dBtn.classList.add("dlg-ctrl"); dCard.appendChild(dBtn);
       dBtn.addEventListener("click", function () {
         if (shown < lines.length) { lines[shown].hidden = false; shown++; }
         if (shown >= lines.length) dBtn.textContent = "All shown";
@@ -1373,7 +1355,7 @@
       dToggle.addEventListener("click", function () {
         setPref("dialogue", pref("dialogue", "focus") === "list" ? "focus" : "list"); drawDialogue();
       });
-      dCard.appendChild(dToggle); drawDialogue();
+      dToggle.classList.add("dlg-ctrl"); dCard.appendChild(dToggle); drawDialogue();
     }
     /* 4 Exercises: one at a time + retry wrong */
     var eCard = cardByTitle("Exercises");
@@ -1479,7 +1461,7 @@
     var done = S.completedDays.indexOf(day) >= 0;
     S.blocks[day] = S.blocks[day] || {};
     el.innerHTML =
-      '<p class="lesson-kicker"><a href="#/curriculum" aria-label="Back to lessons">←</a> Day ' + day + " · " + esc(cd.phase) +
+      '<p class="lesson-kicker">Day ' + day + " · " + esc(cd.phase) +
       (done ? ' <span class="chip done-chip">Done</span>' : "") + "</p>" +
       '<h1 class="lesson-title">' + esc(lesson.title) + "</h1>" +
       '<div class="card"><h2>Blocks <span class="chip">' + S.plan.minutesPerDay + ' min</span></h2>' +
@@ -1500,9 +1482,15 @@
       '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets →</a></div></div>' +
       '<div class="card"><h2>Dialogue' + infoBtn("Play a line, repeat it out loud at the same speed (shadowing), then reveal the next. EN = translation. Tap a word for its dictionary entry.", "Dialogue") + "</h2>" +
       lesson.dialogue.map(function (l, i) {
-        return '<div class="dialogue-line"><b>' + esc(l.speaker) + ":</b> " + tappable(l.de) +
-          ' <button class="btn small icon-only" data-speak="' + esc(l.de) + '" aria-label="Listen to this line">' + ICON.speaker + '</button>' +
-          '<button class="btn small" data-trans="' + i + '" aria-label="Show English translation">EN</button><p class="muted" data-trans-text="' + i + '" hidden>' + esc(l.en) + "</p></div>";
+        var me = /^imam$/i.test(l.speaker || "");
+        return '<div class="dialogue-line' + (me ? " me" : "") + '">' +
+          '<div class="dlg-head"><span class="dlg-speaker">' + esc(l.speaker) + "</span>" +
+          '<span class="dlg-actions"><button type="button" class="dlg-btn" data-speak="' + esc(l.de) +
+          '" aria-label="Listen to this line">' + ICON.speaker + "</button>" +
+          '<button type="button" class="dlg-btn dlg-en" data-trans="' + i +
+          '" aria-label="Show English translation" aria-pressed="false">EN</button></span></div>' +
+          '<p class="dlg-de" lang="de">' + tappable(l.de) + "</p>" +
+          '<p class="dlg-en-text" data-trans-text="' + i + '" hidden>' + esc(l.en) + "</p></div>";
       }).join("") + "</div>" +
       '<div class="card"><h2>Exercises</h2><p class="muted small" id="ex-score">0/' + lesson.exercises.length + '</p><div class="progress" role="progressbar" aria-label="Exercises answered" aria-valuemin="0" aria-valuemax="' + lesson.exercises.length + '" aria-valuenow="0" id="ex-progress"><i style="width:0%"></i></div>' +
       lesson.exercises.map(function (ex, i) { return exerciseHtml(ex, i, "ex"); }).join("") + "</div>" +
@@ -1589,13 +1577,10 @@
         if (h && /^(Words|Dialogue|Exercises|Listening|Finish)\b/.test(h.textContent)) h.classList.add("dup-head"); });
       var bar = document.createElement("div");
       bar.className = "lesson-steps";
-      bar.innerHTML = '<div class="row between step-head"><span class="step-head-left">' +
-        '<button type="button" class="step-back" data-step-back aria-label="Previous step" hidden>‹ Back</button>' +
-        '<span data-step-label></span></span>' +
-        '<button type="button" class="btn small icon-only" data-step-menu aria-label="Lesson actions: note, ask, save" aria-haspopup="dialog">' + ICON.dots + "</button></div>" +
-        '<div class="step-map-head"><span class="small muted" data-contents-pct></span>' +
-        '<button type="button" class="contents-btn" data-contents aria-haspopup="dialog">' +
-        ICON.list + " Contents</button></div>" +
+      bar.innerHTML = '<div class="step-head">' +
+        '<button type="button" class="step-back" data-step-back aria-label="Previous step">‹</button>' +
+        '<span class="step-head-label" data-step-label></span>' +
+        '<button type="button" class="step-menu-btn" data-step-menu aria-label="Lesson menu: contents, note, ask, save" aria-haspopup="dialog">' + ICON.dots + "</button></div>" +
         '<div class="step-map" role="group" aria-label="Lesson contents — tap a step to jump"></div>' +
         swipeHintHtml();
       var h1 = el.querySelector("h1");
@@ -1617,7 +1602,7 @@
       });
       /* move sections after bar in order */
       sections.forEach(function (sec) { bar.parentNode.appendChild(sec); });
-      var STEP_ICONS = ["book", "bookmark", "note", "chat", "check", "headphones", "mic", "flag"];
+      var STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic", "flag"];
       var STEP_SHORT = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
       function stepDetail(i) {
         var att2 = S.exerciseAttempts && S.exerciseAttempts[day];
@@ -1650,11 +1635,11 @@
             (done && i !== current ? ICON.check : ICON[STEP_ICONS[i]]) + "</span>" +
             '<span class="step-chip-label">' + STEP_SHORT[i] + "</span></button>";
         }).join("");
-        bar.querySelector("[data-contents-pct]").textContent =
-          doneSteps.length + "/8 done · " + completionPct() + "%";
         $all("[data-step-seg]", map).forEach(function (seg) {
           seg.addEventListener("click", function () { show(+seg.dataset.stepSeg, true); });
         });
+        var cur = map.querySelector(".step-chip.current");
+        if (cur) map.scrollLeft = Math.max(0, cur.offsetLeft - (map.clientWidth - cur.offsetWidth) / 2);
       }
       function contentsDrawer() {
         modal('<h2 class="sheet-title">Day ' + day + " · " + esc(lesson.title) + "</h2>" +
@@ -1681,20 +1666,20 @@
         show(current + 1, true);
       }
       function goBack() { if (current > 0) show(current - 1, true); }
-      var chevron = edgeChevron(el, "Next step", advance);
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
         S.lessonStep[day] = current; save();
         sections.forEach(function (sec, j) { sec.hidden = j !== current; });
         drawStepMap();
-        bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">Step ' + (current + 1) + "/8</span>";
-        bar.querySelector("[data-step-back]").hidden = current === 0;
-        chevron.setLabel(current === 7 ? "Finish lesson" : "Next step: " + STEP_NAMES[current + 1]);
-        chevron.wake();
+        bar.querySelector("[data-step-label]").innerHTML = "<b>" + STEP_NAMES[current] + '</b> <span class="muted small">' +
+          (current + 1) + "/8 · " + doneSteps.length + " done</span>";
+        bar.querySelector("[data-step-back]").setAttribute("aria-label",
+          current === 0 ? "Back to lessons" : "Previous step: " + STEP_NAMES[current - 1]);
         if (focus) { window.scrollTo(0, 0); }
       }
-      bar.querySelector("[data-step-back]").addEventListener("click", goBack);
-      bar.querySelector("[data-contents]").addEventListener("click", contentsDrawer);
+      bar.querySelector("[data-step-back]").addEventListener("click", function () {
+        if (current > 0) goBack(); else location.hash = "#/curriculum";
+      });
       $all("[data-step-inline-next]", el).forEach(function (b) {
         b.addEventListener("click", advance);
       });
@@ -1733,11 +1718,14 @@
       if (menuBtn) menuBtn.addEventListener("click", function () {
         var saved = S.bookmarks.indexOf("lesson:" + day) >= 0;
         modal('<h2 class="sheet-title">Day ' + day + " · " + esc(lesson.title) + "</h2>" +
+          '<button type="button" class="btn block sheet-btn" data-sheet-contents>' + ICON.list +
+          " Contents · " + doneSteps.length + "/8 done</button>" +
           '<button type="button" class="btn block sheet-btn" data-sheet-note>' + ICON.note + " Note</button>" +
           '<button type="button" class="btn block sheet-btn" data-sheet-question>' + ICON.help + " Ask</button>" +
           '<button type="button" class="btn block sheet-btn" data-sheet-save aria-pressed="' + saved + '">' +
           (saved ? ICON.starFill + " Saved" : ICON.star + " Save lesson") + "</button>" +
           '<a class="btn block sheet-btn" href="#/curriculum">' + ICON.book + " All lessons</a>");
+        $("[data-sheet-contents]").addEventListener("click", contentsDrawer);
         $("[data-sheet-note]").addEventListener("click", function () { noteModal("note"); });
         $("[data-sheet-question]").addEventListener("click", function () { noteModal("question"); });
         $("[data-sheet-save]").addEventListener("click", function () {
@@ -1752,7 +1740,9 @@
     bindCommon(el);
     $all("[data-block]", el).forEach(function (cb) { cb.addEventListener("change", function () { S.blocks[day][cb.dataset.block] = cb.checked; save(); }); });
     $all("[data-trans]", el).forEach(function (b) {
-      b.addEventListener("click", function () { var t = $('[data-trans-text="' + b.dataset.trans + '"]', el); t.hidden = !t.hidden; });
+      b.addEventListener("click", function () { var t = $('[data-trans-text="' + b.dataset.trans + '"]', el);
+        t.hidden = !t.hidden; b.setAttribute("aria-pressed", String(!t.hidden));
+        b.setAttribute("aria-label", t.hidden ? "Show English translation" : "Hide English translation"); });
     });
     bindExercises(el, lesson.exercises, { day: day, onScore: function (s) {
       $("#ex-score", el).textContent = s.done + "/" + lesson.exercises.length + " · ✓ " + s.right;
@@ -2052,12 +2042,12 @@
         $("#words-results", el).innerHTML = "<p class='muted small'>" + hits.length + " words" + (hits.length > wordsLimit ? " (showing first " + wordsLimit + ")" : "") + "</p>" +
           hits.slice(0, wordsLimit).map(function (raw) {
             var w = canonicalWord(raw);
-            return '<div class="card"><div class="row between"><b>' + articleHtml(w) + "</b>" +
+            return '<div class="card word-card"><div class="row between"><b class="word-card-head">' + articleHtml(w) + "</b>" +
               '<span class="chip">' + esc(w.level || "") + "</span></div>" +
               "<p>" + esc(w.en) + (w.plural ? " · plural " + esc(w.plural) : "") + (w.group ? ' · <span class="muted">' + esc(w.group) + "</span>" : "") + "</p>" +
               (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn) + "</span></p>" : "") +
               (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
-              (w.note ? '<p class="small muted">' + esc(w.note) + "</p>" : "") +
+              (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
               '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
               '<button class="btn small" data-add-word="' + esc(w.de) + '" aria-label="Add ' + esc(w.de) + ' to flashcards">+ Cards</button>' + starBtn("word:" + w.de, w.de) + "</div></div>";
           }).join("") +
@@ -2086,7 +2076,7 @@
       var seenDe = {}, wh = Object.keys(words).filter(function (k) { var w = words[k];
         if ((w.de + " " + w.en).toLowerCase().indexOf(q) < 0 || seenDe[w.de]) return false;
         seenDe[w.de] = 1; return true; }).slice(0, 30)
-        .map(function (k) { var w = words[k]; return '<div class="card"><b>' + articleHtml(w) + "</b> — " + esc(w.en) + (w.day ? ' <a href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : " (custom)") +
+        .map(function (k) { var w = words[k]; return '<div class="card word-card"><b class="word-card-head">' + articleHtml(w) + "</b> — " + esc(w.en) + (w.day ? ' <a href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : " (custom)") +
           (w.group ? ' <span class="chip">' + esc(w.group) + "</span>" : "") +
           '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
           '<button class="btn small" data-add-word="' + esc(w.de) + '" aria-label="Add to flashcards">+ Cards</button>' + starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>"; }).join("");
@@ -2239,7 +2229,8 @@
         '<div class="filter-row" role="group" aria-label="Exam type">' +
         Object.keys(X.modes).map(function (k) {
           return '<button type="button" class="filter-chip' + (k === modeId ? " active" : "") +
-            '" data-exam-mode="' + k + '" aria-pressed="' + (k === modeId) + '">' + esc(X.modes[k].label) + "</button>";
+            '" data-exam-mode="' + k + '" aria-pressed="' + (k === modeId) +
+            '" aria-label="' + esc(X.modes[k].label) + '">' + (k === "dtz" ? "DTZ" : "telc B1") + "</button>";
         }).join("") + "</div>" +
         '<p class="chip-row">' + m.sections.map(function (s) { return examSkillChip(s.id); }).join("") +
         '<span class="chip">' + ICON.clock + " ~" + mins + " min</span>" +
@@ -2368,8 +2359,6 @@
         (speakingParts ? "Next part ›" : lastSec ? "Finish ✓" :
           "Next: " + esc(mode.sections[SESS.idx + 1].title) + " ›") + "</button></div>";
       bindCommon(el); bindSection(sec); bindSwipeHint(el);
-      edgeChevron(el, speakingParts ? "Next part" : lastSec ? "Finish exam" :
-        "Next section: " + mode.sections[SESS.idx + 1].title, function () { advance(); });
       $all("[data-exam-seg]", el).forEach(function (seg) {
         seg.addEventListener("click", function () {
           captureWriting(); SESS.idx = +seg.dataset.examSeg;
@@ -2869,7 +2858,6 @@
     bindSpeakTools(el, X, sess, { prepSeconds: p.prepSeconds, speakSeconds: p.speakSeconds,
       promptLabel: mode.label + " " + p.title, targetText: null });
     bindSwipeHint(el);
-    edgeChevron(el, "Save session", function () { $("#sp-save", el).click(); });
     $all("[data-sp-seg]", el).forEach(function (seg) {
       seg.addEventListener("click", function () { speakingSession(el, X, modeId, +seg.dataset.spSeg); });
     });
@@ -2934,8 +2922,6 @@
         promptLabel: "Shadowing Day " + day + " line " + (idx + 1),
         targetText: function () { return lines[idx].de; } });
       bindSwipeHint(el);
-      edgeChevron(el, idx < lines.length - 1 ? "Next line" : "Save session",
-        function () { $("#sp-next", el).click(); });
       $all("[data-shadow-seg]", el).forEach(function (seg) {
         seg.addEventListener("click", function () { stopSpeakingLoop(); idx = +seg.dataset.shadowSeg; draw(); });
       });

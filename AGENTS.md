@@ -157,7 +157,7 @@ roadmap with dates.
 Every UI batch: mobile screenshots (390×844) of every route/step/theme,
 reviewed as images (clutter, cut-off pills/tables, overlap, tap targets),
 fixed and re-screenshotted before push. Lesson/exam focus mode: no tab nav,
-NO Continue pill — swipe + tappable segments + auto-fading edge chevron + inline Next link, ‹ Back in header; swipe guarded (exercises/writing/card drag). Card system tokens + accent edge (article/skill/level/status). SW updates must prompt Reload (no stale UI).
+NO Continue pill and NO floating chevron — swipe + single-row scrollable step pills (current centred, ✓ only when done; step icons never checkmarks) + inline Next link, one ‹ Back (step 0 → lessons), Contents inside ••• sheet, sticky compact step header (title scrolls away); swipe guarded (exercises/writing/card drag). Card system v2: radius 16/12, one soft shadow, accent sparingly (article edge on flip cards only), hover/press states, no nested cards, chat dialogue bubbles (others left, Imam right, audio/EN top-right of bubble). SW updates must prompt Reload (no stale UI).
 
 ## Palette
 

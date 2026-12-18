@@ -893,23 +893,15 @@ body.focus-mode .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
 .step-inline-next button{border:0;background:none;color:var(--accent);cursor:pointer;
   font-weight:700;font-size:1.02rem;min-height:48px;padding:10px 4px 10px 16px}
 .step-inline-next button:hover{text-decoration:underline;text-underline-offset:3px}
-.edge-chevron{position:fixed;right:calc(2px + env(safe-area-inset-right));top:50%;
-  transform:translateY(-50%);z-index:30;width:44px;height:72px;border:1px solid var(--border);
-  border-radius:14px 0 0 14px;background:var(--surface);color:var(--accent);cursor:pointer;
-  display:grid;place-items:center;opacity:.92;box-shadow:-4px 6px 18px rgba(28,26,23,.16);
-  transition:opacity .5s ease}
-.edge-chevron svg{width:24px;height:24px}
-.edge-chevron.faded{opacity:.22}
-.edge-chevron:hover,.edge-chevron:focus-visible{opacity:1}
 .swipe-edge{position:fixed;top:50%;transform:translateY(-50%);z-index:29;opacity:0;
   pointer-events:none;background:var(--accent);color:var(--accent-text);font-weight:700;
   padding:10px 12px;font-size:.9rem;transition:opacity .15s ease}
 .swipe-edge.next{right:0;border-radius:12px 0 0 12px}
 .swipe-edge.prev{left:0;border-radius:0 12px 12px 0}
 @media (prefers-reduced-motion:reduce){
-  .edge-chevron,.step-seg span,.swipe-edge{transition:none}
+  .step-seg span,.swipe-edge{transition:none}
 }
-@media print{.edge-chevron,.swipe-edge,.step-segments,.step-inline-next,.swipe-hint{display:none!important}}
+@media print{.swipe-edge,.step-segments,.step-inline-next,.swipe-hint{display:none!important}}
 .today-item{border-top:0}
 
 /* Lesson contents map + drawer: glanceable completion */
@@ -1033,3 +1025,138 @@ body.focus-mode .toast{bottom:calc(24px + env(safe-area-inset-bottom))}
   .path-node:active .path-circle{transform:none}
 }
 @media print{.home-path{display:none!important}}
+
+/* Owner screenshot 18 Dec (Dialogue): compact sticky lesson header,
+   single-row step pills, one back + menu, chat dialogue, fewer layers. */
+.lesson-kicker{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin:0}
+.lesson-title{font-size:1.28rem;line-height:1.22;margin:2px 0 6px;text-wrap:balance}
+/* title/kicker scroll away; step head + pills stick under the topbar */
+.lesson-steps{position:sticky;top:calc(45px + env(safe-area-inset-top));z-index:15;
+  background:var(--bg);margin:0 -4px;padding:4px 4px 8px}
+.step-head{display:flex;align-items:center;gap:4px;min-height:44px}
+.step-back{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;
+  font-size:1.7rem;line-height:1;padding:0 0 4px;border-radius:12px}
+.step-back:hover{background:var(--surface2)}
+.step-head-label{flex:1;min-width:0;font-size:1.02rem;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.step-menu-btn{flex:0 0 auto;width:44px;height:44px;display:grid;place-items:center;
+  border:0;background:transparent;color:var(--muted);border-radius:12px;cursor:pointer}
+.step-menu-btn:hover{background:var(--surface2);color:var(--text)}
+.step-menu-btn .ic{width:22px;height:22px}
+/* one-row scrollable step map; current pill centred by JS */
+.step-map{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin:2px -4px 0;
+  padding:2px 4px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity}
+.step-map::-webkit-scrollbar{display:none}
+.step-chip{flex:0 0 auto;flex-direction:row;gap:6px;min-height:44px;padding:6px 12px;
+  border-radius:999px;font-size:.84rem;scroll-snap-align:center}
+.step-chip .ic{width:16px;height:16px}
+.swipe-hint{margin:6px 0 0}
+/* dialogue: no outer card, chat bubbles (others left, Imam right) */
+.lesson-step[data-step="3"]>.card{background:transparent;border:0;box-shadow:none;
+  padding:4px 0;margin:0}
+.dialogue-line{width:fit-content;max-width:90%;margin:10px 0;padding:10px 14px 12px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px 18px 18px 6px;box-shadow:var(--shadow);cursor:default}
+.dialogue-line.me{margin-left:auto;background:var(--vocab-tint);
+  border-radius:18px 18px 6px 18px}
+.dlg-head{display:flex;align-items:center;gap:8px;min-height:32px}
+.dlg-speaker{flex:1;font-size:.72rem;font-weight:700;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--skill-speaking)}
+.dialogue-line.me .dlg-speaker{color:var(--accent)}
+.dlg-actions{display:flex;gap:2px;margin:-4px -8px -4px 0}
+.dlg-btn{display:grid;place-items:center;min-width:44px;height:44px;padding:0 6px;
+  border:0;background:transparent;color:var(--muted);border-radius:12px;cursor:pointer;
+  font-size:.8rem;font-weight:800;letter-spacing:.06em}
+.dlg-btn:hover{background:var(--surface2);color:var(--text)}
+.dlg-btn[aria-pressed="true"]{color:var(--accent)}
+.dlg-btn .ic{width:19px;height:19px}
+.dlg-de{margin:0;font-size:1.08rem;line-height:1.5}
+.dlg-en-text{margin:6px 0 0;color:var(--muted);font-size:.96rem;line-height:1.45}
+.dlg-ctrl{margin:12px 8px 0 0}
+/* tap-a-word: barely-there dotted underline */
+.tap-word{text-decoration:underline dotted
+  color-mix(in srgb,var(--muted) 42%,transparent);
+  text-decoration-thickness:1px;text-underline-offset:4px}
+@media print{.lesson-steps{position:static}}
+/* flatten outer step cards where inner elements already carry the surface */
+.lesson-step[data-step="1"]>.card,.lesson-step[data-step="2"]>.card{
+  background:transparent;border:0;box-shadow:none;padding:4px 0;margin:0}
+.example-line{position:relative;padding-right:64px;background:var(--surface)}
+.example-line .btn.icon-only{position:absolute;top:8px;right:8px;min-width:44px;
+  min-height:44px;padding:0;border:0;background:transparent;color:var(--muted)}
+.example-line .btn.icon-only:hover{background:var(--surface2);color:var(--text)}
+
+/* ===== Card system v2 (owner review 18 Dec): one scale, accent sparingly.
+   Critique of v1: 4px accent edge + border + double shadow on EVERY card
+   (rainbow stats/rows), radii 9/12/14/20/24 mixed, titles squeezed by
+   chips. Now: radius 16/12, one soft shadow, edge only where it means
+   something (article on flip cards, status), press/hover feedback. */
+:root{--card-radius:16px;--card-radius-s:12px;
+  --card-shadow:0 1px 2px rgba(28,26,23,.05),0 4px 14px rgba(28,26,23,.05)}
+html[data-theme="dark"]{--card-shadow:0 1px 2px rgba(0,0,0,.30)}
+html[data-theme="sepia"]{--card-shadow:0 1px 2px rgba(59,47,35,.06),0 4px 14px rgba(59,47,35,.05)}
+html[data-theme="contrast"]{--card-shadow:none}
+.card,.hero,.stat,.game-card,.teil-card,details.accordion,.today-list,
+.menu-list,.unit-card,.lesson-row,.word-card,.badge,.theme-card{
+  border:1px solid var(--border);border-radius:var(--card-radius);
+  box-shadow:var(--card-shadow)}
+.card,.hero,.game-card,.teil-card{padding:16px;margin:12px 0}
+details.accordion{padding:0 16px}
+.stat{padding:14px 16px}
+.stat b{font-size:1.4rem}
+.today-list{padding:4px 16px;margin:12px 0}
+.unit-card{padding:16px;margin:12px 0 4px}
+.unit-card.small{padding:12px 16px}
+.unit-ic{box-shadow:none;border-radius:14px}
+.lesson-row{padding:12px 14px;margin:8px 0;min-height:56px;gap:12px}
+.lesson-row .lesson-title{flex:1;min-width:0}
+.lesson-meta{flex:0 0 auto}
+.lesson-row.done{border-color:color-mix(in srgb,var(--green) 45%,var(--border))}
+.chip{border-radius:999px;padding:.2rem .6rem}
+.btn{border-radius:12px}
+input[type=text],input[type=number],input[type=date],input[type=search],
+input[type=email],input[type=password],select,textarea{border-radius:12px}
+/* interactive cards: hover lift (pointer only), press settle, focus ring */
+@media (hover:hover){
+  a.lesson-row:hover,a.unit-card:hover,.menu-list a:hover{
+    border-color:var(--muted);transform:translateY(-1px);
+    box-shadow:0 2px 4px rgba(28,26,23,.06),0 8px 20px rgba(28,26,23,.08)}}
+a.lesson-row,a.unit-card,.menu-list a,.btn,.filter-chip,.quest,.step-chip{
+  transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}
+a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
+@media (prefers-reduced-motion:reduce){
+  a.lesson-row,a.unit-card,.menu-list a,.btn,.filter-chip,.quest,.step-chip{transition:none}
+  a.lesson-row:hover,a.unit-card:hover{transform:none}}
+/* flip / word cards: straight at rest, article edge 3px, calmer emoji */
+.flip-face{border-radius:18px;padding:24px 20px;
+  box-shadow:inset 3px 0 0 var(--card-edge),var(--card-shadow)}
+.flip-scene{height:min(380px,52vh)}
+.fc-emoji{font-size:3.4rem}
+.word-head .word-emoji{font-size:3.2rem}
+.swipe-card::before{border-radius:18px;inset:3px 5px -7px;opacity:.45}
+.grade-btn{border-radius:12px;box-shadow:none}
+/* quests + badges: flat, no strikethrough clutter */
+.quest{background:var(--surface2);box-shadow:none;font-size:.88rem;padding:.4rem .75rem}
+.quest.done{opacity:.75;text-decoration:none;color:var(--green);
+  background:var(--ok-bg);border-color:color-mix(in srgb,var(--green) 45%,var(--border))}
+.badge{width:72px;border-radius:12px;box-shadow:none;padding:10px 4px;font-size:1.35rem}
+.badge.on{border-color:color-mix(in srgb,var(--amber) 55%,var(--border));
+  box-shadow:inset 0 3px 0 var(--amber)}
+/* vocabulary / search rows: hierarchy, quiet actions */
+.word-card{padding:14px 16px;margin:10px 0}
+.word-card-head{font-size:1.12rem}
+.word-card p{margin:4px 0}
+.word-card .row{margin-top:10px;gap:8px}
+.word-card .btn.small{min-height:44px}
+.word-card details.why{margin:4px 0}
+/* exam/speaking teil cards: title, meta chips, Start bottom-right */
+.teil-card h3{font-size:1.05rem;line-height:1.35}
+.teil-row{align-items:center;margin-top:10px}
+.teil-row .chip-row{margin:0;flex:1}
+.teil-row .btn{min-width:92px}
+/* nested surfaces stay flat */
+.card .card,.card details.accordion,.game-card .card{
+  box-shadow:none;background:var(--surface2);border-radius:var(--card-radius-s);
+  padding:12px 14px;margin:10px 0}
+.pattern,.example-line,.option,.check{border-radius:var(--card-radius-s)}
