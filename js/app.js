@@ -20,6 +20,8 @@
     star: ic('<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>'),
     starFill: ic('<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>', true),
     chevron: ic('<path d="m9 5 7 7-7 7"/>'),
+    arrowL: '<span class="arr-badge arr-l" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6.5"/><path d="m11.5 6-6 6 6 6"/></svg></span>',
+    arrowR: '<span class="arr-badge arr-r" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12.5"/><path d="m12.5 6 6 6-6 6"/></svg></span>',
     check: ic('<path d="m4.5 12.5 5 5L19.5 7"/>'),
     calendar: ic('<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
     help: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>'),
@@ -78,7 +80,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v44";
+  var APP_VERSION = "v45";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -168,10 +170,10 @@
     $all(".swipe-edge", el).forEach(function (n) { n.remove(); });
     var indNext = document.createElement("span");
     indNext.className = "swipe-edge next"; indNext.setAttribute("aria-hidden", "true");
-    indNext.textContent = "Next ›";
+    indNext.innerHTML = "Next" + ICON.arrowR;
     var indPrev = document.createElement("span");
     indPrev.className = "swipe-edge prev"; indPrev.setAttribute("aria-hidden", "true");
-    indPrev.textContent = "‹ Back";
+    indPrev.innerHTML = ICON.arrowL + "Back";
     el.appendChild(indNext); el.appendChild(indPrev);
     var x0 = 0, y0 = 0, ok = false;
     function allowed(dir) { return !guard || guard(dir); }
@@ -572,8 +574,8 @@
     if (!card || card.dataset.swipeBound) return;
     card.dataset.swipeBound = "1";
     card.classList.add("swipe-card");
-    var indR = document.createElement("span"); indR.className = "swipe-ind right"; indR.textContent = "✓ Know";
-    var indL = document.createElement("span"); indL.className = "swipe-ind left"; indL.textContent = "↺ Again";
+    var indR = document.createElement("span"); indR.className = "swipe-ind right"; indR.textContent = "✅ Know";
+    var indL = document.createElement("span"); indL.className = "swipe-ind left"; indL.textContent = "🌱 Learning";
     card.appendChild(indR); card.appendChild(indL);
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var x0 = 0, y0 = 0, dx = 0, dy = 0, dragging = false, moved = false, pid = null;
@@ -982,7 +984,7 @@
         '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + ' complete ✓ · Start Day ' + nd +
         '</span><span class="unit-title">' + esc(ncd ? ncd.title : "Lesson") + "</span>" +
         '<span class="unit-goal">Intro · 0/8 done</span></span>' +
-        '<span class="resume-cta" aria-hidden="true">Start ›</span></a>';
+        '<span class="resume-cta" aria-hidden="true">Start' + ICON.arrowR + '</span></a>';
     }
     var started = st.doneCount > 0;
     return '<a class="unit-card resume-card" data-phase="' + esc(cd ? cd.phase : "") +
@@ -993,7 +995,7 @@
       " · " + st.doneCount + '/8 done</span>' +
       '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
       '<span class="unit-goal">' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
-      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume ›" : "Start ›") + "</span></a>" +
+      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + ICON.arrowR + "</span></a>" +
       '<p class="quiet-line"><a class="btn small quiet-btn" href="#/lesson/' + day + '">Lesson tree</a></p>';
   }
   function neighboursHtml(day) {
@@ -1244,7 +1246,7 @@
         "Dialogue, Exercises, Listening, Speaking, Finish): ✓ done, <b>NEXT</b> highlighted. " +
         "Switch to <b>List</b> view if you prefer rows. Each part shows only its own content " +
         "and progress; do the work in each part, tap <b>✓ Done</b> and the next part opens automatically. <b>Skip</b> moves on with no XP and the part stays to do. " +
-        "‹ Lesson leaves without marking done.</p>" +
+        "Back to Lesson leaves without marking done.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
       acc("Blocks &amp; timer",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
@@ -1484,11 +1486,11 @@
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
       var wNav = document.createElement("div");
       wNav.className = "word-nav";
-      wNav.innerHTML = '<div class="row word-actions">' +
-        '<button type="button" class="btn" data-w-know>Know</button>' +
-        '<button type="button" class="btn" data-w-learn aria-label="Still learning — queue in flashcards">Learning</button></div>' +
-        '<div class="pager"><button type="button" class="btn pager-prev" data-w-prev aria-label="Previous word">‹ Previous</button>' +
-        '<button type="button" class="btn primary pager-next" data-w-next aria-label="Next word">Next ›</button></div>';
+      wNav.innerHTML = '<div class="emoji-grade-row" role="group" aria-label="Mark this word">' +
+        '<button type="button" class="emoji-btn emoji-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know"><span aria-hidden="true">✅</span><small>Know</small></button>' +
+        '<button type="button" class="emoji-btn emoji-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning"><span aria-hidden="true">🌱</span><small>Learning</small></button></div>' +
+        '<div class="pager"><button type="button" class="btn pager-prev" data-w-prev aria-label="Previous word">' + ICON.arrowL + 'Previous</button>' +
+        '<button type="button" class="btn primary pager-next" data-w-next aria-label="Next word">Next' + ICON.arrowR + '</button></div>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
       /* List view = clean rows (emoji anchor, article colour, plural,
@@ -1515,8 +1517,8 @@
           (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-          '<button type="button" class="btn small state-btn" data-word-know="' + i + '" aria-pressed="false">Know</button>' +
-          '<button type="button" class="btn small state-btn" data-word-learn="' + i + '" aria-pressed="false">Learning</button>' +
+          '<button type="button" class="emoji-btn emoji-btn-sm emoji-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know"><span aria-hidden="true">✅</span></button>' +
+          '<button type="button" class="emoji-btn emoji-btn-sm emoji-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning"><span aria-hidden="true">🌱</span></button>' +
           '<span class="chip state-chip" data-state-chip hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
@@ -1569,6 +1571,9 @@
         wNav.hidden = !focus;
         wNav.querySelector("[data-w-prev]").disabled = wIdx === 0;
         wNav.querySelector("[data-w-next]").disabled = wIdx >= wordEls.length - 1;
+        var curState = lesson.words[wIdx] ? wordState(lesson.words[wIdx]) : "";
+        wNav.querySelector("[data-w-know]").setAttribute("aria-pressed", String(curState === "know"));
+        wNav.querySelector("[data-w-learn]").setAttribute("aria-pressed", String(curState === "learning"));
         var search = wBar.querySelector("[data-w-search]");
         search.closest("label").hidden = focus;
         var q = search.value.trim().toLowerCase(), shown = 0;
@@ -1679,15 +1684,15 @@
       lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
       var dPager = document.createElement("div");
       dPager.className = "pager dlg-ctrl";
-      dPager.innerHTML = '<button type="button" class="btn pager-prev" data-dlg-prev aria-label="Previous dialogue line">‹ Previous</button>' +
-        '<button type="button" class="btn primary pager-next" data-dlg-next aria-label="Reveal next dialogue line">Next line ›</button>';
+      dPager.innerHTML = '<button type="button" class="btn pager-prev" data-dlg-prev aria-label="Previous dialogue line">' + ICON.arrowL + 'Previous</button>' +
+        '<button type="button" class="btn primary pager-next" data-dlg-next aria-label="Reveal next dialogue line">Next line' + ICON.arrowR + '</button>';
       dCard.appendChild(dPager);
       var dBtn = dPager.querySelector("[data-dlg-next]");
       var dPrev = dPager.querySelector("[data-dlg-prev]");
       function drawDlgPager() {
         dPrev.disabled = shown <= 1;
         dBtn.disabled = shown >= lines.length;
-        dBtn.textContent = shown >= lines.length ? "All shown ✓" : "Next line ›";
+        dBtn.innerHTML = shown >= lines.length ? "All shown ✓" : "Next line" + ICON.arrowR;
       }
       dBtn.addEventListener("click", function () {
         if (shown < lines.length) { lines[shown].hidden = false; shown++; }
@@ -1722,8 +1727,8 @@
       exs.forEach(function (x, i) { x.hidden = i !== cur; });
       var nav = document.createElement("div");
       nav.className = "ex-nav";
-      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" id="ex-prev" aria-label="Previous question">‹ Previous</button>' +
-        '<button type="button" class="btn primary pager-next" id="ex-next" aria-label="Next question">Next ›</button></div>' +
+      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" id="ex-prev" aria-label="Previous question">' + ICON.arrowL + 'Previous</button>' +
+        '<button type="button" class="btn primary pager-next" id="ex-next" aria-label="Next question">Next' + ICON.arrowR + '</button></div>' +
         '<div class="row ex-tools"><button type="button" class="btn small quiet-btn" id="ex-all" aria-label="Show all exercises">All</button>' +
         '<button type="button" class="btn small quiet-btn" id="ex-retry" aria-label="Retry wrong exercises">Retry wrong</button></div>';
       eCard.appendChild(nav);
@@ -1816,7 +1821,7 @@
     if (!cd) { el.innerHTML = "<h1>Lesson not found</h1><a class='btn' href='#/curriculum'>Back to curriculum</a>"; return; }
     if (!lesson) {
       var c = planCalc();
-      el.innerHTML = '<div class="tree-head"><a class="step-back" href="#/curriculum" aria-label="Back to lessons">‹ Lessons</a></div>' +
+      el.innerHTML = '<div class="tree-head"><a class="step-back" href="#/curriculum" aria-label="Back to lessons">' + ICON.arrowL + 'Lessons</a></div>' +
         '<p class="lesson-kicker">Day ' + day + " · " + esc(cd.phase) + "</p><h1 class=\"lesson-title\">" + esc(cd.title) + "</h1>" +
         '<p class="muted">Coming soon <span class="chip">Soon</span></p>' +
         '<details class="accordion"><summary>Details</summary><p class="small muted">Grammar: ' + esc(cd.grammar) +
@@ -1828,7 +1833,7 @@
     var mode = pref("lessonTree", "tree") === "list" ? "list" : "tree";
     el.innerHTML =
       '<div class="tree-head">' +
-      '<a class="step-back" href="#/" aria-label="Back to Home">‹ Home</a>' +
+      '<a class="step-back" href="#/" aria-label="Back to Home">' + ICON.arrowL + 'Home</a>' +
       '<div class="view-toggle" role="group" aria-label="Lesson view">' +
       '<button type="button" data-tree-view="tree" aria-pressed="' + (mode === "tree") + '">Tree</button>' +
       '<button type="button" data-tree-view="list" aria-pressed="' + (mode === "list") + '">List</button>' +
@@ -1882,7 +1887,7 @@
       '<div class="card"><h2>Blocks <span class="chip">' + S.plan.minutesPerDay + ' min</span></h2>' +
       blocks.map(function (b) {
         return '<label class="check"><input type="checkbox" data-block="' + b[0] + '"' + (S.blocks[day][b[0]] ? " checked" : "") + '><span><span class="skill-dot ' + b[3] + '" aria-hidden="true"></span>' + b[1] + ' <span class="muted small">' + b[2] + " min</span></span></label>";
-      }).join("") + '<a class="btn small quiet-btn" href="#/flashcards">Cards →</a></div>' +
+      }).join("") + '<a class="btn small quiet-btn" href="#/flashcards">Cards' + ICON.arrowR + '</a></div>' +
       '<div class="card"><h2>Words' + infoBtn("der = masculine, die = feminine, das = neuter. Tap a word in an example for its dictionary entry. Tap the card to flip it.", "Words") + "</h2>" +
       lesson.words.map(function (w, i) {
         return '<div class="word"><div class="row between"><b>' + articleHtml(w) + "</b><span>" + esc(w.en) + "</span></div>" +
@@ -1894,7 +1899,7 @@
       '<div class="card"><h2>Grammar · ' + esc(lesson.grammar.title) + "</h2>" +
       lesson.grammar.examples.map(function (e) { return '<p class="example-line">' + tappable(e.de) + ' <button class="btn small icon-only" data-speak="' + esc(e.de) + '" aria-label="Listen: ' + esc(e.de) + '">' + ICON.speaker + '</button><br><span class="muted">' + esc(e.en) + "</span></p>"; }).join("") +
       '<details class="why"><summary>Why?</summary><p>' + esc(lesson.grammar.explanation) + "</p></details>" +
-      '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets →</a></div></div>' +
+      '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets' + ICON.arrowR + '</a></div></div>' +
       '<div class="card"><h2>Dialogue' + infoBtn("Play a line, repeat it out loud at the same speed (shadowing), then reveal the next. EN = translation. Tap a word for its dictionary entry.", "Dialogue") + "</h2>" +
       lesson.dialogue.map(function (l, i) {
         var me = /^imam$/i.test(l.speaker || "");
@@ -1995,7 +2000,7 @@
       var bar = document.createElement("div");
       bar.className = "lesson-steps";
       bar.innerHTML = '<div class="step-head">' +
-        '<button type="button" class="step-back" data-step-back aria-label="Back to lesson tree">‹ Lesson</button>' +
+        '<button type="button" class="step-back" data-step-back aria-label="Back to lesson tree">' + ICON.arrowL + 'Lesson</button>' +
         '<span class="step-head-label" data-step-label></span>' +
         '<span class="step-count" data-step-count></span></div>' +
         '<div class="progress step-progress" role="progressbar" aria-label="Progress in this part" ' +
@@ -2338,12 +2343,12 @@
           '<div class="fc-row-grades">' +
           '<button type="button" class="btn small" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button>' +
           '<span class="fc-grade-set" hidden>' +
-          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
+          [["0", "Again", "↺"], ["1", "Hard", "🐢"], ["2", "Good", "✅"], ["3", "Easy", "🚀"]].map(function (g) {
             var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
             var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + "d";
             return '<button type="button" class="btn small grade-btn grade-' + g[1].toLowerCase() +
               '" data-fc-grade="' + g[0] + '" data-fc-i="' + i + '" aria-label="Grade ' + g[1] +
-              ": " + esc(w.de) + ", returns " + when + '">' + g[1] +
+              ": " + esc(w.de) + ", returns " + when + '" title="' + g[1] + '"><span class="grade-emoji" aria-hidden="true">' + g[2] + '</span><small>' + g[1] + "</small>" +
               '<span class="grade-when">' + when + "</span></button>";
           }).join("") + "</span></div></div>";
       }).join("") + "</div>";
@@ -2422,10 +2427,10 @@
         (note ? '<details class="why"><summary>My note</summary><p class="note-line">' + esc(note) + "</p></details>" : "") +
         "</div></div></div>" +
         (flipped ? '<div class="grade-grid">' +
-          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
+          [["0", "Again", "↺"], ["1", "Hard", "🐢"], ["2", "Good", "✅"], ["3", "Easy", "🚀"]].map(function (g) {
             var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
             var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + " days";
-            return '<button class="btn grade-btn" data-grade="' + g[0] + '" aria-label="Grade ' + g[1] + ", returns " + when + '">' + g[1] + '<span class="grade-when">' + when + "</span></button>";
+            return '<button class="btn grade-btn" data-grade="' + g[0] + '" title="' + g[1] + '" aria-label="Grade ' + g[1] + ", returns " + when + '"><span class="grade-emoji" aria-hidden="true">' + g[2] + '</span><small>' + g[1] + '</small><span class="grade-when">' + when + "</span></button>";
           }).join("") + "</div>" : "");
       bindCommon(area);
       var fc = $("#fc", area);
@@ -2447,8 +2452,8 @@
         b.addEventListener("click", function () { grade(+b.dataset.grade); });
       });
       var nav = document.createElement("div"); nav.className = "card-nav";
-      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" data-fc-prev ' + (idx===0?"disabled":"") + ' aria-label="Previous card">‹ Previous</button>' +
-        '<button type="button" class="btn primary pager-next" data-fc-next ' + (idx>=queue.length-1?"disabled":"") + ' aria-label="Next card without grading">Next ›</button></div>' +
+      nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" data-fc-prev ' + (idx===0?"disabled":"") + ' aria-label="Previous card">' + ICON.arrowL + 'Previous</button>' +
+        '<button type="button" class="btn primary pager-next" data-fc-next ' + (idx>=queue.length-1?"disabled":"") + ' aria-label="Next card without grading">Next' + ICON.arrowR + '</button></div>' +
         '<div class="row fc-tools"><button type="button" class="btn small quiet-btn" data-fc-undo ' + (lastGrade?"":"disabled") + '>↩ Undo</button>' +
         '<span class="small muted">Drag → Know · ← Again · ↑ Easy</span></div>';
       area.appendChild(nav);
@@ -2627,7 +2632,7 @@
     el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + "</span></div>" +
       '<div class="card"><p id="verb-prompt" class="objective"></p>' +
       '<label>Your form<input type="text" id="verb-input" autocomplete="off" autocapitalize="off" aria-label="Your verb form"></label>' +
-      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn primary" id="verb-next" aria-label="Next verb">Next ›</button>' +
+      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn primary" id="verb-next" aria-label="Next verb">Next' + ICON.arrowR + '</button>' +
       '<span class="muted small" id="verb-score"></span></div>' +
       '<p class="feedback" id="verb-fb"></p></div>' +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label><div id="verb-table"></div>';
@@ -2869,7 +2874,7 @@
       el.innerHTML =
         '<div class="row between exam-head">' +
         ((SESS.idx > 0 || (sec.id === "speaking" && SESS.speakPart > 0))
-          ? '<button type="button" class="step-back" id="exam-back" aria-label="Previous section">‹ Back</button>' : "<span></span>") +
+          ? '<button type="button" class="step-back" id="exam-back" aria-label="Previous section">' + ICON.arrowL + 'Back</button>' : "<span></span>") +
         '<h1>' + esc(sec.title) + "</h1>" +
         '<span class="chip" id="exam-clock" aria-label="Time left in section"></span></div>' +
         '<p class="chip-row">' + examSkillChip(sec.id) +
@@ -2880,8 +2885,8 @@
         swipeHintHtml() +
         sectionBody(sec) +
         '<div class="step-inline-next"><button type="button" id="exam-next" data-step-inline-next>' +
-        (speakingParts ? "Next part ›" : lastSec ? "Finish ✓" :
-          "Next: " + esc(mode.sections[SESS.idx + 1].title) + " ›") + "</button></div>";
+        (speakingParts ? "Next part" + ICON.arrowR : lastSec ? "Finish ✓" :
+          "Next: " + esc(mode.sections[SESS.idx + 1].title) + ICON.arrowR) + "</button></div>";
       bindCommon(el); bindSection(sec); bindSwipeHint(el);
       $all("[data-exam-seg]", el).forEach(function (seg) {
         seg.addEventListener("click", function () {
@@ -3357,7 +3362,7 @@
     document.body.classList.add("focus-mode");
     el.innerHTML =
       '<div class="row between exam-head">' +
-      '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">‹ Back</button>' +
+      '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">' + ICON.arrowL + 'Back</button>' +
       "<h1>Teil " + p.teil + "</h1>" +
       '<span class="chip skill-chip skill-speaking">' + esc(mode.label) + "</span></div>" +
       stepSegmentsHtml(sec.parts.map(function (x) { return "Teil " + x.teil; }), partIdx, null, "data-sp-seg") +
@@ -3401,7 +3406,7 @@
         (rec.durationSec ? '<span class="chip">' + rec.durationSec + "s recorded</span>" : "") + "</p>" +
         "<p><b>" + esc(rec.title) + "</b></p>" +
         (partIdx < sec.parts.length - 1
-          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + " ›</button>" : "") +
+          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + ICON.arrowR + "</button>" : "") +
         '<a class="btn block" href="#/progress">Progress</a>' +
         '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
       bindCommon(el);
@@ -3422,7 +3427,7 @@
       var line = lines[idx];
       el.innerHTML =
         '<div class="row between exam-head">' +
-        '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">‹ Back</button>' +
+        '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">' + ICON.arrowL + 'Back</button>' +
         "<h1>Shadowing</h1>" +
         '<span class="chip skill-chip skill-speaking">Day ' + day + "</span></div>" +
         stepSegmentsHtml(lines.map(function (x, i) { return "Line " + (i + 1); }), idx, null, "data-shadow-seg") +
@@ -3440,7 +3445,7 @@
         '<p class="small muted" id="sp-status" role="status"></p><div id="sp-play"></div><div id="sp-transcript"></div>' +
         (idx === lines.length - 1 ? rubricHtml(X, sess) : "") +
         '<div class="step-inline-next"><button type="button" id="sp-next" data-step-inline-next>' +
-        (idx < lines.length - 1 ? "Next line ›" : "Save session ✓") + "</button></div>";
+        (idx < lines.length - 1 ? "Next line" + ICON.arrowR : "Save session ✓") + "</button></div>";
       bindCommon(el);
       bindSpeakTools(el, X, sess, { prepSeconds: 0, speakSeconds: 0,
         promptLabel: "Shadowing Day " + day + " line " + (idx + 1),
@@ -3513,8 +3518,8 @@
       '<span class="chip">Days ' + written[0] + "–" + written[written.length - 1] + '</span><span class="chip" id="test-pos"></span></p>' +
       '<div class="progress" role="progressbar" aria-label="Test progress" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="1"><i id="test-bar"></i></div>' +
       '<div class="card" id="test-card">' + qs.map(function (ex, i) { return exerciseHtml(ex, i, "t"); }).join("") +
-      '<div class="pager test-nav"><button type="button" class="btn pager-prev" id="test-prev" aria-label="Previous question">‹ Previous</button>' +
-      '<button type="button" class="btn primary pager-next" id="test-next" aria-label="Next question">Next ›</button></div>' +
+      '<div class="pager test-nav"><button type="button" class="btn pager-prev" id="test-prev" aria-label="Previous question">' + ICON.arrowL + 'Previous</button>' +
+      '<button type="button" class="btn primary pager-next" id="test-next" aria-label="Next question">Next' + ICON.arrowR + '</button></div>' +
       '<button class="btn primary block" id="test-finish" aria-label="Finish and save score" hidden>Finish</button><p class="feedback" id="test-result"></p></div>';
     bindCommon(el);
     var score = bindExercises(el, qs, {}), tIdx = 0;
