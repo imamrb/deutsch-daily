@@ -1531,12 +1531,11 @@ details.accordion>summary{border-radius:12px}
 .app[data-route="settings"]>.row{margin:2px 0 10px}
 .quiet-line{margin:0 0 14px}
 .app[data-route="settings"] .quiet-line .btn{margin-left:auto}
-/* sticky Done/Skip bar in lesson steps (focus mode hides tab nav) */
-.step-done-bar{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:12;
-  background:color-mix(in srgb,var(--bg) 92%,transparent);
-  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  padding:10px 0 2px;margin-top:16px}
-@media print{.step-done-bar{position:static}}
+/* v41 owner: Done/Skip at END of step content, in-flow — never floating/sticky */
+.step-done-bar{position:static;margin-top:var(--s4,24px);
+  padding:0 0 calc(12px + env(safe-area-inset-bottom))}
+.step-done-row .step-done{min-height:52px}
+.step-done-row .step-skip{min-height:52px;padding-inline:20px}
 @media (prefers-reduced-motion:reduce){.btn,.bottom-nav a,.bottom-nav a svg{transition:none}
   .btn:active,.btn.primary:hover{transform:none}}
 .quiet-line{flex-wrap:nowrap}
