@@ -19,7 +19,6 @@
     speaker: ic('<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15 9.5a3.6 3.6 0 0 1 0 5"/><path d="M17.8 7a7 7 0 0 1 0 10"/>'),
     star: ic('<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>'),
     starFill: ic('<path d="m12 3.6 2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.6 9.7l5.8-.8z"/>', true),
-    chevron: ic('<path d="m9 5 7 7-7 7"/>'),
     arrowL: '<span class="arr-badge arr-l" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H6.5"/><path d="m11.5 6-6 6 6 6"/></svg></span>',
     arrowR: '<span class="arr-badge arr-r" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h12.5"/><path d="m12.5 6 6 6-6 6"/></svg></span>',
     check: ic('<path d="m4.5 12.5 5 5L19.5 7"/>'),
@@ -80,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v50";
+  var APP_VERSION = "v51";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -1070,9 +1069,9 @@
       '<details class="accordion"><summary>' + ICON.clock + " Timer</summary>" + timerHtml() + "</details>" +
       '<details class="accordion"><summary>' + ICON.check + " Tests &amp; mocks</summary>" +
       '<div class="menu-list">' +
-      '<a href="#/test/' + week + '">Weekly test ' + week + ICON.chevron + "</a>" +
-      '<a href="#/mock/42">A1 mock' + ICON.chevron + '</a><a href="#/mock/84">A2 mock' + ICON.chevron + "</a>" +
-      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/exam">Exam simulator' + ICON.chevron + '</a><a href="#/speaking">Speaking' + ICON.chevron + '</a><a href="#/progress">Progress' + ICON.chevron + "</a></div>" +
+      '<a href="#/test/' + week + '">Weekly test ' + week + "</a>" +
+      '<a href="#/mock/42">A1 mock' + '</a><a href="#/mock/84">A2 mock' + "</a>" +
+      '<a href="#/mock/132">B1 mock' + '</a><a href="#/exam">Exam simulator' + '</a><a href="#/speaking">Speaking' + '</a><a href="#/progress">Progress' + "</a></div>" +
       '<p class="small muted">' + (c.done >= 100
         ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
         : "Exam booking reminder appears around day 100.") + "</p></details>";
@@ -1209,7 +1208,7 @@
         '<span class="lesson-title"><b>Day ' + d.day + "</b> · " + esc(d.title) + "</span>" +
         '<span class="lesson-meta">' +
         (done ? '<span class="chip done-chip">Done</span>' : d.day === todayDay ? '<span class="chip today-chip">Today</span>' :
-          written ? ICON.chevron : '<span class="chip">Soon</span>') + "</span></a>";
+          written ? "" : '<span class="chip">Soon</span>') + "</span></a>";
     });
     if (shown > curriculumLimit) html += '<button type="button" class="btn block" id="curr-more">Show more (' + (shown - curriculumLimit) + ')</button>';
     if (!shown) html += emptyState("Nothing here", "No lessons match this filter.", "#/lesson/" + todayDay, "Today's lesson");
@@ -1224,7 +1223,7 @@
   function viewMore(el) {
     function group(title, items) {
       return '<h2 class="section-title">' + title + '</h2><div class="menu-list">' + items.map(function (i) {
-        return '<a href="' + i[0] + '"><span class="menu-ic" aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] + ICON.chevron + "</a>";
+        return '<a href="' + i[0] + '"><span class="menu-ic" aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] + "</a>";
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>More</h1>" +
@@ -1898,7 +1897,7 @@
       '<div class="card"><h2>Blocks <span class="chip">' + S.plan.minutesPerDay + ' min</span></h2>' +
       blocks.map(function (b) {
         return '<label class="check"><input type="checkbox" data-block="' + b[0] + '"' + (S.blocks[day][b[0]] ? " checked" : "") + '><span><span class="skill-dot ' + b[3] + '" aria-hidden="true"></span>' + b[1] + ' <span class="muted small">' + b[2] + " min</span></span></label>";
-      }).join("") + '<a class="btn small quiet-btn" href="#/flashcards">Cards' + ICON.arrowR + '</a></div>' +
+      }).join("") + '<a class="btn small quiet-btn" href="#/flashcards">Cards</a></div>' +
       '<div class="card"><h2>Words' + infoBtn("der = masculine, die = feminine, das = neuter. Tap a word in an example for its dictionary entry. Tap the card to flip it.", "Words") + "</h2>" +
       lesson.words.map(function (w, i) {
         return '<div class="word"><div class="row between"><b>' + articleHtml(w) + "</b><span>" + esc(w.en) + "</span></div>" +
@@ -1910,7 +1909,7 @@
       '<div class="card"><h2>Grammar · ' + esc(lesson.grammar.title) + "</h2>" +
       lesson.grammar.examples.map(function (e) { return '<p class="example-line">' + tappable(e.de) + ' <button class="btn small icon-only" data-speak="' + esc(e.de) + '" aria-label="Listen: ' + esc(e.de) + '">' + ICON.speaker + '</button><br><span class="muted">' + esc(e.en) + "</span></p>"; }).join("") +
       '<details class="why"><summary>Why?</summary><p>' + esc(lesson.grammar.explanation) + "</p></details>" +
-      '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets' + ICON.arrowR + '</a></div></div>' +
+      '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets</a></div></div>' +
       '<div class="card"><h2>Dialogue' + infoBtn("Play a line, repeat it out loud at the same speed (shadowing), then reveal the next. EN = translation. Tap a word for its dictionary entry.", "Dialogue") + "</h2>" +
       lesson.dialogue.map(function (l, i) {
         var me = /^imam$/i.test(l.speaker || "");
@@ -2622,7 +2621,7 @@
         }).join("");
       if (wh) wh = '<div class="word-grid">' + wh + "</div>";
       var lh = DATA.curriculum.filter(function (d) { return (d.title + " " + d.grammar).toLowerCase().indexOf(q) >= 0; }).slice(0, 20)
-        .map(function (d) { return '<a class="lesson-row" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> " + esc(d.title) + '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>' + ICON.chevron + '</span></a>"; }).join("");
+        .map(function (d) { return '<a class="lesson-row" href="#/lesson/' + d.day + '"><span><b>Day ' + d.day + "</b> " + esc(d.title) + '<br><span class="small muted">' + esc(d.grammar) + "</span></span><span>' + '</span></a>"; }).join("");
       var gh = DATA.grammarSheets.filter(function (g) { return g.title.toLowerCase().indexOf(q) >= 0; })
         .map(function (g) { return '<div class="card"><a href="#/grammar">' + esc(g.title) + "</a> <span class='chip'>" + g.level + "</span></div>"; }).join("");
       out.innerHTML = (wh + lh + gh) || emptyState("No matches", "Try German or English, or add your own card.", "#/flashcards", "Add card");
@@ -3760,12 +3759,12 @@
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
         : emptyState("No scores yet", "Weekly tests and mocks live on Home.", "#/", "Home")) +
       '<div class="menu-list">' +
-      '<a href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test' + ICON.chevron + "</a>" +
-      '<a href="#/mock/42">A1 mock' + ICON.chevron + '</a><a href="#/mock/84">A2 mock' + ICON.chevron + "</a>" +
-      '<a href="#/mock/132">B1 mock' + ICON.chevron + '</a><a href="#/exam">Exam simulator' + ICON.chevron + '</a><a href="#/stats">Stats' + ICON.chevron + "</a></div>" +
+      '<a href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test' + "</a>" +
+      '<a href="#/mock/42">A1 mock' + '</a><a href="#/mock/84">A2 mock' + "</a>" +
+      '<a href="#/mock/132">B1 mock' + '</a><a href="#/exam">Exam simulator' + '</a><a href="#/stats">Stats' + "</a></div>" +
       '<h2 class="section-title">Milestones</h2>' + milestones.map(function (ms) {
         var hit = S.completedDays.length >= ms[0];
-        return '<p>' + (hit ? ICON.check : ICON.chevron) + " Day " + ms[0] + " — " + ms[1] +
+        return '<p>' + (hit ? ICON.check : ICON.clock) + " Day " + ms[0] + " — " + ms[1] +
           (hit ? ' <span class="chip done-chip">Done</span>' : "") + "</p>";
       }).join("");
     bindCommon(el);
