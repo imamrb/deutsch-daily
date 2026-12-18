@@ -92,7 +92,8 @@ review gate with known bugs, dead buttons, placeholder screens or broken layouts
 
 ## Current status
 
-Live 18 Dec 2026: app + **A1 complete (42 lessons, 601 words, 407 exercises)**, professional
+Live 18 Dec 2026: app + **A1 complete + A2 lessons 43–54 (54 lessons, 781 words,
+527 exercises)**, professional
 redesign, vocabulary emojis, local profile, progress page, store adapter + Firebase-ready sync
 (config pending owner setup). Step 3: content batches +12 lessons/week (A2, B1, exam),
 bump sw.js CACHE each push.

@@ -163,6 +163,7 @@ it must not look AI-generated. Dark theme available in settings.
 
 ## Status
 
-Step 2 live (18 Dec 2026): full app. **A1 complete: 42 lessons, 601 words, 407 exercises**
-(lessons 27–42 added 18 Dec 2026). Step 3 in progress: weekly content batches A2 → B1 → exam,
+Step 2 live (18 Dec 2026): full app. **A1 complete (42 lessons) + A2 lessons 43–54:
+54 lessons, 781 words, 527 exercises** (A2 batch 43–54 added 18 Dec 2026: Perfekt,
+housing, two-way prepositions). Step 3 in progress: weekly content batches A2 → B1 → exam,
 tests/mocks engine already built. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
