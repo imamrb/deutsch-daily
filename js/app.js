@@ -79,7 +79,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v53";
+  var APP_VERSION = "v54";
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
@@ -983,7 +983,7 @@
         '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + ' complete ✓ · Start Day ' + nd +
         '</span><span class="unit-title">' + esc(ncd ? ncd.title : "Lesson") + "</span>" +
         '<span class="unit-goal">Intro · 0/8 done</span></span>' +
-        '<span class="resume-cta" aria-hidden="true">Start' + ICON.arrowR + '</span></a>';
+        '<span class="resume-cta" aria-hidden="true">Start' + '</span></a>';
     }
     var started = st.doneCount > 0;
     return '<a class="unit-card resume-card" data-phase="' + esc(cd ? cd.phase : "") +
@@ -994,7 +994,7 @@
       " · " + st.doneCount + '/8 done</span>' +
       '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
       '<span class="unit-goal">' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
-      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + ICON.arrowR + "</span></a>" +
+      '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + "</span></a>" +
       '<p class="quiet-line"><a class="btn small quiet-btn" href="#/lesson/' + day + '">Lesson tree</a></p>';
   }
   function neighboursHtml(day) {
@@ -1702,7 +1702,7 @@
       function drawDlgPager() {
         dPrev.disabled = shown <= 1;
         dBtn.disabled = shown >= lines.length;
-        dBtn.innerHTML = shown >= lines.length ? "All shown ✓" : "Next line" + ICON.arrowR;
+        dBtn.innerHTML = shown >= lines.length ? "All shown ✓" : "Next line";
       }
       dBtn.addEventListener("click", function () {
         if (shown < lines.length) { lines[shown].hidden = false; shown++; }
@@ -1831,7 +1831,7 @@
     if (!cd) { el.innerHTML = "<h1>Lesson not found</h1><a class='btn' href='#/curriculum'>Back to curriculum</a>"; return; }
     if (!lesson) {
       var c = planCalc();
-      el.innerHTML = '<div class="tree-head"><a class="step-back" href="#/curriculum" aria-label="Back to lessons">' + ICON.arrowL + 'Lessons</a></div>' +
+      el.innerHTML = '<div class="tree-head"><a class="step-back" href="#/curriculum" aria-label="Back to lessons">' + 'Lessons</a></div>' +
         '<p class="lesson-kicker">Day ' + day + " · " + esc(cd.phase) + "</p><h1 class=\"lesson-title\">" + esc(cd.title) + "</h1>" +
         '<p class="muted">Coming soon <span class="chip">Soon</span></p>' +
         '<details class="accordion"><summary>Details</summary><p class="small muted">Grammar: ' + esc(cd.grammar) +
@@ -1843,7 +1843,7 @@
     var mode = pref("lessonTree", "tree") === "list" ? "list" : "tree";
     el.innerHTML =
       '<div class="tree-head">' +
-      '<a class="step-back" href="#/" aria-label="Back to Home">' + ICON.arrowL + 'Home</a>' +
+      '<a class="step-back" href="#/" aria-label="Back to Home">' + 'Home</a>' +
       '<div class="view-toggle" role="group" aria-label="Lesson view">' +
       '<button type="button" data-tree-view="tree" aria-pressed="' + (mode === "tree") + '">Tree</button>' +
       '<button type="button" data-tree-view="list" aria-pressed="' + (mode === "list") + '">List</button>' +
@@ -2885,7 +2885,7 @@
       el.innerHTML =
         '<div class="row between exam-head">' +
         ((SESS.idx > 0 || (sec.id === "speaking" && SESS.speakPart > 0))
-          ? '<button type="button" class="step-back" id="exam-back" aria-label="Previous section">' + ICON.arrowL + 'Back</button>' : "<span></span>") +
+          ? '<button type="button" class="step-back" id="exam-back" aria-label="Previous section">' + 'Back</button>' : "<span></span>") +
         '<h1>' + esc(sec.title) + "</h1>" +
         '<span class="chip" id="exam-clock" aria-label="Time left in section"></span></div>' +
         '<p class="chip-row">' + examSkillChip(sec.id) +
@@ -2896,8 +2896,8 @@
         swipeHintHtml() +
         sectionBody(sec) +
         '<div class="step-inline-next"><button type="button" id="exam-next" data-step-inline-next>' +
-        (speakingParts ? "Next part" + ICON.arrowR : lastSec ? "Finish ✓" :
-          "Next: " + esc(mode.sections[SESS.idx + 1].title) + ICON.arrowR) + "</button></div>";
+        (speakingParts ? "Next part" : lastSec ? "Finish ✓" :
+          "Next: " + esc(mode.sections[SESS.idx + 1].title)) + "</button></div>";
       bindCommon(el); bindSection(sec); bindSwipeHint(el);
       $all("[data-exam-seg]", el).forEach(function (seg) {
         seg.addEventListener("click", function () {
@@ -3373,7 +3373,7 @@
     document.body.classList.add("focus-mode");
     el.innerHTML =
       '<div class="row between exam-head">' +
-      '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">' + ICON.arrowL + 'Back</button>' +
+      '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">' + 'Back</button>' +
       "<h1>Teil " + p.teil + "</h1>" +
       '<span class="chip skill-chip skill-speaking">' + esc(mode.label) + "</span></div>" +
       stepSegmentsHtml(sec.parts.map(function (x) { return "Teil " + x.teil; }), partIdx, null, "data-sp-seg") +
@@ -3417,7 +3417,7 @@
         (rec.durationSec ? '<span class="chip">' + rec.durationSec + "s recorded</span>" : "") + "</p>" +
         "<p><b>" + esc(rec.title) + "</b></p>" +
         (partIdx < sec.parts.length - 1
-          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + ICON.arrowR + "</button>" : "") +
+          ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + "</button>" : "") +
         '<a class="btn block" href="#/progress">Progress</a>' +
         '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
       bindCommon(el);
@@ -3438,7 +3438,7 @@
       var line = lines[idx];
       el.innerHTML =
         '<div class="row between exam-head">' +
-        '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">' + ICON.arrowL + 'Back</button>' +
+        '<button type="button" class="step-back" id="sp-back" aria-label="Back to speaking tasks">' + 'Back</button>' +
         "<h1>Shadowing</h1>" +
         '<span class="chip skill-chip skill-speaking">Day ' + day + "</span></div>" +
         stepSegmentsHtml(lines.map(function (x, i) { return "Line " + (i + 1); }), idx, null, "data-shadow-seg") +
@@ -3456,7 +3456,7 @@
         '<p class="small muted" id="sp-status" role="status"></p><div id="sp-play"></div><div id="sp-transcript"></div>' +
         (idx === lines.length - 1 ? rubricHtml(X, sess) : "") +
         '<div class="step-inline-next"><button type="button" id="sp-next" data-step-inline-next>' +
-        (idx < lines.length - 1 ? "Next line" + ICON.arrowR : "Save session ✓") + "</button></div>";
+        (idx < lines.length - 1 ? "Next line" : "Save session ✓") + "</button></div>";
       bindCommon(el);
       bindSpeakTools(el, X, sess, { prepSeconds: 0, speakSeconds: 0,
         promptLabel: "Shadowing Day " + day + " line " + (idx + 1),
