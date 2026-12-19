@@ -234,3 +234,19 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   tapping header opens full detailed profile at `#/profile/detail`
   (unchanged). Legacy `#/more` renders Profile tab. Mobile: Profile-tab
   routes highlight Profile; desktop sidebar highlights its own item.
+
+- Owner rule (19 Dec 2026): don't implement just because owner asks —
+  research/evaluate first (Apple HIG, current state), decide keep/modify/
+  drop with rationale, implement only what improves it, report skipped.
+  Screenshots only when owner asks or visual judgement truly needed;
+  otherwise DOM measurements/tests (token saving).
+- v87 decisions: motion keep-modified (subtle spring page transition,
+  press states, reduced-motion instant); large titles keep-modified
+  (main tabs only, header centre title fades in on scroll, desktop
+  static); Day/Night toggle in Profile keep (family-preserving:
+  Deutschland<->Nacht, Light<->Dark, others->Deutschland/Nacht, Settings
+  picker in sync via setTheme); Home pills keep (single equal-width row
+  each, no wrap 360/390); Pitch + Speed sliders DROP (niche/duplicates
+  presets; rate snaps to preset, pitch fixed 1); Sound volume KEEP
+  renamed "Sound effects volume" + preview sfx on change; Sound
+  effects + Mute toggles side by side, slider full width below.

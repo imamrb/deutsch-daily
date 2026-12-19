@@ -89,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v86";
+  var APP_VERSION = "v87";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -482,6 +482,11 @@
       /* New/reset users default to Deutschland Nacht (owner); an explicit
          picker choice is always preserved. */
       if ((!S.user || !S.user.id) && !S.settings.themeExplicit) S.settings.theme = "deutschland-nacht";
+      S.settings.voicePitch = 1;
+      var presets = [0.5, 0.85, 1, 1.25];
+      if (presets.indexOf(+S.settings.voiceRate) < 0)
+        S.settings.voiceRate = presets.reduce(function (best, p) {
+          return Math.abs(p - S.settings.voiceRate) < Math.abs(best - S.settings.voiceRate) ? p : best; }, 0.85);
     }
     var pref = themePref(), resolved = resolvedTheme();
     document.documentElement.dataset.theme = resolved;
@@ -1487,11 +1492,38 @@
       '<span class="profile-tab-chips"><span class="chip">\uD83D\uDD25 ' + S.streak.count + "</span>" +
       '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span></span></span>" +
       ringHtml(pct, pct + "% of lessons") + chev + "</a>" +
+      dayNightHtml() +
       group("Learn", [["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"]]) +
       group("Plan", [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"],
         ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
+    $all("[data-daynight]", el).forEach(function (b) {
+      b.addEventListener("click", function () { setDayNight(b.dataset.daynight); render(); });
+    });
+  }
+  /* Day/Night quick switch (v87): preserves theme family
+     (Deutschland <-> Nacht, Light <-> Dark); Sepia/Contrast/System
+     map to Deutschland / Deutschland Nacht. Settings picker stays in
+     sync because both write S.settings.theme via setTheme(). */
+  function isNightTheme() {
+    var r = resolvedTheme();
+    return r === "dark" || r === "deutschland-nacht";
+  }
+  function setDayNight(mode) {
+    var pref = themePref(), night = mode === "night";
+    var next;
+    if (pref === "light" || pref === "dark") next = night ? "dark" : "light";
+    else next = night ? "deutschland-nacht" : "deutschland";
+    setTheme(next);
+  }
+  function dayNightHtml() {
+    var night = isNightTheme();
+    var sun = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
+    var moon = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/></svg>';
+    return '<div class="segmented daynight" role="group" aria-label="Day or night theme">' +
+      '<button type="button" data-daynight="day" aria-pressed="' + !night + '" class="' + (!night ? "active" : "") + '">' + sun + "Day</button>" +
+      '<button type="button" data-daynight="night" aria-pressed="' + night + '" class="' + (night ? "active" : "") + '">' + moon + "Night</button></div>";
   }
 
   function viewHelp(el) {
@@ -4441,24 +4473,21 @@
       '<label>Voice<select id="set-voice-mode" aria-label="Voice mode">' +
       '<option value="auto"' + (S.settings.voiceMode === "auto" ? " selected" : "") + ">Auto</option>" +
       '<option value="random"' + (S.settings.voiceMode === "random" ? " selected" : "") + ">Random</option>" +
-      '<option value="specific"' + (S.settings.voiceMode === "specific" ? " selected" : "") + ">Choose…</option></select></label>" +
+      '<option value="specific"' + (S.settings.voiceMode === "specific" ? " selected" : "") + ">Choose\u2026</option></select></label>" +
       '<label id="voice-specific-wrap"' + (S.settings.voiceMode === "specific" ? "" : " hidden") + '>German voice<select id="set-voice-uri" aria-label="German voice">' + voiceOptionsHtml() + "</select></label>" +
-      '<div class="speed-grid" role="group" aria-label="Speed presets">' +
-      [[0.5, "0.5×"], [0.85, "0.85×"], [1, "1.0×"], [1.25, "1.25×"]].map(function (pr) {
+      '<p class="small muted speed-label">Speed</p><div class="speed-grid" role="group" aria-label="Speed presets">' +
+      [[0.5, "0.5\u00d7"], [0.85, "0.85\u00d7"], [1, "1.0\u00d7"], [1.25, "1.25\u00d7"]].map(function (pr) {
         var sel = Math.abs(Number(S.settings.voiceRate) - pr[0]) < 0.001;
         return '<button type="button" class="btn small' + (sel ? " selected" : "") + '" data-rate-preset="' + pr[0] + '" aria-pressed="' + sel + '" aria-label="Speed ' + pr[1] + '">' + pr[1] + "</button>";
       }).join("") + "</div>" +
-      '<label>Speed <span id="voice-rate-label">' + Number(S.settings.voiceRate).toFixed(2) + '×</span>' +
-      '<input type="range" id="set-voice" min="0.5" max="1.5" step="0.05" value="' + S.settings.voiceRate + '" aria-label="Voice speed"></label>' +
-      '<label>Pitch <span id="voice-pitch-label">' + Number(S.settings.voicePitch || 1).toFixed(2) + "</span>" +
-      '<input type="range" id="set-pitch" min="0.8" max="1.2" step="0.05" value="' + (S.settings.voicePitch || 1) + '" aria-label="Voice pitch"></label>' +
       '<label>Flashcard audio<select id="set-fc-audio" aria-label="Flashcard audio">' +
       '<option value="word-example"' + (S.settings.flashcardAudio === "word-example" ? " selected" : "") + ">Word + example</option>" +
       '<option value="word"' + (S.settings.flashcardAudio === "word" ? " selected" : "") + ">Word only</option></select></label>" +
+      '<div class="audio-toggles">' +
       '<label class="check"><input type="checkbox" id="set-soundfx"' + (S.settings.soundFx !== false ? " checked" : "") + '><span>Sound effects</span></label>' +
-      '<label>Sound volume<input type="range" id="set-soundfx-vol" min="0" max="1" step="0.1" value="' + (S.settings.soundFxVolume != null ? S.settings.soundFxVolume : 0.6) + '" aria-label="Sound effects volume"></label>' +
-      '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label>" +
-      '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + '</p>' +
+      '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label></div>" +
+      '<label>Sound effects volume<input type="range" id="set-soundfx-vol" min="0" max="1" step="0.1" value="' + (S.settings.soundFxVolume != null ? S.settings.soundFxVolume : 0.6) + '" aria-label="Sound effects volume"></label>' +
+      '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + "</p>" +
       '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin." aria-label="Test audio">' + ICON.speaker + " Test</button>" +
       '<p class="small muted">iPhone: silent switch OFF + volume up.</p></details>' +
       '<details class="accordion"><summary>Appearance</summary>' +
@@ -4508,20 +4537,19 @@
       S.settings.muted = $("#set-muted", el).checked;
       S.settings.soundFx = $("#set-soundfx", el).checked;
       S.settings.soundFxVolume = Math.min(1, Math.max(0, +$("#set-soundfx-vol", el).value));
-      S.settings.voiceRate = Math.min(1.5, Math.max(0.5, +$("#set-voice", el).value || 0.9));
-      S.settings.voicePitch = Math.min(1.2, Math.max(0.8, +$("#set-pitch", el).value || 1));
-      $("#voice-rate-label", el).textContent = S.settings.voiceRate.toFixed(2) + "×";
-      $("#voice-pitch-label", el).textContent = S.settings.voicePitch.toFixed(2);
+      S.settings.voicePitch = 1; /* v87: pitch slider removed */
       save();
       var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
     }
     $all("[data-rate-preset]", el).forEach(function (b) {
-      b.addEventListener("click", function () { $("#set-voice", el).value = b.dataset.ratePreset; saveAudioSettings();
+      b.addEventListener("click", function () { S.settings.voiceRate = +b.dataset.ratePreset; saveAudioSettings();
         $all("[data-rate-preset]", el).forEach(function (x) { var on = x === b; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", on); }); });
     });
-    ["#set-voice-mode", "#set-voice-uri", "#set-voice", "#set-pitch", "#set-fc-audio", "#set-muted", "#set-soundfx", "#set-soundfx-vol"].forEach(function (sel) {
+    ["#set-voice-mode", "#set-voice-uri", "#set-fc-audio", "#set-muted", "#set-soundfx", "#set-soundfx-vol"].forEach(function (sel) {
       var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }
     });
+    var volSlider = $("#set-soundfx-vol", el);
+    if (volSlider) volSlider.addEventListener("change", function () { sfx("know", true); });
     $all('input[name="theme"]', el).forEach(function (r) {
       r.addEventListener("change", function () {
         setTheme(r.value);
@@ -4612,6 +4640,34 @@
   /* v86: Profile tab replaces More. On mobile, routes reached from the
      Profile tab highlight Profile; on desktop the sidebar item itself
      highlights (Speaking/Exam/Progress/Settings are sidebar-only). */
+  /* Large titles (v87, Apple Settings pattern, modified): main tab
+     pages only; h1 grows, header centre title fades in once the large
+     title scrolls under the 60px header. Desktop: static large title,
+     no header title (sidebar shows location). */
+  var largeTitleEl = null;
+  function setupLargeTitle(el, route) {
+    var main = ["", "curriculum", "flashcards", "notes", "profile"].indexOf(route) >= 0;
+    var h1 = main ? el.querySelector("h1") : null;
+    largeTitleEl = h1;
+    var ht = document.getElementById("header-page-title");
+    if (h1) { h1.classList.add("large-title"); if (ht) ht.textContent = h1.textContent; }
+    else if (ht) ht.textContent = "";
+    updateTitleCollapse();
+  }
+  function updateTitleCollapse() {
+    var collapsed = false;
+    if (largeTitleEl && largeTitleEl.isConnected) {
+      var tb = document.querySelector(".topbar");
+      var top = tb ? tb.getBoundingClientRect().bottom : 60;
+      collapsed = largeTitleEl.getBoundingClientRect().bottom <= top + 4;
+    }
+    document.body.classList.toggle("title-collapsed", collapsed);
+  }
+  var titleRaf = 0;
+  window.addEventListener("scroll", function () {
+    if (titleRaf) return;
+    titleRaf = requestAnimationFrame(function () { titleRaf = 0; updateTitleCollapse(); });
+  }, { passive: true });
   function applyNav(route) {
     var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
       notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings" };
@@ -4676,6 +4732,10 @@
     el.dataset.route = route || "home";
     currentRoute = route;
     applyNav(route);
+    setupLargeTitle(el, route);
+    if (routeChanged) { /* v87 spring page transition, subtle */
+      el.classList.remove("page-in"); void el.offsetWidth; el.classList.add("page-in");
+    }
     
     if (routeChanged) window.scrollTo(0, isBack && scrollPos[hash] ? scrollPos[hash] : 0);
   }

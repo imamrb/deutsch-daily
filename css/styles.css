@@ -2358,3 +2358,53 @@ input[type=text],input[type=search],input[type=email],input[type=password],texta
   .menu-list a{background:var(--surface);border-radius:14px}
   .menu-list a+a{border-top:0}
 }
+
+/* v87 — motion, large titles, day/night, home pills, audio declutter.
+   Decisions (owner research-first rule): motion keep-modified (subtle,
+   purposeful, reduced-motion off); large titles keep-modified (main tabs
+   only, desktop static); day/night keep (family-preserving); home pills
+   keep (single row); pitch/speed sliders drop (duplication/niche);
+   sound-effects volume keep renamed + preview. */
+:root{--spring:cubic-bezier(.32,1.25,.45,1);--ease-out:cubic-bezier(.22,1,.36,1)}
+@keyframes pageIn{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+#app.page-in{animation:pageIn .32s var(--ease-out)}
+.btn,.quest,.menu-list a,.today-item,.bottom-nav a,.level-tab,.segmented button{
+  transition:transform .16s var(--ease-out),opacity .16s var(--ease-out),background-color .2s}
+.btn:active,.quest:active,.menu-list a:active,.today-item:active{transform:scale(.975)}
+.bottom-nav a:active{transform:scale(.94)}
+/* large titles */
+h1.large-title{font-size:2.05rem;font-weight:800;letter-spacing:-.028em;line-height:1.12;margin:.45rem 0 .7rem}
+.topbar{position:sticky}
+.header-page-title{position:absolute;left:50%;transform:translate(-50%,6px);opacity:0;
+  font-size:1.02rem;font-weight:700;letter-spacing:-.01em;pointer-events:none;
+  transition:opacity .25s var(--ease-out),transform .25s var(--ease-out);
+  white-space:nowrap;max-width:44vw;overflow:hidden;text-overflow:ellipsis}
+body.title-collapsed .header-page-title{opacity:1;transform:translate(-50%,0)}
+@media(min-width:1024px){.header-page-title{display:none}}
+/* day/night segmented */
+.daynight{display:flex;margin:14px 0 4px}
+.daynight button{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:44px;font:inherit;font-weight:650;color:var(--muted);background:transparent;border:0;cursor:pointer}
+.daynight button svg{width:19px;height:19px}
+.daynight button.active{color:var(--text)}
+/* home pills: single row each, equal width, no wrap (390 + 360) */
+.home-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-wrap:nowrap}
+.home-chips .chip{display:flex;align-items:center;justify-content:center;gap:4px;
+  padding:.42rem .25rem;font-size:.86rem;white-space:nowrap;min-width:0}
+.home-quests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-wrap:nowrap}
+.home-quests .quest{justify-content:center;text-align:center;padding:.45rem .3rem;
+  font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+@media(max-width:380px){
+  .home-chips .chip{font-size:.8rem;padding:.4rem .15rem}
+  .home-quests .quest{font-size:.78rem;padding:.42rem .2rem}
+}
+/* audio settings: toggles side by side, slider full width below */
+.audio-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.4rem 0}
+.audio-toggles .check{min-height:48px}
+.speed-label{margin:.6rem 0 .3rem}
+@media(prefers-reduced-motion:reduce){
+  #app.page-in{animation:none}
+  .btn,.quest,.menu-list a,.today-item,.bottom-nav a,.level-tab,.segmented button,
+  .header-page-title{transition:none}
+  .btn:active,.quest:active,.menu-list a:active,.today-item:active,.bottom-nav a:active{transform:none}
+}
