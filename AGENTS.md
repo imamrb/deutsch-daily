@@ -250,3 +250,13 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   presets; rate snaps to preset, pitch fixed 1); Sound volume KEEP
   renamed "Sound effects volume" + preview sfx on change; Sound
   effects + Mute toggles side by side, slider full width below.
+
+- v88: Profile overview Apple-ID style (no ring/emoji chips/duplicate %;
+  level pill, thin progress bar + % once, quiet XP/streak text).
+  wordRowHtml (Search/Vocabulary/Saved): actions above Note/Example,
+  details full-width last — expanding never moves buttons.
+  PWA update fix: version.json (no-store) checked on load/resume/focus/
+  hourly + reg.update() same triggers; auto-reload only idle Home/
+  Profile (session guard), else Reload toast. RELEASE CHECKLIST: bump
+  APP_VERSION + sw CACHE + version.json + ?v=NN on every asset in
+  index.html and sw.js ASSETS, together, every release.

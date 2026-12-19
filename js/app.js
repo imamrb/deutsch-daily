@@ -89,7 +89,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v87";
+  var APP_VERSION = "v88";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -568,7 +568,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js";
+        sc.src = "js/data/wordbank.js?v=88";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -814,24 +814,25 @@
     var stateKind = (S.knownWords || []).indexOf(w.de) >= 0 ? "done"
       : (S.cards && S.cards[w.de]) ? "learning" : "";
     var state = stateKind ? statusDot(stateKind, stateKind === "done" ? "Know" : "Learning") : "";
-    return '<div class="word-row' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
+    return '<div class="word-row' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
       '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
-      (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
-      (w.group ? ' · <span class="muted">' + esc(w.group) + "</span>" : "") +
+      (w.plural ? ' \u00b7 <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
+      (w.group ? ' \u00b7 <span class="muted">' + esc(w.group) + "</span>" : "") +
       (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
-      (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
-      (w.note ? '<details class="why word-row-ex"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
-      /* v85: Example last in the row — expanding grows downward only,
-         zero layout shift of word text / actions above it (owner). */
-      (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
-        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
+      (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
       '</div><div class="word-row-actions">' +
       '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
       '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
       '<button type="button" class="btn small icon-only" data-add-word="' + esc(w.de) +
       '" aria-label="Add ' + esc(w.de) + ' to flashcards">+</button>' +
-      starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>";
+      starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
+      /* v88: Note/Example LAST, full width below actions — expanding
+         grows downward only, buttons/text never move (Search/Vocab/Saved). */
+      (w.note ? '<details class="why word-row-ex"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
+      (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
+        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
+      "</div>";
   }
   function tappable(text) {
     return esc(text).split(/(\s+)/).map(function (tok) {
@@ -965,6 +966,9 @@
             jobs.push(caches.keys().then(function (keys) {
               return Promise.all(keys.map(function (k) { return caches.delete(k); }));
             }).catch(function () {}));
+          ["index.html", "js/app.js", "css/styles.css", "version.json"].forEach(function (p) {
+            jobs.push(fetch(p, { cache: "no-store" }).catch(function () {}));
+          });
           Promise.all(jobs).then(function () {
             var u = new URL(location.href);
             u.searchParams.set("fresh", Date.now());
@@ -1485,13 +1489,13 @@
     }
     el.innerHTML = "<h1>Profile</h1>" +
       '<a class="profile-tab-head card" href="#/profile/detail" aria-label="Open full profile">' +
-      '<span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
+      '<span class="pt-top"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
-      '<span class="muted small">' + esc(S.plan.currentLevel) + " \u2192 " + esc(S.plan.targetLevel) +
-      " \u00b7 " + pct + "%</span>" +
-      '<span class="profile-tab-chips"><span class="chip">\uD83D\uDD25 ' + S.streak.count + "</span>" +
-      '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span></span></span>" +
-      ringHtml(pct, pct + "% of lessons") + chev + "</a>" +
+      '<span class="pt-level">' + esc(S.plan.currentLevel) + " \u2192 " + esc(S.plan.targetLevel) + "</span>" +
+      '<span class="pt-stats">' + ICON.starFill + " " + g.xp + ' XP <span class="pt-dot">\u00b7</span> ' +
+      S.streak.count + "-day streak</span></span>" + chev + "</span>" +
+      '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="pt-pct">' + pct + "%</span></span></a>" +
       dayNightHtml() +
       group("Learn", [["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
@@ -3303,7 +3307,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js";
+      sc.src = "js/data/exam.js?v=88";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4764,10 +4768,41 @@
       if (location.hash === "#/settings") render();
     }
   });
+  /* PWA updates (v88): iOS home-screen app resumes from memory without
+     reload and has its own cache — check on resume/focus/hourly, plus
+     version.json (no-store) so stale subresources can't hide a release.
+     Auto-reload only when idle on Home/Profile; else Reload toast. */
+  var swReg = null, versionToastShown = "";
+  function checkForUpdate() {
+    if (swReg) swReg.update().catch(function () {});
+    if (!window.fetch) return;
+    fetch("version.json", { cache: "no-store" }).then(function (r) { return r.json(); })
+      .then(function (v) {
+        var latest = parseInt(String(v.version || "").replace(/\D/g, ""), 10);
+        var mine = parseInt(APP_VERSION.replace(/\D/g, ""), 10);
+        if (!latest || latest <= mine) return;
+        var idle = currentRoute === "" || currentRoute === "profile";
+        var guard = "";
+        try { guard = sessionStorage.getItem("dd-reloaded-for") || ""; } catch (e) {}
+        if (idle && guard !== v.version) {
+          try { sessionStorage.setItem("dd-reloaded-for", v.version); } catch (e) {}
+          location.reload();
+        } else if (versionToastShown !== v.version) {
+          versionToastShown = v.version;
+          toastAction("New version ready", "Reload", function () { location.reload(); }, "info");
+        }
+      }).catch(function () {});
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") checkForUpdate();
+  });
+  window.addEventListener("focus", checkForUpdate);
+  setInterval(checkForUpdate, 60 * 60 * 1000);
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
       navigator.serviceWorker.register("sw.js").then(function (reg) {
-        reg.update().catch(function () {});
+        swReg = reg;
+        checkForUpdate();
         reg.addEventListener("updatefound", function () {
           var nw = reg.installing;
           if (!nw) return;

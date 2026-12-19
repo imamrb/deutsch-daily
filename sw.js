@@ -1,7 +1,7 @@
 /* Deutsch Daily service worker — bump CACHE on every content push. */
-var CACHE = "deutsch-daily-v87";
-var ASSETS = ["./", "index.html", "css/styles.css", "js/app.js", "js/store.js", "js/cloud.js", "js/firebase-config.js", "js/srs.js", "js/audio.js",
-  "js/data/curriculum.js", "js/data/level-a1.js", "js/data/level-a2.js", "js/data/level-b1.js", "js/data/level-exam.js", "js/data/wordbank.js", "js/data/exam.js", "manifest.webmanifest", "icon.svg"];
+var CACHE = "deutsch-daily-v88";
+var ASSETS = ["./", "index.html", "css/styles.css?v=88", "js/app.js?v=88", "js/store.js?v=88", "js/cloud.js?v=88", "js/firebase-config.js?v=88", "js/srs.js?v=88", "js/audio.js?v=88",
+  "js/data/curriculum.js?v=88", "js/data/level-a1.js?v=88", "js/data/level-a2.js?v=88", "js/data/level-b1.js?v=88", "js/data/level-exam.js?v=88", "js/data/wordbank.js?v=88", "js/data/exam.js?v=88", "manifest.webmanifest?v=88", "icon.svg?v=88"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });
@@ -12,6 +12,7 @@ self.addEventListener("activate", function (e) {
 });
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  if (e.request.url.indexOf("version.json") >= 0) return; /* always network */
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(function (hit) {
     var net = fetch(e.request).then(function (res) {
       if (res.ok) { var copy = res.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, copy); }); }
