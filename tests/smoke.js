@@ -103,9 +103,9 @@ ok("cheat sheets + dialogue default", () => {
   const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
   for (const k of ["sheet-table","sheet-scroll","dlgFull","Show all"]) assert.ok(app.includes(k)||css.includes(k),k);
   assert.ok(!app.includes('pref("dialogue"'), "dialogue pref persistence back");
-  // v98 owner: dialogue always line-by-line, completed revisit too
-  assert.ok(app.includes("shown = 1, dlgFull = false"), "dialogue must start line-by-line");
-  assert.ok(!app.includes("dlgDone"), "completed-dialogue all-shown mode back (v98)");
+  // v99 owner: dialogue ALL lines by default, line-by-line optional
+  assert.ok(app.includes("shown = lines.length, dlgFull = true"), "dialogue must start all lines");
+  assert.ok(app.includes('"Line by line"'), "line-by-line option missing");
 });
 ok("lemmatisation lookup", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
@@ -121,8 +121,8 @@ ok("know/learning everywhere", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
   for (const k of ["markButtonsHtml","data-mark-know","data-mark-learn","wordMarkState"]) assert.ok(app.includes(k),k);
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
-  // v97 owner: Learning first, Know later, on every surface
-  for (const [a,b] of [["data-mark-learn","data-mark-know"],["data-w-learn","data-w-know"],["data-word-learn","data-word-know"]])
+  // v99 owner: list Know|Learning, swipe only Learning|Know
+  for (const [a,b] of [["data-mark-know","data-mark-learn"],["data-w-learn","data-w-know"],["data-word-know","data-word-learn"]])
     assert.ok(app.indexOf(a) > -1 && app.indexOf(a) < app.indexOf(b), a+" must precede "+b);
   assert.ok(!/var listWrap =/.test(app), "listWrap var collision back (v97)");
 });

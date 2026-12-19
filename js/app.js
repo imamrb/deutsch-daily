@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v98";
+  var APP_VERSION = "v99";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=98";
+        sc.src = "js/data/wordbank.js?v=99";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -818,12 +818,13 @@
   }
   function markButtonsHtml(w) {
     var st = wordMarkState(w.de);
-    /* v97 owner: Learning first, Know later — every surface. */
+    /* v99 owner: list surfaces Know | Learning; swipe only is
+       Learning | Know. */
     return '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-      '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-mark-learn="' + esc(w.de) +
-      '" aria-pressed="' + (st === "learning") + '" aria-label="Still learning ' + esc(w.de) + '">' + ICON.sprout + "<span>Learning</span></button>" +
       '<button type="button" class="mark-btn mark-btn-sm mark-know" data-mark-know="' + esc(w.de) +
-      '" aria-pressed="' + (st === "know") + '" aria-label="Know ' + esc(w.de) + '">' + ICON.check + "<span>Know</span></button></div>";
+      '" aria-pressed="' + (st === "know") + '" aria-label="Know ' + esc(w.de) + '">' + ICON.check + "<span>Know</span></button>" +
+      '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-mark-learn="' + esc(w.de) +
+      '" aria-pressed="' + (st === "learning") + '" aria-label="Still learning ' + esc(w.de) + '">' + ICON.sprout + "<span>Learning</span></button></div>";
   }
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
@@ -2040,8 +2041,8 @@
           '<span class="word-row-meta">' + esc(w.en) +
           (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-          '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
           '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
+          '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
           '<span data-state-dot hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
@@ -2230,12 +2231,11 @@
     /* 3 Dialogue: line-by-line reveal + shadowing */
     var dCard = cardByTitle("Dialogue");
     if (dCard) {
-      /* v98 owner: line-by-line by default, period — including
-         completed/revisit lessons. Show all is per-visit only, never
-         persisted (legacy pref cleared). Evidence already earned
-         stays earned via doneSteps/stepEvidence gate. */
+      /* v99 owner: ALL lines by default every visit. Line-by-line
+         reveal stays as a per-visit option (toggle), never persisted
+         (legacy pref cleared). Play unchanged. */
       if (S.viewPrefs) delete S.viewPrefs.dialogue;
-      var lines = $all(".dialogue-line", dCard), shown = 1, dlgFull = false;
+      var lines = $all(".dialogue-line", dCard), shown = lines.length, dlgFull = true;
       lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
       var dPager = document.createElement("div");
       dPager.className = "pager dlg-ctrl";
@@ -3581,7 +3581,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=98";
+      sc.src = "js/data/exam.js?v=99";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

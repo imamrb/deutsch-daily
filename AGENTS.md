@@ -315,6 +315,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   replaced by lesson-specific Watch out sentence lifted from that
   lesson's explanation where one exists, else none.
 
-- v98: Dialogue ALWAYS starts line-by-line (owner correction of v90
-  review mode) — completed/revisit lessons too. Show all per-visit
-  only; evidence already earned stays earned (doneSteps/stepEvidence).
+- v98/v99: Dialogue ALL lines by default every visit (owner final
+  correction); Line-by-line reveal is a per-visit toggle option,
+  Play unchanged, evidence intact.
+- v99: button order — list surfaces Know | Learning, swipe view only
+  Learning | Know (owner correction of v97).
