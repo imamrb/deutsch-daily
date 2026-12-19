@@ -271,3 +271,10 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   `revenge`); Anki TSV export in Settings → Backup. Backlog decisions:
   production recall / real-audio / writing depth / B2 deferred (bigger
   or external-link risk), README stale guided-flow text cleaned.
+
+- v90: grammar cheat sheets fixed-layout fit 360px (header text colour,
+  zebra, article colours in Articles sheet); only 7-col Modal verbs
+  scrolls (sticky first column, hint, fade). Dialogue line-by-line by
+  default every visit (Show all per-visit, legacy pref cleared, x/y
+  count, auto-scroll newest); completed-step revisit all shown
+  (review mode). v89 shipped Home stat strip + revenge + Anki.

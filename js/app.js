@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v89";
+  var APP_VERSION = "v90";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=89";
+        sc.src = "js/data/wordbank.js?v=90";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2072,11 +2072,19 @@
     /* 3 Dialogue: line-by-line reveal + shadowing */
     var dCard = cardByTitle("Dialogue");
     if (dCard) {
-      var lines = $all(".dialogue-line", dCard), shown = 1;
+      /* v90 owner: line-by-line by DEFAULT on every visit — Show all is
+         per-visit, never persisted (legacy pref cleared). Completed
+         step revisit = review mode, all shown (evidence already earned;
+         one tap back to line-by-line for shadowing practice). */
+      if (S.viewPrefs) delete S.viewPrefs.dialogue;
+      var dlgDone = lessonStepState(day).doneSteps.indexOf(3) >= 0 ||
+        S.completedDays.indexOf(day) >= 0;
+      var lines = $all(".dialogue-line", dCard), shown = dlgDone ? lines.length : 1, dlgFull = dlgDone;
       lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
       var dPager = document.createElement("div");
       dPager.className = "pager dlg-ctrl";
       dPager.innerHTML = '<button type="button" class="btn pager-prev" data-dlg-prev aria-label="Previous dialogue line">' + ICON.arrowL + 'Previous</button>' +
+        '<span class="dlg-count" data-dlg-count aria-live="polite"></span>' +
         '<button type="button" class="btn primary pager-next" data-dlg-next aria-label="Reveal next dialogue line">Next line' + ICON.arrowR + '</button>';
       dCard.appendChild(dPager);
       var dBtn = dPager.querySelector("[data-dlg-next]");
@@ -2084,10 +2092,12 @@
       function drawDlgPager() {
         dPrev.disabled = shown <= 1;
         dBtn.disabled = shown >= lines.length;
-        dBtn.innerHTML = shown >= lines.length ? "All shown ✓" : "Next line";
+        dBtn.innerHTML = shown >= lines.length ? "All shown ✓" : "Next line" + ICON.arrowR;
+        var c = dPager.querySelector("[data-dlg-count]");
+        if (c) c.textContent = shown + " / " + lines.length;
       }
       dBtn.addEventListener("click", function () {
-        if (shown < lines.length) { lines[shown].hidden = false; shown++; }
+        if (shown < lines.length) { lines[shown].hidden = false; shown++; ensureVisible(lines[shown - 1], 18); }
         if (shown >= lines.length) markEvidence(day, 3);
         prog(3, shown, lines.length); drawDlgPager();
       });
@@ -2098,15 +2108,18 @@
       var dToggle = document.createElement("button");
       dToggle.type = "button"; dToggle.className = "btn small quiet-btn";
       function drawDialogue() {
-        var full = pref("dialogue", "focus") === "list";
-        lines.forEach(function (l, i) { l.hidden = !full && i >= shown; });
-        dPager.hidden = full; drawDlgPager();
-        dToggle.textContent = full ? "Line by line" : "All lines";
-        if (full) markEvidence(day, 3);
-        prog(3, full ? lines.length : shown, lines.length);
+        lines.forEach(function (l, i) { l.hidden = !dlgFull && i >= shown; });
+        dPager.hidden = dlgFull; drawDlgPager();
+        dToggle.textContent = dlgFull ? "Line by line" : "Show all";
+        dToggle.setAttribute("aria-pressed", String(dlgFull));
+        if (dlgFull) markEvidence(day, 3);
+        prog(3, dlgFull ? lines.length : shown, lines.length);
       }
       dToggle.addEventListener("click", function () {
-        setPref("dialogue", pref("dialogue", "focus") === "list" ? "focus" : "list"); drawDialogue();
+        dlgFull = !dlgFull;
+        if (dlgFull) shown = lines.length; else shown = 1;
+        drawDialogue();
+        if (!dlgFull) ensureVisible(lines[0], 18);
       });
       dToggle.classList.add("dlg-ctrl"); dCard.appendChild(dToggle); drawDialogue();
       /* Play all (v76): sequential lines, highlight + reveal, pause/stop.
@@ -3202,11 +3215,28 @@
     });
   }
   function viewGrammar(el) {
+    /* Cheat sheets (v90): fixed-layout tables that fit 360px; only the
+       7-column modal table scrolls (sticky first column + hint).
+       Article columns keep der/die/das colours. */
+    var genderClass = { masculine: "art-der", feminine: "art-die", neuter: "art-das" };
     el.innerHTML = "<h1>Grammar</h1>" + DATA.grammarSheets.map(function (g) {
-      return '<details class="accordion"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p>" + esc(g.intro) + "</p>" +
-        "<table><thead><tr>" + g.table.head.map(function (h) { return "<th>" + esc({masculine:"Masc.",feminine:"Fem.",neuter:"Neut.",plural:"Pl."}[h] || h) + "</th>"; }).join("") + "</tr></thead><tbody>" +
-        g.table.rows.map(function (r) { return "<tr>" + r.map(function (c) { return "<td>" + esc(c) + "</td>"; }).join("") + "</tr>"; }).join("") +
-        "</tbody></table><ul>" + g.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
+      var cols = g.table.head.length, scroll = cols >= 6;
+      return '<details class="accordion sheet"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p>" + esc(g.intro) + "</p>" +
+        (scroll ? '<p class="sheet-scroll-hint">Scroll for all verbs ' + ICON.arrowR + "</p>" : "") +
+        '<div class="sheet-wrap' + (scroll ? " sheet-scroll" : "") + '" tabindex="0" aria-label="' + esc(g.title) + ' table">' +
+        '<table class="sheet-table cols-' + cols + '"><thead><tr>' +
+        g.table.head.map(function (h) {
+          return '<th scope="col"' + (genderClass[h] ? ' class="' + genderClass[h] + '"' : "") + ">" +
+            esc({ masculine: "Masc.", feminine: "Fem.", neuter: "Neut.", plural: "Pl." }[h] || h) + "</th>";
+        }).join("") + "</tr></thead><tbody>" +
+        g.table.rows.map(function (r) {
+          return "<tr>" + r.map(function (c, i) {
+            var gc = genderClass[g.table.head[i]];
+            return i === 0 ? '<th scope="row">' + esc(c) + "</th>"
+              : "<td" + (gc ? ' class="' + gc + '"' : "") + ">" + esc(c) + "</td>";
+          }).join("") + "</tr>";
+        }).join("") +
+        '</tbody></table></div><ul class="sheet-notes">' + g.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
         starBtn("grammar:" + g.title, g.title) + "</details>";
     }).join("");
     bindCommon(el);
@@ -3391,7 +3421,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=89";
+      sc.src = "js/data/exam.js?v=90";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
