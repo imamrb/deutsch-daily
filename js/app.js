@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v90";
+  var APP_VERSION = "v91";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=90";
+        sc.src = "js/data/wordbank.js?v=91";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -980,21 +980,115 @@
       });
     });
   }
+  /* Lemmatisation (v91): tapped inflected forms find the base entry.
+     Order: exact -> stored verbForms/plurals -> irregular map ->
+     generated candidates validated against vocab -> closest matches. */
+  var IRREGULAR_LEMMAS = {
+    bin:"sein",bist:"sein",ist:"sein",sind:"sein",seid:"sein",war:"sein",waren:"sein",gewesen:"sein",
+    habe:"haben",hast:"haben",hat:"haben",habt:"haben",hatte:"haben",hatten:"haben",gehabt:"haben",
+    werde:"werden",wirst:"werden",wird:"werden",werdet:"werden",wurde:"werden",wurden:"werden",geworden:"werden",
+    kam:"kommen",kamen:"kommen",gekommen:"kommen",ging:"gehen",gingen:"gehen",gegangen:"gehen",
+    sah:"sehen",gesehen:"sehen",gab:"geben",gegeben:"geben",nahm:"nehmen",genommen:"nehmen",
+    fuhr:"fahren",gefahren:"fahren",las:"lesen",gelesen:"lesen",sprach:"sprechen",gesprochen:"sprechen",
+    schrieb:"schreiben",geschrieben:"schreiben",trank:"trinken",getrunken:"trinken",
+    aß:"essen",gegessen:"essen",schlief:"schlafen",geschlafen:"schlafen",lief:"laufen",gelaufen:"laufen",
+    wusste:"wissen",gewusst:"wissen",dachte:"denken",gedacht:"denken",brachte:"bringen",gebracht:"bringen",
+    kann:"können",kannst:"können",könnt:"können",konnte:"können",muss:"müssen",musst:"müssen",müsst:"müssen",musste:"müssen",
+    will:"wollen",willst:"wollen",wollt:"wollen",wollte:"wollen",darf:"dürfen",darfst:"dürfen",dürft:"dürfen",durfte:"dürfen",
+    soll:"sollen",sollst:"sollen",sollt:"sollen",sollte:"sollen",möchte:"möchten",möchtest:"möchten",möchtet:"möchten",
+    besser:"gut",besten:"gut",beste:"gut",mehr:"viel",meisten:"viel",lieber:"gern",liebsten:"gern",
+    männer:"mann",frauen:"frau",kinder:"kind",häuser:"haus"
+  };
+  function bareWord(de) { return String(de || "").replace(/^(der|die|das)\s+/i, ""); }
+  function deUmlaut(t) {
+    return t.replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/äu/g, "au");
+  }
+  function lemmaCandidates(t) {
+    var out = [], seen = {};
+    function add(x) { if (x && x.length > 1 && !seen[x]) { seen[x] = 1; out.push(x); } }
+    [t, deUmlaut(t)].forEach(function (b) {
+      add(b);
+      /* verb endings -> infinitive */
+      ["est","st","et","te","ten","t","e"].forEach(function (end) {
+        if (b.length > end.length + 2 && b.slice(-end.length) === end) {
+          var stem = b.slice(0, -end.length);
+          add(stem + "en"); add(stem + "n"); add(stem);
+          if (/[dt]$/.test(stem)) add(stem + "en");
+        }
+      });
+      /* participle ge-...-t/en */
+      if (/^ge/.test(b)) { var core = b.slice(2).replace(/(en|t)$/, ""); add(core + "en"); add(core + "n"); }
+      /* noun plural/genitive + adjective endings */
+      ["ern","en","er","es","e","s","n"].forEach(function (end) {
+        if (b.length > end.length + 2 && b.slice(-end.length) === end) add(b.slice(0, -end.length));
+      });
+      /* comparative/superlative */
+      ["sten","ste","er"].forEach(function (end) {
+        if (b.length > end.length + 2 && b.slice(-end.length) === end) add(b.slice(0, -end.length));
+      });
+    });
+    return out;
+  }
+  function lookupWord(raw) {
+    var words = allWords();
+    var tapped = String(raw || "").trim().replace(/^[„"«(]+|[.!?,;:)"»]+$/g, "");
+    var t = tapped.toLowerCase();
+    var byBare = {}, formIndex = {}, sepIndex = {};
+    Object.keys(words).forEach(function (k) {
+      var w = words[k], bare = bareWord(w.de).toLowerCase();
+      if (!byBare[bare]) byBare[bare] = w;
+      if (w.plural) formIndex[bareWord(w.plural).toLowerCase()] = w;
+      if (w.verbForms) Object.keys(w.verbForms).forEach(function (p) {
+        var form = String(w.verbForms[p]).toLowerCase(), parts = form.split(/\s+/);
+        if (parts.length === 1) { if (!formIndex[form]) formIndex[form] = w; }
+        else if (parts[0] && !sepIndex[parts[0]]) sepIndex[parts[0]] = w; /* separable stem: low priority, komme=kommen not ankommen */
+      });
+    });
+    function hit(w, via) { return w ? { word: w, tapped: tapped, via: via } : null; }
+    if (byBare[t]) return hit(byBare[t], "exact");
+    if (formIndex[t]) return hit(formIndex[t], "form");
+    if (IRREGULAR_LEMMAS[t] && byBare[IRREGULAR_LEMMAS[t]]) return hit(byBare[IRREGULAR_LEMMAS[t]], "irregular");
+    if (sepIndex[t]) return hit(sepIndex[t], "form");
+    var cands = lemmaCandidates(t);
+    for (var i = 0; i < cands.length; i++) {
+      if (byBare[cands[i]]) return hit(byBare[cands[i]], "lemma");
+      if (formIndex[cands[i]]) return hit(formIndex[cands[i]], "lemma");
+    }
+    /* closest matches: shared prefix / small edit distance, no dead end */
+    function dist(a, b) {
+      var d = []; for (var i2 = 0; i2 <= b.length; i2++) d[i2] = i2;
+      for (var i3 = 1; i3 <= a.length; i3++) { var prev = d[0]; d[0] = i3;
+        for (var j = 1; j <= b.length; j++) { var tmp = d[j];
+          d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i3 - 1] === b[j - 1] ? 0 : 1)); prev = tmp; } }
+      return d[b.length];
+    }
+    var close = Object.keys(byBare).filter(function (b) { return b.length > 2; }).map(function (b) {
+      var score = dist(t, b);
+      if (b.indexOf(t.slice(0, 4)) === 0 || t.indexOf(b.slice(0, 4)) === 0) score -= 2;
+      return { w: byBare[b], score: score };
+    }).filter(function (x) { return x.score <= 3; })
+      .sort(function (a, b) { return a.score - b.score; }).slice(0, 5)
+      .map(function (x) { return x.w; });
+    return { word: null, tapped: tapped, close: close };
+  }
+  window.__ddLookupWord = lookupWord; /* test/debug hook */
   function wordPopup(raw) {
     if (!window.DD_WORDBANK) { loadWordbank().then(function () { wordPopup(raw); }); return; }
-    var words = allWords(), key = null;
-    Object.keys(words).forEach(function (k) {
-      var bare = k.replace(/^(der|die|das)\s+/, "");
-      if (bare === raw.toLowerCase() || k === raw.toLowerCase()) key = k;
-    });
-    if (!key) {
-      modal('<h2 class="pop-word">' + esc(raw) + '</h2><p class="pop-sub">Not in your words yet.</p>' +
+    var found = lookupWord(raw), w = found.word;
+    if (!w) {
+      modal('<h2 class="pop-word">' + esc(found.tapped) + '</h2><p class="pop-sub">Not in your words yet.</p>' +
+        (found.close.length ? '<p class="small muted">Closest matches</p><div class="row pop-actions">' +
+          found.close.map(function (c) { return '<button class="btn small" data-close-word="' + esc(bareWord(c.de)) + '">' + esc(c.de) + "</button>"; }).join("") + "</div>" : "") +
         '<button class="btn primary block" id="pop-add">Add card</button>', "dict");
-      $("#pop-add").addEventListener("click", function () { closeModal(); location.hash = "#/flashcards"; setTimeout(function () { var i = $("#custom-de"); if (i) { var d = i.closest("details"); if (d) d.open = true; i.value = raw; focusNoJump(i); } }, 60); });
+      $all("[data-close-word]").forEach(function (b) {
+        b.addEventListener("click", function () { wordPopup(b.dataset.closeWord); });
+      });
+      $("#pop-add").addEventListener("click", function () { closeModal(); location.hash = "#/flashcards"; setTimeout(function () { var i = $("#custom-de"); if (i) { var d = i.closest("details"); if (d) d.open = true; i.value = found.tapped; focusNoJump(i); } }, 60); });
       return;
     }
-    var w = words[key];
-    modal('<h2 class="pop-word">' + articleHtml(w) + '</h2><p class="pop-sub">' + esc(w.en) + (w.plural ? ' · plural <b>' + esc(w.plural) + "</b>" : "") + "</p>" +
+    var lemmaNote = found.tapped.toLowerCase() !== bareWord(w.de).toLowerCase()
+      ? '<p class="pop-lemma">' + esc(found.tapped.toLowerCase()) + " → <b>" + esc(bareWord(w.de)) + "</b></p>" : "";
+    modal('<h2 class="pop-word">' + articleHtml(w) + "</h2>" + lemmaNote + '<p class="pop-sub">' + esc(w.en) + (w.plural ? ' · plural <b>' + esc(w.plural) + "</b>" : "") + "</p>" +
       (w.example ? '<p class="pop-example">' + esc(w.example) + '<span>' + esc(w.exampleEn || "") + "</span></p>" : "") +
       (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
       (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
@@ -3421,7 +3515,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=90";
+      sc.src = "js/data/exam.js?v=91";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

@@ -104,4 +104,8 @@ ok("cheat sheets + dialogue default", () => {
   for (const k of ["sheet-table","sheet-scroll","dlgFull","Show all"]) assert.ok(app.includes(k)||css.includes(k),k);
   assert.ok(!app.includes('pref("dialogue"'), "dialogue pref persistence back");
 });
+ok("lemmatisation lookup", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  for (const k of ["lookupWord","IRREGULAR_LEMMAS","lemmaCandidates","sepIndex","pop-lemma"]) assert.ok(app.includes(k),k);
+});
 console.log("\n" + n + " smoke tests passed");

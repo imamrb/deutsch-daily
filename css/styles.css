@@ -2488,3 +2488,5 @@ table.sheet-table{display:table;width:100%;table-layout:fixed;border-collapse:co
 }
 @media(min-width:1024px){table.sheet-table{font-size:.95rem}}
 .dlg-count{font-size:.85rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;align-self:center}
+.pop-lemma{margin:2px 0 6px;color:var(--muted);font-size:.92rem}
+.pop-lemma b{color:var(--text)}

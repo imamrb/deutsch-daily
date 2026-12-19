@@ -278,3 +278,9 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   default every visit (Show all per-visit, legacy pref cleared, x/y
   count, auto-scroll newest); completed-step revisit all shown
   (review mode). v89 shipped Home stat strip + revenge + Anki.
+
+- v91: tap-a-word lemmatisation (exact -> stored verbForms/plurals ->
+  irregular map -> validated candidates incl. umlaut/adjective/noun
+  endings -> closest matches, no dead end); popup shows
+  "komme → kommen". Separable-verb stems low priority (komme=kommen,
+  not ankommen).
