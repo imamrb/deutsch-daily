@@ -119,4 +119,9 @@ ok("know/learning everywhere", () => {
   for (const k of ["markButtonsHtml","data-mark-know","data-mark-learn","wordMarkState"]) assert.ok(app.includes(k),k);
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
 });
+ok("view switch resets transient state", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("wIdx = 0; wHistory = []"));
+  assert.ok(app.includes("queue = queue.slice(idx); idx = 0; flipped = false; lastGrade = null;"));
+});
 console.log("\n" + n + " smoke tests passed");

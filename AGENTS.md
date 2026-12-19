@@ -293,3 +293,7 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v93: Know/Learning on Vocabulary/Search/Saved (were missing; lesson
   + flashcards already had them), shared knownWords/SRS state syncing
   both ways, compact lesson card layout, redundant + button removed.
+
+- v94: Words/Cards List<->Swipe toggle resets transient state
+  (position/flip/reveal/expanded/undo/scroll); saved marks persist,
+  graded cards stay graded.

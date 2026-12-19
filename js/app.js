@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v93";
+  var APP_VERSION = "v94";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=93";
+        sc.src = "js/data/wordbank.js?v=94";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2083,7 +2083,14 @@
         prog(1, focus ? wIdx + 1 : marked, wordEls.length);
       }
       wToggleBtn.addEventListener("click", function () {
-        wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode); drawWords();
+        /* v94 owner: switching view resets transient state (position,
+           flip, expanded examples/notes, undo, scroll); saved
+           Know/Learning/notes/bookmarks persist. */
+        wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode);
+        wIdx = 0; wHistory = [];
+        $all("details[open]", wordsCard).forEach(function (d) { d.open = false; });
+        $all("[data-note-editor]", wordsCard).forEach(function (e) { e.hidden = true; });
+        drawWords(); window.scrollTo(0, 0);
       });
       function wSnapshot() {
         var w = lesson.words[wIdx];
@@ -3187,8 +3194,12 @@
       });
     }
     $("#fc-mode", el).addEventListener("click", function () {
+      /* v94: fresh start in new view — position/flip/undo/scroll reset;
+         graded cards stay graded (queue keeps only ungraded rest). */
       fcMode = fcMode === "list" ? "swipe" : "list";
-      setPref("flashcards", fcMode); draw();
+      setPref("flashcards", fcMode);
+      queue = queue.slice(idx); idx = 0; flipped = false; lastGrade = null;
+      draw(); window.scrollTo(0, 0);
     });
     draw();
     $("#custom-add", el).addEventListener("click", function () {
@@ -3536,7 +3547,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=93";
+      sc.src = "js/data/exam.js?v=94";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
