@@ -108,4 +108,10 @@ ok("lemmatisation lookup", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
   for (const k of ["lookupWord","IRREGULAR_LEMMAS","lemmaCandidates","sepIndex","pop-lemma"]) assert.ok(app.includes(k),k);
 });
+ok("words list compact grid", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
+  assert.ok(css.includes("word-row-lesson") && css.includes('"ex ex actions"'));
+  assert.ok(!app.includes("data-w-search"), "lesson word search strip back");
+});
 console.log("\n" + n + " smoke tests passed");

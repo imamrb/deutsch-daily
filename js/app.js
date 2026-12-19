@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v91";
+  var APP_VERSION = "v92";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=91";
+        sc.src = "js/data/wordbank.js?v=92";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1948,8 +1948,6 @@
       wBar.className = "row between";
       wBar.className = "row between word-bar";
       wBar.innerHTML = '<span class="small muted" data-w-progress></span>' +
-        '<label class="word-search"><span class="sr-only">Search words in this lesson</span>' +
-        '<input type="search" data-w-search placeholder="Search words" aria-label="Search words in this lesson"></label>' +
         '<button type="button" class="btn small" data-w-toggle aria-label="Switch between list and swipe view"></button>';
       var wToggleBtn = wBar.querySelector("[data-w-toggle]");
       var wh = wordsCard.querySelector("h2");
@@ -1977,7 +1975,7 @@
       listWrap.innerHTML = lesson.words.map(function (w, i) {
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-        return '<div class="word-row" data-word-row="' + i + '" data-search="' +
+        return '<div class="word-row word-row-lesson" data-word-row="' + i + '" data-search="' +
           esc((w.de + " " + w.en + " " + (w.plural || "")).toLowerCase()) + '">' +
           '<span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
           '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
@@ -1986,16 +1984,16 @@
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
           '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
           '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
-          '<span data-state-dot hidden></span></div>' +
-          /* v85: Example below Know/Learning — tapping it expands downward
-             only; word text + buttons never move (owner layout-shift fix). */
-          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
-            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
-          '</div>' +
+          '<span data-state-dot hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
-          starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>";
+          starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
+          /* Example last (grid full-width row): expanding grows downward
+             only; word text + buttons never move. */
+          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
+            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
+          "</div>";
       }).join("");
       wordsCard.appendChild(listWrap);
       function drawWordStates() {
@@ -2029,7 +2027,6 @@
           addWordsToSrs([w]); save(); drawWords(); /* silent marking (owner): Learning queues, no popup */
         });
       });
-      wBar.querySelector("[data-w-search]").addEventListener("input", function () { drawWords(); });
       function drawWords() {
         var focus = wMode === "focus";
         wordsCard.classList.toggle("words-list", !focus);
@@ -2046,9 +2043,7 @@
         var curState = lesson.words[wIdx] ? wordState(lesson.words[wIdx]) : "";
         wNav.querySelector("[data-w-know]").setAttribute("aria-pressed", String(curState === "know"));
         wNav.querySelector("[data-w-learn]").setAttribute("aria-pressed", String(curState === "learning"));
-        var search = wBar.querySelector("[data-w-search]");
-        search.closest("label").hidden = focus;
-        var q = search.value.trim().toLowerCase(), shown = 0;
+        var q = "", shown = 0;
         $all("[data-word-row]", listWrap).forEach(function (row) {
           var hit = !q || row.dataset.search.indexOf(q) >= 0;
           row.hidden = !hit; if (hit) shown++;
@@ -3515,7 +3510,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=91";
+      sc.src = "js/data/exam.js?v=92";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

@@ -284,3 +284,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   endings -> closest matches, no dead end); popup shows
   "komme → kommen". Separable-verb stems low priority (komme=kommen,
   not ankommen).
+
+- v92: Words list compact grid (emoji|main, Example + horizontal icon
+  row footer, auto-height ~171px closed at 390, no dead space);
+  lesson word search removed (empty strip under progress); Words step
+  outer card flattened. Root cause: column icon stack + flex-wrap.
