@@ -118,6 +118,10 @@ ok("know/learning everywhere", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
   for (const k of ["markButtonsHtml","data-mark-know","data-mark-learn","wordMarkState"]) assert.ok(app.includes(k),k);
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
+  // v97 owner: Learning first, Know later, on every surface
+  for (const [a,b] of [["data-mark-learn","data-mark-know"],["data-w-learn","data-w-know"],["data-word-learn","data-word-know"]])
+    assert.ok(app.indexOf(a) > -1 && app.indexOf(a) < app.indexOf(b), a+" must precede "+b);
+  assert.ok(!/var listWrap =/.test(app), "listWrap var collision back (v97)");
 });
 ok("view switch resets transient state", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");

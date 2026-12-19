@@ -302,3 +302,15 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   (-15%), rules 1624->1418, duplicate selectors 280->230, 726
   overridden declarations + dead rules removed, --pill token.
   Computed-style snapshot (6 themes x 390/1280 x 6 routes) identical.
+
+- v97: Know/Learning "removed" root cause was `var listWrap` declared
+  twice in enhanceLesson scope (Words + Exercises) — marking updated the
+  exercise container, buttons looked dead, progress stuck 0. Renamed
+  wordListWrap/exListWrap + smoke guard. Buttons 44px tinted, order
+  Learning | Know everywhere (lesson list+swipe, Vocabulary/Search/
+  Saved; Cards grades Again/Hard/Good/Easy already learning->know).
+  Grammar explanation visible content (short paragraphs, article
+  colours, Pattern -> Explanation -> Examples -> Quick check); generic
+  identical Common-mistake callout removed from all 156 lessons,
+  replaced by lesson-specific Watch out sentence lifted from that
+  lesson's explanation where one exists, else none.

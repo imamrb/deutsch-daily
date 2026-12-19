@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v96";
+  var APP_VERSION = "v97";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=96";
+        sc.src = "js/data/wordbank.js?v=97";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -818,11 +818,12 @@
   }
   function markButtonsHtml(w) {
     var st = wordMarkState(w.de);
+    /* v97 owner: Learning first, Know later — every surface. */
     return '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-      '<button type="button" class="mark-btn mark-btn-sm mark-know" data-mark-know="' + esc(w.de) +
-      '" aria-pressed="' + (st === "know") + '" aria-label="Know ' + esc(w.de) + '">' + ICON.check + "<span>Know</span></button>" +
       '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-mark-learn="' + esc(w.de) +
-      '" aria-pressed="' + (st === "learning") + '" aria-label="Still learning ' + esc(w.de) + '">' + ICON.sprout + "<span>Learning</span></button></div>";
+      '" aria-pressed="' + (st === "learning") + '" aria-label="Still learning ' + esc(w.de) + '">' + ICON.sprout + "<span>Learning</span></button>" +
+      '<button type="button" class="mark-btn mark-btn-sm mark-know" data-mark-know="' + esc(w.de) +
+      '" aria-pressed="' + (st === "know") + '" aria-label="Know ' + esc(w.de) + '">' + ICON.check + "<span>Know</span></button></div>";
   }
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
@@ -849,6 +850,34 @@
       (w.example ? '<details class="why"><summary>Example</summary><p>' + esc(w.example) +
         (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
       "</div></div>";
+  }
+
+  /* v97 owner: Grammar explanation is content, not hidden. Short
+     paragraphs, article colour coding, and a lesson-specific
+     "Watch out" lifted from that lesson's own explanation (the old
+     Common mistake callout was identical generic text on all 156
+     lessons). No caution sentence -> no callout, no filler. */
+  function grammarExplanationHtml(lesson) {
+    var sentences = (String(lesson.grammar.explanation || "").replace(/\.\.\./g, "…")
+      .match(/[^.!?]+[.!?]+["']?\s*/g) || [])
+      .map(function (x) { return x.trim().replace(/…/g, "..."); }).filter(Boolean);
+    var cautionRe = /\b(note|watch|careful|never|always|only|exception|irregular|lose|loses|change|changes|but|must|remember)\b/i;
+    var ci = -1;
+    for (var i = 0; i < sentences.length; i++)
+      if (cautionRe.test(sentences[i]) && sentences[i].length < 220) { ci = i; break; }
+    var caution = ci >= 0 ? sentences.splice(ci, 1)[0] : "";
+    function rich(t) {
+      return esc(t).replace(/\b(der|die|das|den|dem|des)\b/g, function (m) {
+        var base = m === "die" ? "die" : m === "das" ? "das" : "der";
+        return '<b class="art-' + base + '">' + m + "</b>";
+      });
+    }
+    var paras = [];
+    for (var j = 0; j < sentences.length; j += 2)
+      paras.push("<p>" + rich(sentences.slice(j, j + 2).join(" ")) + "</p>");
+    return '<div class="grammar-explanation"><h3>Explanation</h3>' + paras.join("") +
+      (caution ? '<div class="grammar-watch" role="note"><span class="grammar-watch-label">Watch out</span><p>' +
+        rich(caution) + "</p></div>" : "") + "</div>";
   }
   function tappable(text) {
     return esc(text).split(/(\s+)/).map(function (tok) {
@@ -1981,8 +2010,8 @@
       var wNav = document.createElement("div");
       wNav.className = "word-nav";
       wNav.innerHTML = '<div class="mark-grade-row" role="group" aria-label="Mark this word">' +
-        '<button type="button" class="mark-btn mark-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know">' + ICON.check + '<span>Know</span></button>' +
-        '<button type="button" class="mark-btn mark-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning">' + ICON.sprout + '<span>Learning</span></button></div>' +
+        '<button type="button" class="mark-btn mark-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
+        '<button type="button" class="mark-btn mark-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know">' + ICON.check + '<span>Know</span></button></div>' +
         '<div class="undo-row"><button type="button" class="btn small quiet-btn" data-w-undo disabled aria-label="Undo — back to previous word">↩ Undo</button></div>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
@@ -1996,9 +2025,12 @@
         if (S.cards && S.cards[w.de]) return "learning";
         return "";
       }
-      var listWrap = document.createElement("div");
-      listWrap.className = "word-list-rows";
-      listWrap.innerHTML = lesson.words.map(function (w, i) {
+      /* v97 root cause: this was `var listWrap`, redeclared by Exercises
+         below in the same scope — marking updated the exercise container,
+         so Know/Learning looked dead/removed. Keep names unique. */
+      var wordListWrap = document.createElement("div");
+      wordListWrap.className = "word-list-rows";
+      wordListWrap.innerHTML = lesson.words.map(function (w, i) {
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
         return '<div class="word-row word-row-lesson" data-word-row="' + i + '" data-search="' +
@@ -2008,8 +2040,8 @@
           '<span class="word-row-meta">' + esc(w.en) +
           (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
           '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-          '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
           '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
+          '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
           '<span data-state-dot hidden></span></div></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
@@ -2021,10 +2053,10 @@
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
           "</div>";
       }).join("");
-      wordsCard.appendChild(listWrap);
+      wordsCard.appendChild(wordListWrap);
       function drawWordStates() {
         var marked = 0;
-        $all("[data-word-row]", listWrap).forEach(function (row, i) {
+        $all("[data-word-row]", wordListWrap).forEach(function (row, i) {
           var st = wordState(lesson.words[i]);
           if (st) marked++;
           var dot = row.querySelector("[data-state-dot]");
@@ -2037,7 +2069,7 @@
         });
         return marked;
       }
-      $all("[data-word-know]", listWrap).forEach(function (b) {
+      $all("[data-word-know]", wordListWrap).forEach(function (b) {
         b.addEventListener("click", function () {
           var w = lesson.words[+b.dataset.wordKnow];
           sfx("know");
@@ -2045,7 +2077,7 @@
           save(); drawWords();
         });
       });
-      $all("[data-word-learn]", listWrap).forEach(function (b) {
+      $all("[data-word-learn]", wordListWrap).forEach(function (b) {
         b.addEventListener("click", function () {
           var w = lesson.words[+b.dataset.wordLearn];
           sfx("learning");
@@ -2063,14 +2095,14 @@
         });
         wordEls.forEach(function (we, i) { we.hidden = !focus || i !== wIdx; });
         chunkHeads.forEach(function (h) { h.hidden = true; });
-        listWrap.hidden = focus;
+        wordListWrap.hidden = focus;
         wNav.hidden = !focus;
         wNav.querySelector("[data-w-undo]").disabled = !wHistory.length;
         var curState = lesson.words[wIdx] ? wordState(lesson.words[wIdx]) : "";
         wNav.querySelector("[data-w-know]").setAttribute("aria-pressed", String(curState === "know"));
         wNav.querySelector("[data-w-learn]").setAttribute("aria-pressed", String(curState === "learning"));
         var q = "", shown = 0;
-        $all("[data-word-row]", listWrap).forEach(function (row) {
+        $all("[data-word-row]", wordListWrap).forEach(function (row) {
           var hit = !q || row.dataset.search.indexOf(q) >= 0;
           row.hidden = !hit; if (hit) shown++;
         });
@@ -2136,13 +2168,17 @@
       pat.className = "pattern";
       pat.innerHTML = '<p class="eyebrow">Pattern</p><p class="pattern-de"><b>' + esc(lesson.grammar.examples[0].de) + "</b><br>" +
         '<span class="muted">' + esc(lesson.grammar.examples[0].en) + "</span></p>" +
-        '<details class="why"><summary>Common mistake</summary><p class="small">Translating word-for-word from English. ' +
-        "Say the pattern out loud 3 times, then swap one word.</p></details>" +
         '<div class="grammar-check"><p class="eyebrow">Quick check</p>' +
         '<p class="small">Which sentence uses today\'s pattern?</p><div data-gc-options></div>' +
         '<p class="feedback" data-gc-feedback aria-live="polite"></p></div>';
       var gh = gCard.querySelector("h2");
       gh.parentNode.insertBefore(pat, gh.nextSibling);
+      /* v97 order: Pattern -> Explanation (visible content) -> Examples
+         -> Quick check last. */
+      var expl = gCard.querySelector(".grammar-explanation");
+      if (expl) pat.parentNode.insertBefore(expl, pat.nextSibling);
+      var qc = pat.querySelector(".grammar-check");
+      if (qc) gCard.insertBefore(qc, gCard.lastElementChild);
       (function grammarCheck() {
         var correct = lesson.grammar.examples[0].de;
         var distract = [];
@@ -2156,7 +2192,7 @@
         opts.sort(function (a, b) {
           return ((a.length * 31 + day * 7) % 13) - ((b.length * 31 + day * 7) % 13);
         });
-        var box = pat.querySelector("[data-gc-options]"), fb = pat.querySelector("[data-gc-feedback]");
+        var box = gCard.querySelector("[data-gc-options]"), fb = gCard.querySelector("[data-gc-feedback]");
         var already = !!stepEvidenceOf(day, 2);
         box.innerHTML = opts.map(function (o) {
           return '<button type="button" class="option" data-gc="' + esc(o) + '"' +
@@ -2352,9 +2388,9 @@
         '<button type="button" data-ex-view="list" role="tab">List</button></div>' +
         '<span class="ex-seg-count" data-ex-count></span>';
       eCard.insertBefore(seg, exs[0]);
-      var listWrap = document.createElement("div");
-      listWrap.className = "ex-list-wrap"; listWrap.hidden = true;
-      eCard.appendChild(listWrap);
+      var exListWrap = document.createElement("div");
+      exListWrap.className = "ex-list-wrap"; exListWrap.hidden = true;
+      eCard.appendChild(exListWrap);
       var nav = document.createElement("div");
       nav.className = "ex-nav";
       nav.innerHTML = '<div class="pager"><button type="button" class="btn pager-prev" id="ex-prev" aria-label="Previous question">' + ICON.arrowL + 'Previous</button>' +
@@ -2423,16 +2459,16 @@
           (wrongIdx.length ? '<button type="button" class="btn small" data-ex-retry>Retry wrong</button>' : "") +
           '<button type="button" class="btn small primary" data-ex-continue>' +
           (firstOpen >= 0 ? "Continue" : "Review") + "</button></span></div>";
-        listWrap.innerHTML = h;
-        listWrap.querySelectorAll("[data-ex-filter]").forEach(function (b) {
+        exListWrap.innerHTML = h;
+        exListWrap.querySelectorAll("[data-ex-filter]").forEach(function (b) {
           b.addEventListener("click", function () { exFilter = b.dataset.exFilter; drawList(); });
         });
-        listWrap.querySelectorAll("[data-ex-jump]").forEach(function (b) {
+        exListWrap.querySelectorAll("[data-ex-jump]").forEach(function (b) {
           b.addEventListener("click", function () { goEx(+b.dataset.exJump); });
         });
-        var retry = listWrap.querySelector("[data-ex-retry]");
+        var retry = exListWrap.querySelector("[data-ex-retry]");
         if (retry) retry.addEventListener("click", function () { goEx(wrongIdx[0]); });
-        listWrap.querySelector("[data-ex-continue]").addEventListener("click", function () {
+        exListWrap.querySelector("[data-ex-continue]").addEventListener("click", function () {
           goEx(firstOpen >= 0 ? firstOpen : cur);
         });
       }
@@ -2446,7 +2482,7 @@
         });
         seg.querySelector("[data-ex-count]").textContent = answered + "/" + exs.length;
         exs.forEach(function (x, i) { x.hidden = overview || i !== cur; });
-        listWrap.hidden = !overview;
+        exListWrap.hidden = !overview;
         nav.hidden = overview;
         nav.querySelector("#ex-prev").disabled = cur === 0;
         if (overview) drawList();
@@ -2581,7 +2617,7 @@
       }).join("") + "</div>" +
       '<div class="card"><h2>Grammar · ' + esc(lesson.grammar.title) + "</h2>" +
       lesson.grammar.examples.map(function (e) { return '<p class="example-line">' + tappable(e.de) + ' <button class="btn small icon-only" data-speak="' + esc(e.de) + '" aria-label="Listen: ' + esc(e.de) + '">' + ICON.speaker + '</button><br><span class="muted">' + esc(e.en) + "</span></p>"; }).join("") +
-      '<details class="why"><summary>Explanation</summary><p>' + esc(lesson.grammar.explanation) + "</p></details>" +
+      grammarExplanationHtml(lesson) +
       '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets</a></div></div>' +
       '<div class="card"><h2>Dialogue' + infoBtn("Play a line, repeat it out loud at the same speed (shadowing), then reveal the next. EN = translation. Tap a word for its dictionary entry.", "Dialogue") + "</h2>" +
       lesson.dialogue.map(function (l, i) {
@@ -3547,7 +3583,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=96";
+      sc.src = "js/data/exam.js?v=97";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

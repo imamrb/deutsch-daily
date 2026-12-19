@@ -2039,3 +2039,23 @@ details.why.word-row-ex{margin:0;padding:0}
 .word-row-ex details.why{margin:0}
 .word-row-ex details.why summary{min-height:32px;padding:4px 0}
 .word-row-forms{margin:2px 0 0;font-size:.82rem}
+
+/* v97 owner: Know/Learning "removed" in words list — buttons were small
+   36px transparent outlines, easy to miss/look absent on phone. Make them
+   unmissable: 44px tap target, tinted fill, Learning first (markup order).
+   Explicit display so no grid/flex rule can collapse the state row. */
+.word-row-state{display:flex;flex-wrap:wrap;gap:8px;align-items:center;visibility:visible}
+.word-row-state .mark-btn-sm{height:44px;min-height:44px;padding:0 16px;gap:6px;font-size:.88rem}
+.word-row-state .mark-btn-sm .ic{width:17px;height:17px}
+.mark-learn{background:var(--warn-bg)}
+.mark-know{background:var(--ok-bg)}
+.mark-learn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--amber)}
+.mark-know[aria-pressed="true"]{box-shadow:0 0 0 2px var(--green)}
+
+/* v97 Grammar explanation as readable main content (owner) */
+.grammar-explanation{margin:14px 0;max-width:65ch}
+.grammar-explanation h3{margin:0 0 8px;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.grammar-explanation p{margin:0 0 10px;line-height:1.65;font-size:1rem}
+.grammar-watch{margin:12px 0 2px;padding:12px 14px;border-radius:14px;background:var(--warn-bg);border:1px solid var(--amber)}
+.grammar-watch-label{display:block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
+.grammar-watch p{margin:0;line-height:1.55}
