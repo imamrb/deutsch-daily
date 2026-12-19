@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v99";
+  var APP_VERSION = "v100";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=99";
+        sc.src = "js/data/wordbank.js?v=100";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -816,16 +816,8 @@
     return (S.knownWords || []).indexOf(de) >= 0 ? "know"
       : (S.cards && S.cards[de]) ? "learning" : "";
   }
-  function markButtonsHtml(w) {
-    var st = wordMarkState(w.de);
-    /* v99 owner: list surfaces Know | Learning; swipe only is
-       Learning | Know. */
-    return '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-      '<button type="button" class="mark-btn mark-btn-sm mark-know" data-mark-know="' + esc(w.de) +
-      '" aria-pressed="' + (st === "know") + '" aria-label="Know ' + esc(w.de) + '">' + ICON.check + "<span>Know</span></button>" +
-      '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-mark-learn="' + esc(w.de) +
-      '" aria-pressed="' + (st === "learning") + '" aria-label="Still learning ' + esc(w.de) + '">' + ICON.sprout + "<span>Learning</span></button></div>";
-  }
+  /* v100 owner: no Know/Learning buttons in list views — marking
+     only in Swipe (Learning | Know); status dots remain in lists. */
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
     var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
@@ -839,7 +831,6 @@
       (w.group ? ' \u00b7 <span class="muted">' + esc(w.group) + "</span>" : "") +
       (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
       (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
-      markButtonsHtml(w) +
       '</div><div class="word-row-actions">' +
       '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
       '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
@@ -950,24 +941,6 @@
       });
     });
     $all("[data-tap]", root).forEach(function (b) { b.addEventListener("click", function () { wordPopup(b.dataset.tap); }); });
-    $all("[data-mark-know],[data-mark-learn]", root).forEach(function (b) {
-      b.addEventListener("click", function () {
-        var de = b.dataset.markKnow || b.dataset.markLearn, know = !!b.dataset.markKnow;
-        S.knownWords = S.knownWords || [];
-        if (know) { if (S.knownWords.indexOf(de) < 0) S.knownWords.push(de); sfx("know"); }
-        else {
-          S.knownWords = S.knownWords.filter(function (x) { return x !== de; });
-          var w = allWords()[de.toLowerCase()] || { de: de };
-          addWordsToSrs([w]); sfx("learning"); /* silent queue, no popup */
-        }
-        save();
-        $all("[data-mark-know],[data-mark-learn]").forEach(function (x) {
-          var d2 = x.dataset.markKnow || x.dataset.markLearn;
-          if (d2 === de) x.setAttribute("aria-pressed",
-            String(wordMarkState(de) === (x.dataset.markKnow ? "know" : "learning")));
-        });
-      });
-    });
     bindWordNotes(root);
   }
   var modalReturnFocus = null;
@@ -2040,10 +2013,7 @@
           '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
           '<span class="word-row-meta">' + esc(w.en) +
           (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
-          '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
-          '<button type="button" class="mark-btn mark-btn-sm mark-know" data-word-know="' + i + '" aria-pressed="false" aria-label="Know ' + esc(w.de) + '" title="Know">' + ICON.check + '<span>Know</span></button>' +
-          '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-word-learn="' + i + '" aria-pressed="false" aria-label="Still learning ' + esc(w.de) + '" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
-          '<span data-state-dot hidden></span></div></div>' +
+          '<span data-state-dot hidden></span></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
@@ -2063,29 +2033,11 @@
           var dot = row.querySelector("[data-state-dot]");
           dot.hidden = !st;
           dot.innerHTML = st ? statusDot(st === "know" ? "done" : "learning", st === "know" ? "Know" : "Learning") : "";
-          row.querySelector("[data-word-know]").setAttribute("aria-pressed", String(st === "know"));
-          row.querySelector("[data-word-learn]").setAttribute("aria-pressed", String(st === "learning"));
           row.classList.toggle("is-know", st === "know");
           row.classList.toggle("is-learning", st === "learning");
         });
         return marked;
       }
-      $all("[data-word-know]", wordListWrap).forEach(function (b) {
-        b.addEventListener("click", function () {
-          var w = lesson.words[+b.dataset.wordKnow];
-          sfx("know");
-          if (S.knownWords.indexOf(w.de) < 0) S.knownWords.push(w.de);
-          save(); drawWords();
-        });
-      });
-      $all("[data-word-learn]", wordListWrap).forEach(function (b) {
-        b.addEventListener("click", function () {
-          var w = lesson.words[+b.dataset.wordLearn];
-          sfx("learning");
-          S.knownWords = S.knownWords.filter(function (x) { return x !== w.de; });
-          addWordsToSrs([w]); save(); drawWords(); /* silent marking (owner): Learning queues, no popup */
-        });
-      });
       function drawWords() {
         var focus = wMode === "focus";
         wordsCard.classList.toggle("words-list", !focus);
@@ -3581,7 +3533,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=99";
+      sc.src = "js/data/exam.js?v=100";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

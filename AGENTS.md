@@ -320,3 +320,6 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   Play unchanged, evidence intact.
 - v99: button order — list surfaces Know | Learning, swipe view only
   Learning | Know (owner correction of v97).
+- v100: Know/Learning buttons REMOVED from all list views (lesson
+  Words, Vocabulary, Search, Saved); only Swipe has them
+  (Learning | Know). Status dots remain in lists; state syncs.

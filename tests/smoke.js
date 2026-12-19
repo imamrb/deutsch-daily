@@ -117,13 +117,14 @@ ok("words list compact grid", () => {
   assert.ok(css.includes("word-row-lesson") && css.includes('"ex ex actions"'));
   assert.ok(!app.includes("data-w-search"), "lesson word search strip back");
 });
-ok("know/learning everywhere", () => {
+ok("know/learning swipe only", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
-  for (const k of ["markButtonsHtml","data-mark-know","data-mark-learn","wordMarkState"]) assert.ok(app.includes(k),k);
+  // v100 owner: no Know/Learning buttons in any list view; swipe only
+  for (const k of ["data-mark-know","data-mark-learn","data-word-know","data-word-learn","markButtonsHtml"])
+    assert.ok(!app.includes(k), k+" back in list view");
+  assert.ok(app.indexOf("data-w-learn") > -1 && app.indexOf("data-w-learn") < app.indexOf("data-w-know"), "swipe must be Learning|Know");
+  assert.ok(app.includes("data-state-dot"), "list status dots missing");
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
-  // v99 owner: list Know|Learning, swipe only Learning|Know
-  for (const [a,b] of [["data-mark-know","data-mark-learn"],["data-w-learn","data-w-know"],["data-word-know","data-word-learn"]])
-    assert.ok(app.indexOf(a) > -1 && app.indexOf(a) < app.indexOf(b), a+" must precede "+b);
   assert.ok(!/var listWrap =/.test(app), "listWrap var collision back (v97)");
 });
 ok("view switch resets transient state", () => {
