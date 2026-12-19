@@ -89,4 +89,13 @@ ok("popup system unified", () => {
     assert.ok(css.includes(k), k);
   assert.ok(!app.includes("Queued in flashcards"), "queued toast back");
 });
+/* v89: home stat strip (no pill overlap), revenge drill, anki export */
+ok("home stats + revenge + anki", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
+  for (const k of ["home-stats","home-stat","viewRevenge","#/revenge","anki-export","revengeQueue"])
+    assert.ok(app.includes(k) || css.includes(k), k);
+  assert.ok(css.includes("grid-template-columns:repeat(4,minmax(0,1fr))"), "stat grid minmax");
+  assert.ok(!app.includes("home-chips"), "old home pill row back");
+});
 console.log("\n" + n + " smoke tests passed");

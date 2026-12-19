@@ -1840,8 +1840,6 @@ html{scroll-padding-top:calc(var(--topbar-h) + 72px)}
 html,body,button,a,input,select,textarea,label,summary,.flip-scene,.swipe-card,.emoji-btn,.word-row,.today-item,.quest{
   touch-action:manipulation}
 .swipe-card{touch-action:pan-y}
-.home-chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 10px}
-.home-chips .chip{font-size:.9rem;padding:.35rem .7rem}
 .home-quests{margin-top:12px}
 
 /* ===== v60 auto-scroll audit: no half-clipped buttons/text (owner) =====
@@ -2388,15 +2386,12 @@ body.title-collapsed .header-page-title{opacity:1;transform:translate(-50%,0)}
 .daynight button svg{width:19px;height:19px}
 .daynight button.active{color:var(--text)}
 /* home pills: single row each, equal width, no wrap (390 + 360) */
-.home-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;flex-wrap:nowrap}
-.home-chips .chip{display:flex;align-items:center;justify-content:center;gap:4px;
   padding:.42rem .25rem;font-size:.86rem;white-space:nowrap;min-width:0}
 .home-quests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-wrap:nowrap}
 .home-quests .quest{justify-content:center;text-align:center;padding:.45rem .3rem;
   font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 @media(max-width:380px){
-  .home-chips .chip{font-size:.8rem;padding:.4rem .15rem}
-  .home-quests .quest{font-size:.78rem;padding:.42rem .2rem}
+    .home-quests .quest{font-size:.78rem;padding:.42rem .2rem}
 }
 /* audio settings: toggles side by side, slider full width below */
 .audio-toggles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.4rem 0}
@@ -2422,3 +2417,39 @@ body.title-collapsed .header-page-title{opacity:1;transform:translate(-50%,0)}
 .pt-pct{font-size:.85rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .word-row{flex-wrap:wrap}
 .word-row-ex{flex:1 1 100%;order:6}
+
+/* v89 Home: stat strip + quest grid fit (owner screenshot: pills
+   overlapped/clipped — equal grid + nowrap content overflowed).
+   Divided summary strip, min-width:0 everywhere, SVG icons only. */
+.home-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  background:var(--surface2);border-radius:16px;padding:10px 4px;margin:8px 0 10px}
+.home-stat{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;
+  padding:2px 4px;text-align:center}
+.home-stat+.home-stat{border-left:.5px solid var(--border)}
+.home-stat-ic{display:grid;place-items:center;color:var(--accent);line-height:0}
+.home-stat-ic .ic{width:17px;height:17px}
+.home-stat b{font-size:1rem;line-height:1.25;font-variant-numeric:tabular-nums;
+  max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.home-stat small{font-size:.68rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);line-height:1.2}
+.today-label{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.today-label .ic{width:20px;height:20px;color:var(--muted);flex:0 0 auto}
+.home-quests .quest{min-width:0;gap:5px;padding:.45rem .35rem}
+.quest-ic{display:grid;place-items:center;line-height:0;flex:0 0 auto}
+.quest-ic .ic{width:16px;height:16px}
+.quest-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quest-xp{flex:0 0 auto;font-size:.8rem}
+.quest-meta{display:flex;align-items:center;gap:5px}
+.quest-meta .ic{width:15px;height:15px;color:var(--accent)}
+.xp-chip{display:inline-flex;align-items:center;gap:4px}
+.xp-chip .ic{width:14px;height:14px}
+.rev-day{margin:0 0 4px}
+@media(max-width:380px){
+  .home-stat b{font-size:.92rem}
+  .home-quests .quest{font-size:.8rem;gap:4px;padding:.42rem .25rem}
+  .quest-xp{font-size:.75rem}
+}
+@media(min-width:1024px){
+  .home-stats{max-width:720px}
+  .home-quests{grid-template-columns:repeat(3,minmax(0,220px))}
+}

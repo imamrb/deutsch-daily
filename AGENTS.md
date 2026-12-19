@@ -260,3 +260,14 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   Profile (session guard), else Reload toast. RELEASE CHECKLIST: bump
   APP_VERSION + sw CACHE + version.json + ?v=NN on every asset in
   index.html and sw.js ASSETS, together, every release.
+
+- v89: Home stat pills replaced by divided stat strip (icon/value/label,
+  4×minmax(0,1fr)) + quest grid min-width:0/short labels — owner
+  screenshot overlap/clipping root cause was equal grid + nowrap
+  overflow. Home/Today/quest UI emojis → SVG icons (flame/target added;
+  word-memory + badge emojis stay). Mistake revenge drill `#/revenge`
+  (reconstruct original exercise by day+q, dictation fallback,
+  first-try correct clears mistake, +15 XP quest bonus, activity
+  `revenge`); Anki TSV export in Settings → Backup. Backlog decisions:
+  production recall / real-audio / writing depth / B2 deferred (bigger
+  or external-link risk), README stale guided-flow text cleaned.

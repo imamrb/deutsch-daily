@@ -47,7 +47,9 @@
     stop: ic('<rect x="6" y="6" width="12" height="12" rx="2"/>', true),
     pencil: ic('<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="m13.5 6.5 3 3"/>'),
     x: ic('<path d="m6 6 12 12M18 6 6 18"/>'),
-    alert: ic('<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>')
+    alert: ic('<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>'),
+    flame: ic('<path d="M12 3c1 3-2.5 4.5-2.5 7a2.5 2.5 0 0 0 5 0c0-1-.5-1.8-1-2.5 2 1.2 3.5 3.2 3.5 5.5a5 5 0 0 1-10 0C7 8.5 11 6.5 12 3z"/>'),
+    target: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>')
   };
   /* Declutter patterns (owner rule): explanations live behind an (i)
      popover / <details>, status is a badge, secondary actions in a sheet. */
@@ -89,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v88";
+  var APP_VERSION = "v89";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -568,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=88";
+        sc.src = "js/data/wordbank.js?v=89";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -704,10 +706,10 @@
     var a = (S.activity || {})[today()] || {};
     var revenge = (S.mistakes || []).length;
     return [
-      { id:"lesson", icon:"📖", label:"1 lesson", done:(a.lessons||0)>=1, href:"#/lesson/"+nextLessonDay(), xp:30 },
-      { id:"cards", icon:"🃏", label:"10 cards", done:(a.cards||0)>=10, href:"#/flashcards", xp:20 },
-      revenge ? { id:"revenge", icon:"🎯", label:"Revenge: "+Math.min(5,revenge)+" mistakes", done:false, href:"#/stats", xp:15 }
-              : { id:"speak", icon:"🎙️", label:"Speak 1×", done:(S.speakingSessions||[]).some(function(s){return s.date===today();}), href:"#/speaking", xp:20 }
+      { id:"lesson", icon:ICON.book, short:"Lesson", label:"1 lesson", done:(a.lessons||0)>=1, href:"#/lesson/"+nextLessonDay(), xp:30 },
+      { id:"cards", icon:ICON.layers, short:"10 cards", label:"10 cards", done:(a.cards||0)>=10, href:"#/flashcards", xp:20 },
+      revenge ? { id:"revenge", icon:ICON.target, short:"Revenge", label:"Revenge: "+Math.min(5,revenge)+" mistakes", done:(a.revenge||0)>=5, href:"#/revenge", xp:15 }
+              : { id:"speak", icon:ICON.mic, short:"Speak", label:"Speak 1×", done:((a.revenge||0)>0)||(S.speakingSessions||[]).some(function(s){return s.date===today();}), href:"#/speaking", xp:20 }
     ];
   }
   function weeklyQuest() {
@@ -719,12 +721,12 @@
   function questHtml() {
     var li = levelInfo(), g = game(), wq = weeklyQuest();
     return '<div class="game-card"><div class="row between"><b>Level ' + li.level + " · " + esc(li.title) + '</b>' +
-      '<span class="chip xp-chip">⭐ ' + g.xp + ' XP</span></div>' +
+      '<span class="chip xp-chip">' + ICON.starFill + " " + g.xp + ' XP</span></div>' +
       '<div class="progress" role="progressbar" aria-label="XP to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + li.pct + '"><i style="width:' + li.pct + '%"></i></div>' +
-      '<p class="small muted">🔥 ' + S.streak.count + "-day streak · ❄️ " + S.streak.freezes + " freezes" +
+      '<p class="small muted quest-meta">' + ICON.flame + " " + S.streak.count + "-day streak · " + S.streak.freezes + " freezes" +
       (li.nextAt ? " · " + (li.nextAt - g.xp) + " XP to Level " + (li.level + 1) : " · max level") + "</p>" +
       '<div class="quest-row">' + dailyQuests().map(function (q) {
-        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '">' + (q.done ? "✓ " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></a>";
+        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '"><span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' + esc(q.label) + '</span><span class="muted">+' + q.xp + "</span></a>";
       }).join("") + "</div>" +
       '<p class="small muted">' + esc(wq.label) + (wq.done ? " ✓" : "") + "</p></div>";
   }
@@ -1231,28 +1233,29 @@
     function item(done, href, label, badge) {
       return '<a class="today-item' + (done ? " done" : "") + '" href="' + href + '">' +
         '<span class="today-check" aria-hidden="true">' + (done ? ICON.check : "") + "</span>" +
-        "<span>" + label + "</span>" + (badge ? '<span class="chip">' + badge + "</span>" : "") + "</a>";
+        '<span class="today-label">' + label + "</span>" + (badge ? '<span class="chip">' + badge + "</span>" : "") + "</a>";
     }
     var gHome = game();
     el.innerHTML =
       "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Heute") + "</h1>" +
-      '<div class="home-chips" aria-label="Streak, minutes and XP">' +
-      '<span class="chip">🔥 ' + S.streak.count + '</span>' +
-      '<span class="chip">⏱ ' + minsToday + "/" + S.plan.minutesPerDay + ' min</span>' +
-      '<span class="chip xp-chip">⭐ ' + gHome.xp + ' XP</span>' +
-      '<span class="chip">Day ' + Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons + "</span></div>" +
+      '<div class="home-stats" role="group" aria-label="Streak, minutes, XP and day">' +
+      [[ICON.flame, S.streak.count, "streak"], [ICON.clock, minsToday + "/" + S.plan.minutesPerDay, "min"],
+       [ICON.starFill, gHome.xp, "XP"], [ICON.flag, Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons, "day"]]
+        .map(function (x) { return '<span class="home-stat"><span class="home-stat-ic" aria-hidden="true">' + x[0] +
+          '</span><b>' + x[1] + '</b><small>' + x[2] + "</small></span>"; }).join("") + "</div>" +
       '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(S.plan.targetLevel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
       resumeHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
         return item(st0.lessonDone, "#/lesson/" + d0,
-          "📖 Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
-      item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", "🃏 Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "✓" : "start")) +
-      item(testDone, "#/test/" + week, "📝 Test", testDone ? "✓" : "W" + week) +
+          ICON.book + " Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
+      item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", ICON.layers + " Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "✓" : "start")) +
+      item(testDone, "#/test/" + week, ICON.pencil + " Test", testDone ? "✓" : "W" + week) +
       "</div>" +
       '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
-        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '" aria-label="' + esc(q.label) + '">' +
-          (q.done ? "✓ " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></a>";
+        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '" aria-label="' + esc(q.label) + ' +' + q.xp + ' XP">' +
+          '<span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' +
+          esc(q.short || q.label) + '</span><span class="muted quest-xp">+' + q.xp + "</span></a>";
       }).join("") + "</div>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
@@ -1497,7 +1500,7 @@
       '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "%</span></span></a>" +
       dayNightHtml() +
-      group("Learn", [["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
+      group("Learn", [["#/revenge", "target", "Mistake revenge"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"]]) +
       group("Plan", [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"],
@@ -1666,6 +1669,7 @@
           if (nx && !nx.hidden) nx.click();
         });
         if (ctx.onScore) ctx.onScore(score);
+        if (ctx.onJudge) ctx.onJudge(ex, ok, firstTry);
         return ok;
       }
       $all("[data-ex-hint]", box).forEach(function (b) {
@@ -3266,12 +3270,92 @@
         : emptyState("No scores yet", "A weekly test after every 6 lessons.", "#/", "Home")) + "</div>" +
       '<h2 class="section-title">Mistakes <span class="chip">' + S.mistakes.length + "</span></h2>" + (S.mistakes.length
         ? S.mistakes.slice(-20).reverse().map(function (m) { return "<p>Day " + m.day + ": " + esc(m.q) + '<br><span class="feedback bad">✗ ' + esc(m.given) + '</span> → <span class="feedback ok">' + esc(m.correct) + "</span></p>"; }).join("") +
-          '<button class="btn small" id="mistakes-clear">Clear</button>'
+          '<div class="row"><a class="btn primary" href="#/revenge">' + ICON.target + ' Revenge drill</a>' +
+          '<button class="btn small" id="mistakes-clear">Clear</button></div>'
         : '<p class="muted">None yet.</p>') +
       '<h2 class="section-title">Achievements</h2><p class="chip-row">' + (S.achievements.length ? S.achievements.map(function (a) { return '<span class="chip">' + esc(a) + "</span>"; }).join(" ") : '<span class="muted">None yet.</span>') + "</p>";
     var clr = $("#mistakes-clear", el);
     if (clr) clr.addEventListener("click", function () { S.mistakes = []; save(); render(); });
   }
+  /* Mistake revenge (v89): retry your own wrong answers, oldest first.
+     Original exercise reconstructed from the lesson (options/explanation
+     intact); dictation/unknown fall back to stored question+answer.
+     First-try correct clears the mistake; wrong keeps it for another
+     day (spacing beats same-session guessing). */
+  function revengeQueue() {
+    var seen = {}, out = [];
+    (S.mistakes || []).forEach(function (m) {
+      var k = m.day + "|" + m.q + "|" + m.correct;
+      if (seen[k]) return; seen[k] = 1; out.push(m);
+    });
+    return out.slice(0, 10);
+  }
+  function revengeExercise(m) {
+    var lesson = LESSONS[m.day];
+    if (lesson) {
+      var hit = (lesson.exercises || []).filter(function (ex) {
+        return ex.q === m.q && normAnswer(ex.answer) === normAnswer(m.correct);
+      })[0];
+      if (hit) return hit;
+    }
+    if (m.q === "Dictation") return { type: "dictation", q: "Listen and type what you hear.", answer: m.correct };
+    return { type: "fill", q: m.q, answer: m.correct };
+  }
+  function viewRevenge(el) {
+    var queue = revengeQueue();
+    if (!queue.length) {
+      el.innerHTML = "<h1>Mistake revenge</h1>" +
+        emptyState("No mistakes waiting", "Wrong answers from lessons collect here for a retry.", "#/lesson/" + nextLessonDay(), "Today's lesson");
+      return;
+    }
+    var qs = queue.map(revengeExercise), cleared = 0;
+    el.innerHTML = "<h1>Mistake revenge</h1>" +
+      '<p class="quiet-line"><span class="chip">' + qs.length + ' to retry</span>' +
+      '<span class="chip" id="rev-pos"></span></p>' +
+      '<p class="small muted">Get it right first try and it leaves the list. Wrong again? It stays for another day.</p>' +
+      '<div class="progress" role="progressbar" aria-label="Revenge progress" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="1"><i id="rev-bar"></i></div>' +
+      '<div class="card" id="rev-card">' + qs.map(function (ex, i) {
+        return '<p class="small muted rev-day" data-rev-day="' + i + '">Day ' + queue[i].day + "</p>" + exerciseHtml(ex, i, "rev");
+      }).join("") +
+      '<div class="pager test-nav"><button type="button" class="btn pager-prev" id="rev-prev" aria-label="Previous question">' + ICON.arrowL + 'Previous</button>' +
+      '<button type="button" class="btn primary pager-next" id="rev-next" aria-label="Next question">Next' + ICON.arrowR + "</button></div>" +
+      '<button class="btn primary block" id="rev-finish" hidden>Finish</button><p class="feedback" id="rev-result"></p></div>';
+    bindCommon(el);
+    var score = bindExercises(el, qs, { onJudge: function (ex, ok, firstTry) {
+      if (!firstTry) return;
+      var i = qs.indexOf(ex), m = queue[i];
+      if (ok && m) {
+        cleared++;
+        S.mistakes = S.mistakes.filter(function (x) {
+          return !(x.day === m.day && x.q === m.q && normAnswer(x.correct) === normAnswer(m.correct));
+        });
+        var g = game(); g.revengeCleared = (g.revengeCleared || 0) + 1;
+        logActivity("revenge", 1); save(); checkAchievements();
+      }
+    } }), idx = 0;
+    function showQ() {
+      $all("#rev-card .exercise", el).forEach(function (b, i) { b.hidden = i !== idx; });
+      $all("[data-rev-day]", el).forEach(function (b, i) { b.hidden = i !== idx; });
+      $("#rev-pos", el).textContent = (idx + 1) + " / " + qs.length;
+      $("#rev-bar", el).style.width = ((idx + 1) / qs.length * 100) + "%";
+      $("#rev-prev", el).disabled = idx === 0;
+      $("#rev-next", el).hidden = idx === qs.length - 1;
+      $("#rev-finish", el).hidden = idx !== qs.length - 1;
+    }
+    $("#rev-prev", el).addEventListener("click", function () { if (idx > 0) { idx--; showQ(); } });
+    $("#rev-next", el).addEventListener("click", function () { if (idx < qs.length - 1) { idx++; showQ(); } });
+    showQ();
+    $("#rev-finish", el).addEventListener("click", function () {
+      if (score.done < qs.length) { toast("Answer every question first"); return; }
+      if (cleared >= Math.min(5, qs.length)) awardXP(15, "Revenge", "revenge:" + today());
+      touchStreak(); save();
+      $("#rev-result", el).textContent = cleared + " cleared · " + (qs.length - cleared) + " stay for another day" +
+        (S.mistakes.length ? " · " + S.mistakes.length + " mistakes left" : " · list empty");
+      $("#rev-result", el).className = "feedback " + (cleared ? "ok" : "bad");
+      this.disabled = true;
+    });
+  }
+
   function viewJournal(el) {
     el.innerHTML = "<h1>Journal</h1><h2>Writing</h2>" + (S.journal.length
       ? S.journal.slice().reverse().map(function (j, ri) {
@@ -3307,7 +3391,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=88";
+      sc.src = "js/data/exam.js?v=89";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4522,7 +4606,8 @@
       '<label class="btn">Import<input type="file" id="backup-import" accept="application/json" hidden aria-label="Import backup JSON"></label>' +
       '<button class="btn" id="ics" aria-label="Download daily reminder calendar file">Reminder</button></div>' +
       '<h3>Words' + infoBtn("One canonical word set shared with derwortschatz.com. Export/import in derwortschatz JSON format.", "Words backup") + "</h3>" +
-      '<div class="row"><button class="btn" id="vocab-export" aria-label="Export vocabulary as derwortschatz JSON">Export words</button>' +
+      '<div class="row"><button class="btn" id="anki-export" aria-label="Export flashcards for Anki">Anki export</button>' +
+      '<button class="btn" id="vocab-export" aria-label="Export vocabulary as derwortschatz JSON">Export words</button>' +
       '<label class="btn">Import words<input type="file" id="vocab-import" accept="application/json" hidden aria-label="Import derwortschatz JSON"></label></div></details>' +
       '<details class="accordion"><summary>Danger</summary>' +
       '<p class="small muted">Deletes progress, notes, cards and journal here.</p>' +
@@ -4596,7 +4681,21 @@
         "END:VEVENT", "END:VCALENDAR"].join("\r\n");
       download("deutsch-daily-reminder.ics", ics, "text/calendar");
     });
-    $("#vocab-export", el).addEventListener("click", function () {
+        $("#anki-export", el).addEventListener("click", function () {
+      var keys = Object.keys(S.cards || {});
+      if (!keys.length) { toast("No flashcards yet"); return; }
+      var words = allWords();
+      function clean(t) { return String(t || "").replace(/[\t\r\n]+/g, " ").trim(); }
+      var lines = ["#separator:tab", "#html:false", "#columns:Front\tBack\tTags"];
+      keys.sort().forEach(function (k) {
+        var w = words[k.toLowerCase()] || { de: k };
+        var back = [w.en, w.plural ? "plural " + w.plural : "", w.example || ""].filter(Boolean).join(" · ");
+        lines.push([clean(w.de || k), clean(back), "deutsch-daily" + (w.day ? " day" + w.day : "")].join("\t"));
+      });
+      download("deutsch-daily-anki-" + today() + ".tsv", lines.join("\n"), "text/tab-separated-values");
+      toast(keys.length + " cards exported for Anki");
+    });
+$("#vocab-export", el).addEventListener("click", function () {
       loadWordbank().then(function (wb) {
         var byGroup = {};
         (wb.words || []).forEach(function (w) {
@@ -4715,6 +4814,7 @@
       else if (route === "grammar") viewGrammar(el);
       else if (route === "verbs") viewVerbs(el);
       else if (route === "stats") viewStats(el);
+      else if (route === "revenge") viewRevenge(el);
       else if (route === "progress") viewProgress(el);
       else if (route === "profile" && parts[1] === "detail") viewProfile(el);
       else if (route === "profile") viewProfileTab(el);

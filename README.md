@@ -42,14 +42,14 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - Grammar cheat sheets, verb conjugation trainer (~120 core verbs)
 - Audio for every word/sentence (German TTS, iOS + Android), Settings → Audio: voice
   Auto (best German, on-device first) / Random per word / specific voice (lang + on-device
-  marker), speed presets 0.5/0.85/1.0/1.25× + slider, pitch, mute, flashcard word+example
+  marker), speed presets 0.5/0.85/1.0/1.25×, mute, sound-effects toggle + volume, flashcard word+example
   option, tap-again-to-stop, test audio + voice status; speaking recorder + log, writing journal
 - **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
   group/level filters, bookmark, add to flashcards, notes + verb forms
-- **Gamification** — XP/levels/titles (A1 Starter → B1 Champion), daily + weekly quests, streak flame/freezes, 18 badges, combo + perfect-lesson bonus, mistake-revenge quest, avatar frames, level-up confetti; Tinder-style swipe cards (→ Know, ← Again, ↑ Easy, ↓ Hard, undo) on flashcards + lesson Words
+- **Gamification** — XP/levels/titles (A1 Starter → B1 Champion), daily + weekly quests, streak flame/freezes, 18 badges, combo + perfect-lesson bonus, mistake-revenge quest + drill (`#/revenge`: retry own wrong answers, first-try correct clears), avatar frames, level-up confetti; Tinder-style swipe cards (→ Know, ← Again, ↑ Easy, ↓ Hard, undo) on flashcards + lesson Words
 - Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), **speaking loop** (`#/speaking`: timed Teil 1–3, shadowing, speech-recognition check, rubric history), mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
-- **Guided lesson flow** — 8 steps (Intro → Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish), one step at a time, single-row scrollable step pills (current centred, ✓ only when done) + swipe/inline Next (no Continue pill, no floating chevron), sticky compact step header, place remembered per lesson; secondary actions (contents/note/ask/save) in a ••• bottom sheet; word notes via compact note icon (dot when a note exists)
+- **Guided lesson flow** — 8 steps (Intro → Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish); lesson tree (Tree/List toggle) is the navigation, one step at a time inside, Done at content end auto-advances to the next step (evidence-gated, Skip = no XP/no complete), no floating Continue; word notes via compact note icon (dot when a note exists)
 - **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
 - **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
@@ -245,7 +245,7 @@ added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
 ## Lesson anatomy (8 guided steps)
 
 Intro (can-do objective, time estimate, warm-up recall from the previous
-lesson) → Words (chunks of 5 with mini-checks, emoji + article colours,
+lesson) → Words (list or swipe, Know/Learning, emoji + article colours,
 pronunciation tips) → Grammar (pattern first, worked examples, common-mistake
 callout, quick check) → Dialogue (line-by-line reveal + shadowing) →
 Exercises (one at a time, instant feedback with explanation, retry wrong
@@ -253,8 +253,7 @@ ones) → Listening (dictation, slow replay, word-level diff, transcript
 reveal) → Speaking & Writing (sentence starters, 60-second speaking timer,
 writing self-check + correction export, model comparison) → Finish
 (summary, can-do self-rating that feeds flashcards, next-lesson preview).
-Focus mode: lesson/exam hide the tab nav; swipe/step-pills/inline-Next navigation (no Continue pill, no floating chevron). Card system v2: radius 16/12, one soft shadow, accent edge only where meaningful (article on flip cards), hover/press feedback, chat-style dialogue bubbles
-+ small ‹ Back in the step header; swipe guarded on unanswered exercises/writing/card drag. Card system: one radius/border/shadow token set, accent edge = article/skill/level/status.
+Focus mode: lesson/exam hide the tab nav; tree/List navigation inside lessons, Done auto-advances (no floating Continue). Card system: one radius/border/shadow token set, accent edge = article/skill/level/status, chat-style dialogue bubbles.
 Service worker updates prompt Reload instead of serving stale UI silently.
 Presentation is derived from existing lesson data — no schema change;
 hand-written per-lesson objectives/explanations are a future enrichment.
@@ -277,11 +276,14 @@ the speaking log, dialogue shadowing line-by-line, German speech-recognition
 check with word-match % where supported + graceful iOS/Android/HyperOS
 fallback, 1–5 rubric self-score, session history in Progress).
 
+Mistake-revenge drill (`#/revenge`, v89: own wrong answers reconstructed
+from lessons, first-try correct clears, quest + Profile/Stats entry) and
+Anki TSV export (Settings → Backup, v89) shipped.
+
 **Next (P1)** — real-audio listening page (DW Top-Thema / slow news / Nicos
-Weg deep links + minutes log), grammar drills generated from mistake history
-(article/case/word order), FSRS-lite scheduler tuning, production flashcards,
-progress insights v2 (per-section mock trend, forecast finish, weak topics),
-weekly review ritual page, Anki CSV export.
+Weg deep links + minutes log), FSRS-lite scheduler tuning, production
+flashcards (EN→DE typing), progress insights v2 (per-section mock trend,
+forecast finish, weak topics), weekly review ritual page.
 
 **Later (P2)** — graded reading with known-word highlighting, Firebase
 go-live (config pending owner), formalised weekly Muse correction loop,
