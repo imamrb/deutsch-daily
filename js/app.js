@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v97";
+  var APP_VERSION = "v98";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=97";
+        sc.src = "js/data/wordbank.js?v=98";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2230,14 +2230,12 @@
     /* 3 Dialogue: line-by-line reveal + shadowing */
     var dCard = cardByTitle("Dialogue");
     if (dCard) {
-      /* v90 owner: line-by-line by DEFAULT on every visit — Show all is
-         per-visit, never persisted (legacy pref cleared). Completed
-         step revisit = review mode, all shown (evidence already earned;
-         one tap back to line-by-line for shadowing practice). */
+      /* v98 owner: line-by-line by default, period — including
+         completed/revisit lessons. Show all is per-visit only, never
+         persisted (legacy pref cleared). Evidence already earned
+         stays earned via doneSteps/stepEvidence gate. */
       if (S.viewPrefs) delete S.viewPrefs.dialogue;
-      var dlgDone = lessonStepState(day).doneSteps.indexOf(3) >= 0 ||
-        S.completedDays.indexOf(day) >= 0;
-      var lines = $all(".dialogue-line", dCard), shown = dlgDone ? lines.length : 1, dlgFull = dlgDone;
+      var lines = $all(".dialogue-line", dCard), shown = 1, dlgFull = false;
       lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
       var dPager = document.createElement("div");
       dPager.className = "pager dlg-ctrl";
@@ -3583,7 +3581,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=97";
+      sc.src = "js/data/exam.js?v=98";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

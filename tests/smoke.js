@@ -103,6 +103,9 @@ ok("cheat sheets + dialogue default", () => {
   const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
   for (const k of ["sheet-table","sheet-scroll","dlgFull","Show all"]) assert.ok(app.includes(k)||css.includes(k),k);
   assert.ok(!app.includes('pref("dialogue"'), "dialogue pref persistence back");
+  // v98 owner: dialogue always line-by-line, completed revisit too
+  assert.ok(app.includes("shown = 1, dlgFull = false"), "dialogue must start line-by-line");
+  assert.ok(!app.includes("dlgDone"), "completed-dialogue all-shown mode back (v98)");
 });
 ok("lemmatisation lookup", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");

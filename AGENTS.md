@@ -314,3 +314,7 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   identical Common-mistake callout removed from all 156 lessons,
   replaced by lesson-specific Watch out sentence lifted from that
   lesson's explanation where one exists, else none.
+
+- v98: Dialogue ALWAYS starts line-by-line (owner correction of v90
+  review mode) — completed/revisit lessons too. Show all per-visit
+  only; evidence already earned stays earned (doneSteps/stepEvidence).
