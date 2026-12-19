@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v95";
+  var APP_VERSION = "v96";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=95";
+        sc.src = "js/data/wordbank.js?v=96";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2774,7 +2774,7 @@
         }
         return true;
       }
-      var GATE_HINTS = ["", "Mark every word Know or Learning to finish — or Skip (no XP).",
+      var GATE_HINTS = ["", "",
         "Answer the quick check to finish — or Skip (no XP).",
         "Reveal every line to finish — or Skip (no XP).",
         "Answer every exercise to finish — or Skip (no XP).",
@@ -3547,7 +3547,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=95";
+      sc.src = "js/data/exam.js?v=96";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
