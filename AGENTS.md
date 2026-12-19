@@ -297,3 +297,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v94: Words/Cards List<->Swipe toggle resets transient state
   (position/flip/reveal/expanded/undo/scroll); saved marks persist,
   graded cards stay graded.
+
+- v95 CSS consolidation: 2532->2041 lines, 157511->133911 bytes
+  (-15%), rules 1624->1418, duplicate selectors 280->230, 726
+  overridden declarations + dead rules removed, --pill token.
+  Computed-style snapshot (6 themes x 390/1280 x 6 routes) identical.
