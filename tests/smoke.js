@@ -114,4 +114,9 @@ ok("words list compact grid", () => {
   assert.ok(css.includes("word-row-lesson") && css.includes('"ex ex actions"'));
   assert.ok(!app.includes("data-w-search"), "lesson word search strip back");
 });
+ok("know/learning everywhere", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  for (const k of ["markButtonsHtml","data-mark-know","data-mark-learn","wordMarkState"]) assert.ok(app.includes(k),k);
+  assert.ok(!app.includes("data-add-word"), "redundant + button back");
+});
 console.log("\n" + n + " smoke tests passed");

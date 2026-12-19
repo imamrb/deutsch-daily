@@ -2526,3 +2526,7 @@ details.why.word-row-ex{margin:0;padding:0}
   grid-template-areas:"emoji main main" "ex ex actions"}
 .word-row-lesson .word-row-actions{align-self:start;padding-top:2px}
 @media(max-width:380px){.word-row-lesson{grid-template-columns:34px minmax(0,1fr) auto}}
+#app>.word-row{margin-bottom:8px}
+.word-row-ex details.why{margin:0}
+.word-row-ex details.why summary{min-height:32px;padding:4px 0}
+.word-row-forms{margin:2px 0 0;font-size:.82rem}

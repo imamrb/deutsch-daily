@@ -289,3 +289,7 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   row footer, auto-height ~171px closed at 390, no dead space);
   lesson word search removed (empty strip under progress); Words step
   outer card flattened. Root cause: column icon stack + flex-wrap.
+
+- v93: Know/Learning on Vocabulary/Search/Saved (were missing; lesson
+  + flashcards already had them), shared knownWords/SRS state syncing
+  both ways, compact lesson card layout, redundant + button removed.

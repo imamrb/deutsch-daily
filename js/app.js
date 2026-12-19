@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v92";
+  var APP_VERSION = "v93";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=92";
+        sc.src = "js/data/wordbank.js?v=93";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -810,31 +810,45 @@
   /* Clean word row shared by Vocabulary + Search (lesson/flashcards build
      their own variants with state/grades). Emoji anchor, article colour,
      English muted, example collapsed, icon actions right. */
+  /* Know/Learning everywhere (v93): one state — knownWords + SRS cards.
+     Lesson, Vocabulary, Search, Saved all read/write the same fields. */
+  function wordMarkState(de) {
+    return (S.knownWords || []).indexOf(de) >= 0 ? "know"
+      : (S.cards && S.cards[de]) ? "learning" : "";
+  }
+  function markButtonsHtml(w) {
+    var st = wordMarkState(w.de);
+    return '<div class="word-row-state" role="group" aria-label="Mark ' + esc(w.de) + '">' +
+      '<button type="button" class="mark-btn mark-btn-sm mark-know" data-mark-know="' + esc(w.de) +
+      '" aria-pressed="' + (st === "know") + '" aria-label="Know ' + esc(w.de) + '">' + ICON.check + "<span>Know</span></button>" +
+      '<button type="button" class="mark-btn mark-btn-sm mark-learn" data-mark-learn="' + esc(w.de) +
+      '" aria-pressed="' + (st === "learning") + '" aria-label="Still learning ' + esc(w.de) + '">' + ICON.sprout + "<span>Learning</span></button></div>";
+  }
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
     var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
     var stateKind = (S.knownWords || []).indexOf(w.de) >= 0 ? "done"
       : (S.cards && S.cards[w.de]) ? "learning" : "";
     var state = stateKind ? statusDot(stateKind, stateKind === "done" ? "Know" : "Learning") : "";
-    return '<div class="word-row' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
+    return '<div class="word-row word-row-lesson' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
       '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
       (w.plural ? ' \u00b7 <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
       (w.group ? ' \u00b7 <span class="muted">' + esc(w.group) + "</span>" : "") +
       (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
       (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
+      markButtonsHtml(w) +
       '</div><div class="word-row-actions">' +
       '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
       '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
-      '<button type="button" class="btn small icon-only" data-add-word="' + esc(w.de) +
-      '" aria-label="Add ' + esc(w.de) + ' to flashcards">+</button>' +
       starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
       /* v88: Note/Example LAST, full width below actions — expanding
          grows downward only, buttons/text never move (Search/Vocab/Saved). */
-      (w.note ? '<details class="why word-row-ex"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
-      (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' + esc(w.example) +
+      '<div class="word-row-ex">' +
+      (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
+      (w.example ? '<details class="why"><summary>Example</summary><p>' + esc(w.example) +
         (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
-      "</div>";
+      "</div></div>";
   }
   function tappable(text) {
     return esc(text).split(/(\s+)/).map(function (tok) {
@@ -906,10 +920,22 @@
       });
     });
     $all("[data-tap]", root).forEach(function (b) { b.addEventListener("click", function () { wordPopup(b.dataset.tap); }); });
-    $all("[data-add-word]", root).forEach(function (b) {
+    $all("[data-mark-know],[data-mark-learn]", root).forEach(function (b) {
       b.addEventListener("click", function () {
-        var w = allWords()[b.dataset.addWord.toLowerCase()];
-        if (w) { var n = addWordsToSrs([w]); save(); toast(n ? "Added to flashcards" : "Already in your flashcards"); }
+        var de = b.dataset.markKnow || b.dataset.markLearn, know = !!b.dataset.markKnow;
+        S.knownWords = S.knownWords || [];
+        if (know) { if (S.knownWords.indexOf(de) < 0) S.knownWords.push(de); sfx("know"); }
+        else {
+          S.knownWords = S.knownWords.filter(function (x) { return x !== de; });
+          var w = allWords()[de.toLowerCase()] || { de: de };
+          addWordsToSrs([w]); sfx("learning"); /* silent queue, no popup */
+        }
+        save();
+        $all("[data-mark-know],[data-mark-learn]").forEach(function (x) {
+          var d2 = x.dataset.markKnow || x.dataset.markLearn;
+          if (d2 === de) x.setAttribute("aria-pressed",
+            String(wordMarkState(de) === (x.dataset.markKnow ? "know" : "learning")));
+        });
       });
     });
     bindWordNotes(root);
@@ -3229,8 +3255,8 @@
       k = String((k && k.key) || k || "");
       var label = k.replace(/^(word|grammar|lesson):/, "");
       var w = k.indexOf("word:") === 0 ? words[label.toLowerCase()] : null;
-      return '<div class="card"><div class="row between"><b>' + (w ? articleHtml(w) : esc(label)) + "</b>" + starBtn(k, label) + "</div>" +
-        (w ? "<p>" + esc(w.en) + (w.example ? "<br>" + esc(w.example) : "") + '</p><div class="row"><button class="btn small" data-speak="' + esc(w.de) + '">' + ICON.speaker + ' Listen</button>' + wordNoteHtml(w) + "</div>" : "") + "</div>";
+      if (w) return wordRowHtml(w);
+      return '<div class="card"><div class="row between"><b>' + esc(label) + "</b>" + starBtn(k, label) + "</div></div>";
     }).join("") : emptyState("Nothing saved", "Tap the star on words and grammar to save them here.", "#/curriculum", "Lessons"));
     bindCommon(el);
   }
@@ -3510,7 +3536,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=92";
+      sc.src = "js/data/exam.js?v=93";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
