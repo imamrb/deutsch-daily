@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v149";
+  var APP_VERSION = "v150";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=149";
+        sc.src = "js/data/wordbank.js?v=150";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1513,12 +1513,12 @@
     var st = wordStatus(w);
     var stateKind = st === "mastered" ? "done" : st === "learning" ? "learning" : "";
     var state = stateKind ? statusDot(stateKind, st === "mastered" ? "Mastered" : "Learning") +
-      (st === "mastered" ? ' <span class="chip done-chip">Mastered</span>' : "") : "";
+      ' <span class="chip' + (st === "mastered" ? " done-chip" : "") + '">' + (st === "mastered" ? "Mastered" : "Learning") + "</span>"  : "";
     return '<div class="word-row word-row-lesson' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
       '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
-      (w.plural ? ' \u00b7 <span class="muted">plural ' + esc(w.plural) + "</span>" : "") +
-      (w.group ? ' \u00b7 <span class="muted">' + esc(w.group) + "</span>" : "") +
+      (w.plural ? ' <span class="muted word-row-extra">\u00b7 plural ' + esc(w.plural) + "</span>" : "") +
+      (w.group ? ' <span class="muted word-row-extra">\u00b7 ' + esc(w.group) + "</span>" : "") +
       (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
       (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
       '</div><div class="word-row-actions">' +
@@ -1528,9 +1528,9 @@
       /* v88: Note/Example LAST, full width below actions — expanding
          grows downward only, buttons/text never move (Search/Vocab/Saved). */
       '<div class="word-row-ex">' +
-      (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
-      (w.example ? '<details class="why"><summary>Example</summary><p>' + esc(w.example) +
-        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p></details>" : "") +
+      (w.example ? '<p class="word-row-example">' + esc(w.example) +
+        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p>" : "") +
+      (w.note ? '<p class="small muted word-row-note">' + esc(w.note) + "</p>" : "") +
       "</div></div>";
   }
 
@@ -1669,6 +1669,23 @@
       });
     });
     $all("[data-tap]", root).forEach(function (b) { b.addEventListener("click", function () { wordPopup(b.dataset.tap); }); });
+    $all(".word-row", root).forEach(function (row) {
+      if (row.dataset.expandBound) return; row.dataset.expandBound = "1";
+      row.setAttribute("role", "button"); row.setAttribute("tabindex", "0");
+      row.setAttribute("aria-expanded", "false");
+      function toggle() {
+        var open = row.classList.contains("open");
+        $all(".word-row.open", root).forEach(function (r) { r.classList.remove("open"); r.setAttribute("aria-expanded", "false"); });
+        if (!open) { row.classList.add("open"); row.setAttribute("aria-expanded", "true"); }
+      }
+      row.addEventListener("click", function (e) {
+        if (e.target.closest("button,a,input,textarea,select,details,summary,label")) return;
+        toggle();
+      });
+      row.addEventListener("keydown", function (e) {
+        if ((e.key === "Enter" || e.key === " ") && e.target === row) { e.preventDefault(); toggle(); }
+      });
+    });
     bindWordNotes(root);
   }
   var modalReturnFocus = null;
@@ -2688,14 +2705,14 @@
           '<span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
           '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
           '<span class="word-row-meta">' + esc(w.en) +
-          (w.plural ? ' · <span class="muted">plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
+          (w.plural ? ' <span class="muted word-row-extra">· plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
           '<span data-state-dot hidden></span></div>' +
           '<div class="word-row-actions">' +
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
           starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
-          (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
-            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
+          (w.example ? '<div class="word-row-ex"><p class="word-row-example">' +
+            tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></div>" : "") +
           "</div>";
       }).join("");
       wordsCard.appendChild(wordListWrap);
@@ -4267,7 +4284,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=149";
+      sc.src = "js/data/exam.js?v=150";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

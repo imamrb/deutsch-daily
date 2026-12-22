@@ -2568,3 +2568,30 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .quest.done{opacity:.75}
 .home-quests .quest{font-size:.72rem;letter-spacing:0}
 .tap-word{padding:10px 0}
+
+/* v150 word cards: nicer footer, same card size/readability */
+.word-row-lesson{row-gap:10px}
+.word-row-ex{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.word-row-ex details.why{flex:0 0 auto}
+.word-row-ex details.why[open]{flex:1 1 100%}
+.word-row-ex details.why>summary{background:var(--surface2);color:var(--text);border-radius:var(--pill);padding:0 16px;min-height:44px;font-size:.92rem}
+.word-row-ex details.why[open]>summary{background:var(--vocab-tint)}
+.word-row-ex details.why>p{margin:10px 2px 2px;line-height:1.55}
+.word-row-actions{background:var(--surface2);border-radius:var(--pill);padding:2px;gap:2px}
+.word-row-actions .btn.icon-only{background:transparent;border:0;box-shadow:none;border-radius:var(--pill)}
+.word-row-actions .btn.icon-only:active{background:var(--surface)}
+
+/* v150 expandable word cards */
+.word-row{cursor:pointer;position:relative}
+.word-row::after{content:"";position:absolute;right:16px;top:22px;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .25s}
+.word-row.open::after{transform:rotate(225deg)}
+.word-row .word-row-main{padding-right:28px}
+.word-row:not(.open) .word-row-actions,.word-row:not(.open) .word-row-ex,.word-row:not(.open) .word-row-extra,.word-row:not(.open) .word-row-forms{display:none}
+.word-row.open .word-row-actions,.word-row.open .word-row-ex{animation:word-open .25s ease}
+@keyframes word-open{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.word-row.open .word-row-actions,.word-row.open .word-row-ex{animation:none}.word-row::after{transition:none}}
+.word-row-example{margin:2px 0;line-height:1.55;font-size:1rem}
+.word-row-note{margin:2px 0;line-height:1.5}
+.word-row-ex{flex-direction:column;align-items:stretch}
+.word-row.open{grid-template-areas:"emoji main main" "ex ex ex" "actions actions actions"}
+.word-row.open .word-row-actions{justify-self:end}
