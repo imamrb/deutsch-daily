@@ -408,3 +408,5 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v151 (owner): Verbs list like Words — collapsed emoji+verb+meaning+level, tap expand one: 2x3 conjugation grid pronoun-coloured, Perfekt aux+participle, canonical example, listen/save.
 - v152 (owner): expanded word/verb Listen + Example audio labeled pill buttons.
 - v153 (owner correction): level chip expanded view only, not collapsed word/verb row.
+- v154 (owner): Words main categories only (emoji, one category per word, presentation layer — canonical wordbank/derwortschatz untouched, SRS preserved; Einbürgerungstest 'Leben in Deutschland' 509 words excluded from Words browsing, pool 2,887). Verbs filter Level/Category (Regular/Strong/Separable/Modal/Sein), Study quiz own page #/verbs/quiz on filtered set (10 questions).
+- v155 (owner): Grammar tab = all grammar lessons by level (A1/A2/B1/Exam, link to lesson Grammar step); cheat sheets own page #/grammar/sheets by level, back nav preserved.
