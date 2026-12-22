@@ -1560,7 +1560,6 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .curr-progress .bar{flex:1;height:8px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden;display:block}
 .curr-progress .bar>span{display:block;height:100%;background:var(--accent);border-radius:99px}
 .curr-tools{display:flex;flex-direction:column;gap:var(--s2);margin-bottom:var(--s2)}
-.curr-tools input[type="search"]{width:100%;min-height:44px}
 .curr-tools .filter-row{margin:0}
 .unit-head{display:flex;align-items:baseline;gap:8px;margin:var(--s4) 0 var(--s2);font-size:.92rem;letter-spacing:.06em;text-transform:uppercase}
 .unit-head .unit-theme{flex:1;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:600;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1578,8 +1577,6 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .curr-toggle{flex:0 0 40px;width:40px;height:40px;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);display:grid;place-items:center;cursor:pointer}
 .curr-toggle svg{width:18px;height:18px}
 .lesson-row.done .curr-toggle{color:var(--green)}
-@media(min-width:1024px){
-  .curr-tools input[type="search"]{max-width:360px}}
 
 /* ===== v73 Profile visual-first ===== */
 .profile-hero{display:flex;align-items:center;gap:14px;margin-top:var(--s3)}

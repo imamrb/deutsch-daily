@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v197";
+  var APP_VERSION = "v198";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -2524,8 +2524,8 @@
   }
 
   /* Lessons tab (v72 overhaul): level segmented tabs, week units,
-     per-level progress, search + status, compact complete/redo. */
-  var curriculumTab = null, curriculumStatus = "all", curriculumQuery = "", curriculumLimit = 60;
+     per-level progress, status filter, compact complete/redo. No search (owner v198). */
+  var curriculumTab = null, curriculumStatus = "all", curriculumLimit = 60;
   function phaseTab(phase) { return phase === "Exam prep" ? "Exam" : phase; }
   function viewCurriculum(el) {
     var todayDay = nextLessonDay(), todayCd = curriculumDay(todayDay);
@@ -2548,20 +2548,18 @@
       " \u00b7 " + tabDone + "/" + tabDays.length + " done</span>" +
       '<span class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
       '<span style="width:' + pct + '%"></span></span><span>' + pct + "%</span></div>" +
-      '<div class="curr-tools"><input type="search" id="curr-search" placeholder="Search lessons\u2026" ' +
-      'aria-label="Search lessons" value="' + esc(curriculumQuery) + '">' +
+      '<div class="curr-tools">' +
       '<div class="filter-row" role="group" aria-label="Status">' +
       [["all", "All"], ["todo", "To do"], ["done", "Done"]].map(function (f) {
         return '<button type="button" class="filter-chip' + (curriculumStatus === f[0] ? " active" : "") +
           '" data-status="' + f[0] + '" aria-pressed="' + (curriculumStatus === f[0]) + '">' + f[1] + "</button>";
       }).join("") + "</div></div>";
-    var q = curriculumQuery.trim().toLowerCase(), shown = 0, lastWeek = null, listOpen = false;
+    var shown = 0, lastWeek = null, listOpen = false;
     DATA.curriculum.forEach(function (d) {
       if (!inTab(d)) return;
       var done = S.completedDays.indexOf(d.day) >= 0;
       if (curriculumStatus === "todo" && done) return;
       if (curriculumStatus === "done" && !done) return;
-      if (q && (d.title + " " + d.grammar + " " + d.theme + " day " + d.day).toLowerCase().indexOf(q) < 0) return;
       shown++; if (shown > curriculumLimit) return;
       var wk = d.phase + "-" + d.week;
       if (wk !== lastWeek) {
@@ -2596,12 +2594,6 @@
     $all("[data-status]", el).forEach(function (b) {
       b.addEventListener("click", function () { curriculumStatus = b.dataset.status; curriculumLimit = 60; render(); });
     });
-    var search = $("#curr-search", el);
-    if (search) search.addEventListener("input", function () {
-      curriculumQuery = search.value; curriculumLimit = 60;
-      var pos = search.selectionStart; render();
-      var again = $("#curr-search", el); if (again) { again.focus(); again.setSelectionRange(pos, pos); }
-    });
     $all("[data-toggle-day]", el).forEach(function (b) {
       b.addEventListener("click", function () {
         var day = +b.dataset.toggleDay;
@@ -2611,7 +2603,7 @@
     });
     var cm = $("#curr-more", el); if (cm) cm.addEventListener("click", function () { curriculumLimit += 96; render(); });
     var todayRow = $(".lesson-row.today", el);
-    if (todayRow && !q && curriculumStatus === "all") ensureVisible(todayRow, 18);
+    if (todayRow && curriculumStatus === "all") ensureVisible(todayRow, 18);
   }
 
   /* Profile tab (v86, owner): replaces More. Basic profile header card

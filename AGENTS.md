@@ -457,3 +457,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   in session, bar repaints immediately on answer, finished quiz = 100%.
   Next (learn + feedback) stops audio.
 - v197 (owner): "I already know this" button removed from learn cards (Cards + lesson Words); Next only.
+- v198 (owner): search removed from Lessons tab (level tabs + status filter stay).

@@ -764,5 +764,15 @@ ok("v196 Cards button left, wrong answer drops progress, Next stops audio", () =
   assert.ok(app.includes('container.addEventListener("focusin"'), "focus change must stop audio");
 });
 
+
+ok("v198 Lessons has no search", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const curr = app.slice(app.indexOf("function viewCurriculum"), app.indexOf("function timeSpentHtml"));
+  assert.ok(!curr.includes("curr-search") && !curr.includes("Search lessons"),
+    "Lessons search must stay removed");
+  assert.ok(curr.includes('data-status') && curr.includes('level-tabs'),
+    "level tabs + status filter stay");
+});
+
 console.log("\n" + n + " smoke tests passed");
 
