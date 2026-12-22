@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v171";
+  var APP_VERSION = "v172";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -726,6 +726,15 @@
     }
     return 0;
   }
+  /* Next weekly test not yet taken (v172): Today always shows a Test
+     row — Due when its block is complete, otherwise when it unlocks. */
+  function nextWeeklyTest() {
+    for (var w = 1; (w - 1) * 6 < DATA.curriculum.length; w++) {
+      var taken = (S.testScores || []).some(function (t) { return t.label === "Weekly test " + w; });
+      if (!taken) return { week: w, afterDay: Math.min(w * 6, DATA.curriculum.length) };
+    }
+    return null;
+  }
   /* Last lesson completed today (owner v165): the Today Lesson row
      shows that lesson, not the next one, and opens its lesson tree.
      History is the source; a lesson redone after completing no longer
@@ -762,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=171";
+        sc.src = "js/data/wordbank.js?v=172";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2190,9 +2199,13 @@
         var takenToday = (S.testScores || []).filter(function (t) {
           return t.date === today() && /^Weekly test \d+$/.test(t.label || "");
         })[0];
-        return takenToday
-          ? item(true, "#/progress", ICON.pencil + " Test · " + esc(takenToday.label), "Done")
-          : "";
+        if (takenToday)
+          return item(true, "#/progress", ICON.pencil + " Test · " + esc(takenToday.label), "Done");
+        var nxt = nextWeeklyTest();
+        return nxt
+          ? item(false, "#/lesson/" + d0, ICON.pencil + " Test · Weekly test " + nxt.week,
+              "After Day " + nxt.afterDay)
+          : item(false, "#/exam", ICON.pencil + " Test · Exam", "");
       })() +
       "</div>";
     bindCommon(el);
@@ -4482,7 +4495,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=171";
+      sc.src = "js/data/exam.js?v=172";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -6676,7 +6689,7 @@ $("#vocab-export", el).addEventListener("click", function () {
   setInterval(checkForUpdate, 60 * 60 * 1000);
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").then(function (reg) {
+      navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(function (reg) {
         swReg = reg;
         checkForUpdate();
         reg.addEventListener("updatefound", function () {

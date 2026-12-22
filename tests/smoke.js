@@ -437,4 +437,18 @@ ok("v171 force reload cannot hang", () => {
   assert.ok(fr.includes("try { save(); } catch"), "save must not block leaving");
 });
 
+ok("v172 Today always Lesson/Cards/Test, SW no stale app.js", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const sw = fs.readFileSync(__dirname + "/../sw.js", "utf8");
+  const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
+  assert.ok(home.includes(">Today</h2>"), "Today heading gone");
+  assert.ok(home.includes("Lesson · Day") && home.includes("Cards"), "Lesson/Cards rows gone");
+  assert.ok(home.includes("nextWeeklyTest()") && home.includes("After Day"), "Test row must show when not due");
+  assert.ok(!home.includes("resumeHtml(d0)"), "Resume duplicate back");
+  assert.ok(!sw.includes("ignoreSearch: true"), "SW ignoreSearch serves stale versioned assets");
+  assert.ok(sw.includes('e.request.mode === "navigate"'), "navigation must be network-first");
+  assert.ok(app.includes('updateViaCache: "none"'), "SW update check must bypass HTTP cache");
+});
+
 console.log("\n" + n + " smoke tests passed");

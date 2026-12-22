@@ -2692,3 +2692,9 @@ html[data-theme] a.today-item{color:var(--text)}
 .verb-filter-row{gap:8px}
 .verb-filter-row .btn{flex:1;min-height:52px;margin:0}
 .filter-label{margin:14px 2px 6px;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+
+/* v172 Today rows: badge never wraps (After Day 6) */
+.today-item .chip{white-space:nowrap;flex:0 0 auto;padding:4px 10px}
+.today-label{flex:1 1 auto}
+@media(max-width:480px){.today-item{font-size:.95rem;gap:8px}.today-check{width:24px;height:24px}}
+@media(max-width:480px){.today-list{padding:4px 12px}.today-label{gap:6px}.today-label .ic{width:18px;height:18px}}
