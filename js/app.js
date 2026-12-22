@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v142";
+  var APP_VERSION = "v143";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=142";
+        sc.src = "js/data/wordbank.js?v=143";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1251,7 +1251,11 @@
         else if (btn && b === btn) b.classList.add("wrong");
       });
       var actions = container.querySelector(".srs-actions");
-      if (actions) actions.hidden = true;
+      if (correct) {
+        /* Keep Don't know visible but disabled (owner): hiding it for
+           the brief correct highlight shifted the layout. */
+        if (actions) $all("button", actions).forEach(function (b) { b.disabled = true; });
+      } else if (actions) actions.hidden = true; /* wrong: feedback takes its place */
       played = false;
       if (correct) {
         if (first && entry.bonus && variant !== "reverse" && !sess.articleDone[entry.key]) {
@@ -1626,9 +1630,9 @@
     });
   }
   function emptyState(title, text, href, cta) {
-    return '<div class="empty"><p class="empty-line">' + esc(title) +
+    return '<div class="empty srs-done-zone"><p class="empty-line">' + esc(title) +
       (text ? infoBtn(text, title) : "") + "</p>" +
-      (href ? '<a class="btn primary" href="' + href + '">' + esc(cta) + "</a>" : "") + "</div>";
+      (href ? '<div class="done-actions"><a class="btn primary" href="' + href + '">' + esc(cta) + "</a></div>" : "") + "</div>";
   }
   function bindCommon(root) {
     $all("[data-info]", root).forEach(function (b) {
@@ -2746,9 +2750,10 @@
       }
       function drawWordsDone(right, total) {
         drawWordsProgress(null);
-        flowWrap.innerHTML = '<div class="empty"><p class="empty-line">Words done ✓</p>' +
-          '<button type="button" class="btn primary" data-w-done>✓ Done</button> ' +
-          '<button type="button" class="btn" data-w-practice>Practice again</button></div>';
+        flowWrap.innerHTML = '<div class="empty srs-done-zone"><p class="empty-line">Words done ✓</p>' +
+          '<div class="done-actions">' +
+          '<button type="button" class="btn primary" data-w-done>✓ Done</button>' +
+          '<button type="button" class="btn" data-w-practice>Practice again</button></div></div>';
         flowWrap.querySelector("[data-w-done]").addEventListener("click", function () {
           doneStep(1);
         });
@@ -3783,9 +3788,9 @@
     }
     function drawCardsHomePaused(sess) {
       el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
-        '<div class="empty"><p class="empty-line">' +
+        '<div class="empty srs-done-zone"><p class="empty-line">' +
         (sess.kind === "review" ? "Review" : "New words") + " paused</p>" +
-        '<button type="button" class="btn primary" id="srs-resume">Resume</button></div>' +
+        '<div class="done-actions"><button type="button" class="btn primary" id="srs-resume">Resume</button></div></div>' +
         cardsDeckHtml();
       $("#srs-resume", el).addEventListener("click", function () {
         mountCardsSession(sess);
@@ -3803,7 +3808,7 @@
         '<div class="empty srs-done-zone"><p class="empty-line">' +
         (sess.practice ? "Learning review done ✓" : sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
         " · " + right + "/" + sess.keys.length + " right</p>" +
-        '<div class="srs-home-actions">' +
+        '<div class="done-actions">' +
         (due > 0 ? '<button type="button" class="btn primary block" id="srs-next-review">Review ' +
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
         (canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
@@ -4190,7 +4195,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=142";
+      sc.src = "js/data/exam.js?v=143";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

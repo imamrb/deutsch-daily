@@ -2535,6 +2535,11 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .cards-practice-note{margin:0;text-align:center}
 .cards-deck{margin:var(--s4) 0}
 .cards-deck .section-title{display:flex;align-items:center;gap:var(--s2)}
-.srs-done-zone .empty-line{text-align:center}
+.srs-done-zone .empty-line{justify-content:center;text-align:center}
+/* v143: done/empty actions centered, thumb zone (owner) */
+.empty.srs-done-zone{padding-top:clamp(var(--s4),10vh,72px)}
+.done-actions{display:grid;gap:var(--s2);width:min(100%,340px);margin:var(--s3) auto 0}
+.done-actions .btn{width:100%;min-height:54px;margin:0;font-size:1.02rem}
+.done-actions .btn.primary{min-height:56px}
 .srs-done-zone .srs-home-actions{justify-items:center}
 .srs-learn-more{display:block;width:min(100%,340px);min-height:56px;margin:var(--s4) auto;font-size:1.05rem}
