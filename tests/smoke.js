@@ -293,6 +293,14 @@ ok("v165 today lesson done shows last completed lesson tree", () => {
   assert.ok(app.includes('"#/lesson/" + lastDone'), "row must open that lesson tree");
   assert.ok(!app.includes("Lesson · all complete"), "all-complete row must show last lesson");
 });
+ok("v166 profile time spent, home more/light day removed", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("Time spent") && app.includes("14 days") && app.includes("Target "), "profile time spent missing");
+  assert.ok(!app.includes("Light day") && !app.includes("light day"), "light day back");
+  const home = app.slice(app.indexOf("function viewHome(el)"), app.indexOf("function viewPlan(el)"));
+  assert.ok(!home.includes("<summary>More</summary>"), "home More section back");
+  assert.ok(app.includes('if (currentRoute !== "lesson") return;'), "time must track active lesson study only");
+});
 ok("v123 example flipped side only", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");

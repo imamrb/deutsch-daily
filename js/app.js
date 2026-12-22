@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v165";
+  var APP_VERSION = "v166";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -763,7 +763,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=165";
+        sc.src = "js/data/wordbank.js?v=166";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1340,9 +1340,10 @@
     draw();
     return { draw: draw, session: sess };
   }
-  /* Active study minutes: visible + interacted in last 90s counts.
-     Partial seconds persist (studyCarry) so short sessions add up;
-     background/idle never counts. Day = today() at log time. */
+  /* Active lesson study minutes (owner v166): only on a lesson route,
+     visible + interacted in last 90s. Partial seconds persist
+     (studyCarry) so short sessions add up; background/idle and
+     browsing other screens never count. Day = today() at log time. */
   var lastInteract = Date.now(), lastTick = Date.now();
   ["pointerdown","keydown","touchstart","wheel"].forEach(function (ev) {
     document.addEventListener(ev, function () { lastInteract = Date.now(); }, { passive: true });
@@ -1350,6 +1351,7 @@
   setInterval(function () {
     var now = Date.now(), dt = Math.min(20, (now - lastTick) / 1000); lastTick = now;
     if (document.visibilityState !== "visible") return;
+    if (currentRoute !== "lesson") return;
     if (now - lastInteract > 90000) return;
     S.studyCarry = (S.studyCarry || 0) + dt;
     if (S.studyCarry >= 60) {
@@ -2095,36 +2097,11 @@
       '<span class="unit-goal">Next: ' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
       '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + "</span></a>";
   }
-  function neighboursHtml(day) {
-    var units = [];
-    if (day > 1 && S.completedDays.indexOf(day - 1) >= 0) units.push([day - 1, "done"]);
-    if (day + 1 <= DATA.curriculum.length) units.push([day + 1, "Tomorrow"]);
-    if (day + 2 <= DATA.curriculum.length) units.push([day + 2, "Next"]);
-    if (!units.length) return "";
-    return '<details class="accordion"><summary>Other lessons</summary><div class="unit-list">' +
-      units.map(function (u) {
-        var d = u[0], c = curriculumDay(d), done = S.completedDays.indexOf(d) >= 0;
-        return '<a class="unit-card small' + (done ? " done" : "") + '" data-phase="' + esc(c.phase) +
-          '" href="#/lesson/' + d + '" aria-label="Day ' + d + " · " + esc(c.title) + (done ? ", completed" : "") + '">' +
-          '<span class="unit-main"><span class="unit-eyebrow">' +
-          (done ? "✓ Done" : u[1]) + " · Day " + d + " · " + esc(c.phase) + "</span>" +
-          '<span class="unit-title">' + esc(c.title) + "</span>" +
-          '<span class="unit-goal">' + esc(c.grammar) + "</span></span>" +
-          '<span class="unit-ic" aria-hidden="true">' + (done ? ICON.check : ICON.book) + "</span></a>";
-      }).join("") + "</div></details>";
-  }
   function viewHome(el) {
     migrateLegacyIfNeeded();
     var c = planCalc(), days = todaysLessons(), dueCount = dueKeysToday().length;
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
     var minsToday = Math.max(S.studyLog[today()] || 0, (S.activity[today()] || {}).minutes || 0);
-    var active7 = 0;
-    for (var di = 0; di < 7; di++) {
-      var aa = S.activity[addDaysStr(today(), -di)];
-      if (aa && (aa.lessons || aa.cards || aa.exercises || aa.minutes)) active7++; }
-    var paceWarn = c.done >= 6 && active7 < 4;
-    S.lightDays = S.lightDays || {};
-    var lightToday = !!S.lightDays[today()];
     var d0 = days[0], cd0 = curriculumDay(d0);
     var lessonDone = S.completedDays.indexOf(d0) >= 0;
     var week = dueWeeklyTest(); /* 0 = no weekly test due yet */
@@ -2164,7 +2141,7 @@
         var leftToday = planned - lessonsToday;
         return item(false, "#/lesson/" + d0,
           ICON.book + " Lesson · Day " + d0,
-          lightToday ? "light day" : leftToday > 1 ? leftToday + " left" : st0.doneCount + "/8"); })() +
+          leftToday > 1 ? leftToday + " left" : st0.doneCount + "/8"); })() +
       (function () {
         var cardsToday = (S.activity[today()] || {}).cards || 0;
         if (cardsToday > 0)
@@ -2188,72 +2165,10 @@
           : "";
       })() +
       "</div>" +
-      '<p class="today-xp">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + " XP today</p>" +
-      '<details class="accordion"><summary>More</summary>' +
-      (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
-        return '<a class="btn small quiet-btn" href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
-      '<div class="row quiet-row">' +
-      (paceWarn ? '<span class="chip warn-chip">Pace: light</span>' +
-        infoBtn("You studied on " + active7 + " of the last 7 days. Even a light day (reviews only) keeps your streak.", "Pace") : "") +
-      '<button type="button" class="btn small quiet-btn" id="light-day" aria-pressed="' + lightToday + '">' +
-      (lightToday ? "Light day on" : "Light day") + "</button>" +
-      infoBtn("Light day: reviews only today. The lesson moves to tomorrow; your streak still counts.", "Light day") +
-      "</div>" + neighboursHtml(d0) +
-      '<details class="accordion"><summary>' + ICON.clock + " Timer</summary>" + timerHtml() + "</details>" +
-      '<details class="accordion"><summary>' + ICON.check + " Tests &amp; mocks</summary>" +
-      '<div class="menu-list">' +
-      (week ? '<a href="#/test/' + week + '">Weekly test ' + week + "</a>" : "") +
-      '<a href="#/mock/42">A1 mock</a><a href="#/mock/84">A2 mock</a>' +
-      '<a href="#/mock/132">B1 mock</a><a href="#/exam">Exam simulator</a><a href="#/speaking">Speaking</a><a href="#/progress">Progress</a></div>' +
-      '<p class="small muted">' + (c.done >= 100
-        ? "Book your telc/DTZ exam — about 4 weeks after day " + c.totalLessons + "."
-        : "Exam booking reminder appears around day 100.") + "</p></details></details>";
-    bindTimer(el); bindCommon(el);
+      '<p class="today-xp">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + " XP today</p>";
+    bindCommon(el);
     celebrateToast(null); /* lesson-complete celebration lands on Home */
-    var ld = $("#light-day", el);
-    if (ld) ld.addEventListener("click", function () {
-      S.lightDays = S.lightDays || {};
-      if (S.lightDays[today()]) delete S.lightDays[today()]; else { S.lightDays[today()] = true; touchStreak(); }
-      save(); render();
-    });
   }
-  var timerState = { left: 0, total: 0, int: null, running: false };
-  function timerHtml() {
-    var block = Math.max(5, Math.round(S.plan.minutesPerDay / 4));
-    return '<div class="timer" id="timer-display" aria-label="Study timer">' + String(block).padStart(2, "0") + ':00</div>' +
-      '<label>Minutes<input type="number" inputmode="numeric" id="timer-min" min="1" max="180" value="' + block + '"></label>' +
-      '<div class="row"><button class="btn primary" id="timer-start">Start</button>' +
-      '<button class="btn" id="timer-pause" aria-label="Pause and log minutes">Pause</button>' +
-      '<button class="btn" id="timer-reset">Reset</button></div>';
-  }
-  function bindTimer(el) {
-    var disp = $("#timer-display", el); if (!disp) return;
-    function show() { disp.textContent = String(Math.floor(timerState.left / 60)).padStart(2, "0") + ":" + String(timerState.left % 60).padStart(2, "0"); }
-    function stopInt() { if (timerState.int) clearInterval(timerState.int); timerState.int = null; timerState.running = false; }
-    $("#timer-start", el).addEventListener("click", function () {
-      if (timerState.running) return;
-      if (!timerState.left) { timerState.total = timerState.left = Math.max(1, +$("#timer-min", el).value || 30) * 60; }
-      timerState.running = true;
-      timerState.int = setInterval(function () {
-        timerState.left--; show();
-        if (timerState.left <= 0) {
-          stopInt(); logMinutes(Math.round(timerState.total / 60)); touchStreak(); save();
-          toast("Block done ✓ " + Math.round(timerState.total / 60) + " min logged");
-          try { navigator.vibrate && navigator.vibrate(200); } catch (e) {}
-          timerState.left = 0; render();
-        }
-      }, 1000);
-    });
-    $("#timer-pause", el).addEventListener("click", function () {
-      if (!timerState.total) { toast("Timer not started"); return; }
-      var doneMin = Math.round((timerState.total - timerState.left) / 60);
-      stopInt(); if (doneMin > 0) { logMinutes(doneMin); touchStreak(); save(); toast(doneMin + " min logged ✓"); }
-      timerState.left = 0; timerState.total = 0; render();
-    });
-    $("#timer-reset", el).addEventListener("click", function () { stopInt(); timerState.left = 0; timerState.total = 0; render(); });
-    if (timerState.left) show();
-  }
-
   function viewPlan(el) {
     var p = S.plan, c = planCalc();
     function opts(list, cur) { return list.map(function (x) { return '<option value="' + x + '"' + (x === cur ? " selected" : "") + ">" + levelLabel(x) + "</option>"; }).join(""); }
@@ -2415,6 +2330,18 @@
   /* Profile tab (v86, owner): replaces More. Basic profile header card
      on top (tap -> full detailed profile #/profile/detail, unchanged),
      former More menu grouped below. Header has no profile icon. */
+  /* Time spent (owner v166): last 14 days on Profile, target from plan. */
+  function timeSpentHtml() {
+    var days = [], max = 1, total = 0;
+    for (var i = 13; i >= 0; i--) {
+      var d = addDaysStr(today(), -i);
+      var m = Math.max(S.studyLog[d] || 0, (S.activity[d] || {}).minutes || 0);
+      days.push({ d: d, m: m }); total += m; if (m > max) max = m;
+    }
+    return '<h2 class="section-title">Time spent \u00b7 14 days</h2><div class="bars" role="img" aria-label="Minutes studied each of the last 14 days, ' + total + ' minutes total">' +
+      days.map(function (x) { return '<div class="bar" style="height:' + Math.max(3, Math.round(x.m / max * 100)) + '%" title="' + x.d + ": " + x.m + ' min">' + (x.m ? "<span>" + x.m + "</span>" : "") + "</div>"; }).join("") +
+      '</div><p class="small muted">' + total + " min \u00b7 Target " + S.plan.minutesPerDay + " min/day</p>";
+  }
   function viewProfileTab(el) {
     var u = S.user || {}, c = planCalc(), g = game();
     var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
@@ -2433,7 +2360,7 @@
       S.streak.count + "-day streak</span></span>" + chev + "</span>" +
       '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></span></a>" +
-      dayNightHtml() +
+      dayNightHtml() + timeSpentHtml() +
       group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "layers", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"], ["#/questions", "chat", "Questions"]]) +
@@ -2479,9 +2406,9 @@
         "and progress; do the work in each part, tap <b>✓ Done</b> and the next part opens automatically. <b>Skip</b> moves on with no XP and the part stays to do. " +
         "Back to Lesson leaves without marking done.</p>" +
         '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today\'s lesson</a>', true) +
-      acc("Blocks &amp; timer",
+      acc("Blocks",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
-        "Split morning/evening if you like. Tick blocks on Finish; the Home timer logs minutes.</p>") +
+        "Split morning/evening if you like. Tick blocks on Finish.</p>") +
       acc("Words &amp; Cards",
         "<p>Learn 5 words, then a short quiz — in the lesson and in Cards. " +
         "Right answers come back after 1, 3, 7, 16, 35, then 90 days. " +
@@ -4548,7 +4475,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=165";
+      sc.src = "js/data/exam.js?v=166";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
