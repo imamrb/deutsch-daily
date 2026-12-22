@@ -200,7 +200,7 @@ ok("v108 light default + welcome + test audio", () => {
   for (const k of ["audioTestHtml", "bindAudioTest", "viewAudioTest", "#/audio-test",
     "German voices", "Selected voice", "Engine", "Last error",
     "Speech services by Google", "Preferred engine", "Install voice data",
-    "Spoken Content", "Read &amp; Speak", "iosMajor", "android.settings.SETTINGS", "com.google.android.tts"])
+    "Spoken Content", "Read &amp; Speak", "iosMajor", "com.google.android.tts"])
     assert.ok(app.includes(k), k);
   assert.ok(audio.includes("unlock") && audio.includes("unlocked"), "audio unlock state");
   assert.ok(!/\.mp3/.test(app + audio), "hosted mp3 back");
@@ -293,5 +293,13 @@ ok("v123 example flipped side only", () => {
   assert.ok(app.includes("srs-example-de") && app.includes("audioBack"), "back example missing");
   assert.ok(!app.includes("Next batch") && !app.includes('" done · "'), "batch counter back");
   assert.ok(!app.includes('"New words " +'), "learn counter back");
+});
+
+ok("v124 copy search term, no open settings", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("at-copy-btn") && app.includes("Copied ✓"), "copy button/feedback missing");
+  assert.ok(!app.includes("android.settings.SETTINGS") && !app.includes(">Open Settings<"),
+    "open settings button back");
 });
 console.log("\n" + n + " smoke tests passed");

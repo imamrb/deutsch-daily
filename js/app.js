@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v123";
+  var APP_VERSION = "v124";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=123";
+        sc.src = "js/data/wordbank.js?v=124";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4174,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=123";
+      sc.src = "js/data/exam.js?v=124";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5666,14 +5666,12 @@
     var steps, extra = "";
     function typeThis(term) {
       var plain = term.replace(/&amp;/g, "&");
-      return '<button type="button" class="at-search-term" data-copy-term="' + esc(plain) +
-        '" aria-label="Copy search word ' + esc(plain) + '">🔍 Type: <b>' + term +
-        '</b><small>Tap to copy</small></button>';
+      return '<span class="at-search-term">🔍 Type: <b>' + term + "</b>" +
+        '<button type="button" class="btn small at-copy-btn" data-copy-term="' + esc(plain) +
+        '" aria-label="Copy search word ' + esc(plain) + '">Copy</button></span>';
     }
     function step(html) { return "<p>" + html + "</p>"; }
     var playBtns = '<div class="row"><a class="btn small" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
-    var settingsBtn = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.SETTINGS;end">Open Settings</a></div>' +
-      '<p class="small muted">Button does nothing? Open Settings yourself, then search.</p>';
     function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
       var list = [
         step("Play Store → <b>Speech services by Google</b> → <b>Install</b> or <b>Update</b>.<br>Already done? Tap Next."),
@@ -5709,16 +5707,16 @@
       steps = androidSteps("Text-to-speech", "General management",
         "Settings → General management → Text-to-speech",
         step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
-      extra = { 0: playBtns, 1: settingsBtn };
+      extra = { 0: playBtns };
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "",
         "Settings → Additional settings → Accessibility → Vision → Text-to-speech output",
         step("Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."));
-      extra = { 0: playBtns, 1: settingsBtn };
+      extra = { 0: playBtns };
     } else if (brand === "pixel") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
         "Settings → Accessibility → Text-to-speech output", "");
-      extra = { 0: playBtns, 1: settingsBtn };
+      extra = { 0: playBtns };
     } else {
       steps = [
         step("Open <b>Settings</b>. Use <b>search</b>." + typeThis("Speech")),
@@ -5925,10 +5923,25 @@
       Array.from(el.querySelectorAll("[data-copy-term]")).forEach(function (copyBtn) {
         copyBtn.addEventListener("click", function () {
           var term = copyBtn.getAttribute("data-copy-term");
+          function done(ok) {
+            copyBtn.textContent = ok ? "Copied ✓" : "Copy";
+            copyBtn.classList.toggle("copied", ok);
+            toast(ok ? "Copied: " + term : "Type: " + term);
+            if (ok) setTimeout(function () {
+              copyBtn.textContent = "Copy"; copyBtn.classList.remove("copied");
+            }, 2000);
+          }
+          function fallbackCopy() {
+            var ta = document.createElement("textarea");
+            ta.value = term; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            var ok = false;
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            ta.remove(); done(ok);
+          }
           if (navigator.clipboard && navigator.clipboard.writeText)
-            navigator.clipboard.writeText(term).then(function () { toast("Copied: " + term); },
-              function () { toast("Type: " + term); });
-          else toast("Type: " + term);
+            navigator.clipboard.writeText(term).then(function () { done(true); }, fallbackCopy);
+          else fallbackCopy();
         });
       });
       if (nextBtn) nextBtn.addEventListener("click", function () {
