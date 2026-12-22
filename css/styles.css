@@ -2470,3 +2470,8 @@ a.at-fix{background:var(--surface);color:var(--text);border:1px solid var(--mute
 /* v117 simple audio steps: fewer words */
 .at-wizard{min-height:190px}
 .at-wizard-step p{margin:0}
+button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min-height:56px}
+.at-search-term small{margin-left:auto;color:var(--muted)}
+.at-wizard-step .at-search-term{flex-wrap:wrap}
+.at-wizard-step .at-search-term b{font-size:1.2rem;white-space:nowrap}
+.at-search-term small{flex-basis:100%;margin-left:0}

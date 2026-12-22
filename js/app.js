@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v119";
+  var APP_VERSION = "v120";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=119";
+        sc.src = "js/data/wordbank.js?v=120";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=119";
+      sc.src = "js/data/exam.js?v=120";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5523,7 +5523,10 @@
     /* Simple steps (owner): one short step per screen, few words. Search-first: type this word, tap this result. */
     var steps, extra = "";
     function typeThis(term) {
-      return '<span class="at-search-term">🔍 Type: <b>' + term + "</b></span>";
+      var plain = term.replace(/&amp;/g, "&");
+      return '<button type="button" class="at-search-term" data-copy-term="' + esc(plain) +
+        '" aria-label="Copy search word ' + esc(plain) + '">🔍 Type: <b>' + term +
+        '</b><small>Tap to copy</small></button>';
     }
     function step(html) { return "<p>" + html + "</p>"; }
     var playBtns = '<div class="row"><a class="btn small" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
@@ -5532,7 +5535,7 @@
     function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
       var list = [
         step("Play Store → <b>Speech services by Google</b> → <b>Install</b> or <b>Update</b>.<br>Already done? Tap Next."),
-        step("Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis("Text-to-speech") +
+        step("Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis(resultName) +
           '<span class="at-fallback-note">No search? ' + fallbackPath + ".</span>"),
         step("Tap <b>" + resultName + "</b>" +
           (resultUnder ? " — says <b>" + resultUnder + "</b> under it" : "") +
@@ -5759,6 +5762,14 @@
       if (backBtn) backBtn.addEventListener("click", function () {
         if (guideStepIndex > 0) { guideStepIndex--; viewAudioFix(el, brand); window.scrollTo(0, 0); }
         else location.hash = "#/audio-fix";
+      });
+      var copyBtn = $("[data-copy-term]", el);
+      if (copyBtn) copyBtn.addEventListener("click", function () {
+        var term = copyBtn.getAttribute("data-copy-term");
+        if (navigator.clipboard && navigator.clipboard.writeText)
+          navigator.clipboard.writeText(term).then(function () { toast("Copied: " + term); },
+            function () { toast("Type: " + term); });
+        else toast("Type: " + term);
       });
       if (nextBtn) nextBtn.addEventListener("click", function () {
         guideStepIndex++; viewAudioFix(el, brand); window.scrollTo(0, 0);
