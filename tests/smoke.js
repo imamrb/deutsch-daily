@@ -492,4 +492,17 @@ ok("v175 Home Resume card after Progress, before Today", () => {
   assert.ok(app.includes('class="unit-card resume-card"'), "resume card markup gone");
 });
 
+ok("v176 Time spent only in Profile details, not Profile tab", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const tab = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
+  const det = app.slice(app.indexOf("function viewProfileDetails"), app.indexOf("function viewHelp"));
+  assert.ok(!tab.includes("timeSpentHtml()") && !tab.includes("Time spent"), "Time spent back on Profile tab main");
+  assert.ok(det.includes("timeSpentHtml()"), "Time spent gone from Profile details");
+  assert.ok(!det.includes("at-back") && !det.includes("Back to Profile"), "details must have no back button");
+  assert.ok(det.includes('"<h1>Profile</h1>"') && det.includes("profile-tab-head"), "details must look like Profile page");
+  assert.ok(app.includes('profile: "profile"'), "Profile tab must highlight on profile/details");
+  assert.ok(det.includes('<details class="accordion"><summary>Activity</summary>'), "Activity must be folded, tap to expand");
+});
+
 console.log("\n" + n + " smoke tests passed");

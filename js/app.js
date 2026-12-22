@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v175";
+  var APP_VERSION = "v176";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=175";
+        sc.src = "js/data/wordbank.js?v=176";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2379,7 +2379,7 @@
   /* Profile tab (v86, owner): replaces More. Basic profile header card
      on top (tap -> full detailed profile #/profile/detail, unchanged),
      former More menu grouped below. Header has no profile icon. */
-  /* Time spent (owner v166): last 14 days on Profile, target from plan. */
+  /* Time spent (owner v166, v176 details only): last 14 days, target from plan. */
   function timeSpentHtml() {
     var days = [], max = 1, total = 0;
     for (var i = 13; i >= 0; i--) {
@@ -2411,7 +2411,7 @@
       '<a class="pt-progress" href="#/profile/details" aria-label="Your activity and progress details">' +
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></a></div>" +
-      dayNightHtml() + timeSpentHtml() +
+      dayNightHtml() +
       group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "layers", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"], ["#/questions", "chat", "Questions"]]) +
@@ -2470,10 +2470,21 @@
         ? S.completedDays.length + (S.completedDays.length === 1 ? " lesson" : " lessons") +
           " done. Next: Day " + next + "."
         : "Start with Day 1 — a little every day adds up.";
-    el.innerHTML = '<a class="btn small quiet-btn at-back" href="#/profile">' + ICON.arrowL + "Profile</a>" +
-      "<h1>" + esc(u.name || "Guest") + "</h1>" +
-      '<p class="muted">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " +
-      esc(levelLabel(S.plan.targetLevel)) + " · " + line + "</p>" +
+    /* No back button (owner v176 correction): details is a Profile
+       page — Profile title, same header card, Profile tab active.
+       Bottom nav Profile returns to the tab main. */
+    var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
+    el.innerHTML = "<h1>Profile</h1>" +
+      '<div class="profile-tab-head card">' +
+      '<span class="pt-top"><a class="pt-account-link" href="#/settings/account" aria-label="Edit account">' +
+      '<span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
+      '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
+      '<span class="pt-level">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span>" +
+      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></a></span>" +
+      '<span class="pt-progress">' +
+      '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="pt-pct">' + pct + "% lessons</span></span></div>" +
+      '<p class="muted">' + line + "</p>" +
       '<div class="grid">' +
       '<div class="stat"><b>' + S.streak.count + (S.streak.count === 1 ? " day" : " days") + '</b><span>streak</span></div>' +
       '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons done</span></div>' +
@@ -2481,8 +2492,9 @@
       '<div class="stat"><b>' + timeText + '</b><span>time spent</span></div></div>' +
       '<p class="small muted">' + learning + " words learning · " + mastered + " mastered</p>" +
       timeSpentHtml() +
-      '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
-      '<h2 class="section-title">Recent</h2>' + recentActivityHtml(5) +
+      /* Activity folded (owner v176): tap to expand heatmap + recent. */
+      '<details class="accordion"><summary>Activity</summary>' + heatmapHtml(26) +
+      '<h2 class="section-title">Recent</h2>' + recentActivityHtml(5) + "</details>" +
       '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue · Day ' + next + "</a>" +
       '<a class="btn block" href="#/settings/account">Edit account</a></div>';
     bindCommon(el);
@@ -4548,7 +4560,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=175";
+      sc.src = "js/data/exam.js?v=176";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -6598,7 +6610,8 @@ $("#vocab-export", el).addEventListener("click", function () {
   }, { passive: true });
   function applyNav(route) {
     var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
-      notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings" };
+      notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings",
+      profile: "profile", more: "profile" };
     var desktop = window.matchMedia("(min-width:1024px)").matches;
     var active = navMap[route] || "";
     if (!desktop && ["speaking", "exam", "progress", "settings"].indexOf(route) >= 0) active = "";
