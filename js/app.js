@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v105";
+  var APP_VERSION = "v106";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -134,12 +134,96 @@
     var n = String((S.settings && S.settings.name) || "Imam").trim().split(/\s+/)[0];
     return /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n) ? n : "Imam";
   }
+  /* [code, German name, "aus ..." form, English name, demonym m, demonym f] */
+  var COUNTRIES = [
+    ["BD","Bangladesch","Bangladesch","Bangladesh","Bangladescher","Bangladescherin"],
+    ["DE","Deutschland","Deutschland","Germany","Deutscher","Deutsche"],
+    ["IN","Indien","Indien","India","Inder","Inderin"],
+    ["PK","Pakistan","Pakistan","Pakistan","Pakistaner","Pakistanerin"],
+    ["TR","Türkei","der Türkei","Turkey","Türke","Türkin"],
+    ["SY","Syrien","Syrien","Syria","Syrer","Syrerin"],
+    ["AF","Afghanistan","Afghanistan","Afghanistan","Afghane","Afghanin"],
+    ["UA","Ukraine","der Ukraine","Ukraine","Ukrainer","Ukrainerin"],
+    ["PL","Polen","Polen","Poland","Pole","Polin"],
+    ["RO","Rumänien","Rumänien","Romania","Rumäne","Rumänin"],
+    ["BG","Bulgarien","Bulgarien","Bulgaria","Bulgare","Bulgarin"],
+    ["GR","Griechenland","Griechenland","Greece","Grieche","Griechin"],
+    ["IT","Italien","Italien","Italy","Italiener","Italienerin"],
+    ["ES","Spanien","Spanien","Spain","Spanier","Spanierin"],
+    ["FR","Frankreich","Frankreich","France","Franzose","Französin"],
+    ["GB","Großbritannien","Großbritannien","the United Kingdom","Brite","Britin"],
+    ["US","USA","den USA","the USA","Amerikaner","Amerikanerin"],
+    ["RU","Russland","Russland","Russia","Russe","Russin"],
+    ["CN","China","China","China","Chinese","Chinesin"],
+    ["VN","Vietnam","Vietnam","Vietnam","Vietnamese","Vietnamesin"],
+    ["TH","Thailand","Thailand","Thailand","Thailänder","Thailänderin"],
+    ["ID","Indonesien","Indonesien","Indonesia","Indonesier","Indonesierin"],
+    ["PH","Philippinen","den Philippinen","the Philippines","Filipino","Filipina"],
+    ["NP","Nepal","Nepal","Nepal","Nepalese","Nepalesin"],
+    ["LK","Sri Lanka","Sri Lanka","Sri Lanka","Sri-Lanker","Sri-Lankerin"],
+    ["IR","Iran","dem Iran","Iran","Iraner","Iranerin"],
+    ["IQ","Irak","dem Irak","Iraq","Iraker","Irakerin"],
+    ["EG","Ägypten","Ägypten","Egypt","Ägypter","Ägypterin"],
+    ["MA","Marokko","Marokko","Morocco","Marokkaner","Marokkanerin"],
+    ["DZ","Algerien","Algerien","Algeria","Algerier","Algerierin"],
+    ["TN","Tunesien","Tunesien","Tunisia","Tunesier","Tunesierin"],
+    ["NG","Nigeria","Nigeria","Nigeria","Nigerianer","Nigerianerin"],
+    ["GH","Ghana","Ghana","Ghana","Ghanaer","Ghanaerin"],
+    ["KE","Kenia","Kenia","Kenya","Kenianer","Kenianerin"],
+    ["ET","Äthiopien","Äthiopien","Ethiopia","Äthiopier","Äthiopierin"],
+    ["BR","Brasilien","Brasilien","Brazil","Brasilier","Brasilierin"],
+    ["MX","Mexiko","Mexiko","Mexico","Mexikaner","Mexikanerin"],
+    ["AR","Argentinien","Argentinien","Argentina","Argentinier","Argentinierin"],
+    ["CO","Kolumbien","Kolumbien","Colombia","Kolumbianer","Kolumbianerin"],
+    ["PE","Peru","Peru","Peru","Peruaner","Peruanerin"],
+    ["JP","Japan","Japan","Japan","Japaner","Japanerin"],
+    ["KR","Südkorea","Südkorea","South Korea","Südkoreaner","Südkoreanerin"],
+    ["AT","Österreich","Österreich","Austria","Österreicher","Österreicherin"],
+    ["CH","Schweiz","der Schweiz","Switzerland","Schweizer","Schweizerin"],
+    ["NL","Niederlande","den Niederlanden","the Netherlands","Niederländer","Niederländerin"],
+    ["SE","Schweden","Schweden","Sweden","Schwede","Schwedin"],
+    ["NO","Norwegen","Norwegen","Norway","Norweger","Norwegerin"],
+    ["DK","Dänemark","Dänemark","Denmark","Däne","Dänin"],
+    ["FI","Finnland","Finnland","Finland","Finne","Finnin"],
+    ["PT","Portugal","Portugal","Portugal","Portugiese","Portugiesin"],
+    ["HU","Ungarn","Ungarn","Hungary","Ungar","Ungarin"],
+    ["CZ","Tschechien","Tschechien","Czechia","Tscheche","Tschechin"],
+    ["RS","Serbien","Serbien","Serbia","Serbe","Serbin"],
+    ["HR","Kroatien","Kroatien","Croatia","Kroate","Kroatin"],
+    ["BA","Bosnien","Bosnien","Bosnia","Bosnier","Bosnierin"],
+    ["AL","Albanien","Albanien","Albania","Albaner","Albanerin"],
+    ["MM","Myanmar","Myanmar","Myanmar","Myanmarer","Myanmarerin"],
+    ["KH","Kambodscha","Kambodscha","Cambodia","Kambodschaner","Kambodschanerin"],
+    ["AU","Australien","Australien","Australia","Australier","Australierin"],
+    ["CA","Kanada","Kanada","Canada","Kanadier","Kanadierin"]
+  ];
+  function learnerCountry() {
+    var code = (S.settings && S.settings.country) || "BD";
+    for (var i = 0; i < COUNTRIES.length; i++) if (COUNTRIES[i][0] === code) return COUNTRIES[i];
+    return COUNTRIES[0];
+  }
   function personalizeString(s) {
     var name = learnerName(), female = S.settings && S.settings.gender === "female";
-    var from = female ? "Anna" : "Imam";
-    if (name === from) return s;
-    return s.replace(new RegExp("\\b" + from + "s\\b", "g"), name + "s")
-            .replace(new RegExp("\\b" + from + "\\b", "g"), name);
+    var from = female ? "Anna" : "Imam", c = learnerCountry();
+    var city = String((S.settings && S.settings.city) || "Berlin").trim() || "Berlin";
+    var age = parseInt(S.settings && S.settings.age, 10);
+    if (name !== from) {
+      s = s.replace(new RegExp("\\b" + from + "s\\b", "g"), name + "s")
+           .replace(new RegExp("\\b" + from + "\\b", "g"), name);
+    }
+    /* Origin: the lead character's home country becomes the learner's. */
+    s = female
+      ? s.replace(/komme aus Deutschland/g, "komme aus " + c[2])
+           .replace(/come from Germany/g, "come from " + c[3])
+      : s.replace(/komme aus Bangladesch/g, "komme aus " + c[2])
+           .replace(/come from Bangladesh/g, "come from " + c[3]);
+    s = s.replace(/wohne in (Berlin|Marzahn)/g, "wohne in " + city)
+         .replace(/live in Berlin/g, "live in " + city);
+    if (age >= 5 && age <= 110) {
+      s = s.replace(/achtundzwanzig Jahre alt/g, age + " Jahre alt")
+           .replace(/\b28 years old\b/g, age + " years old");
+    }
+    return s;
   }
   function personalizeData(root, seen) {
     if (!root || typeof root !== "object") return;
@@ -601,7 +685,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=105";
+        sc.src = "js/data/wordbank.js?v=106";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3649,7 +3733,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=105";
+      sc.src = "js/data/exam.js?v=106";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4809,13 +4893,20 @@
       '<p class="quiet-line">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) + " · " +
       S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml() +
-      '<details class="accordion"><summary>Your name</summary>' +
-      '<p class="small muted">Lessons use your name: female replaces Anna, male replaces Imam.</p>' +
-      '<label>Name<input type="text" id="set-name" autocomplete="given-name" value="' + esc(S.settings.name || "Imam") + '"></label>' +
-      '<label>Gender<select id="set-gender" aria-label="Gender">' +
+      '<details class="accordion"><summary>Your profile</summary>' +
+      '<p class="small muted">Lessons use your name, country and city: female replaces Anna, male replaces Imam.</p>' +
+      '<label>Name<input type="text" id="set-name" autocomplete="given-name" required value="' + esc(S.settings.name || "Imam") + '"></label>' +
+      '<label>Gender<select id="set-gender" aria-label="Gender" required>' +
       '<option value="female"' + (S.settings.gender === "female" ? " selected" : "") + '>Female</option>' +
       '<option value="male"' + (S.settings.gender !== "female" ? " selected" : "") + '>Male</option></select></label>' +
-      '<button class="btn primary" id="set-name-save">Save name</button></details>' +
+      '<label>Nationality<select id="set-country" aria-label="Nationality" required>' +
+      COUNTRIES.map(function (c) {
+        return '<option value="' + c[0] + '"' + (learnerCountry()[0] === c[0] ? " selected" : "") + ">" + esc(c[1]) + "</option>";
+      }).join("") + "</select></label>" +
+      '<label>City<input type="text" id="set-city" autocomplete="address-level2" required value="' + esc(S.settings.city || "Berlin") + '"></label>' +
+      '<label>Age (optional)<input type="number" inputmode="numeric" id="set-age" min="5" max="110" value="' + esc(S.settings.age || "") + '"></label>' +
+      '<p class="small muted" id="profile-preview"></p>' +
+      '<button class="btn primary" id="set-name-save">Save profile</button></details>' +
       '<details class="accordion"><summary>Audio</summary>' +
       '<label>Voice<select id="set-voice-mode" aria-label="Voice mode">' +
       '<option value="auto"' + (S.settings.voiceMode === "auto" ? " selected" : "") + ">Auto</option>" +
@@ -4873,11 +4964,32 @@
       '<button class="btn danger" id="reset">Reset everything</button></details>' +
       aboutHtml();
     bindCommon(el); bindAccount(el); bindForceReload(el);
+    function profilePreview() {
+      var c = COUNTRIES.filter(function (x) { return x[0] === $("#set-country", el).value; })[0] || COUNTRIES[0];
+      var female = $("#set-gender", el).value === "female";
+      var age = parseInt($("#set-age", el).value, 10);
+      $("#profile-preview", el).textContent =
+        "Ich heiße " + ($("#set-name", el).value.trim().split(/\s+/)[0] || "…") +
+        ". Ich komme aus " + c[2] + ". Ich bin " + (female ? c[5] : c[4]) +
+        ". Ich wohne in " + ($("#set-city", el).value.trim() || "…") + "." +
+        (age >= 5 && age <= 110 ? " Ich bin " + age + " Jahre alt." : "");
+    }
+    ["#set-name", "#set-gender", "#set-country", "#set-city", "#set-age"].forEach(function (sel) {
+      $(sel, el).addEventListener("input", profilePreview);
+      $(sel, el).addEventListener("change", profilePreview);
+    });
+    profilePreview();
     $("#set-name-save", el).addEventListener("click", function () {
       var n = $("#set-name", el).value.trim().split(/\s+/)[0];
-      if (!/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n)) { toast("Please enter a first name (letters only)."); return; }
+      var city = $("#set-city", el).value.trim();
+      if (!/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n)) { toast("Name is required (letters only)."); return; }
+      if (!city) { toast("City is required."); return; }
       S.settings.name = n;
       S.settings.gender = $("#set-gender", el).value === "female" ? "female" : "male";
+      S.settings.country = $("#set-country", el).value;
+      S.settings.city = city;
+      var age = parseInt($("#set-age", el).value, 10);
+      S.settings.age = age >= 5 && age <= 110 ? String(age) : "";
       save(); location.reload();
     });
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () {

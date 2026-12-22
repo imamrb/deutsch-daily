@@ -363,3 +363,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   (default Imam/male). Female name replaces Anna, male name replaces
   Imam, in titles/dialogues/examples/prompts/wordbank; Ben stays the
   friend. Applied at load, save reloads; voice gender follows.
+- v106 profile (owner): Settings > Your profile — name, gender,
+  nationality (German country dropdown, correct "Ich komme aus ..."
+  incl. article countries, demonym m/f), city required; age optional.
+  Defaults Imam/male/Bangladesch/Berlin until filled, app never blocks.
+  Country/city/age substitute in origin/residence/age sentences.
