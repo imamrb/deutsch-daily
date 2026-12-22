@@ -25,6 +25,7 @@
   var isAndroid = /Android/i.test((global.navigator && global.navigator.userAgent) || "");
   var pickedCache = { key: null, voice: null }; /* v81 latency: no getVoices+sort per tap */
   var warmed = false;
+  var unlocked = false; /* a tap has started speech (browser gesture gate passed) */
 
   function loadVoices() {
     if (!synth) return cachedVoices;
@@ -119,8 +120,20 @@
     if (FEMALE_VOICE.test(n)) return "female";
     return null;
   }
-  function pickGenderVoice(gender) {
+  function pickGenderVoice(gender, voiceURI, mode) {
     var de = sortedVoices().filter(isGerman);
+    /* v108: a voice the user tapped+saved in the selector is used
+       everywhere. In dialogue it speaks its own gender's lines (or
+       all lines if its gender is unknown — user choice wins); the
+       other gender keeps the best matching voice / pitch shift, so
+       Anna and Imam still sound different. */
+    if (mode === "specific" && voiceURI) {
+      var saved = null;
+      for (var j = 0; j < de.length; j++)
+        if ((de[j].voiceURI || de[j].name) === voiceURI) { saved = de[j]; break; }
+      if (saved && (!genderOfVoice(saved) || genderOfVoice(saved) === gender))
+        return { voice: saved, pitchDelta: 0, matched: true, selected: true };
+    }
     var key = gender + "|" + de.map(function (v) { return v.name; }).join(",");
     if (genderCache[key]) return genderCache[key];
     var match = null;
@@ -140,7 +153,8 @@
       supported: !!synth,
       voicesLoaded: cachedVoices.length,
       germanCount: loadVoices().filter(isGerman).length,
-      germanVoice: v ? { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name } : null,
+      germanVoice: v ? { name: v.name, lang: v.lang, voiceURI: v.voiceURI || v.name, localService: !!v.localService } : null,
+      unlocked: unlocked,
       savedVoiceFound: savedFound,
       speaking: !!(synth && synth.speaking),
       pending: !!(synth && synth.pending),
@@ -180,7 +194,7 @@
     var gen = ++generation;
     var voice, pitchDelta = 0;
     if (opts.gender === "female" || opts.gender === "male") {
-      var gv = pickGenderVoice(opts.gender);
+      var gv = pickGenderVoice(opts.gender, opts.voiceURI, opts.voiceMode);
       voice = gv.voice; pitchDelta = gv.pitchDelta;
     } else voice = pickVoice(opts.voiceURI, opts.voiceMode);
     var liveUtterances = []; /* hold refs: Chrome GC bug kills unreferenced utterances */
@@ -196,7 +210,7 @@
       if (voice) u.voice = voice;
       u.onstart = function () {
         if (gen !== generation) return;
-        if (!started) { started = true; if (watchdog) clearTimeout(watchdog); if (opts.onStart) opts.onStart(); }
+        if (!started) { started = true; unlocked = true; lastError = ""; if (watchdog) clearTimeout(watchdog); if (opts.onStart) opts.onStart(); }
       };
       u.onend = function () {
         if (gen !== generation) return;
@@ -282,6 +296,16 @@
     }
     return true;
   }
+  /* Tap-to-unlock helper for the Test Audio panel: called synchronously
+     inside the tap, loads voices and un-pauses the engine; the test
+     utterance itself is what passes the browser gesture gate. */
+  function unlock() {
+    loadVoices();
+    if (synth && synth.paused && typeof synth.resume === "function") {
+      try { synth.resume(); } catch (e) {}
+    }
+    return status();
+  }
   function stopSpeaking() {
     generation++;
     if (synth) try { synth.cancel(); } catch (e) {}
@@ -343,5 +367,5 @@
       return { stop: function () { rec.stop(); return stopped; } };
     }).catch(function () { throw new Error("Microphone permission denied. Allow mic access, or read the model aloud."); });
   }
-  global.DD_AUDIO = { speak: speak, warmUp: warmUp, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, pickGenderVoice: pickGenderVoice, genderOfVoice: genderOfVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
+  global.DD_AUDIO = { speak: speak, warmUp: warmUp, unlock: unlock, stopSpeaking: stopSpeaking, pauseSpeaking: pauseSpeaking, resumeSpeaking: resumeSpeaking, status: status, onVoicesChanged: onVoicesChanged, pickVoice: pickVoice, pickGenderVoice: pickGenderVoice, genderOfVoice: genderOfVoice, voices: voices, splitChunks: splitChunks, startRecorder: startRecorder, saveRecording: saveRecording, listRecordings: listRecordings, deleteRecording: deleteRecording };
 })(typeof window !== "undefined" ? window : globalThis);

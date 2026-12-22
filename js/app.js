@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v107";
+  var APP_VERSION = "v108";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -132,7 +132,7 @@
      in Settings reloads. Default: Imam, male. */
   function learnerName() {
     var n = String((S.settings && S.settings.name) || "Imam").trim().split(/\s+/)[0];
-    return /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n) ? n : "Imam";
+    return /^[\p{L}][\p{L}'-]*$/u.test(n) ? n : "Imam";
   }
   /* [code, German name, "aus ..." form, English name, demonym m, demonym f] */
   var COUNTRIES = [
@@ -579,6 +579,22 @@
     if (!ok) { done(); toast(audioHint(), 7000); }
     safety = setTimeout(done, 30000);
   }
+  /* Flipped card back (v108): example on one line where it fits —
+     shrink to a readable 15px floor, wrap only when still too long. */
+  function fitFlipExample(back) {
+    if (!back) return;
+    var ex = back.querySelector(".flip-example");
+    if (!ex) return;
+    ex.classList.add("fit-one-line");
+    var size = 17;
+    ex.style.fontSize = size + "px";
+    while (size > 15 && ex.scrollWidth > ex.clientWidth) {
+      size -= 0.5; ex.style.fontSize = size + "px";
+    }
+    if (ex.scrollWidth > ex.clientWidth) {
+      ex.classList.remove("fit-one-line"); ex.style.fontSize = "";
+    }
+  }
   var THEMES = [["system", "System"], ["light", "Light cream"], ["dark", "Dark soft"],
     ["sepia", "Sepia reading"], ["deutschland", "Deutschland"],
     ["deutschland-nacht", "Deutschland Nacht (default)"], ["contrast", "High contrast"]];
@@ -654,9 +670,25 @@
     var done = S.completedDays.length;
     var remaining = Math.max(0, totalLessons - done);
     var daysNeeded = lessonsPerDay > 0 ? Math.ceil(remaining / lessonsPerDay) : 0;
-    var projectedFinish = addDaysStr(today() > plan.startDate ? today() : plan.startDate, Math.ceil(daysNeeded * 7 / Math.max(1, plan.daysPerWeek)));
+    /* Honest finish (v108): the later of the lesson schedule and the
+       guided-hours maths at this pace. A 26-week window at 30 min/day
+       must not promise B1 in 26 weeks when the hours say ~85. */
+    var weeklyHours = (plan.daysPerWeek * plan.minutesPerDay + 60) / 60;
+    var remainingHours = totalLessons > 0 ? hoursNeeded * remaining / totalLessons : 0;
+    var hoursWeeks = weeklyHours > 0 ? Math.ceil(remainingHours / weeklyHours) : 0;
+    var calendarDays = Math.max(Math.ceil(daysNeeded * 7 / Math.max(1, plan.daysPerWeek)), hoursWeeks * 7);
+    var projectedFinish = addDaysStr(today() > plan.startDate ? today() : plan.startDate, calendarDays);
     var realistic = hoursPlanned >= hoursNeeded * 0.9;
-    return { levelsInRange: levelsInRange, totalLessons: totalLessons, hoursNeeded: hoursNeeded, weeks: weeks, studyDays: studyDays, hoursPlanned: hoursPlanned, lessonsPerDay: lessonsPerDay, done: done, remaining: remaining, projectedFinish: projectedFinish, realistic: realistic };
+    return { levelsInRange: levelsInRange, totalLessons: totalLessons, hoursNeeded: hoursNeeded, weeks: weeks, studyDays: studyDays, hoursPlanned: hoursPlanned, lessonsPerDay: lessonsPerDay, done: done, remaining: remaining, projectedFinish: projectedFinish, realistic: realistic, weeklyHours: weeklyHours, hoursWeeks: hoursWeeks };
+  }
+  /* Weeks a pace honestly needs for a level range (guided hours /
+     weekly hours incl. the 1h weekly test). Used when a preset is
+     chosen so duration, lessons/day and finish date agree. */
+  function honestWeeks(currentLevel, targetLevel, minutesPerDay, daysPerWeek) {
+    var ci = LEVEL_ORDER.indexOf(currentLevel), ti = LEVEL_ORDER.indexOf(targetLevel);
+    var hours = LEVEL_ORDER.slice(ci + 1, ti + 1).reduce(function (a, l) { return a + (LEVEL_HOURS[l] || 0); }, 0);
+    var weekly = (daysPerWeek * minutesPerDay + 60) / 60;
+    return Math.max(1, Math.ceil(hours / weekly));
   }
   function nextLessonDay() {
     for (var i = 1; i <= DATA.curriculum.length; i++) if (S.completedDays.indexOf(i) < 0) return i;
@@ -685,7 +717,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=107";
+        sc.src = "js/data/wordbank.js?v=108";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1604,7 +1636,7 @@
       [["intensive", "Intensive · 2h"], ["steady", "Steady · 1h"], ["light", "Light · 30m"], ["custom", "Custom"]].map(function (x) {
         return '<button class="btn small preset-btn' + (p.preset === x[0] ? " selected" : "") + '" data-preset="' + x[0] + '" aria-pressed="' + (p.preset === x[0]) + '">' + x[1] + "</button>";
       }).join("") +
-      infoBtn("Intensive reaches B1 in about 6 months, steady in about a year. Changing anything re-plans around finished lessons — progress is never lost.", "Presets") + "</div>" +
+      infoBtn("From Basic to B1: Light (30 min/day) takes about 85 weeks, Steady about 49, Intensive about 27 — guided hours, 6 days a week. Changing anything re-plans around finished lessons — progress is never lost.", "Presets") + "</div>" +
       '<label>Now<select id="plan-current">' + opts(LEVEL_ORDER.slice(0, 6), p.currentLevel) + "</select></label>" +
       '<label>Target<select id="plan-target">' + opts(LEVEL_ORDER.slice(1), p.targetLevel) + "</select></label>" +
       '<label>Weeks<input type="number" inputmode="numeric" id="plan-weeks" min="1" max="156" value="' + p.durationWeeks + '"></label>' +
@@ -1636,6 +1668,12 @@
       if (pr === "intensive") { S.plan.minutesPerDay = 120; S.plan.daysPerWeek = 6; }
       if (pr === "steady") { S.plan.minutesPerDay = 60; S.plan.daysPerWeek = 6; }
       if (pr === "light") { S.plan.minutesPerDay = 30; S.plan.daysPerWeek = 6; }
+      /* A preset is an explicit re-plan: duration follows the pace so
+         lessons/day and the finish date stay honest (v108). */
+      if (pr !== "custom") {
+        S.plan.durationWeeks = honestWeeks(S.plan.currentLevel, S.plan.targetLevel, S.plan.minutesPerDay, S.plan.daysPerWeek);
+        S.plan.useEndDate = false; S.plan.endDate = "";
+      }
       save(); render();
     }); });
     $("#plan-save", el).addEventListener("click", function () {
@@ -1773,7 +1811,7 @@
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"]]) +
       group("Plan", [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"],
-        ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
+        ["#/audio-test", "speaker", "Test audio"], ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
     $all("[data-daynight]", el).forEach(function (b) {
       b.addEventListener("click", function () { setDayNight(b.dataset.daynight); render(); });
     });
@@ -2124,20 +2162,7 @@
         var back = document.createElement("div"); back.className = "flip-face flip-back";
         var rest = Array.prototype.slice.call(we.childNodes);
         if (head) { head.className = "word-head"; front.appendChild(head); }
-        var lw = lesson.words[wi];
-        if (lw && lw.emoji) {
-          var bEmoji = document.createElement("div");
-          bEmoji.className = "flip-back-emoji"; bEmoji.setAttribute("aria-hidden", "true");
-          bEmoji.textContent = lw.emoji; back.appendChild(bEmoji);
-        }
-        if (lw) {
-          var bWord = document.createElement("p");
-          bWord.className = "flip-back-word";
-          bWord.innerHTML = lw.article
-            ? '<span class="art-' + lw.article + '">' + esc(lw.article) + "</span> " + esc(lw.de.replace(/^(der|die|das)\s+/i, ""))
-            : esc(lw.de);
-          back.appendChild(bWord);
-        }
+        var lw = lesson.words[wi]; /* v108: back never repeats the German word */
         var speakBtn = we.querySelector("[data-speak]");
         if (speakBtn) front.appendChild(speakBtn);
         var hint = document.createElement("p");
@@ -2146,8 +2171,15 @@
         rest.forEach(function (n) {
           if (n === head || n === speakBtn) return;
           if (n.classList && n.classList.contains("row") && en && n.contains(en)) {
-            en.className = "word-en"; back.appendChild(en); return;
+            en.className = "word-en flip-meaning";
+            if (lw && lw.emoji) {
+              var bEmoji = document.createElement("span");
+              bEmoji.className = "flip-back-emoji"; bEmoji.setAttribute("aria-hidden", "true");
+              bEmoji.textContent = lw.emoji; en.insertBefore(bEmoji, en.firstChild);
+            }
+            back.appendChild(en); return;
           }
+          if (n.tagName === "SPAN") n.classList.add("flip-back-plural");
           if (n.tagName === "P") n.classList.add("flip-example");
           back.appendChild(n);
         });
@@ -2158,6 +2190,7 @@
           sfx("flip");
           var on = scene.classList.toggle("flipped");
           scene.setAttribute("aria-pressed", String(on));
+          if (on) fitFlipExample(back);
         }
         scene.addEventListener("click", function (e) {
           if (e.target.closest("button,textarea,a,input,details,summary,label,.tap-word")) return;
@@ -3277,9 +3310,8 @@
         '<button class="btn" data-speak="' + esc(frontAudio) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
         '<p class="flip-hint">Tap to flip</p></div>' +
         '<div class="flip-face flip-back">' +
-        (w.emoji ? '<div class="flip-back-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
-        '<p class="flip-back-word">' + (w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, "")) : esc(w.de)) + "</p>" +
-        '<p class="fc-en"><b>' + esc(w.en) + "</b></p>" +
+        '<p class="fc-en flip-meaning">' + (w.emoji ? '<span class="flip-back-emoji" aria-hidden="true">' + esc(w.emoji) + "</span>" : "") +
+        "<b>" + esc(w.en) + "</b></p>" +
         (w.plural ? '<p class="flip-back-plural muted">plural: ' + esc(w.plural) + "</p>" : "") +
         (w.example ? '<p class="flip-example">' + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" +
           '<button class="btn small" data-speak="' + esc(w.example) + '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
@@ -3294,6 +3326,7 @@
             return '<button class="btn grade-btn grade-' + g[1].toLowerCase() + '" data-grade="' + g[0] + '" title="' + g[1] + '" aria-label="Grade ' + g[1] + ", returns " + when + '"><small>' + g[1] + '</small><span class="grade-when">' + when + "</span></button>";
           }).join("") + "</div>" : "");
       bindCommon(area);
+      if (flipped) fitFlipExample(area.querySelector(".flip-back"));
       var fc = $("#fc", area);
       function flip() { if (fc.__swipeReset) fc.__swipeReset(); sfx("flip"); flipped = !flipped; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); }
       fc.addEventListener("click", function (e) { if (!e.target.closest("button,details,summary,a")) flip(); });
@@ -3733,7 +3766,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=107";
+      sc.src = "js/data/exam.js?v=108";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4545,44 +4578,213 @@
   }
 
 
-  /* ---------- Welcome / local profile ---------- */
+  /* ---------- Welcome / first run (v108 redesign) ----------
+     Plain value first, then the profile lessons actually use (v106
+     fields), pace with an honest finish date, one clear Start.
+     Fresh users start blank with Light 30 min/day preselected;
+     returning signed-out users get one Continue tap and the update
+     form folded away — never blocked, saved plan untouched unless
+     they explicitly save changes. No email/guest clutter here:
+     account + cloud live in Settings. */
+  var PACE_PRESETS = [["light", "Light", 30], ["steady", "Steady", 60], ["intensive", "Intensive", 120]];
+  function paceMinutes(preset) {
+    for (var i = 0; i < PACE_PRESETS.length; i++) if (PACE_PRESETS[i][0] === preset) return PACE_PRESETS[i][2];
+    return 30;
+  }
   function viewWelcome(el) {
     var u = S.user || {}, returning = !!(u.id && u.name);
-    el.innerHTML = '<section class="hero"><p class="eyebrow">Deutsch Daily · A1–C2</p>' +
-      "<h1>" + (returning ? "Welcome back, " + esc(u.name.split(" ")[0]) : "Your profile") + "</h1>" +
-      '<p class="muted">Saved on this device. Cloud sync later in Settings.</p>' +
-      '<p class="chip-row"><span class="chip">1 lesson/day</span><span class="chip">~' + S.plan.minutesPerDay +
-      ' min</span><span class="chip">Words → cards</span></p>' +
-      (returning
-        ? '<button class="btn primary block" id="welcome-back">Continue as ' + esc(u.name) + "</button>" +
-          '<p class="small muted">Or update your profile below.</p>'
-        : "") +
-      '<label>Your name<input type="text" id="welcome-name" autocomplete="name" placeholder="Your name" value="' + esc(u.name || "") + '"></label>' +
-      '<label>Email (optional)<input id="welcome-email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" value="' + esc(u.email || "") + '"></label>' +
-      '<label>Target<select id="welcome-target">' +
-      ["A1", "A2", "B1", "B2", "C1", "C2"].map(function (l) {
-        return '<option value="' + l + '"' + (S.plan.targetLevel === l ? " selected" : "") + ">" + l + "</option>";
-      }).join("") + "</select></label>" +
-      '<label>Pace<select id="welcome-preset">' +
-      [["intensive", "Intensive · 2h/day"], ["steady", "Steady · 1h/day"], ["light", "Light · 30 min/day"]].map(function (x) {
-        return '<option value="' + x[0] + '"' + (S.plan.preset === x[0] ? " selected" : "") + ">" + x[1] + "</option>";
-      }).join("") + "</select></label>" +
-      '<button class="btn primary block" id="welcome-save">' + (returning ? "Save and continue" : "Start learning") + "</button>" +
-      '<button class="btn block quiet-btn" id="welcome-guest">Guest</button></section>';
-    function finish(guest) {
-      var name = guest ? "Guest" : $("#welcome-name", el).value.trim();
-      if (!name) { toast("Please enter your name, or continue as guest"); return; }
-      var preset = $("#welcome-preset", el).value;
-      S.plan.targetLevel = $("#welcome-target", el).value;
-      S.plan.preset = preset;
-      S.plan.minutesPerDay = preset === "intensive" ? 120 : preset === "steady" ? 60 : 30;
-      S.user = { id: (S.user && S.user.id && !guest) ? S.user.id : STORE.uid(), name: name,
-        email: guest ? null : ($("#welcome-email", el).value.trim() || null), guest: !!guest,
-        signedIn: true, createdAt: (S.user && S.user.createdAt) || STORE.nowIso(), updatedAt: STORE.nowIso() };
-      save(); location.hash = "#/"; render();
+    var profileKnown = returning && !u.guest; /* guest never filled the v106 profile */
+    var preset = returning && PACE_PRESETS.some(function (x) { return x[0] === S.plan.preset; })
+      ? S.plan.preset : "light"; /* fresh/reset: Light default (owner) */
+    var curLevel = returning ? S.plan.currentLevel : "basic";
+    var tarLevel = returning ? S.plan.targetLevel : "B1";
+    function levelOpts(list, cur) {
+      return list.map(function (l) {
+        return '<option value="' + l + '"' + (cur === l ? " selected" : "") + ">" + levelLabel(l) + "</option>";
+      }).join("");
     }
-    $("#welcome-save", el).addEventListener("click", function () { finish(false); });
-    $("#welcome-guest", el).addEventListener("click", function () { finish(true); });
+    function field(id, label, control, err) {
+      return '<div class="w-field" data-field="' + id + '"><label for="' + id + '">' + label + "</label>" +
+        control + '<p class="w-error" id="' + id + '-error" role="alert" hidden>' + err + "</p></div>";
+    }
+    var form =
+      '<form id="welcome-form" novalidate>' +
+      '<h2 class="w-section">About you</h2>' +
+      '<div class="w-group">' +
+      field("welcome-name", "Name",
+        '<input type="text" id="welcome-name" autocomplete="given-name" autocapitalize="words" placeholder="Your first name" required value="' +
+        esc(returning && !u.guest ? (S.settings.name || u.name.split(" ")[0]) : "") + '">',
+        "Enter your name.") +
+      '<div class="w-field" data-field="welcome-gender"><span class="w-label" id="welcome-gender-label">Gender</span>' +
+      '<div class="segmented w-segmented" role="radiogroup" aria-labelledby="welcome-gender-label">' +
+      [["female", "Female"], ["male", "Male"]].map(function (g) {
+        var on = profileKnown && S.settings.gender === g[0];
+        return '<label class="w-seg' + (on ? " active" : "") + '"><input type="radio" name="welcome-gender" value="' + g[0] + '"' +
+          (on ? " checked" : "") + ">" + g[1] + "</label>";
+      }).join("") + "</div>" +
+      '<p class="w-error" id="welcome-gender-error" role="alert" hidden>Choose female or male — lessons use it for grammar and voice.</p></div>' +
+      field("welcome-country", "Nationality",
+        '<select id="welcome-country" required aria-label="Nationality">' +
+        '<option value=""' + (profileKnown ? "" : " selected") + ">Select country</option>" +
+        COUNTRIES.map(function (c) {
+          return '<option value="' + c[0] + '"' + (profileKnown && learnerCountry()[0] === c[0] ? " selected" : "") + ">" +
+            esc(c[1]) + " · " + esc(c[3]) + "</option>";
+        }).join("") + "</select>",
+        "Select your country.") +
+      field("welcome-city", "City",
+        '<input type="text" id="welcome-city" autocomplete="address-level2" autocapitalize="words" placeholder="Where you live" required value="' +
+        esc(profileKnown ? (S.settings.city || "") : "") + '">',
+        "Enter your city.") +
+      field("welcome-age", 'Age <span class="w-optional">optional</span>',
+        '<input type="number" inputmode="numeric" id="welcome-age" min="5" max="110" placeholder="—" value="' +
+        esc(profileKnown ? (S.settings.age || "") : "") + '">',
+        "Age 5–110, or leave it blank.") +
+      "</div>" +
+      '<p class="w-preview" id="welcome-preview" aria-live="polite"></p>' +
+      '<h2 class="w-section">Your plan</h2>' +
+      '<div class="w-group">' +
+      '<div class="w-two">' +
+      field("welcome-current", "Now",
+        '<select id="welcome-current" aria-label="Current level">' + levelOpts(LEVEL_ORDER.slice(0, 6), curLevel) + "</select>", "") +
+      field("welcome-target", "Target",
+        '<select id="welcome-target" aria-label="Target level">' + levelOpts(LEVEL_ORDER.slice(1), tarLevel) + "</select>", "") +
+      "</div>" +
+      '<div class="w-field"><span class="w-label" id="welcome-pace-label">Pace · 6 days a week</span>' +
+      '<div class="segmented w-segmented w-pace" role="radiogroup" aria-labelledby="welcome-pace-label">' +
+      PACE_PRESETS.map(function (x) {
+        var on = preset === x[0];
+        return '<label class="w-seg' + (on ? " active" : "") + '"><input type="radio" name="welcome-preset" value="' + x[0] + '"' +
+          (on ? " checked" : "") + "><span>" + x[1] + "<small>" + x[2] + " min/day</small></span></label>";
+      }).join("") + "</div></div>" +
+      '<p class="w-projection" id="welcome-projection" aria-live="polite"></p>' +
+      "</div>" +
+      '<p class="w-note">Saved on this device only. Change anything later in Settings.</p>' +
+      '<div class="w-startbar"><button type="submit" class="btn primary block w-start" id="welcome-save">' +
+      (returning ? "Save and continue" : "Start") + "</button></div>" +
+      "</form>";
+    el.innerHTML = '<section class="welcome">' +
+      (returning
+        ? '<h1 class="w-title">Welcome back, ' + esc(u.name.split(" ")[0]) + "</h1>" +
+          '<p class="w-lede">Your plan and progress are as you left them.</p>' +
+          '<button type="button" class="btn primary block w-start" id="welcome-back">Continue as ' + esc(u.name) + "</button>" +
+          '<details class="accordion w-update"><summary>Update profile or plan</summary>' + form + "</details>"
+        : '<h1 class="w-title">Learn German,<br>a little every day.</h1>' +
+          '<p class="w-lede">156 short lessons from A1 to B1 — words, grammar, listening and speaking, with exam practice at the end.</p>' +
+          '<ul class="w-value">' +
+          "<li>" + ICON.clock + "<span><b>30 minutes a day</b> is enough to start</span></li>" +
+          "<li>" + ICON.repeat + "<span>New words <b>come back as flashcards</b> until they stick</span></li>" +
+          "<li>" + ICON.speaker + "<span>Every word and dialogue <b>spoken aloud</b></span></li></ul>" +
+          form) +
+      "</section>";
+
+    function val(id) { var n = $("#" + id, el); return n ? n.value.trim() : ""; }
+    function radio(name) {
+      var n = el.querySelector('input[name="' + name + '"]:checked');
+      return n ? n.value : "";
+    }
+    function setError(id, on) {
+      var wrap = el.querySelector('[data-field="' + id + '"]'), err = $("#" + id + "-error", el);
+      if (wrap) wrap.classList.toggle("w-invalid", !!on);
+      if (err) err.hidden = !on;
+      var input = $("#" + id, el);
+      if (input) input.setAttribute("aria-invalid", on ? "true" : "false");
+    }
+    function preview() {
+      var name = val("welcome-name").split(/\s+/)[0], gender = radio("welcome-gender");
+      var code = val("welcome-country"), city = val("welcome-city");
+      var c = COUNTRIES.filter(function (x) { return x[0] === code; })[0];
+      var age = parseInt(val("welcome-age"), 10), parts = [];
+      if (name) parts.push("Ich heiße " + name + ".");
+      if (c) parts.push("Ich komme aus " + c[2] + ".");
+      if (c && gender) parts.push("Ich bin " + (gender === "female" ? c[5] : c[4]) + ".");
+      if (city) parts.push("Ich wohne in " + city + ".");
+      if (age >= 5 && age <= 110) parts.push("Ich bin " + age + " Jahre alt.");
+      $("#welcome-preview", el).textContent = parts.length
+        ? "Lessons will say: “" + parts.join(" ") + "”" : "Lessons use your name, country and city.";
+    }
+    function projection() {
+      var cur = val("welcome-current"), tar = val("welcome-target"), pr = radio("welcome-preset") || "light";
+      var mins = paceMinutes(pr), weeks = honestWeeks(cur, tar, mins, 6);
+      var c = planCalc({ preset: pr, currentLevel: cur, targetLevel: tar, durationWeeks: weeks,
+        endDate: "", useEndDate: false, minutesPerDay: mins, daysPerWeek: 6, startDate: today() });
+      var when = new Date(c.projectedFinish + "T12:00:00")
+        .toLocaleDateString("en-GB", { month: "long", year: "numeric" });
+      $("#welcome-projection", el).innerHTML = ICON.calendar +
+        "<span><b>" + esc(levelLabel(cur)) + " → " + esc(levelLabel(tar)) + "</b> at " + mins +
+        " min/day: finish around <b>" + esc(when) + "</b> · about " + weeks + " weeks (" +
+        c.hoursNeeded + " guided hours). No rush — change pace any time.</span>";
+    }
+    function syncSeg(name) {
+      $all('input[name="' + name + '"]', el).forEach(function (r) {
+        r.closest(".w-seg").classList.toggle("active", r.checked);
+      });
+    }
+    $all('input[name="welcome-gender"]', el).forEach(function (r) {
+      r.addEventListener("change", function () { syncSeg("welcome-gender"); setError("welcome-gender", false); preview(); });
+    });
+    $all('input[name="welcome-preset"]', el).forEach(function (r) {
+      r.addEventListener("change", function () { syncSeg("welcome-preset"); projection(); });
+    });
+    ["welcome-name", "welcome-country", "welcome-city", "welcome-age"].forEach(function (id) {
+      var n = $("#" + id, el);
+      n.addEventListener("input", function () { setError(id, false); preview(); });
+      n.addEventListener("change", function () { setError(id, false); preview(); });
+    });
+    $("#welcome-current", el).addEventListener("change", function () {
+      var cur = val("welcome-current"), tar = $("#welcome-target", el);
+      if (LEVEL_ORDER.indexOf(tar.value) <= LEVEL_ORDER.indexOf(cur))
+        tar.value = LEVEL_ORDER[LEVEL_ORDER.indexOf(cur) + 1];
+      projection();
+    });
+    $("#welcome-target", el).addEventListener("change", function () {
+      var tar = val("welcome-target"), cur = $("#welcome-current", el);
+      if (LEVEL_ORDER.indexOf(tar) <= LEVEL_ORDER.indexOf(cur.value))
+        cur.value = LEVEL_ORDER[LEVEL_ORDER.indexOf(tar) - 1];
+      projection();
+    });
+    preview(); projection();
+
+    $("#welcome-form", el).addEventListener("submit", function (e) {
+      e.preventDefault();
+      var name = val("welcome-name"), gender = radio("welcome-gender"),
+        country = val("welcome-country"), city = val("welcome-city"), ageRaw = val("welcome-age");
+      var age = parseInt(ageRaw, 10);
+      var checks = [["welcome-name", !name], ["welcome-gender", !gender],
+        ["welcome-country", !country], ["welcome-city", !city],
+        ["welcome-age", !!ageRaw && !(age >= 5 && age <= 110)]];
+      var firstBad = null;
+      checks.forEach(function (x) { setError(x[0], x[1]); if (x[1] && !firstBad) firstBad = x[0]; });
+      if (firstBad) {
+        var target = firstBad === "welcome-gender"
+          ? el.querySelector('input[name="welcome-gender"]') : $("#" + firstBad, el);
+        if (target) { ensureVisible(target.closest(".w-field") || target, 18); target.focus({ preventScroll: true }); }
+        return;
+      }
+      var pr = radio("welcome-preset") || "light", mins = paceMinutes(pr);
+      var cur = val("welcome-current"), tar = val("welcome-target");
+      var planChanged = !returning || pr !== S.plan.preset || cur !== S.plan.currentLevel ||
+        tar !== S.plan.targetLevel || mins !== S.plan.minutesPerDay;
+      S.settings.name = name.split(/\s+/)[0];
+      S.settings.gender = gender;
+      S.settings.country = country;
+      S.settings.city = city;
+      S.settings.age = ageRaw ? String(age) : "";
+      if (planChanged) {
+        S.plan.preset = pr; S.plan.minutesPerDay = mins; S.plan.daysPerWeek = 6;
+        S.plan.currentLevel = cur; S.plan.targetLevel = tar;
+        S.plan.durationWeeks = honestWeeks(cur, tar, mins, 6);
+        S.plan.useEndDate = false; S.plan.endDate = "";
+        if (!returning) S.plan.startDate = today();
+      }
+      S.user = { id: (S.user && S.user.id) ? S.user.id : STORE.uid(), name: name,
+        email: (S.user && S.user.email) || null, guest: false,
+        signedIn: true, createdAt: (S.user && S.user.createdAt) || STORE.nowIso(), updatedAt: STORE.nowIso() };
+      save();
+      /* Personalisation is applied at load, so a changed name/country
+         needs one reload to reach lesson text (same as Settings). */
+      location.hash = "#/";
+      location.reload();
+    });
     var back = $("#welcome-back", el);
     if (back) back.addEventListener("click", function () {
       S.user.signedIn = true; S.user.updatedAt = STORE.nowIso();
@@ -4860,32 +5062,241 @@
       window.DD_CLOUD.signOut().then(function () { render(); }).catch(cloudErr);
     });
   }
-  function audioStatusText() {
-    if (!AUD.status) return "";
-    var st = AUD.status(S.settings.voiceURI, S.settings.voiceMode);
-    var ua = navigator.userAgent || "";
-    var hint = /Android/i.test(ua)
-      ? "Xiaomi/HyperOS: Settings > Additional settings > Accessibility > Text-to-speech — select Google Speech Services, download German voice; Chrome battery: Unrestricted; media volume up."
-      : "On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download one, then reopen this page.";
-    if (!st.supported) return "Speech not supported in this browser.";
-    var diag = " · " + st.voicesLoaded + " voices, " + (st.germanCount || 0) + " German" +
-      (st.lastError ? " · last error: " + st.lastError : "");
-    if (st.germanVoice) {
-      var base = "Voice: " + st.germanVoice.name + " (" + st.germanVoice.lang + ")";
-      if (S.settings.voiceMode === "specific" && S.settings.voiceURI && !st.savedVoiceFound) base += " · saved voice missing here, using best German voice";
-      return base + diag;
-    }
-    if (st.voicesLoaded) return "No German voice found" + diag + ". " + hint;
-    return "No voices loaded yet" + diag + " — tap Test; speech uses the system German voice. " + hint;
+  /* ---------- Test Audio surface (v108) ----------
+     One plain panel in Settings -> Audio and at #/audio-test (linked
+     from Profile): tap Test (the tap unlocks speech) -> result rows
+     (German voices, selected voice, engine, last error); tap a voice
+     to preview + save it (used everywhere, dialogue gender kept
+     sensible in js/audio.js); "Fix audio" -> choose device (detected
+     brand preselected, manual override) -> numbered steps to download
+     + enable a German voice -> Back. Device voice only, no mp3. */
+  var audioTestState = { result: "idle", error: "" };
+  var GUIDE_BRANDS = [["iphone", "iPhone / iPad"], ["samsung", "Android · Samsung"],
+    ["xiaomi", "Android · Xiaomi / Redmi / POCO"], ["pixel", "Android · Pixel / other Android"],
+    ["other", "Other device"]];
+  /* Best-effort device detection: userAgentData high-entropy model/
+     platform where the browser offers it, UA fallback otherwise.
+     iOS is iPhone/iPad only (no Mac-touch guessing). */
+  var detectedDevice = null, guideBrand = null, guideManual = false;
+  function brandFromText(text) {
+    var t = String(text || "");
+    if (/iPhone|iPad/i.test(t)) return "iphone";
+    if (/Samsung|Galaxy|\bSM-[A-Z0-9]/i.test(t)) return "samsung";
+    if (/Xiaomi|Redmi|POCO|\bMi\s?\d|M2\d{3}/i.test(t)) return "xiaomi";
+    if (/Pixel/i.test(t)) return "pixel";
+    if (/Android/i.test(t)) return "pixel"; /* generic Android steps */
+    return "other";
   }
-  function voiceOptionsHtml() {
-    var list = AUD.voices ? AUD.voices() : [];
-    var html = '<option value=""' + (!S.settings.voiceURI ? " selected" : "") + ">Auto (best German)</option>";
-    list.filter(function (v) { return v.german; }).forEach(function (v) {
-      html += '<option value="' + esc(v.voiceURI) + '"' + (S.settings.voiceURI === v.voiceURI ? " selected" : "") + ">" +
-        esc(v.name) + " (" + esc(v.lang) + (v.localService ? ", on device" : ", online") + ")</option>";
+  function detectDevice() {
+    if (detectedDevice) return detectedDevice;
+    var ua = navigator.userAgent || "";
+    detectedDevice = { brand: brandFromText(ua), label: "", model: "" };
+    detectedDevice.label = { iphone: /iPad/i.test(ua) ? "iPad" : "iPhone", samsung: "Samsung Android",
+      xiaomi: "Xiaomi / Redmi / POCO Android", pixel: /Pixel/i.test(ua) ? "Google Pixel" : "Android",
+      other: "This device" }[detectedDevice.brand];
+    if (!guideManual) guideBrand = detectedDevice.brand;
+    var uad = navigator.userAgentData;
+    if (uad && uad.getHighEntropyValues) {
+      uad.getHighEntropyValues(["model", "platform"]).then(function (v) {
+        var model = (v && v.model) || "", platform = (v && v.platform) || "";
+        if (model) {
+          var b = brandFromText(model + " " + platform);
+          detectedDevice = { brand: b, model: model,
+            label: { iphone: "iPhone / iPad", samsung: "Samsung", xiaomi: "Xiaomi / Redmi / POCO",
+              pixel: /Pixel/i.test(model) ? "Google Pixel" : "Android", other: platform || "This device" }[b] +
+              " (" + model + ")" };
+          if (!guideManual) guideBrand = b;
+        } else if (platform && detectedDevice.brand === "other") {
+          detectedDevice.label = platform;
+        }
+        refreshAudioTest();
+      }).catch(function () {});
+    }
+    return detectedDevice;
+  }
+  function guideStepsHtml(brand) {
+    var name = GUIDE_BRANDS.filter(function (x) { return x[0] === brand; })[0][1];
+    var steps, extra = "";
+    var androidTail = "<li>Media volume up, then come back here and tap <b>Test audio</b>.</li>";
+    var playBtns = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.TTS_SETTINGS;end">Open speech settings</a>' +
+      '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Speech services by Google</a></div>' +
+      '<p class="small muted">If “Open speech settings” does nothing on your phone, follow the steps above.</p>';
+    if (brand === "iphone") {
+      steps = "<li>Open iPhone <b>Settings → Accessibility → Spoken Content → Voices</b>.</li>" +
+        "<li>Tap <b>German</b>, then download a voice (for example <b>Anna</b>). Wait for the download to finish.</li>" +
+        "<li>That enables it — Deutsch Daily picks the German voice automatically. Nothing to switch on in the app.</li>" +
+        "<li>Silent switch <b>off</b>, volume up, then come back here and tap <b>Test audio</b>.</li>";
+      extra = '<p class="small muted">iOS does not let websites open that Settings page, so follow the steps above.</p>';
+    } else if (brand === "samsung") {
+      steps = "<li>Open <b>Settings → General management → Text-to-speech</b>.</li>" +
+        "<li>Set the preferred engine to <b>Speech services by Google</b> (not Samsung text-to-speech).</li>" +
+        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → download.</li>" +
+        "<li>Back in Text-to-speech, keep <b>Speech services by Google</b> selected — that enables the voice.</li>" + androidTail;
+      extra = playBtns;
+    } else if (brand === "xiaomi") {
+      steps = "<li>Open <b>Settings → Additional settings → Accessibility → Text-to-speech output</b>.</li>" +
+        "<li>Select <b>Google Speech Services</b> as the engine.</li>" +
+        "<li>Tap its settings → <b>Install voice data → Deutsch (German)</b> → download.</li>" +
+        "<li>Keep <b>Google Speech Services</b> selected — that enables the voice. Also set Chrome battery to <b>Unrestricted</b> (Settings → Apps → Chrome → Battery) so speech is not stopped.</li>" + androidTail;
+      extra = playBtns;
+    } else if (brand === "pixel") {
+      steps = "<li>Open <b>Settings → System → Languages &amp; input → Text-to-speech output</b> (on some phones: Settings → Accessibility → Text-to-speech).</li>" +
+        "<li>Preferred engine: <b>Speech services by Google</b>.</li>" +
+        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → download.</li>" +
+        "<li>Keep <b>Speech services by Google</b> selected — that enables the voice.</li>" + androidTail;
+      extra = playBtns;
+    } else {
+      steps = "<li>Install a <b>German (Deutsch, de-DE)</b> voice in your device speech settings. Mac: System Settings → Accessibility → Spoken Content → System Voice → German. Windows: Settings → Time &amp; language → Speech → add German.</li>" +
+        "<li>Select that German voice / enable it as the speech voice.</li>" +
+        "<li>Volume up, then come back here and tap <b>Test audio</b>.</li>";
+    }
+    return '<div class="at-guide"><button type="button" class="btn small quiet-btn at-back" data-at-guide-back>' +
+      ICON.arrowL + "Back</button><h3>" + esc(name) + ": download a German voice</h3><ol>" + steps + "</ol>" + extra + "</div>";
+  }
+  function guideChooserHtml() {
+    var det = detectDevice();
+    return '<div class="at-guide"><button type="button" class="btn small quiet-btn at-back" data-at-guide-close>' +
+      ICON.arrowL + "Back</button><h3>Fix audio — your device</h3>" +
+      '<p class="small muted">Detected: <b>' + esc(det.label) + "</b>. Pick another if that is wrong.</p>" +
+      '<div class="at-devices" role="list">' + GUIDE_BRANDS.map(function (x) {
+        var on = guideBrand === x[0];
+        return '<button type="button" class="at-device' + (on ? " selected" : "") + '" data-at-device="' + x[0] +
+          '" aria-pressed="' + on + '"><span>' + x[1] + "</span>" +
+          (det.brand === x[0] ? '<span class="chip">Detected</span>' : "") +
+          '<span class="menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button>';
+      }).join("") + "</div></div>";
+  }
+  function audioTestHtml() {
+    detectDevice();
+    return '<div class="audio-test" data-audio-test>' +
+      '<button type="button" class="btn primary block at-test" data-at-test aria-label="Test audio — play a German sentence">' +
+      ICON.speaker + " Test audio</button>" +
+      '<p class="small muted at-say">Plays: “Guten Tag! Ich lerne Deutsch in Berlin.” Uses your device’s German voice.</p>' +
+      '<dl class="at-rows">' +
+      '<div><dt>Result</dt><dd data-at="result" aria-live="polite">Not tested yet — tap Test audio. The tap also unlocks sound.</dd></div>' +
+      '<div><dt>German voices</dt><dd data-at="voices">Checking…</dd></div>' +
+      '<div><dt>Selected voice</dt><dd data-at="selected">Checking…</dd></div>' +
+      '<div><dt>Engine</dt><dd data-at="engine">Checking…</dd></div>' +
+      '<div><dt>Device</dt><dd data-at="device">Checking…</dd></div>' +
+      '<div data-at-error-row hidden><dt>Last error</dt><dd data-at="error"></dd></div>' +
+      "</dl>" +
+      '<h3 class="at-h">German voice</h3>' +
+      '<p class="small muted at-say">Tap a voice to hear it and save it. Used for words, dialogues and tests.</p>' +
+      '<div class="at-voices" data-at-voices role="radiogroup" aria-label="German voice"></div>' +
+      '<button type="button" class="btn block quiet-btn at-fix" data-at-fix>No sound? Fix audio</button>' +
+      '<div data-at-guide hidden></div>' +
+      "</div>";
+  }
+  function voiceRowHtml(v, selected, label, sub) {
+    return '<button type="button" class="at-voice' + (selected ? " selected" : "") + '" role="radio" aria-checked="' + selected +
+      '" data-at-voice="' + esc(v ? v.voiceURI : "") + '"><span class="at-voice-main"><b>' + esc(label) + "</b>" +
+      '<small>' + esc(sub) + '</small></span><span class="at-voice-check" aria-hidden="true">' +
+      (selected ? "✓" : "") + "</span>" + ICON.speaker + "</button>";
+  }
+  function refreshAudioTest() {
+    var panel = document.querySelector("[data-audio-test]");
+    if (!panel || !AUD.status) return;
+    var st = AUD.status(S.settings.voiceURI, S.settings.voiceMode);
+    var german = (AUD.voices ? AUD.voices() : []).filter(function (v) { return v.german; });
+    function set(key, text) { var n = panel.querySelector('[data-at="' + key + '"]'); if (n) n.textContent = text; }
+    var r = audioTestState;
+    set("result", r.result === "playing" ? "Playing — can you hear German?"
+      : r.result === "ok" ? "Finished. If you heard German, audio works."
+      : r.result === "error" ? "No sound (" + r.error + "). Tap “Fix audio” below, then Test audio again."
+      : S.settings.muted ? "Audio is muted — tapping Test audio turns mute off and plays."
+      : "Not tested yet — tap Test audio. The tap also unlocks sound.");
+    set("voices", !st.supported ? "Speech is not supported in this browser."
+      : german.length ? german.length + " available on this device"
+      : st.voicesLoaded ? "None found — tap “Fix audio” to install one."
+      : "Not loaded yet — voices often load on the first tap. Tap Test audio.");
+    var mode = S.settings.voiceMode === "specific" ? "your chosen voice" : "Auto (best German)";
+    set("selected", st.germanVoice
+      ? st.germanVoice.name + " (" + st.germanVoice.lang + (st.germanVoice.localService ? ", on device" : ", online") + ") · " + mode +
+        (S.settings.voiceMode === "specific" && S.settings.voiceURI && !st.savedVoiceFound
+          ? " · saved voice missing here, using best German voice" : "")
+      : "No German voice yet — the system default will be tried. · " + mode);
+    set("engine", !st.supported ? "Not supported in this browser"
+      : st.speaking ? "Speaking now"
+      : st.paused ? "Paused — tap Test audio to resume"
+      : st.pending ? "Starting…"
+      : (st.unlocked ? "Ready · unlocked" : "Ready · tap Test audio to unlock") +
+        " · " + st.voicesLoaded + " voices on this device");
+    set("device", detectDevice().label);
+    var errRow = panel.querySelector("[data-at-error-row]");
+    if (errRow) { errRow.hidden = !st.lastError; set("error", st.lastError || ""); }
+    var list = panel.querySelector("[data-at-voices]");
+    if (list) {
+      var autoSel = S.settings.voiceMode !== "specific";
+      list.innerHTML = voiceRowHtml(null, autoSel, "Auto — best German voice", "Recommended · picks the best voice on this device") +
+        german.map(function (v) {
+          var g = AUD.genderOfVoice ? AUD.genderOfVoice(v) : null;
+          return voiceRowHtml(v, !autoSel && S.settings.voiceURI === v.voiceURI, v.name,
+            v.lang + (v.localService ? " · on device" : " · online") +
+            (g ? " · " + (g === "female" ? "female" : "male") + " voice" : ""));
+        }).join("") +
+        (german.length ? "" : '<p class="small muted at-say">No German voices to choose yet — tap “Fix audio” below.</p>');
+    }
+  }
+  function bindAudioTest(root) {
+    var panel = $("[data-audio-test]", root);
+    if (!panel || panel.dataset.atBound) { refreshAudioTest(); return; }
+    panel.dataset.atBound = "1";
+    function playTest() {
+      /* Synchronous inside the tap: unmute, unlock, speak. Any async
+         delay here loses the browser gesture and Android stays silent. */
+      if (S.settings.muted) {
+        S.settings.muted = false; save();
+        var muteBox = $("#set-muted", root);
+        if (muteBox) muteBox.checked = false;
+      }
+      if (AUD.unlock) AUD.unlock();
+      audioTestState = { result: "playing", error: "" };
+      refreshAudioTest();
+      var ok = AUD.speak("Guten Tag! Ich lerne Deutsch in Berlin.", S.settings.voiceRate, {
+        voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
+        onStart: function () { audioTestState = { result: "playing", error: "" }; refreshAudioTest(); },
+        onEnd: function () { audioTestState = { result: "ok", error: "" }; refreshAudioTest(); },
+        onError: function (err) { audioTestState = { result: "error", error: err || "error" }; refreshAudioTest(); }
+      });
+      if (!ok) { audioTestState = { result: "error", error: "unsupported" }; refreshAudioTest(); }
+    }
+    panel.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t.closest("[data-at-test]")) { playTest(); return; }
+      var voiceBtn = t.closest("[data-at-voice]");
+      if (voiceBtn) {
+        var uri = voiceBtn.dataset.atVoice;
+        if (uri) { S.settings.voiceMode = "specific"; S.settings.voiceURI = uri; }
+        else { S.settings.voiceMode = "auto"; S.settings.voiceURI = ""; }
+        save(); playTest(); /* tap = preview + save, synchronously */
+        return;
+      }
+      var guide = panel.querySelector("[data-at-guide]"), fixBtn = panel.querySelector("[data-at-fix]");
+      if (t.closest("[data-at-fix]")) {
+        guide.innerHTML = guideChooserHtml(); guide.hidden = false; fixBtn.hidden = true;
+        ensureVisible(guide, 18); return;
+      }
+      var dev = t.closest("[data-at-device]");
+      if (dev) {
+        guideBrand = dev.dataset.atDevice; guideManual = true; /* manual override */
+        guide.innerHTML = guideStepsHtml(guideBrand);
+        ensureVisible(guide, 18); return;
+      }
+      if (t.closest("[data-at-guide-back]")) { guide.innerHTML = guideChooserHtml(); ensureVisible(guide, 18); return; }
+      if (t.closest("[data-at-guide-close]")) {
+        guide.hidden = true; guide.innerHTML = ""; fixBtn.hidden = false;
+        ensureVisible(fixBtn, 18); return;
+      }
     });
-    return html;
+    if (AUD.onVoicesChanged) AUD.onVoicesChanged(refreshAudioTest);
+    refreshAudioTest();
+  }
+  function viewAudioTest(el) {
+    el.innerHTML = "<h1>Test audio</h1>" +
+      '<p class="muted">Hear the German voice this device will use for lessons.</p>' +
+      '<div class="card">' + audioTestHtml() + "</div>" +
+      '<p class="small muted">Speed and mute: <a href="#/settings">Settings → Audio</a>.</p>';
+    bindAudioTest(el);
   }
   function viewSettings(el) {
     el.innerHTML = "<h1>Settings</h1>" +
@@ -4907,12 +5318,7 @@
       '<label>Age (optional)<input type="number" inputmode="numeric" id="set-age" min="5" max="110" value="' + esc(S.settings.age || "") + '"></label>' +
       '<p class="small muted" id="profile-preview"></p>' +
       '<button class="btn primary" id="set-name-save">Save profile</button></details>' +
-      '<details class="accordion"><summary>Audio</summary>' +
-      '<label>Voice<select id="set-voice-mode" aria-label="Voice mode">' +
-      '<option value="auto"' + (S.settings.voiceMode === "auto" ? " selected" : "") + ">Auto</option>" +
-      '<option value="random"' + (S.settings.voiceMode === "random" ? " selected" : "") + ">Random</option>" +
-      '<option value="specific"' + (S.settings.voiceMode === "specific" ? " selected" : "") + ">Choose\u2026</option></select></label>" +
-      '<label id="voice-specific-wrap"' + (S.settings.voiceMode === "specific" ? "" : " hidden") + '>German voice<select id="set-voice-uri" aria-label="German voice">' + voiceOptionsHtml() + "</select></label>" +
+      '<details class="accordion"><summary>Audio</summary>' + audioTestHtml() +
       '<p class="small muted speed-label">Speed</p><div class="speed-grid" role="group" aria-label="Speed presets">' +
       [[0.5, "0.5\u00d7"], [0.85, "0.85\u00d7"], [1, "1.0\u00d7"], [1.25, "1.25\u00d7"]].map(function (pr) {
         var sel = Math.abs(Number(S.settings.voiceRate) - pr[0]) < 0.001;
@@ -4925,9 +5331,7 @@
       '<label class="check"><input type="checkbox" id="set-soundfx"' + (S.settings.soundFx !== false ? " checked" : "") + '><span>Sound effects</span></label>' +
       '<label class="check"><input type="checkbox" id="set-muted"' + (S.settings.muted ? " checked" : "") + "><span>Mute audio</span></label></div>" +
       '<label>Sound effects volume<input type="range" id="set-soundfx-vol" min="0" max="1" step="0.1" value="' + (S.settings.soundFxVolume != null ? S.settings.soundFxVolume : 0.6) + '" aria-label="Sound effects volume"></label>' +
-      '<p class="small muted" id="audio-status">' + esc(audioStatusText()) + "</p>" +
-      '<button class="btn" id="test-audio" data-speak="Guten Tag! Ich lerne Deutsch in Berlin." aria-label="Test audio">' + ICON.speaker + " Test</button>" +
-      '<p class="small muted">iPhone: silent switch OFF + volume up.</p></details>' +
+      '</details>' +
       '<details class="accordion"><summary>Appearance</summary>' +
       '<div class="theme-grid" role="radiogroup" aria-label="Theme">' +
       THEMES.map(function (t) {
@@ -4963,7 +5367,7 @@
       '<p class="small muted">Deletes progress, notes, cards and journal here.</p>' +
       '<button class="btn danger" id="reset">Reset everything</button></details>' +
       aboutHtml();
-    bindCommon(el); bindAccount(el); bindForceReload(el);
+    bindCommon(el); bindAccount(el); bindForceReload(el); bindAudioTest(el);
     function profilePreview() {
       var c = COUNTRIES.filter(function (x) { return x[0] === $("#set-country", el).value; })[0] || COUNTRIES[0];
       var female = $("#set-gender", el).value === "female";
@@ -4982,7 +5386,7 @@
     $("#set-name-save", el).addEventListener("click", function () {
       var n = $("#set-name", el).value.trim().split(/\s+/)[0];
       var city = $("#set-city", el).value.trim();
-      if (!/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n)) { toast("Name is required (letters only)."); return; }
+      if (!/^[\p{L}][\p{L}'-]*$/u.test(n)) { toast("Name is required (letters only)."); return; }
       if (!city) { toast("City is required."); return; }
       S.settings.name = n;
       S.settings.gender = $("#set-gender", el).value === "female" ? "female" : "male";
@@ -4992,27 +5396,22 @@
       S.settings.age = age >= 5 && age <= 110 ? String(age) : "";
       save(); location.reload();
     });
-    if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () {
-      var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
-      var sel = $("#set-voice-uri", el); if (sel) sel.innerHTML = voiceOptionsHtml();
-    });
+    if (AUD.onVoicesChanged) AUD.onVoicesChanged(refreshAudioTest);
     function saveAudioSettings() {
-      S.settings.voiceMode = $("#set-voice-mode", el).value;
-      $("#voice-specific-wrap", el).hidden = S.settings.voiceMode !== "specific";
-      S.settings.voiceURI = $("#set-voice-uri", el).value;
+      /* voice choice lives in the Test Audio panel selector (v108) */
       S.settings.flashcardAudio = $("#set-fc-audio", el).value;
       S.settings.muted = $("#set-muted", el).checked;
       S.settings.soundFx = $("#set-soundfx", el).checked;
       S.settings.soundFxVolume = Math.min(1, Math.max(0, +$("#set-soundfx-vol", el).value));
       S.settings.voicePitch = 1; /* v87: pitch slider removed */
       save();
-      var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
+      refreshAudioTest();
     }
     $all("[data-rate-preset]", el).forEach(function (b) {
       b.addEventListener("click", function () { S.settings.voiceRate = +b.dataset.ratePreset; saveAudioSettings();
         $all("[data-rate-preset]", el).forEach(function (x) { var on = x === b; x.classList.toggle("selected", on); x.setAttribute("aria-pressed", on); }); });
     });
-    ["#set-voice-mode", "#set-voice-uri", "#set-fc-audio", "#set-muted", "#set-soundfx", "#set-soundfx-vol"].forEach(function (sel) {
+    ["#set-fc-audio", "#set-muted", "#set-soundfx", "#set-soundfx-vol"].forEach(function (sel) {
       var n = $(sel, el); if (n) { n.addEventListener("input", saveAudioSettings); n.addEventListener("change", saveAudioSettings); }
     });
     var volSlider = $("#set-soundfx-vol", el);
@@ -5127,7 +5526,8 @@ $("#vocab-export", el).addEventListener("click", function () {
      no header title (sidebar shows location). */
   var largeTitleEl = null;
   function setupLargeTitle(el, route) {
-    var main = ["", "curriculum", "flashcards", "notes", "profile"].indexOf(route) >= 0;
+    var main = ["", "curriculum", "flashcards", "notes", "profile"].indexOf(route) >= 0 &&
+      !el.querySelector(".welcome"); /* signed-out home renders welcome, not a tab title */
     var h1 = main ? el.querySelector("h1") : null;
     largeTitleEl = h1;
     var ht = document.getElementById("header-page-title");
@@ -5198,6 +5598,7 @@ $("#vocab-export", el).addEventListener("click", function () {
       else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
+      else if (route === "audio-test") viewAudioTest(el);
       else if (route === "more") viewProfileTab(el); /* legacy #/more */
       else if (route === "help") viewHelp(el);
       else if (route === "exam") viewExam(el);

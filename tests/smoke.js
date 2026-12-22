@@ -166,4 +166,61 @@ ok("v103 fix pass guards", () => {
   for (const w of words) { assert.ok(!seen.has(w.d), "duplicate word " + w.d); seen.add(w.d); }
   assert.strictEqual(words.find(w => w.d === "November").a, "der");
 });
+ok("v108 light default + welcome + test audio", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const audio = fs.readFileSync(__dirname + "/../js/audio.js", "utf8");
+  const d = STORE.defaults();
+  assert.strictEqual(d.plan.preset, "light");
+  assert.strictEqual(d.plan.minutesPerDay, 30);
+  assert.strictEqual(d.plan.durationWeeks, 85); /* honest Basic->B1 at 30m x 6 */
+  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(d.plan.startDate), "start date dynamic");
+  assert.ok(Math.abs(Date.parse(d.plan.startDate) - Date.now()) < 2 * 864e5, "start = today");
+  /* existing saved plan unchanged by the new default */
+  const saved = STORE.migrate({ plan: { preset: "intensive", minutesPerDay: 120, durationWeeks: 26, startDate: "2026-12-21" } });
+  assert.strictEqual(saved.plan.preset, "intensive");
+  assert.strictEqual(saved.plan.minutesPerDay, 120);
+  assert.strictEqual(saved.plan.durationWeeks, 26);
+  /* honest finish: hours maths can extend the lesson schedule */
+  assert.ok(app.includes("hoursWeeks") && app.includes("honestWeeks"), "honest projection");
+  /* welcome: required v106 profile, Light preselected fresh, one Start,
+     returning Continue, no email/guest clutter */
+  for (const k of ["welcome-name", "welcome-gender", "welcome-country", "welcome-city",
+    "welcome-age", "welcome-current", "welcome-target", "welcome-preset", "welcome-back",
+    "Learn German", "30 minutes a day"])
+    assert.ok(app.includes(k), k);
+  assert.ok(!app.includes("welcome-guest") && !app.includes("welcome-email"), "welcome clutter back");
+  assert.ok(app.includes('preset = returning'), "fresh pace must default Light");
+  /* test audio surface: panel, unlock, voices/engine/error, guidance, deep link */
+  for (const k of ["audioTestHtml", "bindAudioTest", "viewAudioTest", "#/audio-test",
+    "German voices", "Selected voice", "Engine", "Last error",
+    "Speech services by Google", "Install voice data",
+    "Spoken Content", "android.settings.TTS_SETTINGS", "com.google.android.tts"])
+    assert.ok(app.includes(k), k);
+  assert.ok(audio.includes("unlock") && audio.includes("unlocked"), "audio unlock state");
+  assert.ok(!/\.mp3/.test(app + audio), "hosted mp3 back");
+});
+ok("v108 fix-audio guide + detection + voice selector", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const audio = fs.readFileSync(__dirname + "/../js/audio.js", "utf8");
+  for (const k of ["Fix audio", "guideChooserHtml", "guideStepsHtml", "data-at-device",
+    "data-at-guide-back", "Samsung", "Xiaomi", "Redmi", "POCO", "Pixel",
+    "userAgentData", "getHighEntropyValues", "brandFromText", "Detected",
+    "data-at-voice", "at-voices"])
+    assert.ok(app.includes(k), k);
+  assert.ok(app.includes("/iPhone|iPad/i.test(t)"), "iOS detection must be iPhone/iPad only");
+  assert.ok(audio.includes("pickGenderVoice(opts.gender, opts.voiceURI, opts.voiceMode)"),
+    "selected voice must reach dialogue");
+  assert.ok(!app.includes("set-voice-mode"), "duplicate voice select back in Settings");
+});
+ok("v108 flipped card back", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  assert.ok(!app.includes("flip-back-word"), "German word repeated on card back");
+  assert.ok(app.includes("flip-meaning") && app.includes("fitFlipExample"), "meaning/fit missing");
+  assert.ok(css.includes(".flip-example.fit-one-line") && css.includes("white-space:nowrap"), "one-line example");
+  assert.ok(app.includes("size > 15"), "readable font floor");
+});
 console.log("\n" + n + " smoke tests passed");

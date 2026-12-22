@@ -18,13 +18,23 @@
     return rec;
   }
 
+  function todayLocal() {
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+
   function defaults() {
     return {
       version: 3,
       updatedAt: nowIso(),
       user: { id: null, name: null, email: null, guest: false, signedIn: false, createdAt: null, updatedAt: null },
       sync: { provider: null, lastSyncedAt: null },
-      plan: { preset: "intensive", currentLevel: "basic", targetLevel: "B1", durationWeeks: 26, endDate: "", useEndDate: false, minutesPerDay: 120, daysPerWeek: 6, startDate: "2026-12-21" },
+      /* v108 owner: Light (30 min/day) is the default pace for new/reset
+         users only — migrate() keeps any saved plan untouched. 85 weeks
+         is the honest Basic->B1 duration at that pace (340 guided hours
+         / 4h a week incl. the weekly test hour); start = today, never a
+         hard-coded date in the past. */
+      plan: { preset: "light", currentLevel: "basic", targetLevel: "B1", durationWeeks: 85, endDate: "", useEndDate: false, minutesPerDay: 30, daysPerWeek: 6, startDate: todayLocal() },
       settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "deutschland-nacht", themeExplicit: false, fontFamily: "system", name: "Imam", gender: "male", country: "BD", city: "Berlin", age: "" }, designV2: true,
       completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],

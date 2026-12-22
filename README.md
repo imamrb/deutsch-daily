@@ -1,7 +1,7 @@
 # Deutsch Daily
 
 A personal, mobile-first German study website for **all CEFR levels (A1 → C2)** — not just one exam.
-Current goal preset: **basic → B1, intensive** (2 hrs/day, 6 days/week, 26 weeks, telc/DTZ exam late June 2027).
+Default for new users: **basic → B1, Light** (30 min/day, 6 days/week, about 85 weeks — the honest guided-hours maths). Faster presets (Steady 1 h/day, Intensive 2 h/day) are one tap away in the plan; existing saved plans are never changed by a new default.
 Future levels (B2, C1, C2) plug in as content packs without changing the app.
 
 Live site: https://imamrb.github.io/deutsch-daily/
@@ -14,15 +14,15 @@ The plan is generated from your settings, and can be changed any time:
 |---|---|
 | Current level | Basic / A1 start |
 | Target level | B1 |
-| Duration | 26 weeks (or pick an end date) |
-| Minutes per day | 120 |
+| Duration | 85 weeks at Light pace (or pick an end date) |
+| Minutes per day | 30 (Light default) |
 | Study days per week | 6 |
-| Start date | 21 Dec 2026 |
+| Start date | today |
 
 The app computes: lessons per day, daily blocks, projected finish date, and whether the pace is realistic
 (hours needed per level vs. hours planned — it warns honestly if the maths doesn't reach the target).
 Changing duration or minutes/day re-plans the remaining lessons; completed progress is never lost.
-Presets: **Intensive** (2 h/day), **Steady** (1 h/day), **Light** (30 min/day), plus fully custom.
+Presets: **Light** (30 min/day, default for new/reset users), **Steady** (1 h/day), **Intensive** (2 h/day), plus fully custom. Choosing a preset sets an honest duration (Basic→B1: Light ≈85 weeks, Steady ≈49, Intensive ≈27) and the projected finish never promises faster than the guided hours allow.
 
 ## How a study day works (intensive preset = 4 × 30 min blocks)
 
@@ -54,7 +54,8 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
 - Installable PWA, works offline, progress stored only in your browser, export/import backup
-- Local profile (name/email, no password) + optional Firebase sign-in/sync; guest mode works fully offline. Repo is public for free GitHub Pages; it contains no personal data or secrets.
+- First-run welcome: plain value, required profile (name, gender, nationality, city; age optional — lessons use them), current/target level, pace with honest finish date, one Start. Returning users are never blocked (one Continue tap). Optional Firebase sign-in/sync in Settings; works fully offline.
+- **Test audio** (Profile → Test audio, or Settings → Audio): tap to unlock and hear the device German voice; shows German voices available, selected voice, engine state and last error, “Fix audio” detects your device (Samsung/Xiaomi/Pixel/iPhone, manual override) and walks through downloading + enabling a German voice step by step. Tap any German voice in the list to hear and save it — used for words, dialogues and tests. Device voice only, no hosted audio. Repo is public for free GitHub Pages; it contains no personal data or secrets.
 
 ## Tech
 
