@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v116";
+  var APP_VERSION = "v117";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=116";
+        sc.src = "js/data/wordbank.js?v=117";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=116";
+      sc.src = "js/data/exam.js?v=117";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5520,35 +5520,32 @@
     return m ? parseInt(m[1], 10) : 0;
   }
   function guideSteps(brand) {
-    /* Search-first guides (owner): don't make people hunt through menus.
-       Step 1 is always: open Settings, tap its search bar, type this word.
-       Then say exactly which result to tap and which German voice to pick.
-       The old menu path stays only as a small fallback line. */
+    /* Simple steps (owner): one short step per screen, emoji picture
+       aid, few words. Search-first: type this word, tap this result. */
     var steps, extra = "";
     function typeThis(term) {
-      return '<span class="at-search-term">Type: <b>' + term + "</b></span>";
+      return '<span class="at-search-term">🔍 Type: <b>' + term + "</b></span>";
+    }
+    function step(emoji, html) {
+      return '<span class="at-step-emoji" aria-hidden="true">' + emoji + "</span><p>" + html + "</p>";
     }
     var playBtns = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.TTS_SETTINGS;end">Open speech settings</a>' +
-      '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Google speech app (Play Store)</a></div>' +
-      '<p class="small muted">If \u201cOpen speech settings\u201d does nothing, use the search steps above.</p>';
+      '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
     function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
       var list = [
-        "Open your phone <b>Settings</b>. Tap the <b>search bar</b> at the top." + typeThis("Text-to-speech") +
-          '<span class="at-fallback-note">No search bar? ' + fallbackPath + ".</span>",
-        "Tap the result called <b>" + resultName + "</b>" +
-          (resultUnder ? " — it says <b>" + resultUnder + "</b> under it" : "") +
-          ". Not TalkBack, not Select to Speak.",
-        "Tap <b>Preferred engine</b> and pick <b>Google\u2019s engine</b>. It is called " +
-          "<b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>. " +
-          "Not in the list? Open the <b>Play Store</b>, search <b>Speech Services by Google</b>, " +
-          "tap <b>Install</b> (or <b>Update</b>), then come back and pick it here.",
-        "Tap the <b>gear \u2699</b> next to Google\u2019s engine, then <b>Install voice data</b>.",
-        "Tap <b>Deutsch (Deutschland)</b> — that is German — then the <b>download</b> button. " +
-          "Wait until it finishes. No Deutsch in the list? Search Settings for <b>Language</b>, add <b>Deutsch</b>, then do these steps again.",
-        "Keep Google\u2019s engine picked. That is all — nothing to switch on in Deutsch Daily."
+        step("⚙️", "Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis("Text-to-speech") +
+          '<span class="at-fallback-note">No search? ' + fallbackPath + ".</span>"),
+        step("👆", "Tap <b>" + resultName + "</b>" +
+          (resultUnder ? " — says <b>" + resultUnder + "</b> under it" : "") +
+          ".<br>✕ Not TalkBack."),
+        step("🔊", "<b>Preferred engine</b> → pick <b>Google</b>.<br>" +
+          "Not in the list? Play Store → <b>Speech services by Google</b> → <b>Install</b>. Then pick it here."),
+        step("⚙️", "Tap the <b>gear</b> next to Google → <b>Install voice data</b>."),
+        step("⬇️", "Tap <b>Deutsch (Deutschland)</b> → <b>download</b>. Wait till done."),
+        step("✅", "Keep <b>Google</b> picked. Settings done.")
       ];
       if (brandExtra) list.push(brandExtra);
-      list.push("Come back here, volume up, tap <b>Test sound</b>.");
+      list.push(step("▶️", "Back here. Volume up. Tap <b>Test sound</b>."));
       return list;
     }
     if (brand === "iphone") {
@@ -5556,43 +5553,38 @@
       var term = (ios && ios < 26) ? "Spoken Content" : "Read &amp; Speak";
       var otherTerm = term === "Read &amp; Speak" ? "Spoken Content" : "Read &amp; Speak";
       steps = [
-        "Open iPhone <b>Settings</b>. Pull the list down a little so the <b>search bar</b> shows at the top, then tap it." +
-          typeThis(term) +
-          '<span class="at-fallback-note">No search? Settings \u2192 Accessibility \u2192 ' + term + " \u2192 Voices \u2192 German.</span>",
-        "Tap the result called <b>" + term + "</b> — it says <b>Accessibility</b> under it. " +
-          "Not Siri, not VoiceOver. Nothing shows? Clear the search and type <b>" + otherTerm + "</b> instead " +
-          "(older iPhones use that name).",
-        "Tap <b>Voices</b>, then tap <b>German</b>.",
-        "Pick a voice, for example <b>Anna</b>. Tap the <b>download</b> button next to it. " +
-          "See <b>Enhanced</b> or <b>Premium</b>? Download that one — it sounds better. Use Wi-Fi; it can be big.",
-        "Wait for the download to finish, then tap the voice so it has a <b>tick \u2713</b>. " +
-          "Deutsch Daily finds it by itself — nothing to switch on in the app.",
-        "Silent switch <b>off</b>, volume up, come back here and tap <b>Test sound</b>."
+        step("⚙️", "Open <b>Settings</b>. Pull down, tap <b>search</b>." + typeThis(term) +
+          '<span class="at-fallback-note">No search? Settings → Accessibility → ' + term + " → Voices.</span>"),
+        step("👆", "Tap <b>" + term + "</b> — says <b>Accessibility</b> under it.<br>" +
+          "✕ Not Siri. Nothing? Type <b>" + otherTerm + "</b> instead."),
+        step("🗣️", "Tap <b>Voices</b> → <b>German</b>."),
+        step("⬇️", "Tap <b>Anna</b> → <b>download</b>.<br>Enhanced / Premium = better. Use Wi-Fi."),
+        step("✅", "Wait till done. Tap the voice — tick <b>✓</b>."),
+        step("🔊", "Silent switch <b>off</b>. Volume up. Tap <b>Test sound</b>.")
       ];
-      extra = '<p class="small muted">Apple does not let websites open that Settings page, so use the search steps above.</p>';
     } else if (brand === "samsung") {
       steps = androidSteps("Text-to-speech", "General management",
-        "Settings \u2192 General management \u2192 Text-to-speech",
-        "Do not pick <b>Samsung text-to-speech</b> — pick Google\u2019s engine above.");
+        "Settings → General management → Text-to-speech",
+        step("✕", "Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
       extra = playBtns;
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "",
-        "Settings \u2192 Additional settings \u2192 Accessibility \u2192 Vision \u2192 Text-to-speech output",
-        "Still stops? Search Settings for <b>Chrome</b> \u2192 Battery \u2192 <b>No restrictions</b>, so speech is not stopped.");
+        "Settings → Additional settings → Accessibility → Vision → Text-to-speech output",
+        step("🔋", "Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."));
       extra = playBtns;
     } else if (brand === "pixel") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
-        "Settings \u2192 Accessibility \u2192 Text-to-speech output", "");
+        "Settings → Accessibility → Text-to-speech output", "");
       extra = playBtns;
     } else {
       steps = [
-        "Open your device <b>Settings</b> and use its <b>search bar</b>." + typeThis("Speech"),
-        "<b>Mac:</b> tap <b>Spoken Content</b> (under Accessibility), then <b>System Voice</b> \u2192 pick a <b>German</b> voice and download it.",
-        "<b>Windows:</b> tap <b>Speech</b> (under Time &amp; language) \u2192 <b>Manage voices</b> \u2192 <b>Add voices</b> \u2192 <b>German (Deutsch)</b>.",
-        "Wait for the download, keep the German voice picked, then come back here and tap <b>Test sound</b>."
+        step("⚙️", "Open <b>Settings</b>. Use <b>search</b>." + typeThis("Speech")),
+        step("🍎", "<b>Mac:</b> Spoken Content → System Voice → <b>German</b> → download."),
+        step("🪟", "<b>Windows:</b> Speech → Manage voices → Add voices → <b>German</b>."),
+        step("▶️", "Wait till done. Back here. Tap <b>Test sound</b>.")
       ];
     }
-    return { steps: steps, extra: extra, extraStep: brand === "iphone" ? 0 : 2 };
+    return { steps: steps, extra: extra, extraStep: 2 };
   }
   function guideStepsHtml(brand) { /* one step only (wizard) */
     var g = guideSteps(brand);
