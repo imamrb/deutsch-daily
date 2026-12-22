@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v179";
+  var APP_VERSION = "v180";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -677,27 +677,42 @@
     plan = plan || S.plan;
     var ci = LEVEL_ORDER.indexOf(plan.currentLevel), ti = LEVEL_ORDER.indexOf(plan.targetLevel);
     var levelsInRange = LEVEL_ORDER.slice(ci + 1, ti + 1);
-    var totalLessons = levelsInRange.reduce(function (a, l) { return a + levelLessons(l); }, 0);
-    var hoursNeeded = levelsInRange.reduce(function (a, l) { return a + (LEVEL_HOURS[l] || 0); }, 0);
-    var weeks = plan.durationWeeks;
-    if (plan.useEndDate && plan.endDate) weeks = Math.max(1, Math.ceil((daysBetween(plan.startDate, plan.endDate) + 1) / 7));
-    var studyDays = Math.max(1, weeks * plan.daysPerWeek);
-    /* planned hours: daily minutes + 60min weekly test/review session */
-    var hoursPlanned = Math.round(weeks * (plan.daysPerWeek * plan.minutesPerDay + 60) / 60);
-    var lessonsPerDay = totalLessons / studyDays;
-    var done = S.completedDays.length;
-    var remaining = Math.max(0, totalLessons - done);
-    var daysNeeded = lessonsPerDay > 0 ? Math.ceil(remaining / lessonsPerDay) : 0;
-    /* Honest finish (v110): the later of the lesson schedule and the
-       guided-hours maths at this pace. A 26-week window at 30 min/day
-       must not promise B1 in 26 weeks when the hours say ~85. */
-    var weeklyHours = (plan.daysPerWeek * plan.minutesPerDay + 60) / 60;
-    var remainingHours = totalLessons > 0 ? hoursNeeded * remaining / totalLessons : 0;
-    var hoursWeeks = weeklyHours > 0 ? Math.ceil(remainingHours / weeklyHours) : 0;
-    var calendarDays = Math.max(Math.ceil(daysNeeded * 7 / Math.max(1, plan.daysPerWeek)), hoursWeeks * 7);
+    var minutesPerDay = Math.min(480, Math.max(5, +plan.minutesPerDay || 30));
+    var daysPerWeek = Math.min(7, Math.max(1, +plan.daysPerWeek || 6));
+    var totalLessons = 0, hoursNeeded = 0, done = 0, remaining = 0, remainingHours = 0;
+    /* Count progress inside the chosen range only, level by level, so
+       finishing lessons immediately lowers the weeks left (v180). */
+    var offset = 0;
+    LEVEL_ORDER.slice(1).forEach(function (lv) {
+      var count = levelLessons(lv), hours = LEVEL_HOURS[lv] || 0;
+      if (levelsInRange.indexOf(lv) >= 0) {
+        var doneIn = S.completedDays.filter(function (d) {
+          return d > offset && d <= offset + count;
+        }).length;
+        totalLessons += count; hoursNeeded += hours; done += doneIn;
+        remaining += Math.max(0, count - doneIn);
+        remainingHours += count ? hours * Math.max(0, count - doneIn) / count : hours;
+      }
+      offset += count;
+    });
+    /* Weeks are calculated, never typed in: remaining guided hours /
+       weekly pace (daily minutes + 1h weekly test/review). Changing
+       minutes, days/week, levels or completing a lesson changes it. */
+    var weeklyHours = (daysPerWeek * minutesPerDay + 60) / 60;
+    var weeks = remaining > 0 && weeklyHours > 0 ? Math.ceil(remainingHours / weeklyHours) : 0;
+    var lessonsPerWeek = weeks > 0 ? remaining / weeks : 0;
+    var lessonsPerDay = lessonsPerWeek / daysPerWeek;
+    var studyDays = lessonsPerDay > 0 ? Math.ceil(remaining / lessonsPerDay) : 0;
+    var hoursPlanned = Math.round(weeks * weeklyHours);
+    var calendarDays = weeks * 7;
     var projectedFinish = addDaysStr(today() > plan.startDate ? today() : plan.startDate, calendarDays);
-    var realistic = hoursPlanned >= hoursNeeded * 0.9;
-    return { levelsInRange: levelsInRange, totalLessons: totalLessons, hoursNeeded: hoursNeeded, weeks: weeks, studyDays: studyDays, hoursPlanned: hoursPlanned, lessonsPerDay: lessonsPerDay, done: done, remaining: remaining, projectedFinish: projectedFinish, realistic: realistic, weeklyHours: weeklyHours, hoursWeeks: hoursWeeks };
+    var realistic = !plan.useEndDate || !plan.endDate || projectedFinish <= plan.endDate;
+    return { levelsInRange: levelsInRange, totalLessons: totalLessons, hoursNeeded: hoursNeeded,
+      weeks: weeks, weeksLeft: weeks, studyDays: studyDays, hoursPlanned: hoursPlanned,
+      lessonsPerDay: lessonsPerDay, lessonsPerWeek: lessonsPerWeek, done: done,
+      remaining: remaining, remainingHours: Math.round(remainingHours),
+      projectedFinish: projectedFinish, realistic: realistic,
+      weeklyHours: weeklyHours, hoursWeeks: weeks };
   }
   /* Weeks a pace honestly needs for a level range (guided hours /
      weekly hours incl. the 1h weekly test). Used when a preset is
@@ -771,7 +786,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=179";
+        sc.src = "js/data/wordbank.js?v=180";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2256,30 +2271,48 @@
       infoBtn("From Basic to B1: Light (30 min/day) takes about 85 weeks, Steady about 49, Intensive about 27 — guided hours, 6 days a week. Changing anything re-plans around finished lessons — progress is never lost.", "Presets") + "</div>" +
       '<label>Now<select id="plan-current">' + opts(LEVEL_ORDER.slice(0, 6), p.currentLevel) + "</select></label>" +
       '<label>Target<select id="plan-target">' + opts(LEVEL_ORDER.slice(1), p.targetLevel) + "</select></label>" +
-      '<label>Weeks<input type="number" inputmode="numeric" id="plan-weeks" min="1" max="156" value="' + p.durationWeeks + '"></label>' +
       '<label class="check"><input type="checkbox" id="plan-use-end"' + (p.useEndDate ? " checked" : "") + "><span>Use end date</span></label>" +
       '<label id="plan-end-wrap"' + (p.useEndDate ? "" : " hidden") + '>End date<input type="date" id="plan-end" value="' + esc(p.endDate) + '"></label>' +
       '<label>Minutes / day<input type="number" inputmode="numeric" id="plan-min" min="5" max="480" step="5" value="' + p.minutesPerDay + '"></label>' +
       '<label>Days / week<input type="number" inputmode="numeric" id="plan-days" min="1" max="7" value="' + p.daysPerWeek + '"></label>' +
+      '<div class="plan-weeks" aria-live="polite"><span>Weeks left</span><b id="plan-weeks-left">' + c.weeks + '</b><small id="plan-weeks-note">' + c.remaining + ' lessons left at this pace</small></div>' +
       '<label>Start<input type="date" id="plan-start" value="' + esc(p.startDate) + '"></label>' +
       '<button class="btn primary block" id="plan-save">Save plan</button>' +
       '<h2 class="section-title">Maths <span class="chip ' + (c.realistic ? "done-chip" : "warn-chip") + '">' +
       (c.realistic ? "Realistic" : "Light") + "</span></h2>" +
       '<table class="maths"><tbody>' +
-      row("Lessons", c.totalLessons + " (" + c.levelsInRange.join(" + ") + ")") +
+      row("Lessons left", c.remaining + " of " + c.totalLessons + " (" + c.levelsInRange.join(" + ") + ")") +
       row("Per day", c.lessonsPerDay.toFixed(2)) +
-      row("Study days", c.studyDays) +
-      row("Hours planned", c.hoursPlanned + "h") +
+      row("Weeks left", c.weeks) +
+      row("Study days left", c.studyDays) +
+      row("Hours left", c.remainingHours + "h") +
       row("Hours needed", c.hoursNeeded + "h") +
       row("Finish", fmtDate(c.projectedFinish)) +
       "</tbody></table>" +
       '<details class="accordion"><summary>Explanation</summary><p class="small muted">' +
-      (c.realistic ? "Planned hours cover the guided hours for " + esc(p.targetLevel) + "."
-        : "This pace is probably too light for " + esc(p.targetLevel) + " by that date. Add minutes or weeks, or plan the exam later.") +
+      (c.realistic ? "Weeks left updates from lessons left, minutes/day and days/week."
+        : "This pace finishes after your end date. Add minutes or days, or move the end date.") +
       " Hours per level: " + Object.keys(LEVEL_HOURS).map(function (k) { return k + " " + LEVEL_HOURS[k] + "h"; }).join(" · ") +
       ". Planned hours include 1h weekly test.</p></details>";
     bindCommon(el);
-    $("#plan-use-end", el).addEventListener("change", function () { $("#plan-end-wrap", el).hidden = !this.checked; });
+    function draftPlan() {
+      return { preset: p.preset, currentLevel: $("#plan-current", el).value,
+        targetLevel: $("#plan-target", el).value, durationWeeks: c.weeks,
+        useEndDate: $("#plan-use-end", el).checked, endDate: $("#plan-end", el).value,
+        minutesPerDay: Math.min(480, Math.max(5, +$("#plan-min", el).value || 30)),
+        daysPerWeek: Math.min(7, Math.max(1, +$("#plan-days", el).value || 6)),
+        startDate: $("#plan-start", el).value || today() };
+    }
+    function refreshWeeks() {
+      var d = draftPlan(), dc = planCalc(d);
+      $("#plan-weeks-left", el).textContent = dc.weeks;
+      $("#plan-weeks-note", el).textContent = dc.remaining + " lessons left at this pace";
+    }
+    ["plan-current", "plan-target", "plan-min", "plan-days", "plan-start", "plan-end"].forEach(function (id) {
+      var n = $("#" + id, el);
+      n.addEventListener("input", refreshWeeks); n.addEventListener("change", refreshWeeks);
+    });
+    $("#plan-use-end", el).addEventListener("change", function () { $("#plan-end-wrap", el).hidden = !this.checked; refreshWeeks(); });
     $all("[data-preset]", el).forEach(function (b) { b.addEventListener("click", function () {
       var pr = b.dataset.preset; S.plan.preset = pr;
       if (pr === "intensive") { S.plan.minutesPerDay = 120; S.plan.daysPerWeek = 6; }
@@ -2288,7 +2321,7 @@
       /* A preset is an explicit re-plan: duration follows the pace so
          lessons/day and the finish date stay honest (v110). */
       if (pr !== "custom") {
-        S.plan.durationWeeks = honestWeeks(S.plan.currentLevel, S.plan.targetLevel, S.plan.minutesPerDay, S.plan.daysPerWeek);
+        S.plan.durationWeeks = planCalc(S.plan).weeks;
         S.plan.useEndDate = false; S.plan.endDate = "";
       }
       save(); render();
@@ -2297,12 +2330,12 @@
       var cur = $("#plan-current", el).value, tar = $("#plan-target", el).value;
       if (LEVEL_ORDER.indexOf(tar) <= LEVEL_ORDER.indexOf(cur)) { toast("Target must be above current level"); return; }
       S.plan.currentLevel = cur; S.plan.targetLevel = tar;
-      S.plan.durationWeeks = Math.min(156, Math.max(1, +$("#plan-weeks", el).value || 26));
       S.plan.useEndDate = $("#plan-use-end", el).checked;
       S.plan.endDate = $("#plan-end", el).value;
       S.plan.minutesPerDay = Math.min(480, Math.max(5, +$("#plan-min", el).value || 30));
       S.plan.daysPerWeek = Math.min(7, Math.max(1, +$("#plan-days", el).value || 6));
       S.plan.startDate = $("#plan-start", el).value || today();
+      S.plan.durationWeeks = planCalc(S.plan).weeks; /* legacy field, calculated */
       if (S.plan.preset !== "custom") {
         var match = (S.plan.minutesPerDay === 120 && "intensive") || (S.plan.minutesPerDay === 60 && "steady") || (S.plan.minutesPerDay === 30 && "light");
         if (match !== S.plan.preset) S.plan.preset = "custom";
@@ -4600,7 +4633,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=179";
+      sc.src = "js/data/exam.js?v=180";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5629,9 +5662,10 @@
     }
     function projection() {
       var cur = val("welcome-current"), tar = val("welcome-target"), pr = radio("welcome-preset") || "light";
-      var mins = paceMinutes(pr), weeks = honestWeeks(cur, tar, mins, 6);
+      var mins = paceMinutes(pr), weeks = 0;
       var c = planCalc({ preset: pr, currentLevel: cur, targetLevel: tar, durationWeeks: weeks,
         endDate: "", useEndDate: false, minutesPerDay: mins, daysPerWeek: 6, startDate: today() });
+      weeks = c.weeks;
       var when = new Date(c.projectedFinish + "T12:00:00")
         .toLocaleDateString("en-GB", { month: "long", year: "numeric" });
       $("#welcome-projection", el).innerHTML = ICON.calendar +
@@ -5702,7 +5736,7 @@
       if (planChanged) {
         S.plan.preset = pr; S.plan.minutesPerDay = mins; S.plan.daysPerWeek = 6;
         S.plan.currentLevel = cur; S.plan.targetLevel = tar;
-        S.plan.durationWeeks = honestWeeks(cur, tar, mins, 6);
+        S.plan.durationWeeks = planCalc(S.plan).weeks;
         S.plan.useEndDate = false; S.plan.endDate = "";
         if (!returning) S.plan.startDate = today();
       }

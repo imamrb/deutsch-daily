@@ -540,4 +540,16 @@ ok("v178 lesson sections toggles, tree+completion adapt", () => {
   assert.ok(!sett.includes('href="#/plan">Plan</a>'), "Plan link must not be in Settings");
 });
 
+ok("v180 study plan weeks calculated from remaining/pace/days", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const calc = app.slice(app.indexOf("function planCalc"), app.indexOf("/* Weeks a pace honestly needs"));
+  assert.ok(calc.includes("remainingHours / weeklyHours"), "weeks must derive from remaining hours and pace");
+  assert.ok(calc.includes("S.completedDays.filter"), "progress must reduce remaining lessons");
+  assert.ok(!calc.includes("plan.durationWeeks"), "stored weeks must not drive the plan");
+  assert.ok(!app.includes('id="plan-weeks"'), "manual Weeks input back");
+  assert.ok(app.includes('id="plan-weeks-left"') && app.includes("refreshWeeks"), "live weeks display gone");
+  assert.ok(app.includes('addEventListener("input", refreshWeeks)'), "pace edits must update weeks live");
+});
+
 console.log("\n" + n + " smoke tests passed");
