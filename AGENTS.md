@@ -443,3 +443,6 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v184 (owner): Continue \u00b7 Day N removed from Profile details / list view; kept on Profile tab main only (below profile card). Edit account stays at details bottom.
 - v189 (owner): Cards home = two buttons Study (new words) / Review (due, else learning practice), counts as sublabels; paused session resumes from its own button ("Paused · N left"); Resume button and "No reviews due today"/"New words paused" texts removed.
 - v190 (owner): Cards Study/Review paused sublabel is just "N left" (no Paused word).
+
+- v191 (owner): English-first learn card in Cards + lesson Words (shared drawLearn): front emoji centered + English only; flipped emoji centered, German hero, type top-left / level top-right corners (flipped only), verb conjugation columns no boxes, muted Plural/Perfekt, centered example + translation (no italic/yellow line), \U0001F4A1 note, \U0001F50A Listen | \U0001F50A Example one shared background; verb Listen speaks all forms.
+- v191 listings: Words/Verbs expanded meaning bigger, no level badge in listings (level only on flipped card corner), 🔊 Listen/Example, bookmark icon after audio. Cards section removed from lessons (Cards tab + Words SRS stay). Audit fixed stale dynamic asset stamps (wordbank/exam follow APP_VERSION) + syntax-error guard in smoke.

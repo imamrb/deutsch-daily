@@ -27,6 +27,7 @@
     calendar: ic('<rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>'),
     help: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3A2.6 2.6 0 1 1 12 12.6V14"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/>'),
     bookmark: ic('<path d="M7 4h10v16l-5-3.6L7 20z"/>'),
+    bookmarkFill: ic('<path d="M7 4h10v16l-5-3.6L7 20z"/>', true),
     search: ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/>'),
     book: ic('<path d="M12 6c-1.8-1.5-4.2-2-8-2v14c3.8 0 6.2.5 8 2 1.8-1.5 4.2-2 8-2V4c-3.8 0-6.2.5-8 2z"/><path d="M12 6v14"/>'),
     repeat: ic('<path d="m17 3.5 3.5 3.5L17 10.5"/><path d="M20.5 7H8a4 4 0 0 0-4 4"/><path d="m7 20.5-3.5-3.5L7 13.5"/><path d="M3.5 17H16a4 4 0 0 0 4-4"/>'),
@@ -92,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v190";
+  var APP_VERSION = "v191";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -790,7 +791,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=185";
+        sc.src = "js/data/wordbank.js?v=" + APP_VERSION.slice(1);
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1062,7 +1063,6 @@
   function finishSession(sess) {
     if (sess.done) return;
     sess.done = true; sess.phase = "done";
-    if (sess.day && sess.surface === "cards") markEvidence(sess.day, 8);
     if (sess.surface === "lesson" && !sess.practice) {
       srs().lessonBatch[sess.day] = sess.batchIndex + 1;
       if (sess.batchIndex + 1 >= sess.batchCount)
@@ -1122,29 +1122,39 @@
       var k = sess.keys[sess.learnIdx], w = sess.words[k];
       if (!w) { sess.phase = "quiz"; saveSession(sess); draw(); return; }
       var label = sess.label || "New words"; /* one simple progress only, no batch counters (owner) */
-      /* Front = word + emoji + audio only; example lives on the
-         flipped side with meaning + translation (owner). */
+      /* v191 owner design (Cards + lesson Words): English first —
+         front = emoji + English only, nothing gives the German away.
+         Flipped = emoji, German hero, type/level in the top corners,
+         conjugation for verbs, muted Plural/Perfekt, centered
+         example + translation, note, one audio background. */
+      var type = wordType(w);
+      var verbForms = type === "verb" ? (w.verbForms || derivePresent(w.de)) : null;
+      var perfekt = type === "verb" ? derivePerfekt(w.de) : "";
+      var note = w.note || (type === "verb" ? verbNoteFallback(w.de, perfekt) : "");
       var listenBtn = '<button type="button" class="srs-audio-btn" data-srs-speak aria-label="Listen to ' +
-        esc(w.de) + '">' + ICON.speaker + " Listen</button>";
-      var audioFront = '<div class="srs-card-audio">' + listenBtn + "</div>";
+        esc(w.de) + '">\uD83D\uDD0A Listen</button>';
       var audioBack = '<div class="srs-card-audio">' + listenBtn +
         (w.example ? '<button type="button" class="srs-audio-btn" data-srs-speak-ex aria-label="Listen to example">' +
-          ICON.speaker + " Example</button>" : "") + "</div>";
+          "\uD83D\uDD0A Example</button>" : "") + "</div>";
+      var emoji = w.emoji ? '<div class="srs-emoji" aria-hidden="true"><span>' + esc(w.emoji) + "</span></div>" : "";
       container.innerHTML = headHtml(label, sess.learnIdx, sess.keys.length) +
         '<div class="srs-flip-scene"><div class="srs-card' + (flipped ? " flipped" : "") +
         '" data-srs-flip role="button" tabindex="0" aria-pressed="' + flipped +
-        '" aria-label="Word card ' + esc(w.de) + ' — tap to flip">' +
-        '<div class="srs-face srs-face-front">' +
-          (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
-          '<p class="srs-word">' + articleWordHtml(w) + "</p>" +
-          audioFront +
+        '" aria-label="Word card ' + esc(w.en) + ' \u2014 tap to flip">' +
+        '<div class="srs-face srs-face-front">' + emoji +
+          '<p class="srs-meaning">' + esc(w.en) + "</p>" +
         "</div>" +
         '<div class="srs-face srs-face-back">' +
-          (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
-          '<p class="srs-meaning">' + esc(w.en) + "</p>" +
-          (w.plural ? '<p class="muted">plural ' + esc(w.plural) + "</p>" : "") +
-          (w.example ? '<p class="srs-example srs-example-de">' + esc(w.example) + "</p>" : "") +
+          (type ? '<span class="srs-corner srs-corner-type">' + esc(String(type).toUpperCase()) + "</span>" : "") +
+          (w.level ? '<span class="srs-corner srs-corner-level">' + esc(w.level) + "</span>" : "") +
+          emoji +
+          '<p class="srs-word" lang="de">' + articleWordHtml(w) + "</p>" +
+          (verbForms ? verbGridHtml(verbForms) : "") +
+          (w.plural ? '<p class="srs-meta muted">Plural <span lang="de">' + esc(w.plural) + "</span></p>" : "") +
+          (perfekt ? '<p class="srs-meta muted">Perfekt <span lang="de">' + esc(perfekt) + "</span></p>" : "") +
+          (w.example ? '<p class="srs-example srs-example-de" lang="de">' + esc(w.example) + "</p>" : "") +
           (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "") +
+          (note ? '<p class="srs-note">\uD83D\uDCA1 ' + esc(note) + "</p>" : "") +
           audioBack +
         "</div></div></div>" +
         '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>' +
@@ -1168,7 +1178,9 @@
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
       });
       $all("[data-srs-speak]", container).forEach(function (b) {
-        b.addEventListener("click", function () { speak(w.de, b); });
+        b.addEventListener("click", function () {
+          speak(verbForms ? verbSpeakText(w.de, verbForms, perfekt) : w.de, b);
+        });
       });
       $all("[data-srs-speak-ex]", container).forEach(function (b) {
         b.addEventListener("click", function () { speak(w.example, b); });
@@ -1684,9 +1696,9 @@
   }
   function listAudioHtml(de, example, extraBtns, speakText) {
     return '<div class="word-row-actions list-audio"><button type="button" class="btn small list-audio-btn" data-speak="' + esc(speakText || de) +
-      '" aria-label="Listen to ' + (speakText ? "all forms of " : "") + esc(de) + '">' + ICON.speaker + " Listen</button>" +
+      '" aria-label="Listen to ' + (speakText ? "all forms of " : "") + esc(de) + '">\uD83D\uDD0A Listen</button>' +
       (example ? '<button type="button" class="btn small list-audio-btn" data-speak="' + esc(example) +
-        '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
+        '" aria-label="Listen to example">\uD83D\uDD0A Example</button>' : "") +
       (extraBtns || "") + "</div>";
   }
   function verbGridHtml(forms) {
@@ -1714,7 +1726,7 @@
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
       (state ? " " + state : "") + (extra || "") + "</span></div>" +
       '<div class="word-row-ex list-detail">' +
-      listBadgesHtml(badges, w.level) +
+      listBadgesHtml(badges, null) /* v191 listing: no level */ +
       (verbForms ? verbGridHtml(verbForms) : "") +
       (w.plural ? listMetaHtml("Plural", '<b lang="de">' + esc(w.plural) + "</b>") : "") +
       (type === "verb" && derivePerfekt(w.de) ? listMetaHtml("Perfekt", '<b lang="de">' + esc(derivePerfekt(w.de)) + "</b>" +
@@ -1802,7 +1814,7 @@
   }
   function starBtn(key, label) {
     var on = S.bookmarks.indexOf(key) >= 0;
-    return '<button type="button" class="btn small icon-only" data-star="' + esc(key) + '" aria-label="' + (on ? "Remove bookmark: " : "Bookmark ") + esc(label || key) + '" aria-pressed="' + on + '">' + (on ? ICON.starFill : ICON.star) + "</button>";
+    return '<button type="button" class="btn small icon-only bookmark-btn" data-star="' + esc(key) + '" aria-label="' + (on ? "Remove bookmark: " : "Bookmark ") + esc(label || key) + '" aria-pressed="' + on + '">' + (on ? ICON.bookmarkFill : ICON.bookmark) + "</button>";
   }
   function wordNoteHtml(w) {
     var k = "word:" + w.de, has = !!(S.notes[k] && S.notes[k].trim());
@@ -2099,21 +2111,21 @@
   /* Lesson tree (owner, 18 Dec): the winding step path lives INSIDE the
      lesson (#/lesson/:day) as its main navigation — Tree or List view.
      Home keeps only a today overview (unit card + dots) linking to it. */
-  var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Test / Quiz", "Listening", "Speaking", "Writing", "Cards"];
-  var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "list", "headphones", "mic", "note", "repeat"];
+  var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Test / Quiz", "Listening", "Speaking", "Writing"];
+  var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "list", "headphones", "mic", "note"];
   /* v179/v185 (owner): Settings -> Lesson sections toggles. Intro always
      on; the six learning sections can be turned off. No Finish step:
      the lesson auto-completes when every enabled section is done.
      Disabled sections never block completion. At least one learning
      section stays on (enforced in Settings). */
-  /* v187 owner: Writing and Test / Quiz are their own sections, and
-     Cards (spaced repetition for the lesson words) is a section too.
-     Writing, Test / Quiz and Cards are OFF by default — opt in here. */
+  /* v187 owner: Writing and Test / Quiz are their own sections, OFF
+     by default — opt in here. v191: no Cards section in lessons
+     (Cards tab + lesson Words SRS remain). */
   var LESSON_SECTIONS = [[1, "words", "🔤 Words"], [2, "grammar", "📖 Grammar"],
     [3, "dialogue", "💬 Dialogue"], [4, "quiz", "📝 Test / Quiz"],
     [5, "listening", "🎧 Listening"], [6, "speaking", "🗣️ Speaking"],
-    [7, "writing", "✍️ Writing"], [8, "cards", "🔁 Cards"]];
-  var SECTION_DEFAULT_OFF = { quiz: 1, writing: 1, cards: 1 };
+    [7, "writing", "✍️ Writing"]];
+  var SECTION_DEFAULT_OFF = { quiz: 1, writing: 1 };
   function sectionOn(i) {
     var ls = (S.settings && S.settings.lessonSections) || {};
     var sec = LESSON_SECTIONS.filter(function (x) { return x[0] === i; })[0];
@@ -2997,7 +3009,7 @@
           '<button type="button" class="btn small" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
           (w.example ? '<button type="button" class="btn small" data-speak="' + esc(w.example) +
-            '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
+            '" aria-label="Listen to example">\uD83D\uDD0A Example</button>' : "") +
           starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
           (w.example ? '<div class="word-row-ex"><p class="word-row-example" lang="de">' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></div>" : "") +
@@ -3499,7 +3511,7 @@
   }
 
   function viewLesson(el, day, step) {
-    if (step != null && !isNaN(step)) { S.lessonStep = S.lessonStep || {}; S.lessonStep[day] = Math.min(8, Math.max(0, step)); }
+    if (step != null && !isNaN(step)) { S.lessonStep = S.lessonStep || {}; S.lessonStep[day] = Math.min(7, Math.max(0, step)); }
     var cd = curriculumDay(day), lesson = LESSONS[day];
     if (!cd) { el.innerHTML = "<h1>Lesson not found</h1><a class='btn' href='#/curriculum'>Back to curriculum</a>"; return; }
     if (!lesson) {
@@ -3571,10 +3583,10 @@
     enhanceLesson(el, lesson, day);
     /* Guided step flow: one step visible, remembered per lesson. */
     (function setupSteps() {
-      var STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Test / Quiz", "Listening", "Speaking", "Writing", "Cards"];
+      var STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Test / Quiz", "Listening", "Speaking", "Writing"];
       S.lessonStep = S.lessonStep || {};
       S.lessonStepsDone = S.lessonStepsDone || {};
-      var current = Math.min(8, Math.max(0, S.lessonStep[day] || 0));
+      var current = Math.min(7, Math.max(0, S.lessonStep[day] || 0));
       if (!sectionOn(current)) {
         var nxt = nextEnabledAfter(current);
         current = nxt >= 0 ? nxt : enabledSteps()[enabledSteps().length - 1];
@@ -3585,15 +3597,10 @@
         return cards.filter(function (c) { var h = c.querySelector("h2"); return h && h.textContent.indexOf(title) === 0; })[0];
       }
       var noteCard = cards.filter(function (c) { return c.querySelector("#lesson-note"); })[0];
-      var cardsCard = document.createElement("div");
-      cardsCard.className = "card";
-      cardsCard.innerHTML = "<p>Lesson words in spaced repetition. " +
-        "They come back in Cards when they are due.</p>" +
-        '<button type="button" class="btn primary block" id="lesson-cards-start">Start Cards</button>';
       var stepNodes = [
         [el.querySelector(".intro-card"), noteCard], [cardBy("Words")], [cardBy("Grammar")], [cardBy("Dialogue")],
         [cardBy("Exercises")], [cardBy("Listening")],
-        [cardBy("Speaking")], [cardBy("Writing")], [cardsCard]
+        [cardBy("Speaking")], [cardBy("Writing")]
       ];
       cards.forEach(function (c) { var h = c.querySelector("h2");
         if (h && /^(Words|Dialogue|Exercises|Listening|Speaking|Writing)\b/.test(h.textContent)) h.classList.add("dup-head"); });
@@ -3685,7 +3692,6 @@
         if (i === 6) return !!(ev && ev.speak);
         if (i === 7) return !!((ev && ev.write) ||
           (S.journal || []).some(function (j) { return j.day === day; }));
-        if (i === 8) return !!ev || !!srs().lessonWordsDone[day];
         return true;
       }
       var GATE_HINTS = ["", "",
@@ -3694,10 +3700,9 @@
         "Answer every exercise to finish — or Skip.",
         "Attempt every dictation to finish — or Skip.",
         "Record speaking to finish — or Skip.",
-        "Save writing to finish — or Skip.",
-        "Finish the Cards quiz to finish — or Skip."];
+        "Save writing to finish — or Skip."];
       function refreshGates() {
-        for (var i = 0; i < 9; i++) {
+        for (var i = 0; i < 8; i++) {
           var btn = el.querySelector('[data-step-done="' + i + '"]');
           var skip = el.querySelector('[data-step-skip="' + i + '"]');
           if (!btn) continue;
@@ -3743,7 +3748,7 @@
         location.hash = nxt >= 0 ? "#/lesson/" + day + "/step/" + nxt : "#/lesson/" + day;
       }
       function show(i, focus) {
-        current = Math.min(8, Math.max(0, i));
+        current = Math.min(7, Math.max(0, i));
         if (!sectionOn(current)) {
           var nxt = nextEnabledAfter(current);
           current = nxt >= 0 ? nxt : enabledSteps()[enabledSteps().length - 1];
@@ -3783,11 +3788,6 @@
       show(current, true);
     })();
     bindCommon(el);
-    var cardsStart = $("#lesson-cards-start", el);
-    if (cardsStart) cardsStart.addEventListener("click", function () {
-      startStudySelection(lesson.words, "Cards \u00b7 Day " + day,
-        "#/lesson/" + day + "/step/8", day);
-    });
     celebrateToast(day);
     $all("[data-trans]", el).forEach(function (b) {
       b.addEventListener("click", function () { var t = $('[data-trans-text="' + b.dataset.trans + '"]', el);
@@ -4591,7 +4591,7 @@
           '<div class="word-row-main"><b class="word-row-head" lang="de">' + esc(v.inf) + '</b>' +
           '<span class="word-row-meta"><span class="word-row-en">' + esc(v.en) + "</span></span></div>" +
           '<div class="word-row-ex list-detail">' +
-          listBadgesHtml([["VERB", "list-badge-type"], [cat.toUpperCase(), "list-badge-cat"]], v.level) +
+          listBadgesHtml([["VERB", "list-badge-type"], [cat.toUpperCase(), "list-badge-cat"]], null) +
           (v.present ? verbGridHtml(v.present) : "") +
           (v.perfekt ? listMetaHtml("Perfekt", '<b lang="de">' + esc(aux) + " " + esc(part) + "</b>" +
             (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "")) : "") +
@@ -4782,7 +4782,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=185";
+      sc.src = "js/data/exam.js?v=" + APP_VERSION.slice(1);
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

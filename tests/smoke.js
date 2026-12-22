@@ -527,7 +527,7 @@ ok("v178 lesson sections toggles, tree+completion adapt", () => {
   const store = fs.readFileSync(__dirname + "/../js/store.js", "utf8");
   for (const k of ["words","grammar","dialogue","listening","speaking"])
     assert.ok(app.includes('"' + k + '"') && store.includes(k + ": true"), k);
-  for (const k of ["quiz","writing","cards"])
+  for (const k of ["quiz","writing"])
     assert.ok(app.includes('"' + k + '"') && store.includes(k + ": false"), k + " must default off");
   assert.ok(app.includes("function enabledSteps()") && app.includes("function sectionOn(i)"), "helpers gone");
   assert.ok(app.includes("st.enabled.map") && app.includes("steps.map(function (i, pos)"), "tree/list must use enabled steps");
@@ -631,17 +631,15 @@ ok("v186 verb Listen speaks all forms + Perfekt", () => {
   assert.ok(app.includes("present: c.present || w.v || derivePresent(w.d)"), "verbs without stored forms need derived grid");
 });
 
-ok("v187 Writing/Test-Quiz/Cards sections, default off", () => {
+ok("v187 Writing/Test-Quiz sections default off; v191 no Cards section", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   assert.ok(app.includes('[4, "quiz", "📝 Test / Quiz"]'), "Test / Quiz section missing");
   assert.ok(app.includes('[7, "writing", "✍️ Writing"]'), "Writing section missing");
-  assert.ok(app.includes('[8, "cards", "🔁 Cards"]'), "Cards section missing");
-  assert.ok(app.includes("SECTION_DEFAULT_OFF = { quiz: 1, writing: 1, cards: 1 }"), "new sections must default off");
+  assert.ok(app.includes("SECTION_DEFAULT_OFF = { quiz: 1, writing: 1 }"), "new sections must default off");
   assert.ok(!app.includes('"Speaking & Writing"]'), "combined Speaking & Writing step back");
-  assert.ok(app.includes('id="lesson-cards-start"'), "Cards step start button missing");
-  assert.ok(app.includes("markEvidence(sess.day, 8)"), "Cards quiz must count as section evidence");
-  assert.ok(app.includes("startStudySelection(lesson.words"), "Cards step must study lesson words in SRS");
+  assert.ok(!app.includes("lesson-cards-start") && !app.includes('[8, "cards"'),
+    "Cards lesson section must stay removed");
 });
 
 ok("v190 cards Study/Review two buttons, no Resume/Paused label", () => {
@@ -659,6 +657,27 @@ ok("v190 cards Study/Review two buttons, no Resume/Paused label", () => {
   assert.ok(home.includes("mountCardsSession(studyPaused)") && home.includes("mountCardsSession(reviewPaused)"),
     "paused session must resume from its own button");
   assert.ok(home.includes("startLearningReview()"), "Review must practice learning when nothing due");
+});
+
+ok("v191 English-first card in Cards + lesson Words", () => {
+  new (require("vm").Script)(require("fs").readFileSync(__dirname + "/../js/app.js", "utf8"));
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  const learn = app.slice(app.indexOf("function drawLearn()"), app.indexOf("function currentEntry()"));
+  const front = learn.slice(learn.indexOf("srs-face-front"), learn.indexOf("srs-face-back"));
+  assert.ok(front.includes("srs-meaning") && front.includes("esc(w.en)"), "front must be English");
+  assert.ok(!front.includes("articleWordHtml") && !front.includes("srs-audio") &&
+    !front.includes("srs-corner"), "front leaks German/audio/type");
+  assert.ok(learn.includes("srs-corner-type") && learn.includes("srs-corner-level"), "corners flipped only");
+  assert.ok(learn.includes("verbGridHtml(verbForms)") && learn.includes("srs-meta muted"), "verb grid + muted meta");
+  assert.ok(learn.includes("\\uD83D\\uDD0A Listen") && learn.includes("\\uD83D\\uDD0A Example"), "audio emoji buttons");
+  assert.ok(css.includes(".srs-face-back .srs-example{width:100%;text-align:center}"), "example centered");
+  assert.ok(css.includes(".srs-emoji{display:flex;justify-content:center"), "emoji centered");
+  assert.ok(!app.includes("wordbank.js?v=185") && app.includes("wordbank.js?v=\" + APP_VERSION"),
+    "dynamic asset stamp must follow APP_VERSION");
+  assert.ok(app.includes("listBadgesHtml(badges, null)"), "listing must not show level");
+  assert.ok(css.includes(".list-card.open .word-row-en{font-size:1.3rem"), "expanded meaning bigger");
 });
 
 console.log("\n" + n + " smoke tests passed");

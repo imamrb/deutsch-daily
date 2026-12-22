@@ -2713,3 +2713,42 @@ a.pt-progress{text-decoration:none;color:var(--text);min-height:44px}
 
 /* v185: Filter/Study/Quiz row stays one line */
 .verb-filter-row .btn{white-space:nowrap;padding-left:8px;padding-right:8px}
+
+/* v191 owner: English-first card (Cards + lesson Words). Front emoji +
+   English centered; flipped corners type/level, muted plural/perfekt,
+   centered example, audio one shared background. */
+.srs-card{min-height:480px}
+.srs-face{border-radius:20px;padding:20px;gap:10px;font-style:normal}
+.srs-face *{font-style:normal}
+.srs-face-front{justify-content:center}
+.srs-face-back{justify-content:flex-start;padding:14px 20px;overflow-y:auto;gap:6px}
+.srs-emoji{display:flex;justify-content:center;width:100%;line-height:1}
+.srs-emoji span{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;
+  background:var(--surface2);font-size:2.6rem}
+.srs-face-back .srs-emoji span{width:48px;height:48px;font-size:1.55rem}
+.srs-face-front .srs-meaning{font-size:2rem}
+.srs-face-back .srs-word{font-size:1.7rem;text-align:center}
+.srs-corner{position:absolute;top:16px;padding:5px 12px;border-radius:999px;
+  background:var(--vocab-tint);color:var(--der);font-size:.78rem;font-weight:800;letter-spacing:.06em}
+.srs-corner-type{left:16px}
+.srs-corner-level{right:16px}
+.srs-face-back .verb-grid{gap:2px 18px;margin:2px 0;grid-auto-flow:column;grid-template-rows:repeat(3,auto)}
+.srs-face-back .verb-cell{background:transparent;border-radius:0;padding:4px 2px;min-height:0;
+  border-bottom:1px solid var(--border)}
+.srs-face-back .verb-cell b{font-size:.98rem;white-space:nowrap}
+.srs-meta{margin:0;text-align:center;font-size:.95rem}
+.srs-meta span{font-weight:700}
+.srs-face-back .srs-example{width:100%;text-align:center}
+.srs-face-back .srs-example-de{font-size:1.04rem;font-weight:750;line-height:1.4}
+.srs-note{width:100%;margin:2px 0 0;padding:10px 14px;border-radius:12px;
+  background:var(--warn-bg);text-align:center;font-size:.95rem;line-height:1.45}
+.srs-face-back>*{flex:none}
+.srs-card-audio{width:100%;margin-top:auto;padding:0;gap:0;border-radius:14px;overflow:hidden}
+.srs-audio-btn{flex:1;justify-content:center;min-height:48px;border-radius:0;font-size:1rem;font-weight:750}
+.srs-audio-btn + .srs-audio-btn{border-left:1px solid var(--border)}
+@media(max-height:700px){.srs-card{min-height:440px}}
+
+/* v191 listing: bigger meaning when expanded, no level badge */
+.list-card.open .word-row-en{font-size:1.3rem;font-weight:750;color:var(--text);line-height:1.3}
+.list-card .word-row-en{transition:font-size .2s ease}
+@media (prefers-reduced-motion:reduce){.list-card .word-row-en{transition:none}}

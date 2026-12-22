@@ -35,7 +35,7 @@
          / 4h a week incl. the weekly test hour); start = today, never a
          hard-coded date in the past. */
       plan: { preset: "light", currentLevel: "basic", targetLevel: "B1", durationWeeks: 85, minutesPerDay: 30, daysPerWeek: 6 },
-      settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "deutschland-nacht", themeExplicit: false, fontFamily: "system", name: "Imam", gender: "male", country: "BD", city: "Berlin", age: "", lessonSections: { words: true, grammar: true, dialogue: true, quiz: false, listening: true, speaking: true, writing: false, cards: false } }, designV2: true,
+      settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "deutschland-nacht", themeExplicit: false, fontFamily: "system", name: "Imam", gender: "male", country: "BD", city: "Berlin", age: "", lessonSections: { words: true, grammar: true, dialogue: true, quiz: false, listening: true, speaking: true, writing: false } }, designV2: true,
       completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
       mistakes: [], testScores: [], examResults: [], speakingSessions: [], journal: [], studyLog: {}, achievements: [],
