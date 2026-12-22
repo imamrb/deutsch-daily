@@ -2528,9 +2528,11 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 
 /* v138: Learn more centered prominent thumb-zone primary (owner) */
 .srs-done-zone{text-align:center;padding-top:var(--s4)}
-.cards-stats{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:var(--s2) 0 var(--s3);font-size:.95rem;color:var(--muted)}
-.cards-stat{white-space:nowrap}.cards-stat b{color:var(--text);font-variant-numeric:tabular-nums}
-.cards-stat-dot{color:var(--muted)}
+.cards-stats{margin:8px 0 10px}
+.cards-stat-emoji{font-size:1rem;line-height:1.2}
+.cards-primary{margin:10px 0}
+.cards-primary .srs-home-actions{margin:0}
+.cards-practice-note{margin:0;text-align:center}
 .cards-deck{margin:var(--s4) 0}
 .cards-deck .section-title{display:flex;align-items:center;gap:var(--s2)}
 .srs-done-zone .empty-line{text-align:center}

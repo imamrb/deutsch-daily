@@ -327,7 +327,7 @@ ok("v139 cards stats + deck visible", () => {
 ok("v140 cards stats above primary with emoji+text", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
-  for (const k of ['"🌱"', '"⭐"', '"✨"', '"Learning"', '"Mastered"', '"New left today"'])
+  for (const k of ['"🌱"', '"⭐"', '"✨"', '"Learning"', '"Mastered"', '"New left"'])
     assert.ok(app.includes(k), k);
   const home = app.slice(app.indexOf("function drawCardsHome()"), app.indexOf("function deckHtml()"));
   assert.ok(home.indexOf("cardsStatsHtml()") < home.indexOf("srs-home-actions"),
@@ -343,5 +343,24 @@ ok("v141 deck folded by default", () => {
     "deck must be a folded details/summary");
   assert.ok(!app.includes('cards-deck" open') && !app.includes("cards-deck' open"),
     "deck must start collapsed");
+});
+
+ok("v142 cards home pattern + review learning words", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  assert.ok(app.includes('class="home-stats cards-stats"'), "stats strip (Home pattern) gone");
+  assert.ok(app.includes('class="card cards-primary"'), "primary card gone");
+  assert.ok(app.includes("Review learning words") && app.includes("startLearningReview"),
+    "review learning words option gone");
+  assert.ok(app.includes('kind: "review", surface: "cards", practice: true'),
+    "learning review must be a practice session");
+  assert.ok((app.match(/if \(!sess\.practice\)/g) || []).length >= 2,
+    "practice must not defer/reschedule words");
+  assert.ok(css.includes(".cards-primary"), "primary card css gone");
+  const home = app.slice(app.indexOf("function drawCardsHome()"), app.indexOf("function deckHtml()"));
+  assert.ok(home.indexOf("cardsStatsHtml()") < home.indexOf("cards-primary") &&
+    home.indexOf("cards-primary") < home.indexOf("cardsDeckHtml()"),
+    "order must be stats row, primary card, folded deck");
 });
 console.log("\n" + n + " smoke tests passed");
