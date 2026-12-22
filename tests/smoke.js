@@ -388,4 +388,18 @@ ok("v161 weekly test gated on week lessons complete", () => {
   assert.ok(!app.includes("Math.ceil(Math.max(1, c.done) / 6)"), "old ungated week calc back");
   assert.ok(app.includes('" Lesson · Day "'), "Today must show next lesson");
 });
+ok("v167 no XP/quests, declutter 1-6", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(!/\bXP\b|questHtml|dailyQuests|today-xp/.test(app), "XP/quest UI back");
+  const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
+  assert.ok(!home.includes("resumeHtml(d0)"), "Resume duplicate back on Home");
+  assert.ok(home.includes("day streak") && home.includes("min today"), "streak/time must stay");
+  assert.ok(!app.includes("function viewStats") && !app.includes("function viewProfile("), "Stats/detail pages back");
+  assert.strictEqual((app.match(/badgeShelfHtml\(\)/g) || []).length, 2, "badges once (def+Progress)");
+  assert.strictEqual((app.match(/heatmapHtml\(26\)/g) || []).length, 1, "heatmap once");
+  assert.strictEqual((app.match(/Minutes · 14 days/g) || []).length, 0, "minutes copy back");
+  assert.ok(app.includes("Time spent"), "Profile time spent gone");
+});
+
 console.log("\n" + n + " smoke tests passed");
