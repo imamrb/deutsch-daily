@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v135";
+  var APP_VERSION = "v136";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=135";
+        sc.src = "js/data/wordbank.js?v=136";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1266,8 +1266,8 @@
         if (options[i].correct) b.classList.add("correct");
         else if (btn && b === btn) b.classList.add("wrong");
       });
-      var dk = container.querySelector("[data-srs-dontknow]");
-      if (dk) dk.disabled = true;
+      var actions = container.querySelector(".srs-actions");
+      if (actions) actions.hidden = true;
       played = false;
       if (correct) {
         if (first && entry.bonus && variant !== "reverse" && !sess.articleDone[entry.key]) {
@@ -1291,6 +1291,8 @@
         holder.innerHTML = feedbackHtml();
         container.appendChild(holder.firstChild);
         bindFeedbackNext();
+        var fb = container.querySelector(".srs-feedback");
+        if (fb) fb.scrollIntoView({ block: "nearest" });
         var nextBtn = container.querySelector("[data-srs-feedback-next]");
         if (nextBtn) nextBtn.focus({ preventScroll: true });
       }
@@ -4193,7 +4195,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=135";
+      sc.src = "js/data/exam.js?v=136";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
