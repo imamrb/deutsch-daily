@@ -283,4 +283,15 @@ ok("v122 welcome wizard + add to home screen", () => {
   assert.ok(app.includes('homePlatform !== "iphone"'), "install btn must hide on iPhone steps");
   assert.ok(css.includes(".w-nav .w-next") && css.includes(".w-home-steps"), "wizard css");
 });
+
+ok("v123 example flipped side only", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const front = app.slice(app.indexOf("srs-face-front"), app.indexOf("srs-face-back"));
+  assert.ok(!front.includes("srs-example") && !front.includes("data-srs-speak-ex"),
+    "example leaked to card front");
+  assert.ok(app.includes("srs-example-de") && app.includes("audioBack"), "back example missing");
+  assert.ok(!app.includes("Next batch") && !app.includes('" done · "'), "batch counter back");
+  assert.ok(!app.includes('"New words " +'), "learn counter back");
+});
 console.log("\n" + n + " smoke tests passed");

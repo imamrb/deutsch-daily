@@ -2501,3 +2501,11 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .at-steps-list li{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px}
 .at-step-num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:750}
 .at-steps-list .at-wizard-step{font-size:1.05rem}
+
+/* v123 example on flipped side only */
+.srs-face-back .srs-example{width:100%}
+.srs-example-de{font-weight:650}
+.srs-face-back{gap:6px;padding:16px 20px}
+.srs-face-back .srs-emoji{font-size:1.7rem;line-height:1}
+.srs-face-back .srs-meaning{font-size:1.45rem}
+.srs-face-back .srs-example{font-size:.98rem;line-height:1.4}

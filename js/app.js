@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v122";
+  var APP_VERSION = "v123";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=122";
+        sc.src = "js/data/wordbank.js?v=123";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1030,10 +1030,13 @@
     function drawLearn() {
       var k = sess.keys[sess.learnIdx], w = sess.words[k];
       if (!w) { sess.phase = "quiz"; saveSession(sess); draw(); return; }
-      var label = "New words " + (sess.learnIdx + 1) + "/" + sess.keys.length;
-      var audioRow = '<div class="srs-card-audio">' +
-        '<button type="button" class="srs-audio-btn" data-srs-speak aria-label="Listen to ' + esc(w.de) + '">' +
-        ICON.speaker + " Listen</button>" +
+      var label = "New words"; /* one simple progress only, no batch counters (owner) */
+      /* Front = word + emoji + audio only; example lives on the
+         flipped side with meaning + translation (owner). */
+      var listenBtn = '<button type="button" class="srs-audio-btn" data-srs-speak aria-label="Listen to ' +
+        esc(w.de) + '">' + ICON.speaker + " Listen</button>";
+      var audioFront = '<div class="srs-card-audio">' + listenBtn + "</div>";
+      var audioBack = '<div class="srs-card-audio">' + listenBtn +
         (w.example ? '<button type="button" class="srs-audio-btn" data-srs-speak-ex aria-label="Listen to example">' +
           ICON.speaker + " Example</button>" : "") + "</div>";
       container.innerHTML = headHtml(label, sess.learnIdx, sess.keys.length) +
@@ -1043,15 +1046,15 @@
         '<div class="srs-face srs-face-front">' +
           (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
           '<p class="srs-word">' + articleWordHtml(w) + "</p>" +
-          (w.example ? '<p class="srs-example">' + esc(w.example) + "</p>" : "") +
-          '<p class="flip-hint">Tap to flip</p>' + audioRow +
+          '<p class="flip-hint">Tap to flip</p>' + audioFront +
         "</div>" +
         '<div class="srs-face srs-face-back">' +
           (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
           '<p class="srs-meaning">' + esc(w.en) + "</p>" +
           (w.plural ? '<p class="muted">plural ' + esc(w.plural) + "</p>" : "") +
+          (w.example ? '<p class="srs-example srs-example-de">' + esc(w.example) + "</p>" : "") +
           (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "") +
-          '<p class="flip-hint">Tap to flip back</p>' + audioRow +
+          '<p class="flip-hint">Tap to flip back</p>' + audioBack +
         "</div></div></div>" +
         '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>' +
         (!flipped ? '<button type="button" class="srs-know" data-srs-know>I already know this</button>' : "");
@@ -1159,8 +1162,7 @@
       var options = SRS.makeOptions(w, distractors, variant, rng);
       var total = sess.keys.length;
       var doneCount = Object.keys(sess.answered).length;
-      var label = (sess.kind === "review" ? "Review " : "Quiz ") +
-        Math.min(doneCount + 1, total) + "/" + total;
+      var label = sess.kind === "review" ? "Review" : "Quiz";
       var prompt = "";
       if (variant === "listening") {
         prompt = '<button type="button" class="btn primary srs-listen" data-srs-listen aria-label="Play the word">' +
@@ -2769,19 +2771,15 @@
           return sess.answered[k].correct;
         }).length;
         if (sess.batchIndex + 1 < sess.batchCount) {
-          flowWrap.innerHTML = '<div class="empty"><p class="empty-line">Batch ' +
-            (sess.batchIndex + 1) + "/" + sess.batchCount + " done · " + right + "/" +
-            sess.keys.length + ' right</p>' +
-            '<button type="button" class="btn primary" data-w-next-batch>Next batch</button></div>';
-          flowWrap.querySelector("[data-w-next-batch]").addEventListener("click", function () {
-            if (sess.practice) {
-              var next = lessonSession(sess.batchIndex + 1, true);
-              mountSession(flowWrap, next, { hideHead: true,
-                onProgress: function (s) { drawWordsProgress(s); },
-                onFinish: drawBatchDone
-              });
-            } else mountFlow();
-          });
+          /* No batch counter/screen (owner): straight into the next
+             set of words; the one header progress keeps counting. */
+          if (sess.practice) {
+            var next = lessonSession(sess.batchIndex + 1, true);
+            mountSession(flowWrap, next, { hideHead: true,
+              onProgress: function (s) { drawWordsProgress(s); },
+              onFinish: drawBatchDone
+            });
+          } else mountFlow();
         } else {
           markEvidence(day, 1);
           drawWordsDone(right, sess.keys.length);
@@ -2789,8 +2787,7 @@
       }
       function drawWordsDone(right, total) {
         drawWordsProgress(null);
-        flowWrap.innerHTML = '<div class="empty"><p class="empty-line">Words done ✓' +
-          (total != null ? " · " + right + "/" + total + " right" : "") + "</p>" +
+        flowWrap.innerHTML = '<div class="empty"><p class="empty-line">Words done ✓</p>' +
           '<button type="button" class="btn primary" data-w-done>✓ Done</button> ' +
           '<button type="button" class="btn" data-w-practice>Practice again</button></div>';
         flowWrap.querySelector("[data-w-done]").addEventListener("click", function () {
@@ -4177,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=122";
+      sc.src = "js/data/exam.js?v=123";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
