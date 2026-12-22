@@ -320,7 +320,7 @@ ok("v139 cards stats + deck visible", () => {
   assert.ok(app.includes("cardsStatsHtml()") && app.includes("cardsDeckHtml()"), "stats/deck helpers gone");
   assert.ok((app.match(/cardsDeckHtml\(\)/g) || []).length >= 3,
     "deck must show on home, paused and done screens");
-  assert.ok(!app.includes("<summary>Deck</summary>"), "deck hidden in accordion again");
+  assert.ok(app.includes("cards-deck"), "deck section gone");
   assert.ok(!css.includes("padding-top:18vh"), "done zone pushes stats/deck off-screen again");
 });
 
@@ -334,5 +334,14 @@ ok("v140 cards stats above primary with emoji+text", () => {
     "stats must be above Learn new words");
   assert.ok(home.indexOf("cardsDeckHtml()") > home.indexOf("srs-home-actions"),
     "deck must be below the primary action");
+});
+
+ok("v141 deck folded by default", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes('<details class="accordion cards-deck"><summary>Deck'),
+    "deck must be a folded details/summary");
+  assert.ok(!app.includes('cards-deck" open') && !app.includes("cards-deck' open"),
+    "deck must start collapsed");
 });
 console.log("\n" + n + " smoke tests passed");

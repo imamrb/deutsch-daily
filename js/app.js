@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v140";
+  var APP_VERSION = "v141";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=140";
+        sc.src = "js/data/wordbank.js?v=141";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3632,8 +3632,9 @@
     }
     function cardsDeckHtml() {
       var n = Object.keys(srs().records).length;
-      return '<section class="cards-deck" aria-label="Deck"><h2 class="section-title">Deck' +
-        (n ? ' <span class="chip">' + n + "</span>" : "") + "</h2>" + deckHtml() + "</section>";
+      /* Folded by default (owner); tap Deck to expand. Stats stay visible above. */
+      return '<details class="accordion cards-deck"><summary>Deck' +
+        (n ? ' <span class="chip">' + n + "</span>" : "") + "</summary>" + deckHtml() + "</details>";
     }
     function drawCardsHome() {
       var active = findSession("cards", null);
@@ -4160,7 +4161,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=140";
+      sc.src = "js/data/exam.js?v=141";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
