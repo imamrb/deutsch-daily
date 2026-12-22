@@ -354,3 +354,8 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   "Mistake revenge" renamed "Retry mistakes" (route unchanged).
   Wordbank deduped 3,404 -> 3,396 (8 exact duplicates merged,
   November article fixed to der); derwortschatz sync still owed.
+- v104 (owner): Intro Done goes straight to Words; every other part
+  Done returns to the lesson tree. Fill-blank exercises: dashed blank
+  labelled with what fits (article/preposition/pronoun/ending/verb/
+  missing word, derived from options), "Choose/Type the X for the
+  blank" line, correct answer fills the blank after answering.

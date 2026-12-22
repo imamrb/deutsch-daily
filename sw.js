@@ -1,7 +1,7 @@
 /* Deutsch Daily service worker — bump CACHE on every content push. */
-var CACHE = "deutsch-daily-v103";
-var ASSETS = ["./", "index.html", "css/styles.css?v=103", "js/grammar-tips.js?v=103", "js/app.js?v=103", "js/store.js?v=103", "js/cloud.js?v=103", "js/firebase-config.js?v=103", "js/srs.js?v=103", "js/audio.js?v=103",
-  "js/data/curriculum.js?v=103", "js/data/level-a1.js?v=103", "js/data/level-a2.js?v=103", "js/data/level-b1.js?v=103", "js/data/level-exam.js?v=103", "js/data/wordbank.js?v=103", "js/data/exam.js?v=103", "manifest.webmanifest?v=103", "icon.svg?v=103"];
+var CACHE = "deutsch-daily-v104";
+var ASSETS = ["./", "index.html", "css/styles.css?v=104", "js/grammar-tips.js?v=104", "js/app.js?v=104", "js/store.js?v=104", "js/cloud.js?v=104", "js/firebase-config.js?v=104", "js/srs.js?v=104", "js/audio.js?v=104",
+  "js/data/curriculum.js?v=104", "js/data/level-a1.js?v=104", "js/data/level-a2.js?v=104", "js/data/level-b1.js?v=104", "js/data/level-exam.js?v=104", "js/data/wordbank.js?v=104", "js/data/exam.js?v=104", "manifest.webmanifest?v=104", "icon.svg?v=104"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
 });

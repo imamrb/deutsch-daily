@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v103";
+  var APP_VERSION = "v104";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=103";
+        sc.src = "js/data/wordbank.js?v=104";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1729,15 +1729,48 @@
   function normAnswer(s) {
     return String(s || "").trim().toLowerCase().replace(/[.!?]+$/, "").replace(/\s+/g, " ");
   }
+  /* What goes in the blank, derived from the answer/options so the
+     label matches the choices: article, preposition, pronoun, ending. */
+  function blankKind(ex) {
+    var words = (ex.options && ex.options.length ? ex.options : [ex.answer])
+      .map(function (w) { return String(w || "").trim().toLowerCase(); }).filter(Boolean);
+    if (!words.length) return "missing word";
+    function allIn(set) { return words.every(function (w) { return set.indexOf(w) >= 0; }); }
+    if (allIn(["der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines",
+      "kein","keine","keinen","keinem","keiner","mein","meine","meinen","meinem","meiner",
+      "dein","deine","sein","seine","ihr","ihre","unser","unsere","euer","eure",
+      "dieser","diese","dieses","diesen","diesem","jeder","jede","jedes","jeden","jedem",
+      "alle","allen","allem","welcher","welche","welches","welchen","welchem"])) return "article";
+    if (allIn(["in","an","auf","mit","zu","von","bei","nach","aus","für","ohne","um","durch",
+      "gegen","über","unter","vor","hinter","neben","zwischen","seit","bis","während",
+      "wegen","trotz","statt","entlang","gegenüber"])) return "preposition";
+    if (allIn(["ich","du","er","sie","es","wir","ihr","mich","dich","ihn","uns","euch",
+      "mir","dir","ihm","ihnen","sich","man"])) return "pronoun";
+    if (words.every(function (w) { return /^-?[a-zäöüß]{1,3}$/.test(w) &&
+      ["e","en","er","es","em","st","t","n","s","-e","-en","-er","-es","-em","-st","-t","-n","-s"].indexOf(w) >= 0; }))
+      return "ending";
+    if (allIn(["bin","bist","ist","sind","seid","war","waren","habe","hast","hat","haben","habt",
+      "werde","wirst","wird","werden","werdet","kann","kannst","können","könnt","muss","musst",
+      "müssen","müsst","will","willst","wollen","wollt","darf","darfst","dürfen","dürft",
+      "soll","sollst","sollen","sollt","möchte","möchtest","möchten","möchtet","weiß","weißt","wissen"]))
+      return "verb";
+    return "missing word";
+  }
   function exerciseHtml(ex, idx, prefix) {
     /* Owner: no persistent "?" / ___ placeholder. Blank = clean underline,
        tap it for a hint; feedback icon appears only after answering. */
     var qText = ex.type === "order" && /^(Put|Order)\b/.test(ex.q) ? "Put the words in order."
       : ex.type === "dictation" && /^(Listen|Type)\b/.test(ex.q) ? "Type what you hear." : ex.q;
+    var blankLabel = blankKind(ex);
     var q = esc(qText).replace(/___/g,
-      '<button type="button" class="ex-blank" data-ex-hint aria-label="Blank — tap for a hint"></button>');
+      '<button type="button" class="ex-blank" data-ex-hint aria-label="Blank: ' + blankLabel +
+      ' — tap for a hint"><span class="ex-blank-label">' + blankLabel + "</span></button>");
     if (q.indexOf("ex-blank") >= 0) q = q.replace(/\?\s*$/, ".");
     var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + "</span>" + q + "</p>" +
+      (q.indexOf("ex-blank") >= 0 && ex.type !== "order"
+        ? '<p class="ex-fill-note">' + (ex.type === "mcq"
+            ? "Choose the " + blankLabel + " for the blank."
+            : "Type the " + blankLabel + " for the blank.") + "</p>" : "") +
       '<p class="ex-hint" data-ex-hint-text hidden></p>';
     if (ex.type === "mcq") {
       h += '<div class="options">' + ex.options.map(function (o) {
@@ -1818,6 +1851,11 @@
           (ok ? ICON.check : ICON.x) + "</span>") +
           (ok ? "" : "<span><b>" + esc(ex.answer) + "</b></span>") +
           (ex.explain ? '<details class="why"><summary>Explanation</summary><p class="small">' + esc(ex.explain) + "</p></details>" : "");
+        $all("[data-ex-hint]", box).forEach(function (b) {
+          b.innerHTML = '<span class="ex-blank-answer">' + esc(ex.answer) + "</span>";
+          b.classList.add("filled", ok ? "ok" : "bad");
+          b.setAttribute("aria-label", "Blank answer: " + ex.answer);
+        });
         fb.className = "feedback " + (ok ? "ok" : "bad"); if (firstTry) sfx(ok ? "correct" : "wrong"); /* re-taps silent */
         markInput(box, ok);
         morphCheck($("[data-check]", box), ok, function () {
@@ -2803,14 +2841,14 @@
         S.lessonStepsDone[day] = doneSteps;
         save();
         var xp = game().xp - xpBefore;
-        /* Owner 22 Dec: Done returns to the lesson tree; the user picks
-           the next part there. Same for every step, Finish included. */
+        /* Owner 22 Dec final: Intro Done goes straight to Words; every
+           other part Done returns to the lesson tree to pick next. */
         window.__ddCelebrate = i === 7
           ? { day: day, xp: xp, lessonComplete: true,
               undoStep: wasDone ? null : 7, step: STEP_NAMES[7] }
           : { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1],
               xp: xp, undoStep: wasDone ? null : i };
-        location.hash = "#/lesson/" + day;
+        location.hash = i === 0 ? "#/lesson/" + day + "/step/1" : "#/lesson/" + day;
       }
       function skipStep(i) {
         /* Skip: advance, but no XP and no complete mark — it stays NEXT. */
@@ -3580,7 +3618,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=103";
+      sc.src = "js/data/exam.js?v=104";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

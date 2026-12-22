@@ -175,7 +175,7 @@
   function init(h) {
     hooks = Object.assign(hooks, h || {});
     if (typeof document === "undefined") return Promise.resolve(status);
-    return import("./firebase-config.js?v=103").then(function (cfg) {
+    return import("./firebase-config.js?v=104").then(function (cfg) {
       if (!cfg.firebaseConfig) { status.configured = false; emit(); return status; }
       status.configured = true;
       return Promise.all([
