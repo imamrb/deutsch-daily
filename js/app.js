@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v184";
+  var APP_VERSION = "v185";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -788,7 +788,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=184";
+        sc.src = "js/data/wordbank.js?v=185";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1001,6 +1001,7 @@
       id: opts.surface + ":" + opts.kind + ":" + today() + ":" +
         SRS.hash(keys.join("|") + "|" + Date.now()).toString(36),
       kind: opts.kind, surface: opts.surface, day: opts.day || null,
+      label: opts.label || null, back: opts.back || null,
       batchIndex: opts.batchIndex || 0, batchCount: opts.batchCount || 1,
       keys: keys, words: words,
       phase: opts.kind === "learn" ? "learn" : "quiz",
@@ -1021,6 +1022,40 @@
     };
     saveSession(sess);
     return sess;
+  }
+  /* Study a filtered Words/Verbs selection in Cards (owner v185):
+     due first, then learning, then new; mastered only if nothing
+     else. One batch of 10, same SRS scoring as any Cards session —
+     new words enrol when quizzed, due words score, early practice
+     keeps its schedule. Explicit choice, like Learn more, so it is
+     not blocked by the daily new-words cap. */
+  var pendingStudy = null;
+  function studyBatch(words) {
+    var seen = {}, ranked = [];
+    (words || []).forEach(function (w, i) {
+      var e = enrichWord(w, w.day || null), k = SRS.keyFor(e);
+      if (seen[k] || !e.en) return;
+      seen[k] = 1;
+      var rec = recordForWord(e);
+      var rank = !rec ? 2 : rec.state === "mastered" ? 3 :
+        SRS.isDue(rec, today()) ? 0 : 1;
+      ranked.push({ w: e, rank: rank, due: rec && rec.due || "", i: i });
+    });
+    ranked.sort(function (a, b) {
+      return (a.rank - b.rank) ||
+        (a.rank === 0 ? (a.due < b.due ? -1 : a.due > b.due ? 1 : 0) : 0) ||
+        (a.i - b.i);
+    });
+    var live = ranked.filter(function (x) { return x.rank < 3; });
+    return (live.length ? live : ranked).slice(0, SRS.CARDS_BATCH)
+      .map(function (x) { return x.w; });
+  }
+  function startStudySelection(words, label, back) {
+    var batch = studyBatch(words);
+    if (!batch.length) { toast("Nothing to study in this selection"); return; }
+    pendingStudy = { words: batch, label: label, back: back };
+    if (currentRoute === "flashcards") render();
+    else location.hash = "#/flashcards";
   }
   function finishSession(sess) {
     if (sess.done) return;
@@ -1083,7 +1118,7 @@
     function drawLearn() {
       var k = sess.keys[sess.learnIdx], w = sess.words[k];
       if (!w) { sess.phase = "quiz"; saveSession(sess); draw(); return; }
-      var label = "New words"; /* one simple progress only, no batch counters (owner) */
+      var label = sess.label || "New words"; /* one simple progress only, no batch counters (owner) */
       /* Front = word + emoji + audio only; example lives on the
          flipped side with meaning + translation (owner). */
       var listenBtn = '<button type="button" class="srs-audio-btn" data-srs-speak aria-label="Listen to ' +
@@ -1217,7 +1252,7 @@
       var options = SRS.makeOptions(w, distractors, variant, rng);
       var total = sess.keys.length;
       var doneCount = Object.keys(sess.answered).length;
-      var label = sess.kind === "review" ? "Review" : "Quiz";
+      var label = sess.label || (sess.kind === "review" ? "Review" : "Quiz");
       var prompt = "";
       if (variant === "listening") {
         prompt = '<button type="button" class="btn primary srs-listen" data-srs-listen aria-label="Play the word">' +
@@ -2008,7 +2043,7 @@
      Home keeps only a today overview (unit card + dots) linking to it. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking"];
   var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic"];
-  /* v179/v184 (owner): Settings -> Lesson sections toggles. Intro always
+  /* v179/v185 (owner): Settings -> Lesson sections toggles. Intro always
      on; the six learning sections can be turned off. No Finish step:
      the lesson auto-completes when every enabled section is done.
      Disabled sections never block completion. At least one learning
@@ -2048,7 +2083,7 @@
     var doneSteps = ((S.lessonStepsDone || {})[day] || []).filter(function (i, j, a) {
       return enabled.indexOf(i) >= 0 && a.indexOf(i) === j;
     });
-    /* v184: no Finish step — all enabled sections done (incl. legacy
+    /* v185: no Finish step — all enabled sections done (incl. legacy
        state that only lacked Finish, or sections just turned off)
        auto-completes the lesson, words join Cards as before. */
     if (!lessonDone && enabled.length &&
@@ -2457,17 +2492,19 @@
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>Profile</h1>" +
-      '<div class="profile-tab-head card">' +
-      '<span class="pt-top"><a class="pt-account-link" href="#/settings/account" aria-label="Edit account">' +
+      /* Whole card tap -> details, not Settings (owner v185).
+         Edit account lives in details. */
+      '<a class="profile-tab-head card" href="#/profile/details" aria-label="Your activity and progress details">' +
+      '<span class="pt-top"><span class="pt-account-link">' +
       '<span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
       '<span class="pt-level">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span>" +
-      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></a>" +
-      '<a class="pt-details-link" href="#/profile/details" aria-label="Your activity and progress details">' + chev + "</a></span>" +
-      '<a class="pt-progress" href="#/profile/details" aria-label="Your activity and progress details">' +
+      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></span>" +
+      '<span class="pt-details-link" aria-hidden="true">' + chev + "</span></span>" +
+      '<span class="pt-progress">' +
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="pt-pct">' + pct + "% lessons</span></a></div>" +
-      /* Continue on the Profile tab main only (owner v182/v184):
+      '<span class="pt-pct">' + pct + "% lessons</span></span></a>" +
+      /* Continue on the Profile tab main only (owner v182/v185):
          removed from Profile details / list view. */
       '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue \u00b7 Day ' + next + "</a></div>" +
       dayNightHtml() +
@@ -2535,11 +2572,11 @@
     var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
     el.innerHTML = "<h1>Profile</h1>" +
       '<div class="profile-tab-head card">' +
-      '<span class="pt-top"><a class="pt-account-link" href="#/settings/account" aria-label="Edit account">' +
+      '<span class="pt-top"><span class="pt-account-link">' +
       '<span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
       '<span class="pt-level">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span>" +
-      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></a></span>" +
+      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></span></span>" +
       '<span class="pt-progress">' +
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></span></div>" +
@@ -3611,7 +3648,7 @@
         }
         S.lessonStepsDone[day] = doneSteps;
         save();
-        /* v184: last enabled section done auto-completes the lesson. */
+        /* v185: last enabled section done auto-completes the lesson. */
         var wordsAdded = 0, lessonComplete = false;
         if (S.completedDays.indexOf(day) < 0 &&
             enabledSteps().every(function (x) { return doneSteps.indexOf(x) >= 0; })) {
@@ -3810,6 +3847,12 @@
     loadWordbank().then(function () {
       migrateLegacyIfNeeded();
       if (!el.isConnected) return;
+      if (pendingStudy) {
+        var ps = pendingStudy; pendingStudy = null;
+        mountCardsSession(createSession({ kind: "learn", surface: "cards",
+          words: ps.words, label: ps.label, back: ps.back }));
+        return;
+      }
       drawCardsHome();
     });
     function wordForRecord(key) {
@@ -3865,7 +3908,7 @@
           : "No reviews due today") + "</p>" +
         (active
           ? '<p class="empty-line cards-paused-line">' +
-            (active.practice ? "Learning review" : active.kind === "review" ? "Review" : "New words") +
+            (active.label || (active.practice ? "Learning review" : active.kind === "review" ? "Review" : "New words")) +
             " paused</p>" +
             '<button type="button" class="btn primary block" id="srs-resume">Resume</button>'
           : (due.length
@@ -4006,14 +4049,16 @@
       var canMore = !canLearn && poolLeft;
       el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
         '<div class="empty srs-done-zone"><p class="empty-line">' +
-        (sess.practice ? "Learning review done ✓" : sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
+        (sess.label ? "Study done ✓" : sess.practice ? "Learning review done ✓" : sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
         " · " + right + "/" + sess.keys.length + " right</p>" +
         '<div class="done-actions">' +
-        (due > 0 ? '<button type="button" class="btn primary block" id="srs-next-review">Review ' +
+        (sess.back ? '<a class="btn primary block" href="' + esc(sess.back) + '">Back to ' +
+          (sess.back === "#/verbs" ? "Verbs" : "Words") + "</a>" : "") +
+        (!sess.back && due > 0 ? '<button type="button" class="btn primary block" id="srs-next-review">Review ' +
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
-        (canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
+        (!sess.back && canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
           '" id="srs-next-learn">Learn new words</button>' : "") +
-        (canMore ? '<button type="button" class="btn srs-learn-more' + (due > 0 ? "" : " primary") +
+        (!sess.back && canMore ? '<button type="button" class="btn srs-learn-more' + (due > 0 ? "" : " primary") +
           '" id="srs-next-more">Learn more</button>' : "") +
         '<a class="btn block" href="#/">Home</a></div></div>' +
         cardsDeckHtml();
@@ -4159,31 +4204,62 @@
     if (/prep|conj/.test(w.type || "")) return "📚 Grammar words";
     return "📖 Lessons";
   }
+  var wordsSelLevels = [], wordsSelCats = [];
   function viewWords(el) {
     el.innerHTML = "<h1>Words</h1><p class='muted'>Loading…</p>";
     loadWordbank().then(function (wb) {
       var pool = wb.words.filter(function (w) { return w.section !== 'Leben in Deutschland 🇩🇪'; });
       var groups = WORD_CATS.map(function (c) { return c[0]; }).concat(['📖 Lessons']);
+      /* Multi-select filter like Verbs (owner v185): hidden until
+         Filter is tapped, level + category chips toggle, none = all.
+         Study opens this selection in Cards with SRS. */
       el.innerHTML = "<h1>Words</h1><p class='quiet-line'>" + pool.length + " words" +
         infoBtn("One canonical set shared with derwortschatz.com — same words and examples in lessons, cards and dictionary.", "Words") + "</p>" +
         "<label>Search<input type='search' id='words-q' enterkeyhint='search' placeholder='Hund, dog, Bahnhof…'></label>" +
-        '<div class="row filter-selects"><label>Category<select id="words-group"><option value="">All categories</option>' +
-        groups.map(function (g) { return '<option value="' + esc(g) + '">' + esc(g) + "</option>"; }).join("") + "</select></label>" +
-        '<label>Level<select id="words-level"><option value="">All levels</option><option>A1</option><option>A2</option><option>B1</option></select></label></div>' +
+        '<div class="row verb-filter-row"><button type="button" class="btn" id="words-filter-btn" aria-expanded="false" aria-controls="words-filters">Filter</button>' +
+        '<button type="button" class="btn primary" id="words-study">Study</button></div>' +
+        '<div id="words-filters" hidden>' +
+        '<p class="filter-label">Level</p><div class="chip-row" id="words-levels" role="group" aria-label="Levels"></div>' +
+        '<p class="filter-label">Category</p><div class="chip-row" id="words-cats" role="group" aria-label="Categories"></div></div>' +
         "<div id='words-results'></div>";
-      var wordsLimit = 30;
+      var wordsLimit = 30, currentHits = [];
+      function chipRow(id, values, sel, counts) {
+        var host = $(id, el); if (!host) return;
+        host.innerHTML = values.map(function (v) {
+          var on = sel.indexOf(v) >= 0;
+          return '<button type="button" class="chip filter-chip' + (on ? " active" : "") + '" data-v="' + esc(v) +
+            '" aria-pressed="' + on + '">' + esc(v) + " (" + counts(v) + ")</button>";
+        }).join("");
+        host.querySelectorAll("button").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var v = b.getAttribute("data-v"), i = sel.indexOf(v);
+            if (i >= 0) sel.splice(i, 1); else sel.push(v);
+            wordsLimit = 30; draw();
+          });
+        });
+      }
       function draw() {
         var q = $("#words-q", el).value.trim().toLowerCase();
-        var g = $("#words-group", el).value, lv = $("#words-level", el).value;
         var lvlRank = { A1: 0, A2: 1, B1: 2 };
         var hits = pool.slice().sort(function (a, b) {
           return ((lvlRank[a.level] != null ? lvlRank[a.level] : 9) - (lvlRank[b.level] != null ? lvlRank[b.level] : 9)) ||
             String(a.d).localeCompare(String(b.d), "de");
         }).filter(function (w) {
-          return (!g || wordCategory(w) === g) && (!lv || w.level === lv) &&
+          return (!wordsSelCats.length || wordsSelCats.indexOf(wordCategory(w)) >= 0) &&
+            (!wordsSelLevels.length || wordsSelLevels.indexOf(w.level) >= 0) &&
             (!q || (w.d + " " + w.e).toLowerCase().indexOf(q) >= 0) &&
-            (q || g || String(w.d).length > 1);
+            (q || wordsSelCats.length || String(w.d).length > 1);
         });
+        currentHits = hits;
+        var fb = $("#words-filter-btn", el), n = wordsSelLevels.length + wordsSelCats.length;
+        if (fb) fb.textContent = n ? "Filter \u00b7 " + n : "Filter";
+        var batch = studyBatch(hits.map(canonicalWord));
+        var sb = $("#words-study", el);
+        if (sb) { sb.textContent = batch.length ? "Study \u00b7 " + batch.length : "Study"; sb.disabled = !batch.length; }
+        chipRow("#words-levels", ["A1", "A2", "B1"], wordsSelLevels, function (L) {
+          return pool.filter(function (w) { return w.level === L; }).length; });
+        chipRow("#words-cats", groups, wordsSelCats, function (g) {
+          return pool.filter(function (w) { return wordCategory(w) === g; }).length; });
         $("#words-results", el).innerHTML = "<p class='muted small'>" + hits.length + " words" + (hits.length > wordsLimit ? " (showing first " + wordsLimit + ")" : "") + "</p>" +
           '<div class="word-grid">' + hits.slice(0, wordsLimit).map(function (raw) {
             return wordRowHtml(canonicalWord(raw));
@@ -4192,10 +4268,15 @@
         bindCommon($("#words-results", el));
         var wm = $("#words-more", el); if (wm) wm.addEventListener("click", function () { wordsLimit += 60; draw(); });
       }
-      ["#words-q", "#words-group", "#words-level"].forEach(function (sel) {
-        $(sel, el).addEventListener("input", function(){wordsLimit=30;draw();});
-        $(sel, el).addEventListener("change", function(){wordsLimit=30;draw();});
+      $("#words-filter-btn", el).addEventListener("click", function () {
+        var box = $("#words-filters", el), open = box.hidden;
+        box.hidden = !open; this.setAttribute("aria-expanded", String(open));
       });
+      $("#words-study", el).addEventListener("click", function () {
+        var label = ["Study"].concat(wordsSelLevels, wordsSelCats).join(" \u00b7 ");
+        startStudySelection(currentHits.map(canonicalWord), label, "#/words");
+      });
+      $("#words-q", el).addEventListener("input", function () { wordsLimit = 30; draw(); });
       draw();
     });
   }
@@ -4362,16 +4443,18 @@
     if (/en$/.test((v.perfekt || "").split(" ").slice(1).join(" "))) return "Strong";
     return "Regular";
   }
+  var verbSelLevels = [], verbSelCats = [];
   function viewVerbs(el) {
     var verbs = DATA.verbs;
     el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip" id="verb-count">… verbs</span></div>' +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label>' +
       '<div class="row verb-filter-row"><button type="button" class="btn" id="verb-filter-btn" aria-expanded="false" aria-controls="verb-filters">Filter</button>' +
-      '<a class="btn primary" id="verb-quiz-link" href="#/verbs/quiz">Study quiz</a></div>' +
+      '<button type="button" class="btn primary" id="verb-study">Study</button>' +
+      '<a class="btn" id="verb-quiz-link" href="#/verbs/quiz">Quiz</a></div>' +
       '<div id="verb-filters" hidden>' +
       '<p class="filter-label">Level</p><div class="chip-row" id="verb-levels" role="group" aria-label="Levels"></div>' +
       '<p class="filter-label">Category</p><div class="chip-row" id="verb-cats" role="group" aria-label="Categories"></div></div>' + '<p class="small muted" id="verb-showing" aria-live="polite"></p><div id="verb-table"></div>';
-    var verbLimit = 15, selLevels = [], selCats = [];
+    var verbLimit = 15, selLevels = verbSelLevels, selCats = verbSelCats, currentList = [];
     function chipRow(id, values, sel, counts) {
       var host = $(id, el); if (!host) return;
       host.innerHTML = values.map(function (v) {
@@ -4402,6 +4485,10 @@
           (!selCats.length || selCats.indexOf(verbCategory(v)) >= 0) &&
           (!selLevels.length || selLevels.indexOf(v.level) >= 0);
       });
+      currentList = list;
+      var sb = $("#verb-study", el);
+      if (sb) { var bn = studyBatch(list.map(verbStudyWord)).length;
+        sb.textContent = bn ? "Study \u00b7 " + bn : "Study"; sb.disabled = !bn; }
       var pron = [["ich","ich"],["du","du"],["er/sie/es","er"],["wir","wir"],["ihr","ihr"],["sie/Sie","sie"]];
       var pronCls = ["pron-ich","pron-du","pron-er","pron-wir","pron-ihr","pron-sie"];
       var cnt = $("#verb-count", el); if (cnt) cnt.textContent = verbs.length + " verbs";
@@ -4427,6 +4514,15 @@
       bindCommon($("#verb-table", el));
       var vm = $("#verb-more", el); if (vm) vm.addEventListener("click", function(){ verbLimit += 30; drawTable($("#verb-search", el).value); });
     }
+    function verbStudyWord(v) {
+      return { de: v.inf, en: v.en, emoji: v.emoji || "", example: v.example || "",
+        exampleEn: v.exampleEn || "", note: v.note || "", type: "verb",
+        level: v.level || null, verbForms: v.present || null };
+    }
+    $("#verb-study", el).addEventListener("click", function () {
+      var label = ["Study", "Verbs"].concat(selLevels, selCats).join(" \u00b7 ");
+      startStudySelection(currentList.map(verbStudyWord), label, "#/verbs");
+    });
     $("#verb-filter-btn", el).addEventListener("click", function () {
       var box = $("#verb-filters", el), open = box.hidden;
       box.hidden = !open; this.setAttribute("aria-expanded", String(open));
@@ -4595,7 +4691,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=184";
+      sc.src = "js/data/exam.js?v=185";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

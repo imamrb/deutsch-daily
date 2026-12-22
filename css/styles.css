@@ -2707,3 +2707,6 @@ a.pt-progress{text-decoration:none;color:var(--text);min-height:44px}
 /* v180 calculated weeks left */
 .plan-weeks{display:flex;align-items:baseline;gap:10px;margin-top:14px;padding:14px 16px;background:var(--surface2);border:1px solid var(--border);border-radius:16px}
 .plan-weeks span{font-weight:700}.plan-weeks b{font-size:1.6rem;line-height:1}.plan-weeks small{margin-left:auto;color:var(--muted);text-align:right}
+
+/* v185: Filter/Study/Quiz row stays one line */
+.verb-filter-row .btn{white-space:nowrap;padding-left:8px;padding-right:8px}

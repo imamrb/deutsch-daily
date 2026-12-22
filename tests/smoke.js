@@ -461,18 +461,18 @@ ok("v173 home stats streak/minutes/words", () => {
   assert.ok(css.includes(".home-stats-3{grid-template-columns:repeat(3"), "home stats must be 3 columns");
 });
 
-ok("v173 profile name tap opens account edit", () => {
+ok("v173 account edit route (card tap superseded v185)", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
-  assert.ok(app.includes('class="pt-account-link" href="#/settings/account"'), "profile head must link to account");
+  assert.ok(app.includes('href="#/settings/account">Edit account</a>'), "Edit account must stay reachable from details");
   assert.ok(app.includes('accountHtml(section === "account")'), "account section must open");
   assert.ok(app.includes('viewSettings(el, parts[1])'), "settings sub-route gone");
 });
 
-ok("v174 profile card details, name tap account", () => {
+ok("v174 profile card details (tap target superseded v185)", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
-  assert.ok(app.includes('class="pt-account-link" href="#/settings/account"'), "name tap must open account");
+  assert.ok(app.includes('<a class="profile-tab-head card" href="#/profile/details"'), "card tap must open details, not Settings");
   assert.ok(app.includes('href="#/profile/details"'), "card tap must open details");
   assert.ok(app.includes("function viewProfileDetails"), "details view gone");
   const det = app.slice(app.indexOf("function viewProfileDetails"), app.indexOf("function viewHelp"));
@@ -590,6 +590,33 @@ ok("v184 Continue removed from Profile details, kept on tab main", () => {
   assert.ok(tab.includes('Continue \\u00b7 Day '), "Continue must stay on Profile tab main");
   assert.ok(!det.includes("Continue"), "Continue must be removed from Profile details/list view");
   assert.ok(det.includes("Edit account"), "Edit account stays in Profile details");
+});
+
+ok("v185 words multi-filter + Study selection into Cards SRS", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const words = app.slice(app.indexOf("function viewWords"), app.indexOf("function viewSearch"));
+  assert.ok(words.includes('id="words-filter-btn"') && words.includes('id="words-filters" hidden'), "words filter must be hidden until tapped");
+  assert.ok(words.includes("wordsSelLevels") && words.includes("wordsSelCats"), "words multi-select state gone");
+  assert.ok(!words.includes('id="words-group"') && !words.includes('id="words-level"'), "single-select dropdowns back");
+  assert.ok(words.includes('id="words-study"') && words.includes('startStudySelection(currentHits.map(canonicalWord)'), "words Study must open selection in Cards");
+  const verbs = app.slice(app.indexOf("function viewVerbs"), app.indexOf("function viewVerbQuiz"));
+  assert.ok(verbs.includes('id="verb-study"') && verbs.includes('id="verb-quiz-link"'), "verbs Study + Quiz separate buttons gone");
+  assert.ok(verbs.includes("startStudySelection(currentList.map(verbStudyWord)"), "verbs Study must open selection in Cards");
+  assert.ok(app.includes("function studyBatch") && app.includes("SRS.CARDS_BATCH"), "study batch cap gone");
+  assert.ok(app.includes("pendingStudy") && app.includes('kind: "learn", surface: "cards"'), "study must run as Cards SRS session");
+  assert.ok(app.includes("Study done"), "study done state gone");
+});
+
+ok("v185 profile card tap details not Settings, no Continue in details/list", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const tab = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
+  const det = app.slice(app.indexOf("function viewProfileDetails"), app.indexOf("function viewHelp"));
+  assert.ok(tab.includes('<a class="profile-tab-head card" href="#/profile/details"'), "whole profile card must open details");
+  assert.ok(!tab.includes("#/settings/account"), "profile tab card must not go to Settings");
+  assert.ok(!det.includes("Continue"), "Continue must stay out of profile details/list");
+  assert.ok(det.includes("Edit account"), "Edit account stays in details");
 });
 
 console.log("\n" + n + " smoke tests passed");
