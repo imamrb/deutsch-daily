@@ -2475,3 +2475,10 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .at-wizard-step .at-search-term{flex-wrap:wrap}
 .at-wizard-step .at-search-term b{font-size:1.2rem;white-space:nowrap}
 .at-search-term small{flex-basis:100%;margin-left:0}
+.at-view-toggle{display:flex;background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:3px;margin:var(--s2) 0 var(--s3)}
+.at-view-toggle button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+.at-view-toggle button.selected{background:var(--surface);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.at-steps-list{list-style:none;margin:0 0 var(--s3);padding:0;display:grid;gap:var(--s2)}
+.at-steps-list li{display:flex;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px}
+.at-step-num{flex:0 0 28px;height:28px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-weight:750}
+.at-steps-list .at-wizard-step{font-size:1.05rem}

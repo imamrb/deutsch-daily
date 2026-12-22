@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v120";
+  var APP_VERSION = "v121";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=120";
+        sc.src = "js/data/wordbank.js?v=121";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=120";
+      sc.src = "js/data/exam.js?v=121";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5592,7 +5592,7 @@
     var i = Math.max(0, Math.min(guideStepIndex, g.steps.length - 1));
     return g.steps[i] + ((g.extra && g.extra[i]) || "");
   }
-  var guideStepIndex = 0, guideStepBrand = "";
+  var guideStepIndex = 0, guideStepBrand = "", guideListView = false;
   function guideChooserHtml() {
     var det = detectDevice();
     return '<p class="small muted">We think this is: <b>' + esc(det.label) + "</b>. Pick another if that is wrong.</p>" +
@@ -5742,34 +5742,52 @@
       guideBrand = brand; guideManual = true;
       if (guideStepBrand !== brand) { guideStepBrand = brand; guideStepIndex = 0; }
       var name = GUIDE_BRANDS.filter(function (x) { return x[0] === brand; })[0][1];
-      var total = guideSteps(brand).steps.length;
+      var g = guideSteps(brand), total = g.steps.length;
       guideStepIndex = Math.max(0, Math.min(guideStepIndex, total - 1));
       var last = guideStepIndex === total - 1;
+      var toggle = '<div class="at-view-toggle" role="group" aria-label="Steps view">' +
+        '<button type="button" data-guide-view="one" aria-pressed="' + !guideListView + '"' +
+        (!guideListView ? ' class="selected"' : "") + ">One by one</button>" +
+        '<button type="button" data-guide-view="list" aria-pressed="' + guideListView + '"' +
+        (guideListView ? ' class="selected"' : "") + ">List</button></div>";
+      var body = guideListView
+        ? '<ol class="at-steps-list">' + g.steps.map(function (st, i) {
+            return '<li><span class="at-step-num">' + (i + 1) + '</span><div class="at-wizard-step">' +
+              st + ((g.extra && g.extra[i]) || "") + "</div></li>";
+          }).join("") + "</ol>" +
+          '<a class="btn primary block at-wizard-next" href="#/audio-test">Done — back to Test sound</a>'
+        : '<p class="at-wizard-count" aria-live="polite">Step ' + (guideStepIndex + 1) + " of " + total + "</p>" +
+          '<div class="at-wizard-bar" role="progressbar" aria-valuemin="1" aria-valuemax="' + total +
+          '" aria-valuenow="' + (guideStepIndex + 1) + '" aria-label="Step ' + (guideStepIndex + 1) + " of " + total + '">' +
+          '<span style="width:' + Math.round(((guideStepIndex + 1) / total) * 100) + '%"></span></div>' +
+          '<div class="card at-wizard"><div class="at-wizard-step">' + guideStepsHtml(brand) + "</div></div>" +
+          '<div class="at-wizard-nav">' +
+          '<button type="button" class="btn at-wizard-back" data-guide-back>Back</button>' +
+          (last
+            ? '<a class="btn primary at-wizard-next" href="#/audio-test">Done — back to Test sound</a>'
+            : '<button type="button" class="btn primary at-wizard-next" data-guide-next>Next</button>') +
+          "</div>";
       el.innerHTML = '<a class="btn small quiet-btn at-back" href="#/audio-fix">' + ICON.arrowL + "All devices</a>" +
-        "<h1>" + esc(name) + "</h1>" +
-        '<p class="at-wizard-count" aria-live="polite">Step ' + (guideStepIndex + 1) + " of " + total + "</p>" +
-        '<div class="at-wizard-bar" role="progressbar" aria-valuemin="1" aria-valuemax="' + total +
-        '" aria-valuenow="' + (guideStepIndex + 1) + '" aria-label="Step ' + (guideStepIndex + 1) + " of " + total + '">' +
-        '<span style="width:' + Math.round(((guideStepIndex + 1) / total) * 100) + '%"></span></div>' +
-        '<div class="card at-wizard"><div class="at-wizard-step">' + guideStepsHtml(brand) + "</div></div>" +
-        '<div class="at-wizard-nav">' +
-        '<button type="button" class="btn at-wizard-back" data-guide-back>Back</button>' +
-        (last
-          ? '<a class="btn primary at-wizard-next" href="#/audio-test">Done — back to Test sound</a>'
-          : '<button type="button" class="btn primary at-wizard-next" data-guide-next>Next</button>') +
-        "</div>";
+        "<h1>" + esc(name) + "</h1>" + toggle + body;
+      Array.from(el.querySelectorAll("[data-guide-view]")).forEach(function (b) {
+        b.addEventListener("click", function () {
+          guideListView = b.getAttribute("data-guide-view") === "list";
+          viewAudioFix(el, brand); window.scrollTo(0, 0);
+        });
+      });
       var backBtn = $("[data-guide-back]", el), nextBtn = $("[data-guide-next]", el);
       if (backBtn) backBtn.addEventListener("click", function () {
         if (guideStepIndex > 0) { guideStepIndex--; viewAudioFix(el, brand); window.scrollTo(0, 0); }
         else location.hash = "#/audio-fix";
       });
-      var copyBtn = $("[data-copy-term]", el);
-      if (copyBtn) copyBtn.addEventListener("click", function () {
-        var term = copyBtn.getAttribute("data-copy-term");
-        if (navigator.clipboard && navigator.clipboard.writeText)
-          navigator.clipboard.writeText(term).then(function () { toast("Copied: " + term); },
-            function () { toast("Type: " + term); });
-        else toast("Type: " + term);
+      Array.from(el.querySelectorAll("[data-copy-term]")).forEach(function (copyBtn) {
+        copyBtn.addEventListener("click", function () {
+          var term = copyBtn.getAttribute("data-copy-term");
+          if (navigator.clipboard && navigator.clipboard.writeText)
+            navigator.clipboard.writeText(term).then(function () { toast("Copied: " + term); },
+              function () { toast("Type: " + term); });
+          else toast("Type: " + term);
+        });
       });
       if (nextBtn) nextBtn.addEventListener("click", function () {
         guideStepIndex++; viewAudioFix(el, brand); window.scrollTo(0, 0);
