@@ -284,6 +284,15 @@ ok("v122 welcome wizard + add to home screen", () => {
   assert.ok(css.includes(".w-nav .w-next") && css.includes(".w-home-steps"), "wizard css");
 });
 
+ok("v165 today lesson done shows last completed lesson tree", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("function lastCompletedLessonToday()"), "helper gone");
+  assert.ok(app.includes('h.at === today() && h.action === "completed"'),
+    "must read today's completions from history");
+  assert.ok(app.includes('"#/lesson/" + lastDone'), "row must open that lesson tree");
+  assert.ok(!app.includes("Lesson · all complete"), "all-complete row must show last lesson");
+});
 ok("v123 example flipped side only", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");

@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v164";
+  var APP_VERSION = "v165";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -727,6 +727,19 @@
     }
     return 0;
   }
+  /* Last lesson completed today (owner v165): the Today Lesson row
+     shows that lesson, not the next one, and opens its lesson tree.
+     History is the source; a lesson redone after completing no longer
+     counts. Old data without history falls back to highest completed. */
+  function lastCompletedLessonToday() {
+    var last = 0;
+    (S.lessonHistory || []).forEach(function (h) {
+      if (h && h.at === today() && h.action === "completed" &&
+          S.completedDays.indexOf(h.day) >= 0) last = h.day;
+    });
+    if (last) return last;
+    return S.completedDays.length ? Math.max.apply(null, S.completedDays) : 0;
+  }
   function todaysLessons() {
     var c = planCalc(), n = Math.max(1, Math.round(c.lessonsPerDay)), out = [], start = nextLessonDay();
     for (var i = 0; i < n && start + i <= DATA.curriculum.length; i++) out.push(start + i);
@@ -750,7 +763,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=164";
+        sc.src = "js/data/wordbank.js?v=165";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2134,20 +2147,24 @@
         var doneIn = S.completedDays.filter(function (d) { return d >= r[1] && d <= r[2]; }).length;
         var lp = Math.round(doneIn / (r[2] - r[1] + 1) * 100);
         var from = S.plan.currentLevel === "basic" ? "A1" : S.plan.currentLevel;
-        return '<p class="home-progress-label"><span>' + from + " \u2192 " + r[0] + '</span><span>' + lp + '%</span></p>' +
-          '<div class="progress" role="progressbar" aria-label="Progress ' + from + " to " + r[0] + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + lp + '"><i style="width:' + lp + '%"></i></div>'; })() +
+        return '<p class="home-progress-label"><span>Progress ' + from + '</span><span>' + lp + '%</span></p>' +
+          '<div class="progress" role="progressbar" aria-label="Progress ' + from + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + lp + '"><i style="width:' + lp + '%"></i></div>'; })() +
       resumeHtml(d0) +
-      '<div class="row between today-head"><h2 class="section-title">Today</h2><span class="chip xp-chip">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + ' XP today</span></div><div class="today-list" aria-label="Today checklist">' +
+      '<div class="row between today-head"><h2 class="section-title">Today</h2></div><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
         var lessonsToday = (S.activity[today()] || {}).lessons || 0;
-        var planned = Math.max(1, days.length);
-        if (st0.lessonDone)
-          return item(true, "#/exam", ICON.book + " Lesson · all complete", "Done");
-        if (lessonsToday >= planned)
-          return item(true, "#/lesson/" + d0, ICON.book + " Lesson · Day " + d0, "Done");
+        /* Planned count from study-plan pace, not days.length: near the
+           end days.length shrinks, which would mark today Done early. */
+        var planned = Math.max(1, Math.round(c.lessonsPerDay));
+        if (st0.lessonDone || lessonsToday >= planned) {
+          var lastDone = lastCompletedLessonToday() || d0;
+          return item(true, "#/lesson/" + lastDone,
+            ICON.book + " Lesson · Day " + lastDone, "Done");
+        }
+        var leftToday = planned - lessonsToday;
         return item(false, "#/lesson/" + d0,
           ICON.book + " Lesson · Day " + d0,
-          lightToday ? "light day" : st0.doneCount + "/8"); })() +
+          lightToday ? "light day" : leftToday > 1 ? leftToday + " left" : st0.doneCount + "/8"); })() +
       (function () {
         var cardsToday = (S.activity[today()] || {}).cards || 0;
         if (cardsToday > 0)
@@ -2171,6 +2188,7 @@
           : "";
       })() +
       "</div>" +
+      '<p class="today-xp">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + " XP today</p>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
         return '<a class="btn small quiet-btn" href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
@@ -4530,7 +4548,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=164";
+      sc.src = "js/data/exam.js?v=165";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
