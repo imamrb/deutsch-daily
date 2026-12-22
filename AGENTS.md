@@ -368,3 +368,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   incl. article countries, demonym m/f), city required; age optional.
   Defaults Imam/male/Bangladesch/Berlin until filled, app never blocks.
   Country/city/age substitute in origin/residence/age sentences.
+- v107: collapsed header page title replaces brand text (no overlap); topbar z-index raised.
