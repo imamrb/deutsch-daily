@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v126";
+  var APP_VERSION = "v127";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=126";
+        sc.src = "js/data/wordbank.js?v=127";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4174,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=126";
+      sc.src = "js/data/exam.js?v=127";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5672,7 +5672,7 @@
     }
     function step(html) { return "<p>" + html + "</p>"; }
     var playBtns = '<div class="row"><a class="btn small" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
-    function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
+    function androidSteps(resultName, resultUnder, fallbackPath, brandExtra, langLabel) {
       var list = [
         step("Play Store → <b>Speech Recognition &amp; Synthesis</b> → <b>Install</b> or <b>Update</b>.<br>Old name: Speech services by Google. Already done? Tap Next."),
         step("Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis(resultName) +
@@ -5682,7 +5682,7 @@
           ".<br>✕ Not TalkBack."),
         step("<b>Preferred engine</b> → pick <b>Google</b> (Speech Recognition &amp; Synthesis)."),
         step("Tap the <b>gear</b> next to Google → <b>Install voice data</b>."),
-        step("⬇️ Tap <b>Deutsch (Deutschland)</b> → <b>download</b>. Wait till done."),
+        step("⬇️ Tap <b>" + (langLabel || "Deutsch (Deutschland)") + "</b> → <b>download</b>. Wait till done."),
         step("Keep <b>Google</b> picked. Settings done.")
       ];
       if (brandExtra) list.push(brandExtra);
@@ -5706,16 +5706,16 @@
     } else if (brand === "samsung") {
       steps = androidSteps("Text-to-speech", "Accessibility",
         "Settings → Accessibility → Text-to-speech",
-        step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
+        step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."), "Germany");
       extra = { 0: playBtns };
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
         "Settings → Additional settings → Accessibility → Vision → Text-to-speech output",
-        step("Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."));
+        step("Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."), "Deutsch (Deutschland)</b> — may show <b>German (Germany)");
       extra = { 0: playBtns };
     } else if (brand === "pixel") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
-        "Settings → Accessibility → Text-to-speech output", "");
+        "Settings → Accessibility → Text-to-speech output", "", "Deutsch (Deutschland)</b> — may show <b>German (Germany)");
       extra = { 0: playBtns };
     } else {
       steps = [
