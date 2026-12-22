@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v178";
+  var APP_VERSION = "v179";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=178";
+        sc.src = "js/data/wordbank.js?v=179";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1991,12 +1991,12 @@
      Home keeps only a today overview (unit card + dots) linking to it. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
   var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic", "flag"];
-  /* v178 (owner): Settings -> Lesson sections toggles. Intro + Finish
+  /* v179 (owner): Settings -> Lesson sections toggles. Intro + Finish
      always on (start/complete); the six learning sections can be turned
      off. Tree, counts, NEXT, Skip/Intro flow and Finish completion all
      use enabledSteps() only — disabled sections never block completion.
      At least one learning section stays on (enforced in Settings). */
-  var LESSON_SECTIONS = [[1, "words", "Words"], [2, "grammar", "Grammar"],
+  var LESSON_SECTIONS = [[1, "words", "🔤 Words"], [2, "grammar", "📖 Grammar"],
     [3, "dialogue", "Dialogue"], [4, "exercises", "Exercises"],
     [5, "listening", "Listening"], [6, "speaking", "Speaking & Writing"]];
   function sectionOn(i) {
@@ -2233,7 +2233,7 @@
           return t.date === today() && /^Weekly test \d+$/.test(t.label || "");
         })[0];
         if (takenToday)
-          return item(true, "#/progress", ICON.pencil + " Test · " + esc(takenToday.label), "Done");
+          return item(true, "#/profile/details", ICON.pencil + " Test · " + esc(takenToday.label), "Done");
         var nxt = nextWeeklyTest();
         return nxt
           ? item(false, "#/lesson/" + d0, ICON.pencil + " Test · Weekly test " + nxt.week,
@@ -2318,7 +2318,7 @@
   function viewCurriculum(el) {
     var todayDay = nextLessonDay(), todayCd = curriculumDay(todayDay);
     if (!curriculumTab) curriculumTab = todayCd ? phaseTab(todayCd.phase) : "A1";
-    var tabs = ["All", "A1", "A2", "B1", "Exam"];
+    var tabs = ["All", "A1", "A2", "B1", "📝 Exam"];
     function inTab(d) { return curriculumTab === "All" || phaseTab(d.phase) === curriculumTab; }
     var tabDays = DATA.curriculum.filter(inTab);
     var tabDone = tabDays.filter(function (d) { return S.completedDays.indexOf(d.day) >= 0; }).length;
@@ -2405,7 +2405,7 @@
   /* Profile tab (v86, owner): replaces More. Basic profile header card
      on top (tap -> full detailed profile #/profile/detail, unchanged),
      former More menu grouped below. Header has no profile icon. */
-  /* Time spent (owner v166, v178 details only): last 14 days, target from plan. */
+  /* Time spent (owner v166, v179 details only): last 14 days, target from plan. */
   function timeSpentHtml() {
     var days = [], max = 1, total = 0;
     for (var i = 13; i >= 0; i--) {
@@ -2423,7 +2423,7 @@
     var chev = '<span class="menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
     function group(title, items) {
       return '<h2 class="section-title">' + title + '</h2><div class="menu-list">' + items.map(function (i) {
-        return '<a href="' + i[0] + '"><span class="menu-ic" aria-hidden="true">' + ICON[i[1]] + "</span>" + i[2] + chev + "</a>";
+        return '<a href="' + i[0] + '">' + i[2] + chev + "</a>"; /* emoji+text label, no duplicate icon v179 */
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>Profile</h1>" +
@@ -2438,11 +2438,11 @@
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></a></div>" +
       dayNightHtml() +
-      group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
-        ["#/words", "layers", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
-      group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"], ["#/questions", "chat", "Questions"]]) +
-      group("More", [["#/plan", "calendar", "Study plan"],
-        ["#/audio-test", "headphones", "Test audio"], ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
+      group("Learn", [["#/revenge", "target", "🎯 Retry mistakes"], ["#/speaking", "speaker", "🗣️ Speaking"], ["#/exam", "check", "📝 Exam"], ["#/grammar", "book", "📖 Grammar"], ["#/verbs", "repeat", "🔁 Verbs"],
+        ["#/words", "layers", "🔤 Words"], ["#/bookmarks", "bookmark", "🔖 Saved"]]) +
+      group("Track", [["#/journal", "journal", "📓 Journal"], ["#/questions", "chat", "💬 Questions"]]) +
+      group("More", [["#/plan", "calendar", "🗓️ Study plan"],
+        ["#/audio-test", "headphones", "🎧 Test audio"], ["#/help", "help", "❓ Help"], ["#/settings", "sliders", "⚙️ Settings"]]);
     $all("[data-daynight]", el).forEach(function (b) {
       b.addEventListener("click", function () { setDayNight(b.dataset.daynight); render(); });
     });
@@ -2496,7 +2496,7 @@
         ? S.completedDays.length + (S.completedDays.length === 1 ? " lesson" : " lessons") +
           " done. Next: Day " + next + "."
         : "Start with Day 1 — a little every day adds up.";
-    /* No back button (owner v178 correction): details is a Profile
+    /* No back button (owner v179 correction): details is a Profile
        page — Profile title, same header card, Profile tab active.
        Bottom nav Profile returns to the tab main. */
     var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
@@ -2518,11 +2518,23 @@
       '<div class="stat"><b>' + timeText + '</b><span>time spent</span></div></div>' +
       '<p class="small muted">' + learning + " words learning · " + mastered + " mastered</p>" +
       timeSpentHtml() +
-      /* Activity folded (owner v178): tap to expand heatmap + recent. */
-      '<details class="accordion"><summary>Activity</summary>' + heatmapHtml(26) +
-      '<h2 class="section-title">Recent</h2>' + recentActivityHtml(5) + "</details>" +
+      /* Activity folded (owner v179): tap to expand heatmap + recent. */
+      '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
+      '<details class="accordion"><summary>Recent activity</summary>' + recentActivityHtml(5) + "</details>" +
+      /* v179: Progress page removed; important details folded here. */
+      '<details class="accordion"><summary>Levels</summary>' + levelProgressRows() + "</details>" +
+      '<details class="accordion"><summary>Scores</summary>' +
+      ((S.testScores||[]).length ? S.testScores.slice().reverse().slice(0,10).map(function(t){return "<p>"+esc(t.label)+": <b>"+t.score+'%</b> <span class="muted small">'+fmtDate(t.date)+"</span></p>";}).join("") : '<p class="small muted">No test scores yet.</p>') +
+      ((S.examResults||[]).length ? S.examResults.slice().reverse().slice(0,5).map(function(r){return "<p><b>"+esc(r.label)+"</b> · "+esc(r.prediction)+' <span class="muted small">'+fmtDate(r.date)+"</span></p>";}).join("") : "") +
+      ((S.speakingSessions||[]).length ? '<p class="small muted">Speaking: '+S.speakingSessions.length+" sessions</p>" : "") + "</details>" +
+      '<details class="accordion"><summary>Mistakes · ' + S.mistakes.length + "</summary>" +
+      (S.mistakes.length ? S.mistakes.slice(-20).reverse().map(function(m){return "<p>Day "+m.day+": "+esc(m.q)+'<br><span class="feedback bad">✗ '+esc(m.given)+'</span> → <span class="feedback ok">'+esc(m.correct)+"</span></p>";}).join("") +
+        '<div class="row"><a class="btn primary" href="#/revenge">Retry mistakes</a><button class="btn small" id="mistakes-clear">Clear</button></div>'
+        : '<p class="small muted">None yet.</p>') + "</details>" +
       '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue · Day ' + next + "</a>" +
       '<a class="btn block" href="#/settings/account">Edit account</a></div>';
+    var clr = $("#mistakes-clear", el);
+    if (clr) clr.addEventListener("click", function () { S.mistakes = []; save(); render(); });
     bindCommon(el);
   }
 
@@ -2556,9 +2568,9 @@
         "(older iPhone: “Spoken Content”), tap Voices → German. " +
         "Android: search Settings for “Text-to-speech”, pick Google’s engine, Install voice data → Deutsch.</p>" +
         '<a class="btn" href="#/settings">Settings</a>') +
-      acc("Progress &amp; backup",
+      acc("Profile &amp; backup",
         "<p>Saved on this device. Export a backup in Settings, or sign in for cloud sync.</p>" +
-        '<div class="row"><a class="btn" href="#/progress">Progress</a><a class="btn" href="#/settings">Backup</a></div>') +
+        '<div class="row"><a class="btn" href="#/profile/details">Profile</a><a class="btn" href="#/settings">Backup</a></div>') +
       acc("Words",
         "<p>One canonical word set shared with derwortschatz.com — same words and examples everywhere.</p>" +
         '<a class="btn" href="#/words">Words</a>') +
@@ -4588,7 +4600,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=178";
+      sc.src = "js/data/exam.js?v=179";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4636,7 +4648,7 @@
         (last ? '<p class="quiet-line">Last: <b>' + esc(last.label) + " · " + esc(last.prediction) +
           "</b> <span class=\"muted small\">" + fmtDate(last.date) + "</span></p>" : "") +
         '<button type="button" class="btn primary block" id="exam-start">Start ' + esc(m.label) + "</button>" +
-        '<p class="quiet-line"><a class="btn small quiet-btn" href="#/progress">Past results</a></p>' +
+        '<p class="quiet-line"><a class="btn small quiet-btn" href="#/profile/details">Past results</a></p>' +
         '<h2 class="section-title">Mock tests</h2><div class="menu-list">' +
         (function () {
           /* Current study level first (v159): from where the learner
@@ -4975,7 +4987,7 @@
       (writingSec && writingSec.task.usefulPhrases
         ? "<h3>Useful phrases</h3><ul>" + writingSec.task.usefulPhrases.map(function (p) {
             return "<li>" + esc(p) + "</li>"; }).join("") + "</ul>" : "") + "</details>" +
-      '<a class="btn primary block" href="#/progress">Progress</a>' +
+      '<a class="btn primary block" href="#/profile/details">Profile</a>' +
       '<button type="button" class="btn block" id="exam-again">Retake</button>';
     bindCommon(el);
     $("#exam-again", el).addEventListener("click", function () { examPicker(el, X); });
@@ -4986,7 +4998,7 @@
      Timed telc/DTZ Teil 1–3 tasks (data: js/data/exam.js) + dialogue
      shadowing, recorder saved to the speaking log (IndexedDB), Web Speech
      recognition check (de-DE) where supported, rubric self-score 1–5,
-     history in state.speakingSessions (Progress). */
+     history in state.speakingSessions (Profile details). */
   var speakTimer = null, speakRecog = null, speakRecorder = null;
   function stopSpeakingLoop() {
     if (speakTimer) { clearInterval(speakTimer); speakTimer = null; }
@@ -5083,7 +5095,7 @@
         body +
         (last ? '<p class="quiet-line">Last: <b>' + esc(last.title) + "</b>" +
           (last.scorePct != null ? " · " + last.scorePct + "%" : "") +
-          ' <span class="muted small">' + fmtDate(last.date) + '</span> <a class="btn small quiet-btn" href="#/progress">History</a></p>' : "");
+          ' <span class="muted small">' + fmtDate(last.date) + '</span> <a class="btn small quiet-btn" href="#/profile/details">History</a></p>' : "");
       bindCommon(el);
       $all("[data-sp-tab]", el).forEach(function (b) {
         b.addEventListener("click", function () { tab = b.dataset.spTab; draw(); });
@@ -5296,7 +5308,7 @@
         "<p><b>" + esc(rec.title) + "</b></p>" +
         (partIdx < sec.parts.length - 1
           ? '<button type="button" class="btn primary block" id="sp-next">Next: Teil ' + (p.teil + 1) + "</button>" : "") +
-        '<a class="btn block" href="#/progress">Progress</a>' +
+        '<a class="btn block" href="#/profile/details">Profile</a>' +
         '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
       bindCommon(el);
       var nx = $("#sp-next", el);
@@ -5366,7 +5378,7 @@
           (avgMatch != null ? '<span class="chip">Word match ' + avgMatch + "%</span>" : "") +
           (rec.scorePct != null ? '<span class="chip">Rubric ' + rec.scorePct + "%</span>" : "") + "</p>" +
           "<p><b>" + esc(rec.title) + "</b></p>" +
-          '<a class="btn primary block" href="#/progress">Progress</a>' +
+          '<a class="btn primary block" href="#/profile/details">Profile</a>' +
           '<button type="button" class="btn block" id="sp-again">Speaking tasks</button>';
         bindCommon(el);
         $("#sp-again", el).addEventListener("click", function () { speakingPicker(el, X); });
@@ -5868,68 +5880,6 @@
     }).join("");
   }
 
-  /* ---------- Progress (badges + heatmap live here only; Profile tab keeps streak + time spent) ---------- */
-  function viewProgress(el) {
-    var c = planCalc(), pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
-    var retention = S.reviews.total ? Math.round(S.reviews.correct / S.reviews.total * 100) : 0;
-    var levelRows = levelProgressRows();
-    var milestones = [[1, "First lesson"], [42, "A1 complete · A1 mock"], [84, "A2 complete · A2 mock"],
-      [132, "B1 lessons complete · B1 mock"], [156, "Exam prep complete"]];
-    el.innerHTML = "<h1>Progress</h1>" +
-      '<div class="progress-line">' + ringHtml(pct, pct + "% to " + S.plan.targetLevel) +
-      '<div class="progress-main"><p class="small muted">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) +
-      " · finish <b>" + fmtDate(c.projectedFinish) + '</b> <span class="chip ' + (c.realistic ? "done-chip" : "warn-chip") + '">' +
-      (c.realistic ? "Realistic" : "Light") + "</span></p>" +
-      '<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div></div>' +
-      badgeShelfHtml() +
-      '<div class="grid">' +
-      '<div class="stat"><b>🔥 ' + S.streak.count + '</b><span>day streak</span></div>' +
-      '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons</span></div>' +
-      '<div class="stat"><b>' + enrolledCount() + '</b><span>cards</span></div>' +
-      '<div class="stat"><b>' + retention + '%</b><span>retention · ' + S.reviews.total + "</span></div></div>" +
-      '<h2 class="section-title">Levels</h2>' + levelRows +
-      '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
-      ((S.examResults || []).length
-        ? '<h2 class="section-title">Exam</h2>' + S.examResults.slice().reverse().slice(0, 5).map(function (r) {
-            return "<p><b>" + esc(r.label) + "</b> · " + esc(r.prediction) +
-              ' <span class="muted small">written ' + r.writtenPct + "% · oral " + r.oralPct + "% · " + fmtDate(r.date) + "</span></p>";
-          }).join("")
-        : "") +
-      ((S.speakingSessions || []).length
-        ? '<h2 class="section-title">Speaking</h2><p>' + S.speakingSessions.length + " sessions" +
-          (function () { var sc = S.speakingSessions.map(function (r) { return r.scorePct; }).filter(function (v) { return v != null; });
-            return sc.length ? " · rubric avg " + Math.round(sc.reduce(function (a, b) { return a + b; }, 0) / sc.length) + "%" : ""; })() +
-          ' <a class="btn small quiet-btn" href="#/speaking">Practice</a></p>' +
-          S.speakingSessions.slice().reverse().slice(0, 5).map(function (r) {
-            return "<p><b>" + esc(r.title) + "</b>" +
-              (r.scorePct != null ? " · rubric " + r.scorePct + "%" : "") +
-              (r.matchPct != null ? " · match " + r.matchPct + "%" : "") +
-              (r.durationSec ? " · " + r.durationSec + "s" : "") +
-              ' <span class="muted small">' + fmtDate(r.date) + "</span></p>";
-          }).join("")
-        : '<h2 class="section-title">Speaking</h2>' + emptyState("No speaking yet", "Timed Teil 1–3 tasks and shadowing, with rubric history.", "#/speaking", "Speaking")) +
-      '<h2 class="section-title">Scores</h2>' + (S.testScores.length
-        ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
-        : emptyState("No scores yet", "Weekly tests and mocks live on Home.", "#/", "Home")) +
-      '<div class="menu-list">' +
-      (dueWeeklyTest() ? '<a href="#/test/' + dueWeeklyTest() + '">Weekly test ' + dueWeeklyTest() + "</a>" : "") +
-      '<a href="#/mock/42">A1 mock' + '</a><a href="#/mock/84">A2 mock' + "</a>" +
-      '<a href="#/mock/132">B1 mock' + '</a><a href="#/exam">Exam simulator' + "</a></div>" +
-      '<h2 class="section-title">Mistakes <span class="chip">' + S.mistakes.length + "</span></h2>" + (S.mistakes.length
-        ? S.mistakes.slice(-20).reverse().map(function (m) { return "<p>Day " + m.day + ": " + esc(m.q) + '<br><span class="feedback bad">✗ ' + esc(m.given) + '</span> → <span class="feedback ok">' + esc(m.correct) + "</span></p>"; }).join("") +
-          '<div class="row"><a class="btn primary" href="#/revenge">' + ICON.target + ' Retry mistakes</a>' +
-          '<button class="btn small" id="mistakes-clear">Clear</button></div>'
-        : '<p class="muted">None yet.</p>') +
-      '<h2 class="section-title">Milestones</h2>' + milestones.map(function (ms) {
-        var hit = S.completedDays.length >= ms[0];
-        return '<p>' + (hit ? ICON.check : ICON.clock) + " Day " + ms[0] + " — " + ms[1] +
-          (hit ? ' <span class="chip done-chip">Done</span>' : "") + "</p>";
-      }).join("");
-    var clr = $("#mistakes-clear", el);
-    if (clr) clr.addEventListener("click", function () { S.mistakes = []; save(); render(); });
-    bindCommon(el);
-  }
-
   /* ---------- Settings ---------- */
 
   function cloudStatusText() {
@@ -5940,7 +5890,7 @@
       (c.status.syncing ? " · syncing…" : c.status.lastSyncedAt ? " · last synced " + c.status.lastSyncedAt.slice(0, 16).replace("T", " ") : "");
     return "Sign in to sync progress across devices.";
   }
-  /* v178 (owner): Account + Your profile were two sections with the
+  /* v179 (owner): Account + Your profile were two sections with the
      same Name field (S.user.name vs S.settings.name) and Email twice
      (profile + cloud). One Profile section now: one Name, one Email,
      gender/nationality/city/age, one Save. Save writes both stores
@@ -6627,7 +6577,7 @@ $("#vocab-export", el).addEventListener("click", function () {
   var lastHash = null, scrollPos = {}, navStack = [], currentRoute = "";
   /* v86: Profile tab replaces More. On mobile, routes reached from the
      Profile tab highlight Profile; on desktop the sidebar item itself
-     highlights (Speaking/Exam/Progress/Settings are sidebar-only). */
+     highlights (Speaking/Exam/Settings are sidebar-only). */
   /* Large titles (v87, Apple Settings pattern, modified): main tab
      pages only; h1 grows, header centre title fades in once the large
      title scrolls under the 60px header. Desktop: static large title,
@@ -6659,11 +6609,11 @@ $("#vocab-export", el).addEventListener("click", function () {
   }, { passive: true });
   function applyNav(route) {
     var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
-      notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings",
+      notes: "notes", speaking: "speaking", exam: "exam", settings: "settings",
       profile: "profile", more: "profile" };
     var desktop = window.matchMedia("(min-width:1024px)").matches;
     var active = navMap[route] || "";
-    if (!desktop && ["speaking", "exam", "progress", "settings"].indexOf(route) >= 0) active = "";
+    if (!desktop && ["speaking", "exam", "settings"].indexOf(route) >= 0) active = "";
     $all(".bottom-nav a").forEach(function (a) {
       var on = a.dataset.nav === active;
       a.classList.toggle("active", on);
@@ -6705,9 +6655,8 @@ $("#vocab-export", el).addEventListener("click", function () {
         viewVerbQuiz(el, qp);
       }
       else if (route === "verbs") viewVerbs(el);
-      else if (route === "stats") viewProgress(el); /* legacy: Stats merged into Progress v169 */
+      else if (route === "stats" || route === "progress") viewProfileDetails(el); /* legacy -> Profile details v179 */
       else if (route === "revenge") viewRevenge(el);
-      else if (route === "progress") viewProgress(el);
       else if (route === "profile" && (parts[1] === "details" || parts[1] === "detail")) viewProfileDetails(el);
       else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);

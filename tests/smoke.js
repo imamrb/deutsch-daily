@@ -420,7 +420,9 @@ ok("v167 no XP/quests, declutter 1-6", () => {
   const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
   assert.ok(home.includes("\"streak\"") && home.includes("learned today"), "streak/time must stay");
   assert.ok(!app.includes("function viewStats") && !app.includes("function viewProfile("), "Stats/detail pages back");
-  assert.strictEqual((app.match(/badgeShelfHtml\(\)/g) || []).length, 2, "badges once (def+Progress)");
+  assert.ok((app.match(/badgeShelfHtml\(\)/g) || []).length <= 1, "badges back (Progress removed v179)");
+  assert.ok(!app.includes("function viewProgress") && !app.includes('#/progress">'), "Progress page back");
+  assert.ok(app.includes('route === "progress") viewProfileDetails'), "legacy progress redirect gone");
   assert.ok((app.match(/heatmapHtml\(26\)/g) || []).length >= 1, "heatmap gone");
   assert.strictEqual((app.match(/Minutes · 14 days/g) || []).length, 0, "minutes copy back");
   assert.ok(app.includes("Time spent"), "Profile time spent gone");
@@ -502,7 +504,8 @@ ok("v176 Time spent only in Profile details, not Profile tab", () => {
   assert.ok(!det.includes("at-back") && !det.includes("Back to Profile"), "details must have no back button");
   assert.ok(det.includes('"<h1>Profile</h1>"') && det.includes("profile-tab-head"), "details must look like Profile page");
   assert.ok(app.includes('profile: "profile"'), "Profile tab must highlight on profile/details");
-  assert.ok(det.includes('<details class="accordion"><summary>Activity</summary>'), "Activity must be folded, tap to expand");
+  assert.ok(det.includes('">Activity</h2>') && det.includes("heatmapHtml(26)"), "Activity map must be visible v179");
+  assert.ok(det.includes("<summary>Recent activity</summary>"), "detailed activity must be folded");
 });
 
 ok("v177 Account/Profile duplicate fields merged", () => {
@@ -532,7 +535,7 @@ ok("v178 lesson sections toggles, tree+completion adapt", () => {
   assert.ok(app.includes('data-lesson-section="') && app.includes("Keep at least one section on"), "Settings toggles gone");
   assert.ok(!app.includes("/8 done") && !app.includes('"/8"'), "hard-coded /8 count back");
   const prof = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
-  assert.ok(prof.includes('["#/plan", "calendar", "Study plan"]'), "Study plan must be in Profile tab");
+  assert.ok(prof.includes('["#/plan", "calendar", "🗓️ Study plan"]'), "Study plan must be in Profile tab");
   const sett = app.slice(app.indexOf("function viewSettings"));
   assert.ok(!sett.includes('href="#/plan">Plan</a>'), "Plan link must not be in Settings");
 });
