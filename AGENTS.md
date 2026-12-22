@@ -380,3 +380,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v123 (owner): word card front = word + emoji + Listen only; example sentence, translation and Example audio moved to the flipped side with the meaning.
 - v123 also (owner): no batch counters/labels in Words/Cards — session labels plain (New words/Quiz/Review), no batch-done screen (flows straight on), one simple progress only.
 - v124 (owner): Fix Audio guides — Open Settings button removed; search term has an explicit Copy button with Copied ✓ feedback (+ toast, clipboard fallback).
+- v125 (owner): Samsung Fix Audio guide corrected — Text-to-speech is under Accessibility (search result says Accessibility; fallback Settings → Accessibility → Text-to-speech), then pick Google engine + download Deutsch.

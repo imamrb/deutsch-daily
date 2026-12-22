@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v124";
+  var APP_VERSION = "v125";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=124";
+        sc.src = "js/data/wordbank.js?v=125";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4174,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=124";
+      sc.src = "js/data/exam.js?v=125";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5704,8 +5704,8 @@
         step("🔊 Silent switch <b>off</b>. Volume up. Tap <b>Test sound</b>.")
       ];
     } else if (brand === "samsung") {
-      steps = androidSteps("Text-to-speech", "General management",
-        "Settings → General management → Text-to-speech",
+      steps = androidSteps("Text-to-speech", "Accessibility",
+        "Settings → Accessibility → Text-to-speech",
         step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
       extra = { 0: playBtns };
     } else if (brand === "xiaomi") {
