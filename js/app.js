@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v145";
+  var APP_VERSION = "v146";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=145";
+        sc.src = "js/data/wordbank.js?v=146";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3794,11 +3794,11 @@
       var flow = $("#cards-flow", el);
       mountSession(flow, sess, {
         onPause: function () {
-          /* Pause goes Home (owner); session saved, resume from
-             Home's Resume cards item or the Cards tab. */
+          /* Pause goes to the Cards stats screen (owner correction,
+             not app Home); session saved, Resume there. */
           saveSession(sess);
           toast("Paused — progress saved");
-          location.hash = "#/";
+          drawCardsHome();
         },
         onFinish: function (s) { drawCardsDone(s); }
       });
@@ -3835,33 +3835,65 @@
 
   /* ---------- Notes / Questions / Bookmarks ---------- */
   function viewNotes(el) {
-    var keys = Object.keys(S.notes);
+    var keys = Object.keys(S.notes).sort(function (a, b) {
+      return String((S.notesMeta || {})[b] || "") < String((S.notesMeta || {})[a] || "") ? -1 : 1;
+    });
+    function noteLabel(k) {
+      if (k.indexOf("lesson:") === 0) return "Day " + k.slice(7);
+      if (k.indexOf("word:") === 0) return k.slice(5);
+      return "Note";
+    }
     el.innerHTML = "<h1>Notes</h1>" +
-      '<label>Search<input type="search" id="note-search" placeholder="Search…" aria-label="Search notes"></label><div id="note-list"></div>' +
-      (keys.length ? '<button class="btn small quiet-btn" id="note-export" aria-label="Export notes as Markdown">Export</button>' : '');
+      '<div class="done-actions notes-new"><button type="button" class="btn primary" id="note-new">+ New note</button></div>' +
+      '<div class="card note-editor" id="note-editor" hidden>' +
+      '<label>New note<textarea id="note-new-text" rows="4" placeholder="Write your note…" aria-label="New note"></textarea></label>' +
+      '<div class="done-actions"><button type="button" class="btn primary" id="note-new-save">Save</button>' +
+      '<button type="button" class="btn" id="note-new-cancel">Cancel</button></div></div>' +
+      (keys.length ? '<label>Search<input type="search" id="note-search" placeholder="Search…" aria-label="Search notes"></label>' : "") +
+      '<div id="note-list"></div>' +
+      (keys.length ? '<div class="done-actions"><button class="btn quiet-btn" id="note-export" aria-label="Export notes as Markdown">Export</button></div>' : "");
     function draw(q) {
-      var list = keys.filter(function (k) { return !q || (k + " " + S.notes[k]).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
+      var list = keys.filter(function (k) { return !q || (noteLabel(k) + " " + S.notes[k]).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
       $("#note-list", el).innerHTML = list.length ? list.map(function (k) {
-        return '<div class="card note-card"><b>' + esc(k.replace("lesson:", "Day ").replace("word:", "")) + '</b>' +
+        return '<div class="card note-card" data-note-card="' + esc(k) + '"><b>' + esc(noteLabel(k)) + '</b>' +
           '<p class="note-text">' + esc(S.notes[k]) + '</p>' +
-          '<details class="why"><summary>Edit</summary>' +
-          '<textarea data-note="' + esc(k) + '" aria-label="Edit note">' + esc(S.notes[k]) + '</textarea>' +
-          '<div class="row"><button class="btn small" data-note-save="' + esc(k) + '">Save</button>' +
-          '<button class="btn small quiet-btn danger-text" data-note-del="' + esc(k) + '">Delete</button></div></details></div>';
-      }).join("") : emptyState("No notes yet",  "Tap the note icon on any word in a lesson. A dot marks words with notes.", "#/lesson/" + nextLessonDay(), "Today's lesson");
-      $all("[data-note-save]", el).forEach(function (b) { b.addEventListener("click", function () {
-        var ta = $('textarea[data-note="' + CSS.escape(b.dataset.noteSave) + '"]', el);
-        setNote(b.dataset.noteSave, ta.value.trim());
-        save(); toast("Saved"); render();
+          '<div class="row note-actions"><button type="button" class="btn small" data-note-edit="' + esc(k) + '">Edit</button>' +
+          '<button type="button" class="btn small quiet-btn danger-text" data-note-del="' + esc(k) + '">Delete</button></div></div>';
+      }).join("") : '<p class="empty-line notes-empty">' + (q ? "No matches" : "No notes yet") + "</p>";
+      $all("[data-note-edit]", el).forEach(function (b) { b.addEventListener("click", function () {
+        var k = b.dataset.noteEdit, card = b.closest("[data-note-card]");
+        card.innerHTML = "<b>" + esc(noteLabel(k)) + "</b>" +
+          '<textarea data-note="' + esc(k) + '" rows="4" aria-label="Edit note">' + esc(S.notes[k]) + "</textarea>" +
+          '<div class="done-actions"><button type="button" class="btn primary" data-note-save="' + esc(k) + '">Save</button>' +
+          '<button type="button" class="btn" data-note-cancel>Cancel</button></div>';
+        var ta = card.querySelector("textarea"); ta.focus();
+        card.querySelector("[data-note-save]").addEventListener("click", function () {
+          setNote(k, ta.value.trim()); save(); toast("Saved"); render();
+        });
+        card.querySelector("[data-note-cancel]").addEventListener("click", function () { draw(q); });
       }); });
       $all("[data-note-del]", el).forEach(function (b) { b.addEventListener("click", function () {
-        setNote(b.dataset.noteDel, ""); save(); render();
+        setNote(b.dataset.noteDel, ""); save(); toast("Deleted"); render();
       }); });
     }
     draw("");
-    $("#note-search", el).addEventListener("input", function () { draw(this.value); });
+    var editor = $("#note-editor", el), newText = $("#note-new-text", el);
+    $("#note-new").addEventListener("click", function () {
+      editor.hidden = false; newText.focus();
+      editor.scrollIntoView({ block: "nearest" });
+    });
+    $("#note-new-cancel").addEventListener("click", function () {
+      editor.hidden = true; newText.value = "";
+    });
+    $("#note-new-save").addEventListener("click", function () {
+      var v = newText.value.trim();
+      if (!v) { toast("Write something first"); newText.focus(); return; }
+      setNote("note:" + Date.now(), v); save(); toast("Saved"); render();
+    });
+    var search = $("#note-search", el);
+    if (search) search.addEventListener("input", function () { draw(this.value); });
     var ne = $("#note-export", el); if (ne) ne.addEventListener("click", function () {
-      download("deutsch-daily-notes.md", "# Deutsch Daily notes\n\n" + keys.map(function (k) { return "## " + k + "\n" + S.notes[k] + "\n"; }).join("\n"), "text/markdown");
+      download("deutsch-daily-notes.md", "# Deutsch Daily notes\n\n" + keys.map(function (k) { return "## " + noteLabel(k) + "\n" + S.notes[k] + "\n"; }).join("\n"), "text/markdown");
     });
   }
   function viewQuestions(el) {
@@ -4202,7 +4234,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=145";
+      sc.src = "js/data/exam.js?v=146";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
