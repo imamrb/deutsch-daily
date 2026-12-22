@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v147";
+  var APP_VERSION = "v148";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=147";
+        sc.src = "js/data/wordbank.js?v=148";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2392,7 +2392,7 @@
   function blankKind(ex) {
     var words = (ex.options && ex.options.length ? ex.options : [ex.answer])
       .map(function (w) { return String(w || "").trim().toLowerCase(); }).filter(Boolean);
-    if (!words.length) return "missing word";
+    if (!words.length) return "word";
     function allIn(set) { return words.every(function (w) { return set.indexOf(w) >= 0; }); }
     if (allIn(["der","die","das","den","dem","des","ein","eine","einen","einem","einer","eines",
       "kein","keine","keinen","keinem","keiner","mein","meine","meinen","meinem","meiner",
@@ -2412,7 +2412,7 @@
       "müssen","müsst","will","willst","wollen","wollt","darf","darfst","dürfen","dürft",
       "soll","sollst","sollen","sollt","möchte","möchtest","möchten","möchtet","weiß","weißt","wissen"]))
       return "verb";
-    return "missing word";
+    return "word";
   }
   function exerciseHtml(ex, idx, prefix) {
     /* Owner: no persistent "?" / ___ placeholder. Blank = clean underline,
@@ -2424,7 +2424,7 @@
       '<button type="button" class="ex-blank" data-ex-hint aria-label="Blank: ' + blankLabel +
       ' — tap for a hint"><span class="ex-blank-label">' + blankLabel + "</span></button>");
     if (q.indexOf("ex-blank") >= 0) q = q.replace(/\?\s*$/, ".");
-    var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + "</span>" + q + "</p>" +
+    var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + '</span><span class="ex-q-text">' + q + "</span></p>" +
       (q.indexOf("ex-blank") >= 0 && ex.type !== "order"
         ? '<p class="ex-fill-note">' + (ex.type === "mcq"
             ? "Choose the " + blankLabel + " for the blank."
@@ -4244,7 +4244,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=147";
+      sc.src = "js/data/exam.js?v=148";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
