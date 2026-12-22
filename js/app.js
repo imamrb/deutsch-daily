@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v161";
+  var APP_VERSION = "v162";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -497,10 +497,34 @@
     if (!S.lessonHistory) S.lessonHistory = [];
     S.lessonHistory.push(STORE.stamp({ day: day, action: action, at: today() }));
   }
+  /* v162 (owner): marking a lesson complete adds its words to
+     Learning in Cards — enrolled step 0, due tomorrow. Words already
+     quiz-scored keep their state; never a duplicate record. */
+  function enrollLessonWords(day) {
+    var lesson = LESSONS[day], added = 0;
+    if (!lesson || !lesson.words) return 0;
+    lesson.words.forEach(function (w) {
+      var e = enrichWord(w, day), k = SRS.keyFor(e);
+      if (srs().records[k] || recordForWord(e)) return;
+      var rec = SRS.newRecord(e, today(), 0, addDaysStr(today(), 1));
+      rec.enrolledBy = "lesson";
+      srs().records[k] = rec;
+      added++;
+    });
+    if (added) touchSrs();
+    return added;
+  }
   function completeLesson(day, opts) {
     opts = opts || {};
     var wasDone = S.completedDays.indexOf(day) >= 0;
-    var added = 0; /* v111: finishing a lesson enrols nothing; the Words quiz does */
+    var added = 0;
+    if (window.DD_WORDBANK) added = enrollLessonWords(day);
+    else loadWordbank().then(function () {
+      /* Word bank first, so part of speech (and the SRS key) matches
+         the Words quiz exactly. */
+      var n = enrollLessonWords(day);
+      if (n) { save(); toast(n + " words added to Cards · due tomorrow", 3600); }
+    });
     if (!wasDone) { S.completedDays.push(day); S.completedDays.sort(function (a, b) { return a - b; }); }
     S.blocks[day] = S.blocks[day] || {};
     ["core", "cards", "listen", "speak"].forEach(function (b) { S.blocks[day][b] = true; });
@@ -511,7 +535,7 @@
       awardXP(perfect?50:30, perfect?"Perfect lesson":"Lesson complete", "lesson:"+day); }
     touchStreak(); checkAchievements(); save();
     if (!opts.quiet) {
-      toast("Day " + day + " complete", 3600);
+      toast("Day " + day + " complete" + (added ? " · " + added + " words added to Cards" : ""), 3600);
     }
     return added;
   }
@@ -726,7 +750,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=161";
+        sc.src = "js/data/wordbank.js?v=162";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2018,7 +2042,8 @@
     if (day == null ? !c.lessonComplete : c.day !== day) return false;
     window.__ddCelebrate = null;
     var msg = c.lessonComplete
-      ? "Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
+      ? "Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") +
+        (c.wordsAdded ? " · " + c.wordsAdded + " words added to Cards" : "") + " — next lesson ready"
       : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") +
         (c.next ? " — next: " + c.next : "");
     toast(msg, 3600);
@@ -2030,6 +2055,13 @@
   function resumeHtml(day) {
     var st = lessonStepState(day), cd = curriculumDay(day);
     if (st.lessonDone || st.nextIdx < 0) {
+      if (day >= DATA.curriculum.length) {
+        return '<a class="unit-card resume-card" href="#/exam" aria-label="All lessons complete, open Exam">' +
+          '<span class="unit-main"><span class="unit-eyebrow">All ' + DATA.curriculum.length +
+          ' lessons complete \u2713</span><span class="unit-title">Exam practice</span>' +
+          '<span class="unit-goal">Mock tests and speaking</span></span>' +
+          '<span class="resume-cta" aria-hidden="true">Exam</span></a>';
+      }
       var nd = Math.min(DATA.curriculum.length, day + 1), ncd = curriculumDay(nd);
       return '<a class="unit-card resume-card" data-phase="' + esc(ncd ? ncd.phase : "") +
         '" href="#/lesson/' + nd + '" aria-label="Start Day ' + nd + " " +
@@ -2074,8 +2106,8 @@
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
     var minsToday = Math.max(S.studyLog[today()] || 0, (S.activity[today()] || {}).minutes || 0);
     var active7 = 0;
-    for (var di = 0; di < 7; di++) { var dd = new Date(); dd.setDate(dd.getDate() - di);
-      var aa = S.activity[dd.toISOString().slice(0, 10)];
+    for (var di = 0; di < 7; di++) {
+      var aa = S.activity[addDaysStr(today(), -di)];
       if (aa && (aa.lessons || aa.cards || aa.exercises || aa.minutes)) active7++; }
     var paceWarn = c.done >= 6 && active7 < 4;
     S.lightDays = S.lightDays || {};
@@ -2107,14 +2139,37 @@
       resumeHtml(d0) +
       '<div class="row between today-head"><h2 class="section-title">Today</h2><span class="chip xp-chip">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + ' XP today</span></div><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
-        return item(st0.lessonDone, "#/lesson/" + d0,
-          ICON.book + " Next lesson · Day " + d0 + " <span class=\"small muted\">+30 XP</span>", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
-      (findSession("cards", null)
-        ? item(false, "#/flashcards", ICON.layers + " Resume cards", "paused")
-        : dueCount > 0
-          ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
-          : item(((S.activity[today()] || {}).cards || 0) > 0, "#/flashcards", ICON.layers + " Cards <span class=\"small muted\">+20 XP</span>", ((S.activity[today()] || {}).cards || 0) > 0 ? "✓" : enrolledCount() ? "" : "start")) +
-      (week ? item(false, "#/test/" + week, ICON.pencil + " Weekly test " + week + " <span class=\"small muted\">+20 XP</span>", "W" + week) : "") +
+        var lessonsToday = (S.activity[today()] || {}).lessons || 0;
+        var planned = Math.max(1, days.length);
+        if (st0.lessonDone)
+          return item(true, "#/exam", ICON.book + " All lessons complete", "✓");
+        if (lessonsToday >= planned)
+          return item(true, "#/lesson/" + d0, ICON.book + " Lesson done today", "✓");
+        return item(false, "#/lesson/" + d0,
+          ICON.book + " Next lesson · Day " + d0 + " <span class=\"small muted\">+30 XP</span>",
+          lightToday ? "light day" : st0.doneCount + "/8"); })() +
+      (function () {
+        var cardsToday = (S.activity[today()] || {}).cards || 0;
+        if (findSession("cards", null))
+          return item(false, "#/flashcards", ICON.layers + " Resume cards", "Paused");
+        if (dueCount > 0)
+          return item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "");
+        if (cardsToday > 0)
+          return item(true, "#/flashcards", ICON.layers + " Cards done today", "✓");
+        if (enrolledCount() && newCardsLeftToday() <= 0)
+          return item(true, "#/flashcards", ICON.layers + " Cards · nothing due", "✓");
+        return item(false, "#/flashcards", ICON.layers + " Cards", enrolledCount() ? "" : "start");
+      })() +
+      (function () {
+        if (week)
+          return item(false, "#/test/" + week, ICON.pencil + " Weekly test " + week, "W" + week);
+        var takenToday = (S.testScores || []).filter(function (t) {
+          return t.date === today() && /^Weekly test \d+$/.test(t.label || "");
+        })[0];
+        return takenToday
+          ? item(true, "#/progress", ICON.pencil + " " + esc(takenToday.label) + " done", "✓")
+          : "";
+      })() +
       "</div>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
@@ -2359,13 +2414,13 @@
       '<span class="pt-stats">' + ICON.starFill + " " + g.xp + ' XP <span class="pt-dot">\u00b7</span> ' +
       S.streak.count + "-day streak</span></span>" + chev + "</span>" +
       '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="pt-pct">' + pct + "%</span></span></a>" +
+      '<span class="pt-pct">' + pct + "% lessons</span></span></a>" +
       dayNightHtml() +
       group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
-        ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
-      group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"]]) +
-      group("Plan", [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"],
-        ["#/audio-test", "speaker", "Test audio"], ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
+        ["#/words", "layers", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
+      group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"], ["#/questions", "chat", "Questions"]]) +
+      group("More", [["#/plan", "calendar", "Study plan"],
+        ["#/audio-test", "headphones", "Test audio"], ["#/help", "help", "Help"], ["#/settings", "sliders", "Settings"]]);
     $all("[data-daynight]", el).forEach(function (b) {
       b.addEventListener("click", function () { setDayNight(b.dataset.daynight); render(); });
     });
@@ -3470,9 +3525,11 @@
           doneSteps.push(i);
           awardXP(5, "Step", "step:" + day + ":" + i);
         }
+        var wordsAdded = 0;
         if (i === 7) {
           doneSteps = [0, 1, 2, 3, 4, 5, 6, 7];
-          if (S.completedDays.indexOf(day) < 0) completeLesson(day, { quiet: true });
+          if (S.completedDays.indexOf(day) < 0)
+            wordsAdded = completeLesson(day, { quiet: true });
         }
         S.lessonStepsDone[day] = doneSteps;
         save();
@@ -3480,7 +3537,7 @@
         /* Owner 22 Dec final: Intro Done goes straight to Words; every
            other part Done returns to the lesson tree to pick next. */
         window.__ddCelebrate = i === 7
-          ? { day: day, xp: xp, lessonComplete: true,
+          ? { day: day, xp: xp, lessonComplete: true, wordsAdded: wordsAdded,
               undoStep: wasDone ? null : 7, step: STEP_NAMES[7] }
           : { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1],
               xp: xp, undoStep: wasDone ? null : i };
@@ -4403,7 +4460,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=161";
+      sc.src = "js/data/exam.js?v=162";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5624,11 +5681,13 @@
     var startOffset = (weeks - 1) * 7 + ((endDate.getDay() + 6) % 7); /* back to Monday */
     var start = addDaysStr(end, -startOffset);
     var months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    var monthRow = "", cols = "", lastMonth = -1, totalActive = 0;
+    var monthRow = "", cols = "", lastMonth = -1, lastLabelCol = -9, totalActive = 0;
     for (var wI = 0; wI < weeks; wI++) {
       var monday = addDaysStr(start, wI * 7);
       var m = +monday.split("-")[1] - 1;
-      monthRow += '<span class="heat-month">' + (m !== lastMonth ? months[m] : "") + "</span>";
+      var showMonth = m !== lastMonth && wI - lastLabelCol >= 3;
+      if (showMonth) lastLabelCol = wI;
+      monthRow += '<span class="heat-month">' + (showMonth ? months[m] : "") + "</span>";
       lastMonth = m;
       cols += '<span class="heat-col">';
       for (var dI = 0; dI < 7; dI++) {
@@ -5675,7 +5734,7 @@
         text: t.label + " — " + t.score + "%" });
     });
     items.sort(function (a, b) { return String(b.at) < String(a.at) ? -1 : 1; });
-    if (!items.length) return emptyState("No activity yet", "Complete a lesson and it shows up here.", "#/lesson/" + nextLessonDay(), "Continue");
+    if (!items.length) return '<p class="small muted">No activity yet — complete a lesson and it shows up here.</p>';
     return items.slice(0, limit || 10).map(function (i) {
       return "<p>" + esc(i.text) + ' <span class="muted small">' + fmtDate(i.date) + "</span></p>";
     }).join("");
@@ -5694,37 +5753,38 @@
     function tile(icon, val, label) {
       return '<div class="stat tile"><span class="tile-ic" aria-hidden="true">' + icon + "</span><b>" + val + "</b><span>" + label + "</span></div>";
     }
-    el.innerHTML = '<h1 class="sr-only">Profile</h1><div class="profile-hero card"><span class="avatar big ' + frame + '" aria-hidden="true">' +
+    el.innerHTML = '<h1 class="sr-only">Profile</h1><a class="step-back profile-back" href="#/profile" aria-label="Back to Profile">' + ICON.arrowL + 'Profile</a><div class="profile-hero card"><span class="avatar big ' + frame + '" aria-hidden="true">' +
       esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-id"><b>' + esc(u.name || "Guest") + "</b>" +
-      '<span class="chip">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span></span>" +
+      '<span class="chip chip-plain">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span></span>" +
       ringHtml(pct, pct + "% of lessons") + "</div>" +
       '<div class="chip-row">' +
-      '<span class="chip">\uD83D\uDD25 ' + S.streak.count + "</span>" +
-      '<span class="chip">\u2744\uFE0F ' + S.streak.freezes + "</span>" +
-      '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span>" +
-      '<span class="chip">Lv ' + li.level + " \u00b7 " + esc(li.title) + "</span></div>" +
+      '<span class="chip chip-plain">\uD83D\uDD25 ' + S.streak.count + "-day streak</span>" +
+      '<span class="chip chip-plain">\u2744\uFE0F ' + S.streak.freezes + (S.streak.freezes === 1 ? " freeze" : " freezes") + "</span>" +
+      '<span class="chip chip-plain xp-chip">\u2B50 ' + g.xp + " XP</span>" +
+      '<span class="chip chip-plain">Level ' + li.level + " \u00b7 " + esc(li.title) + "</span></div>" +
       '<div class="grid tiles">' +
-      tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "lessons") +
-      tile("\uD83C\uDCCF", enrolledCount(), "words") +
-      tile("\u23F1\uFE0F", totalMin >= 60 ? Math.round(totalMin / 60 * 10) / 10 + "h" : totalMin + "\u2032", "study") +
-      tile("\uD83C\uDFAF", retention + "%", "retention") + "</div>" +
+      tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "Lessons") +
+      tile("\uD83D\uDD24", enrolledCount(), "Words") +
+      tile("\u23F1\uFE0F", totalMin >= 60 ? Math.round(totalMin / 60 * 10) / 10 + "h" : totalMin + "\u2032", "Study") +
+      tile("\uD83C\uDFAF", retention + "%", "Retention") + "</div>" +
       '<h2 class="section-title">Activity</h2><div class="profile-heat">' + heatmapHtml(26) + '</div>' +
       '<h2 class="section-title">Levels</h2>' + levelProgressRows() +
       '<h2 class="section-title">Badges <span class="muted">' + earned + "/" + badges.length + '</span></h2>' +
       '<div class="badge-shelf icons-only">' + badges.map(function (d) {
         var on = S.achievements.indexOf(d[0]) >= 0 || d[3];
-        return '<span class="badge' + (on ? " on" : "") + '" title="' + esc(d[2]) + (on ? "" : " (locked)") +
-          '" aria-label="' + esc(d[2]) + (on ? "" : " locked") + '">' + d[1] + "</span>";
+        return '<button type="button" class="badge' + (on ? " on" : "") + '" data-badge="' + esc(d[2]) + (on ? "" : " · locked") +
+          '" aria-label="' + esc(d[2]) + (on ? "" : " locked") + '">' + d[1] + "</button>";
       }).join("") + "</div>" +
       '<details class="accordion"><summary>Details</summary>' +
       (u.email ? '<p class="small muted">' + esc(u.email) + "</p>" : "") +
       '<p class="small muted">' + S.plan.minutesPerDay + " min/day \u00b7 " + S.plan.daysPerWeek +
       " days/week \u00b7 finish ~" + fmtDate(c.projectedFinish) + "</p>" +
       recentActivityHtml(6) +
-      '<div class="row"><a class="btn small quiet-btn" href="#/plan">Plan</a>' +
-      '<a class="btn small quiet-btn" href="#/progress">Progress</a>' +
-      '<a class="btn small quiet-btn" href="#/settings">Settings</a></div></details>';
+      '</details>';
+    $all("[data-badge]", el).forEach(function (b) {
+      b.addEventListener("click", function () { toast(b.dataset.badge); });
+    });
     bindCommon(el);
   }
 
@@ -5808,7 +5868,7 @@
         '<br><span class="muted small">Profile on this device' + (u.guest ? " (guest)" : "") + "</span></span></div>" +
         '<label>Name<input type="text" id="profile-name" value="' + esc(u.name) + '"></label>' +
         '<label>Email (optional)<input type="email" inputmode="email" id="profile-email" value="' + esc(u.email || "") + '"></label>' +
-        '<div class="row"><button class="btn" id="profile-save">Save</button>' +
+        '<div class="row"><button class="btn primary" id="profile-save">Save</button>' +
         '<button class="btn" id="profile-signout" aria-label="Sign out — progress stays on this device">Sign out</button></div>';
     } else {
       h += '<a class="btn primary" href="#/welcome">Set up profile</a>';
@@ -6292,13 +6352,13 @@
       }).join("") + "</div>" +
       '<label>Font size<input type="number" inputmode="numeric" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
       '<button class="btn primary" id="set-save">Save</button></details>' +
-      '<p class="small muted">Word reviews are saved on this device only until cloud sync is set up.</p>' +
       '<details class="accordion"><summary>Backup</summary>' +
-      '<div class="row"><button class="btn" id="backup-export" aria-label="Export backup as JSON">Export</button>' +
+      '<p class="small muted">Word reviews are saved on this device only until cloud sync is set up.</p>' +
+      '<div class="row backup-row"><button class="btn" id="backup-export" aria-label="Export backup as JSON">Export</button>' +
       '<label class="btn">Import<input type="file" id="backup-import" accept="application/json" hidden aria-label="Import backup JSON"></label>' +
       '<button class="btn" id="ics" aria-label="Download daily reminder calendar file">Reminder</button></div>' +
       '<h3>Words' + infoBtn("One canonical word set shared with derwortschatz.com. Export/import in derwortschatz JSON format.", "Words backup") + "</h3>" +
-      '<div class="row"><button class="btn" id="anki-export" aria-label="Export flashcards for Anki">Anki export</button>' +
+      '<div class="row backup-row"><button class="btn" id="anki-export" aria-label="Export flashcards for Anki">Anki export</button>' +
       '<button class="btn" id="vocab-export" aria-label="Export vocabulary as derwortschatz JSON">Export words</button>' +
       '<label class="btn">Import words<input type="file" id="vocab-import" accept="application/json" hidden aria-label="Import derwortschatz JSON"></label></div></details>' +
       '<details class="accordion"><summary>Danger</summary>' +

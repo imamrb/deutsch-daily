@@ -92,10 +92,15 @@
       return { record: rec, scored: false, reason: "mastered" };
     if (rec && rec.lastScored === today)
       return { record: rec, scored: false, reason: "already-today" };
-    if (rec && rec.due && rec.due > today)
+    /* Early practice does not score — but a word enrolled by lesson
+       completion (v162, never scored yet, due tomorrow) still scores
+       on its first quiz attempt today. */
+    if (rec && rec.due && rec.due > today &&
+        !(rec.enrolledBy === "lesson" && !rec.lastScored))
       return { record: rec, scored: false, reason: "early" };
+    var fresh = !rec || (rec.enrolledBy === "lesson" && !rec.lastScored);
     var r = rec ? Object.assign({}, rec) : newRecord(word, today, 0, addDays(today, 1));
-    if (!rec) {
+    if (fresh) {
       /* New word: "I already know this" + correct starts at step 2. */
       r.step = correct && opts.skippedLearn ? 2 : 0;
       r.due = correct ? addDays(today, LADDER[r.step]) : addDays(today, 1);
@@ -111,7 +116,7 @@
     r.lastScored = today;
     if (opts.eventId) r.lastEvent = opts.eventId;
     r.updatedAt = nowIso(opts);
-    return { record: r, scored: true, reason: rec ? "review" : "new" };
+    return { record: r, scored: true, reason: fresh ? "new" : "review" };
   }
 
   /* Skip without penalty (too few choices, or audio did not play):

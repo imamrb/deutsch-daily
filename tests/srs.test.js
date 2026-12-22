@@ -380,3 +380,17 @@ ok("service worker keeps data", () => {
 });
 
 console.log("\n" + n + " srs tests passed");
+
+/* v162: lesson-enrolled word (unscored, due tomorrow) scores on first quiz */
+ok("lesson-enrolled unscored scores same day", () => {
+  const rec = { ...SRS.newRecord(hund, T, 0, SRS.addDays(T, 1)), enrolledBy: "lesson" };
+  const out = SRS.score(rec, hund, true, { today: T });
+  assert.strictEqual(out.scored, true);
+  assert.strictEqual(out.record.due, SRS.addDays(T, 1));
+  const wrong = SRS.score(rec, hund, false, { today: T });
+  assert.strictEqual(wrong.scored, true);
+  assert.strictEqual(wrong.record.fails, 1);
+  /* migration-style unscored record still early-blocked */
+  const mig = SRS.newRecord(hund, T, 2, SRS.addDays(T, 3));
+  assert.strictEqual(SRS.score(mig, hund, true, { today: T }).reason, "early");
+});
