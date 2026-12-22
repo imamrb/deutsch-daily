@@ -561,13 +561,11 @@ ok("v181 finish from remaining lessons, no start/end fields", () => {
   assert.ok(!app.includes('id="plan-start"') && !app.includes('id="plan-end"') && !app.includes('id="plan-use-end"'), "date inputs back");
 });
 
-ok("v182 Continue Day N on Profile tab", () => {
+ok("v182 Continue Day N on Profile tab (superseded v188)", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const prof = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
-  assert.ok(prof.includes("nextLessonDay()"), "Profile tab must compute next day");
-  assert.ok(prof.includes('Continue \\u00b7 Day '), "Continue Day N missing from Profile tab");
-  assert.ok(prof.includes('href="#/lesson/'), "Continue must open lesson tree");
+  assert.ok(!prof.includes('Continue \\u00b7 Day '), "Continue button back on Profile tab");
 });
 
 ok("v183 no Finish step, lesson auto-completes", () => {
@@ -584,12 +582,12 @@ ok("v183 no Finish step, lesson auto-completes", () => {
 });
 
 
-ok("v184 Continue removed from Profile details, kept on tab main", () => {
+ok("v184 Continue removed from Profile details (tab too, v188)", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const tab = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
   const det = app.slice(app.indexOf("function viewProfileDetails"), app.indexOf("function viewHelp"));
-  assert.ok(tab.includes('Continue \\u00b7 Day '), "Continue must stay on Profile tab main");
+  assert.ok(!tab.includes('Continue \\u00b7 Day '), "Continue must stay off Profile tab");
   assert.ok(!det.includes("Continue"), "Continue must be removed from Profile details/list view");
   assert.ok(det.includes("Edit account"), "Edit account stays in Profile details");
 });
