@@ -200,7 +200,7 @@ ok("v108 light default + welcome + test audio", () => {
   for (const k of ["audioTestHtml", "bindAudioTest", "viewAudioTest", "#/audio-test",
     "German voices", "Selected voice", "Engine", "Last error",
     "Speech services by Google", "Preferred engine", "Install voice data",
-    "Spoken Content", "Read &amp; Speak", "iosMajor", "android.settings.TTS_SETTINGS", "com.google.android.tts"])
+    "Spoken Content", "Read &amp; Speak", "iosMajor", "android.settings.SETTINGS", "com.google.android.tts"])
     assert.ok(app.includes(k), k);
   assert.ok(audio.includes("unlock") && audio.includes("unlocked"), "audio unlock state");
   assert.ok(!/\.mp3/.test(app + audio), "hosted mp3 back");

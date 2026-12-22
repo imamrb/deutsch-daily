@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v118";
+  var APP_VERSION = "v119";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=118";
+        sc.src = "js/data/wordbank.js?v=119";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=118";
+      sc.src = "js/data/exam.js?v=119";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5526,8 +5526,9 @@
       return '<span class="at-search-term">🔍 Type: <b>' + term + "</b></span>";
     }
     function step(html) { return "<p>" + html + "</p>"; }
-    var playBtns = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.TTS_SETTINGS;end">Open speech settings</a>' +
-      '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
+    var playBtns = '<div class="row"><a class="btn small" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
+    var settingsBtn = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.SETTINGS;end">Open Settings</a></div>' +
+      '<p class="small muted">Button does nothing? Open Settings yourself, then search.</p>';
     function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
       var list = [
         step("Play Store → <b>Speech services by Google</b> → <b>Install</b> or <b>Update</b>.<br>Already done? Tap Next."),
@@ -5550,7 +5551,7 @@
       var term = (ios && ios < 26) ? "Spoken Content" : "Read &amp; Speak";
       var otherTerm = term === "Read &amp; Speak" ? "Spoken Content" : "Read &amp; Speak";
       steps = [
-        step("Open <b>Settings</b>. Pull down, tap <b>search</b>." + typeThis(term) +
+        step("Open <b>Settings</b> yourself — websites cannot open it. Pull down, tap <b>search</b>." + typeThis(term) +
           '<span class="at-fallback-note">No search? Settings → Accessibility → ' + term + " → Voices.</span>"),
         step("Tap <b>" + term + "</b> — says <b>Accessibility</b> under it.<br>" +
           "✕ Not Siri. Nothing? Type <b>" + otherTerm + "</b> instead."),
@@ -5563,16 +5564,16 @@
       steps = androidSteps("Text-to-speech", "General management",
         "Settings → General management → Text-to-speech",
         step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
-      extra = playBtns;
+      extra = { 0: playBtns, 1: settingsBtn };
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "",
         "Settings → Additional settings → Accessibility → Vision → Text-to-speech output",
         step("Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."));
-      extra = playBtns;
+      extra = { 0: playBtns, 1: settingsBtn };
     } else if (brand === "pixel") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
         "Settings → Accessibility → Text-to-speech output", "");
-      extra = playBtns;
+      extra = { 0: playBtns, 1: settingsBtn };
     } else {
       steps = [
         step("Open <b>Settings</b>. Use <b>search</b>." + typeThis("Speech")),
@@ -5581,12 +5582,12 @@
         step("Wait till done. Back here. Tap <b>Test sound</b>.")
       ];
     }
-    return { steps: steps, extra: extra, extraStep: 0 };
+    return { steps: steps, extra: extra };
   }
   function guideStepsHtml(brand) { /* one step only (wizard) */
     var g = guideSteps(brand);
     var i = Math.max(0, Math.min(guideStepIndex, g.steps.length - 1));
-    return g.steps[i] + (i === g.extraStep ? g.extra : "");
+    return g.steps[i] + ((g.extra && g.extra[i]) || "");
   }
   var guideStepIndex = 0, guideStepBrand = "";
   function guideChooserHtml() {
