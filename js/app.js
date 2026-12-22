@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v139";
+  var APP_VERSION = "v140";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=139";
+        sc.src = "js/data/wordbank.js?v=140";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3619,15 +3619,16 @@
     function cardsStatsHtml() {
       var recs = Object.keys(srs().records).map(function (k) { return srs().records[k]; });
       var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
-      var stats = [[ICON.repeat, dueKeysToday().length, "due"],
-        [ICON.sprout, recs.length - mastered, "learning"],
-        [ICON.check, mastered, "mastered"],
-        [ICON.layers, Math.max(0, newCardsLeftToday()), "new left"]];
-      return '<div class="home-stats cards-stats" role="group" aria-label="Cards stats">' +
+      /* Emoji + text always (owner): 🌱 learning, ⭐ mastered, ✨ new. */
+      var stats = [["🔁", dueKeysToday().length, "Due"],
+        ["🌱", recs.length - mastered, "Learning"],
+        ["⭐", mastered, "Mastered"],
+        ["✨", Math.max(0, newCardsLeftToday()), "New left today"]];
+      return '<p class="cards-stats" role="group" aria-label="Cards stats">' +
         stats.map(function (x) {
-          return '<span class="home-stat"><span class="home-stat-ic" aria-hidden="true">' + x[0] +
-            "</span><b>" + x[1] + "</b><small>" + x[2] + "</small></span>";
-        }).join("") + "</div>";
+          return '<span class="cards-stat"><span aria-hidden="true">' + x[0] +
+            "</span> <b>" + x[1] + "</b> " + x[2] + "</span>";
+        }).join('<span class="cards-stat-dot" aria-hidden="true">·</span>') + "</p>";
     }
     function cardsDeckHtml() {
       var n = Object.keys(srs().records).length;
@@ -3644,8 +3645,7 @@
       var recs = Object.keys(srs().records).map(function (k) { return srs().records[k]; });
       var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
       var suggest = due.length > 100 && srs().dismissedReviewOn !== today();
-      el.innerHTML = "<h1>Cards</h1>" +
-        (due.length ? '<p class="srs-due-line">Review due: <b>' + due.length + "</b></p>" : "") +
+      el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
         (suggest
           ? '<div class="srs-suggest" role="note"><p>Many reviews due. Do one chunk of 20, then your lesson.</p>' +
             '<button type="button" class="btn small quiet-btn" id="srs-suggest-x" aria-label="Dismiss for today">Dismiss</button></div>'
@@ -3665,15 +3665,14 @@
               '<p class="small muted">Extra words join your reviews.</p></div>'
             : '<p class="small muted">No new words in this lesson.</p>') +
         "</div>" +
-        cardsStatsHtml() +
+        cardsDeckHtml() +
         '<details class="accordion"><summary>Add word</summary>' +
         '<label>German<input type="text" id="custom-de" placeholder="der Bahnhof" aria-label="German, with article if noun"></label>' +
         '<label>Plural<input type="text" id="custom-plural" placeholder="die Bahnhöfe" aria-label="Plural (optional)"></label>' +
         '<label>English<input type="text" id="custom-en" placeholder="train station"></label>' +
         '<label>Example<input type="text" id="custom-example" placeholder="Der Bahnhof ist groß." aria-label="Example sentence"></label>' +
         '<label>Emoji<input type="text" id="custom-emoji" placeholder="🚉" maxlength="8" aria-label="Emoji (optional, memory aid)"></label>' +
-        '<button class="btn block" id="custom-add">Add word</button></details>' +
-        cardsDeckHtml();
+        '<button class="btn block" id="custom-add">Add word</button></details>';
       bindCommon(el);
       var x = $("#srs-suggest-x", el);
       if (x) x.addEventListener("click", function () {
@@ -3753,11 +3752,11 @@
       });
     }
     function drawCardsHomePaused(sess) {
-      el.innerHTML = "<h1>Cards</h1>" +
+      el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
         '<div class="empty"><p class="empty-line">' +
         (sess.kind === "review" ? "Review" : "New words") + " paused</p>" +
         '<button type="button" class="btn primary" id="srs-resume">Resume</button></div>' +
-        cardsStatsHtml() + cardsDeckHtml();
+        cardsDeckHtml();
       $("#srs-resume", el).addEventListener("click", function () {
         mountCardsSession(sess);
       });
@@ -3770,11 +3769,10 @@
       var poolLeft = newWordsPool().length > 0;
       var canLearn = newCardsLeftToday() > 0 && poolLeft;
       var canMore = !canLearn && poolLeft;
-      el.innerHTML = "<h1>Cards</h1>" +
+      el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
         '<div class="empty srs-done-zone"><p class="empty-line">' +
         (sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
         " · " + right + "/" + sess.keys.length + " right</p>" +
-        (due > 0 ? '<p class="small muted">Review due: ' + due + "</p>" : "") +
         '<div class="srs-home-actions">' +
         (due > 0 ? '<button type="button" class="btn primary block" id="srs-next-review">Review ' +
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
@@ -3783,7 +3781,7 @@
         (canMore ? '<button type="button" class="btn srs-learn-more' + (due > 0 ? "" : " primary") +
           '" id="srs-next-more">Learn more</button>' : "") +
         '<a class="btn block" href="#/">Home</a></div></div>' +
-        cardsStatsHtml() + cardsDeckHtml();
+        cardsDeckHtml();
       var nr = $("#srs-next-review", el);
       if (nr) nr.addEventListener("click", startReview);
       var nl = $("#srs-next-learn", el);
@@ -4162,7 +4160,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=139";
+      sc.src = "js/data/exam.js?v=140";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

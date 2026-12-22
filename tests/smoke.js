@@ -318,9 +318,21 @@ ok("v139 cards stats + deck visible", () => {
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
   assert.ok(app.includes("cardsStatsHtml()") && app.includes("cardsDeckHtml()"), "stats/deck helpers gone");
-  assert.ok((app.match(/cardsStatsHtml\(\) \+ cardsDeckHtml\(\)/g) || []).length >= 2,
-    "stats+deck must show on paused and done screens too");
+  assert.ok((app.match(/cardsDeckHtml\(\)/g) || []).length >= 3,
+    "deck must show on home, paused and done screens");
   assert.ok(!app.includes("<summary>Deck</summary>"), "deck hidden in accordion again");
   assert.ok(!css.includes("padding-top:18vh"), "done zone pushes stats/deck off-screen again");
+});
+
+ok("v140 cards stats above primary with emoji+text", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  for (const k of ['"🌱"', '"⭐"', '"✨"', '"Learning"', '"Mastered"', '"New left today"'])
+    assert.ok(app.includes(k), k);
+  const home = app.slice(app.indexOf("function drawCardsHome()"), app.indexOf("function deckHtml()"));
+  assert.ok(home.indexOf("cardsStatsHtml()") < home.indexOf("srs-home-actions"),
+    "stats must be above Learn new words");
+  assert.ok(home.indexOf("cardsDeckHtml()") > home.indexOf("srs-home-actions"),
+    "deck must be below the primary action");
 });
 console.log("\n" + n + " smoke tests passed");

@@ -394,3 +394,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v137 (owner): Undo action removed from all popup/toasts (plain toast only; exercise word-order Undo button unchanged).
 - v138 (owner): Cards new-word batch = 10 (learn + quiz, incl. Learn more extra); lesson Words batch stays 5. Learn more = centered prominent primary in thumb zone on done/no-words screens.
 - v139 (owner): Cards stats + deck restored visible — compact stat strip (due/learning/mastered/new left) + open Deck list (not collapsed accordion) on Cards home, paused and done screens; done-zone 18vh push removed (it hid stats/deck below fold); one primary per Cards screen.
+- v140 (owner): Cards stats above the primary action as emoji+text line (🔁 Due · 🌱 Learning · ⭐ Mastered · ✨ New left today), deck directly below primary, Add word last; same order paused/done.
