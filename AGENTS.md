@@ -423,3 +423,5 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v165 (owner): Today Lesson done shows last completed lesson today (lessonHistory, redone excluded) and opens its lesson tree, not next lesson; planned lesson count from study-plan pace (lessonsPerDay rounded, not days.length near course end), remaining shown as "N left" when >1; Home progress label "Progress A1" (current level, no arrow); XP today as subheading below Today tasks.
 
 - v166 (owner): Profile tab adds Time spent · 14 days bars + total + Target min/day; Home More section removed entirely (also-today/pace/neighbours/timer/tests-mocks) and Light day feature/label removed (legacy lightDays data kept in store for compat, no UI). Time tracked from active lesson study only (lesson route, visible, interacted <90s).
+- v167 (owner): XP tracking removed everywhere (streak + time spent only); declutter 1-6 (Resume duplicate, XP/Day counters, Profile detail page, Minutes copies, Stats merged into Progress, badges/heatmap once).
+- v168 (owner): Today lesson task shows no "(done today)" text — Lesson · Day N + Done badge only (smoke guard).

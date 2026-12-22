@@ -301,6 +301,13 @@ ok("v166 profile time spent, home more/light day removed", () => {
   assert.ok(!home.includes("<summary>More</summary>"), "home More section back");
   assert.ok(app.includes('if (currentRoute !== "lesson") return;'), "time must track active lesson study only");
 });
+ok("v168 lesson task no (done today) text, Done badge only", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const home = app.slice(app.indexOf("function viewHome(el)"), app.indexOf("function viewPlan(el)"));
+  assert.ok(!/done today/i.test(home), "(done today) text back on Today tasks");
+  assert.ok(home.includes('" Lesson · Day " + lastDone, "Done"'),
+    "done lesson row must be Lesson · Day N + Done badge");
+});
 ok("v123 example flipped side only", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");

@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v167";
+  var APP_VERSION = "v168";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -762,7 +762,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=167";
+        sc.src = "js/data/wordbank.js?v=168";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4384,7 +4384,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=167";
+      sc.src = "js/data/exam.js?v=168";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -6474,10 +6474,10 @@ $("#vocab-export", el).addEventListener("click", function () {
         viewVerbQuiz(el, qp);
       }
       else if (route === "verbs") viewVerbs(el);
-      else if (route === "stats") viewProgress(el); /* legacy: Stats merged into Progress v167 */
+      else if (route === "stats") viewProgress(el); /* legacy: Stats merged into Progress v168 */
       else if (route === "revenge") viewRevenge(el);
       else if (route === "progress") viewProgress(el);
-      else if (route === "profile" && parts[1] === "detail") viewProfileTab(el); /* legacy: detail removed v167 */
+      else if (route === "profile" && parts[1] === "detail") viewProfileTab(el); /* legacy: detail removed v168 */
       else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
