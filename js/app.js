@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v127";
+  var APP_VERSION = "v128";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=127";
+        sc.src = "js/data/wordbank.js?v=128";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4174,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=127";
+      sc.src = "js/data/exam.js?v=128";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5681,12 +5681,10 @@
           (resultUnder ? " — says <b>" + resultUnder + "</b> under it" : "") +
           ".<br>✕ Not TalkBack."),
         step("<b>Preferred engine</b> → pick <b>Google</b> (Speech Recognition &amp; Synthesis)."),
-        step("Tap the <b>gear</b> next to Google → <b>Install voice data</b>."),
-        step("⬇️ Tap <b>" + (langLabel || "Deutsch (Deutschland)") + "</b> → <b>download</b>. Wait till done."),
-        step("Keep <b>Google</b> picked. Settings done.")
+        step("Tap the <b>⚙️ Settings icon</b> next to Google → <b>Install voice data</b>."),
+        step("⬇️ Tap <b>" + (langLabel || "Deutsch (Deutschland)") + "</b> → <b>download</b>. Wait till done.")
       ];
-      if (brandExtra) list.push(brandExtra);
-      list.push(step("🔊 Back here. Volume up. Tap <b>Test sound</b>."));
+      list.push(brandExtra || step("🔊 Keep <b>Google</b> picked. Back here, volume up, tap <b>Test sound</b>."));
       return list;
     }
     if (brand === "iphone") {
@@ -5700,18 +5698,17 @@
           "✕ Not Siri. Nothing? Type <b>" + otherTerm + "</b> instead."),
         step("Tap <b>Voices</b> → <b>German</b>."),
         step("⬇️ Tap a <b>German</b> voice — <b>Anna</b> if shown → <b>download</b>.<br>Enhanced / Premium = better. Use Wi-Fi."),
-        step("Wait till done. Tap the voice — tick <b>✓</b>."),
-        step("🔊 Silent switch <b>off</b>. Volume up. Tap <b>Test sound</b>.")
+        step("🔊 Wait till done. Tap the voice — tick <b>✓</b>. Silent switch <b>off</b>, volume up, tap <b>Test sound</b>.")
       ];
     } else if (brand === "samsung") {
       steps = androidSteps("Text-to-speech", "Accessibility",
         "Settings → Accessibility → Text-to-speech",
-        step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."), "Germany");
+        step("🔊 Pick <b>Google</b> (not Samsung text-to-speech). Back here, volume up, tap <b>Test sound</b>."), "Germany");
       extra = { 0: playBtns };
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
         "Settings → Additional settings → Accessibility → Vision → Text-to-speech output",
-        step("Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."), "Deutsch (Deutschland)</b> — may show <b>German (Germany)");
+        step("🔊 Keep <b>Google</b> picked. Back here, volume up, tap <b>Test sound</b>.<br>Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."), "Deutsch (Deutschland)</b> — may show <b>German (Germany)");
       extra = { 0: playBtns };
     } else if (brand === "pixel") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
@@ -5720,7 +5717,7 @@
     } else {
       steps = [
         step("Open <b>Settings</b>. Use <b>search</b>." + typeThis("Speech")),
-        step("<b>Mac:</b> Accessibility → <b>Read &amp; Speak</b> (older: Spoken Content) → System voice ⓘ → <b>German</b> → download."),
+        step("<b>Mac:</b> Accessibility → <b>Read &amp; Speak</b> (older: Spoken Content) → System voice info icon → <b>German</b> → download."),
         step("<b>Windows:</b> Time &amp; language → Speech → Manage voices → Add voices → <b>German</b> → Add."),
         step("Wait till done. Back here. Tap <b>Test sound</b>.")
       ];
