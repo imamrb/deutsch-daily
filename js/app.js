@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v174";
+  var APP_VERSION = "v175";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=174";
+        sc.src = "js/data/wordbank.js?v=175";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2107,7 +2107,8 @@
     if (c.lessonComplete) confetti();
     return true;
   }
-  /* Home: ONE Resume card opens the LESSON TREE (owner 18 Dec) with NEXT
+  /* Home: Resume today's lesson card after Progress, before Today (owner v175,
+     restored). Opens the LESSON TREE with NEXT
      highlighted + fully visible; tap NEXT there to enter the step. */
   function resumeHtml(day) {
     var st = lessonStepState(day), cd = curriculumDay(day);
@@ -2171,6 +2172,7 @@
         var from = S.plan.currentLevel === "basic" ? "A1" : S.plan.currentLevel;
         return '<p class="home-progress-label"><span>Progress ' + from + '</span><span>' + lp + '%</span></p>' +
           '<div class="progress" role="progressbar" aria-label="Progress ' + from + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + lp + '"><i style="width:' + lp + '%"></i></div>'; })() +
+      resumeHtml(d0) +
       '<div class="row between today-head"><h2 class="section-title">Today</h2></div><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
         var lessonsToday = (S.activity[today()] || {}).lessons || 0;
@@ -4546,7 +4548,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=174";
+      sc.src = "js/data/exam.js?v=175";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

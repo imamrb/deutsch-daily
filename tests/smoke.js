@@ -418,7 +418,6 @@ ok("v167 no XP/quests, declutter 1-6", () => {
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   assert.ok(!/\bXP\b|questHtml|dailyQuests|today-xp/.test(app), "XP/quest UI back");
   const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
-  assert.ok(!home.includes("resumeHtml(d0)"), "Resume duplicate back on Home");
   assert.ok(home.includes("\"streak\"") && home.includes("learned today"), "streak/time must stay");
   assert.ok(!app.includes("function viewStats") && !app.includes("function viewProfile("), "Stats/detail pages back");
   assert.strictEqual((app.match(/badgeShelfHtml\(\)/g) || []).length, 2, "badges once (def+Progress)");
@@ -445,7 +444,6 @@ ok("v172 Today always Lesson/Cards/Test, SW no stale app.js", () => {
   assert.ok(home.includes(">Today</h2>"), "Today heading gone");
   assert.ok(home.includes("Lesson · Day") && home.includes("Cards"), "Lesson/Cards rows gone");
   assert.ok(home.includes("nextWeeklyTest()") && home.includes("After Day"), "Test row must show when not due");
-  assert.ok(!home.includes("resumeHtml(d0)"), "Resume duplicate back");
   assert.ok(!sw.includes("ignoreSearch: true"), "SW ignoreSearch serves stale versioned assets");
   assert.ok(sw.includes('e.request.mode === "navigate"'), "navigation must be network-first");
   assert.ok(app.includes('updateViaCache: "none"'), "SW update check must bypass HTTP cache");
@@ -480,6 +478,18 @@ ok("v174 profile card details, name tap account", () => {
   for (const k of ["streak", "lessons done", "words learned", "time spent", "Activity", "timeSpentHtml()", "heatmapHtml(26)"])
     assert.ok(det.includes(k), k);
   assert.ok(!/\bXP\b|quest|badge/i.test(det), "gimmick in details");
+});
+
+ok("v175 Home Resume card after Progress, before Today", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
+  const iStats = home.indexOf("home-stats-3"), iProg = home.indexOf("home-progress-label");
+  const iResume = home.indexOf("resumeHtml(d0)"), iToday = home.indexOf(">Today</h2>");
+  assert.ok(iStats > -1 && iProg > iStats, "stats then Progress");
+  assert.ok(iResume > iProg, "Resume must sit after Progress");
+  assert.ok(iToday > iResume, "Resume must sit before Today tasks");
+  assert.ok(app.includes('class="unit-card resume-card"'), "resume card markup gone");
 });
 
 console.log("\n" + n + " smoke tests passed");
