@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v192";
+  var APP_VERSION = "v193";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -954,21 +954,46 @@
     });
     return keys;
   }
-  /* New words for Cards: your own words first, then the current lesson
-     onward in the same level. Never the whole bank. Max 10 a day. */
+  /* New words for Cards (owner v193): 10 picked at random from the
+     full word list filtered to the current study level — not the
+     current lesson, and no other selection (not bookmarks/custom
+     words first). Same pool as Words browsing: the
+     Einbürgerungstest section stays out. Words already in SRS or
+     in an unfinished session are skipped, so a batch is always 10
+     genuinely new words (fewer only when the level is nearly
+     exhausted). Max 10 a day; "Study more" past the cap draws
+     another random batch. */
   function newWordsPool() {
+    var level = studyLevel();
     var busy = unfinishedSessionKeys(), out = [], seen = {};
+    var recs = srs().records, enrolledDe = {};
+    Object.keys(recs).forEach(function (k) { enrolledDe[recs[k].de] = 1; });
     function take(w) {
       var e = enrichWord(w, w.day || null), k = SRS.keyFor(e);
-      if (seen[k] || busy[k] || recordForWord(e)) return;
+      if (!e.en || seen[k] || busy[k] || recs[k] || enrolledDe[e.de]) return;
       seen[k] = 1; out.push(e);
     }
-    (S.customCards || []).forEach(function (w) { take(Object.assign({ custom: true }, w)); });
-    var start = nextLessonDay(), level = LESSONS[start] ? LESSONS[start].level : null;
-    for (var d = start; d <= 156 && LESSONS[d]; d++) {
-      if (level && LESSONS[d].level !== level) break;
-      LESSONS[d].words.forEach(function (w) { take(Object.assign({}, w, { day: d })); });
-      if (out.length >= 30) break;
+    if (window.DD_WORDBANK && window.DD_WORDBANK.words.length) {
+      window.DD_WORDBANK.words.forEach(function (raw) {
+        if (raw.level !== level) return;
+        if (raw.section === "Leben in Deutschland \uD83C\uDDE9\uD83C\uDDEA") return;
+        take(canonicalWord(raw));
+      });
+    } else {
+      /* Word bank failed to load: fall back to this level's lesson
+         words (whole level, still not just the current lesson). */
+      Object.keys(LESSONS).forEach(function (d) {
+        if (LESSONS[d].level !== level) return;
+        LESSONS[d].words.forEach(function (w) {
+          take(Object.assign({}, w, { day: +d }));
+        });
+      });
+    }
+    /* Fisher–Yates shuffle: Study takes the first 10, so the batch
+       is a random draw from the level's full list every time. */
+    for (var i = out.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1)), t = out[i];
+      out[i] = out[j]; out[j] = t;
     }
     return out;
   }

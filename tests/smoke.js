@@ -713,5 +713,23 @@ ok("v192 full telc A1+A2 mocks (15+15+form/message+3 Teile, 36/60)", () => {
     "💡 notes must stay removed from Words/Cards");
 });
 
+ok("v193 cards Study = 10 random, full list at current level", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const pool = app.slice(app.indexOf("function newWordsPool()"),
+    app.indexOf("function newCardsLeftToday()"));
+  assert.ok(pool.includes("DD_WORDBANK.words") && pool.includes("Math.random"),
+    "must shuffle the full word list");
+  assert.ok(pool.includes("Leben in Deutschland"), "Einbürgerungstest section stays out");
+  assert.ok(pool.includes("studyLevel()") && pool.includes("raw.level !== level"),
+    "full list filtered to current level");
+  assert.ok(!pool.includes("nextLessonDay") && !pool.includes("customCards"),
+    "not current lesson, no bookmark/custom-first selection");
+  assert.ok(pool.includes("enrolledDe") && pool.includes("busy[k]"),
+    "already-enrolled / in-session words skipped");
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
+  assert.ok(css.includes(".srs-card{height:min(400px,calc(100dvh - 384px))"),
+    "compact card, Next visible above tab bar");
+});
+
 console.log("\n" + n + " smoke tests passed");
 
