@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v158";
+  var APP_VERSION = "v159";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=158";
+        sc.src = "js/data/wordbank.js?v=159";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4390,7 +4390,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=158";
+      sc.src = "js/data/exam.js?v=159";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4410,6 +4410,14 @@
       if ((location.hash || "") !== "#/exam") return;
       examPicker(el, X);
     });
+  }
+  /* Current study level (v159): where the learner actually is —
+     highest lesson reached / next lesson / plan start — never target. */
+  function studyLevel() {
+    var planFloor = { basic: 1, A1: 43, A2: 85, B1: 133 }[S.plan.currentLevel] || 1;
+    var reached = S.completedDays.length ? Math.max.apply(null, S.completedDays) + 1 : 1;
+    var day = Math.max(planFloor, reached, nextLessonDay());
+    return day <= 42 ? "A1" : day <= 84 ? "A2" : "B1";
   }
   function examPicker(el, X) {
     stopExamTimer(); document.body.classList.remove("focus-mode");
@@ -4432,9 +4440,25 @@
         '<button type="button" class="btn primary block" id="exam-start">Start ' + esc(m.label) + "</button>" +
         '<p class="quiet-line"><a class="btn small quiet-btn" href="#/progress">Past results</a></p>' +
         '<h2 class="section-title">Mock tests</h2><div class="menu-list">' +
-        '<a href="#/mock/42"><span><b>A1 mock</b><br><span class="small muted">Days 1–42 · 30 questions</span></span></a>' +
-        '<a href="#/mock/84"><span><b>A2 mock</b><br><span class="small muted">Days 43–84 · 30 questions</span></span></a>' +
-        '<a href="#/mock/132"><span><b>B1 mock</b><br><span class="small muted">Days 85–132 · 30 questions</span></span></a></div>';
+        (function () {
+          /* Current study level first (v159): from where the learner
+             actually is — highest lesson reached / next lesson / plan
+             start — never the target level. Others below in order. */
+          var curLevel = studyLevel();
+          var mocks = [
+            { level: "A1", day: 42, range: "Days 1–42" },
+            { level: "A2", day: 84, range: "Days 43–84" },
+            { level: "B1", day: 132, range: "Days 85–132" }
+          ];
+          mocks.sort(function (a, b) {
+            return (b.level === curLevel) - (a.level === curLevel);
+          });
+          return mocks.map(function (mk) {
+            return '<a href="#/mock/' + mk.day + '"><span><b>' + mk.level + " mock</b>" +
+              (mk.level === curLevel ? ' <span class="chip">Your level</span>' : "") +
+              '<br><span class="small muted">' + mk.range + " · 30 questions</span></span></a>";
+          }).join("");
+        })() + "</div>";
       bindCommon(el);
       $all("[data-exam-mode]", el).forEach(function (b) {
         b.addEventListener("click", function () { modeId = b.dataset.examMode; draw(); });
@@ -4815,7 +4839,9 @@
   }
   function speakingPicker(el, X) {
     stopSpeakingLoop(); document.body.classList.remove("focus-mode");
-    var tab = "exam", modeId = "telc";
+    var curLevel = studyLevel();
+    /* Below B1, current-level shadowing first; B1 exam tasks are the goal, below. */
+    var tab = curLevel === "B1" ? "exam" : "shadow", modeId = "telc";
     var sessions = S.speakingSessions || [];
     var last = sessions.slice(-1)[0];
     function draw() {
@@ -4850,8 +4876,12 @@
         infoBtn("Timed telc/DTZ Teil 1–3 with prep + speaking timers, sentence starters, recording saved to your speaking log, optional German speech-recognition check, and a 1–5 rubric. Shadowing: repeat dialogue lines and compare. " +
           (recogCtor() ? "" : recogFallback()), "Speaking") + "</p>" +
         '<div class="filter-row" role="group" aria-label="Speaking mode">' +
-        '<button type="button" class="filter-chip' + (tab === "exam" ? " active" : "") + '" data-sp-tab="exam" aria-pressed="' + (tab === "exam") + '">Exam tasks</button>' +
-        '<button type="button" class="filter-chip' + (tab === "shadow" ? " active" : "") + '" data-sp-tab="shadow" aria-pressed="' + (tab === "shadow") + '">Shadowing</button></div>' +
+        (curLevel === "B1"
+          ? '<button type="button" class="filter-chip' + (tab === "exam" ? " active" : "") + '" data-sp-tab="exam" aria-pressed="' + (tab === "exam") + '">Exam tasks · Your level</button>' +
+            '<button type="button" class="filter-chip' + (tab === "shadow" ? " active" : "") + '" data-sp-tab="shadow" aria-pressed="' + (tab === "shadow") + '">Shadowing</button>'
+          : '<button type="button" class="filter-chip' + (tab === "shadow" ? " active" : "") + '" data-sp-tab="shadow" aria-pressed="' + (tab === "shadow") + '">Shadowing · ' + curLevel + ' · Your level</button>' +
+            '<button type="button" class="filter-chip' + (tab === "exam" ? " active" : "") + '" data-sp-tab="exam" aria-pressed="' + (tab === "exam") + '">Exam tasks · B1 goal</button>') +
+        "</div>" +
         body +
         (last ? '<p class="quiet-line">Last: <b>' + esc(last.title) + "</b>" +
           (last.scorePct != null ? " · " + last.scorePct + "%" : "") +
