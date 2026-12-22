@@ -427,4 +427,14 @@ ok("v167 no XP/quests, declutter 1-6", () => {
   assert.ok(app.includes("Time spent"), "Profile time spent gone");
 });
 
+ok("v171 force reload cannot hang", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const fr = app.slice(app.indexOf("function bindForceReload"), app.indexOf("function bindForceReload") + 3000);
+  assert.ok(fr.includes("setTimeout(go, 2500)"), "hard deadline missing");
+  assert.ok(fr.includes("Promise.all(jobs).then(go, go)"), "jobs must settle into go");
+  assert.ok(!fr.includes('fetch(p, { cache: "no-store" })'), "hanging asset fetches back");
+  assert.ok(fr.includes("try { save(); } catch"), "save must not block leaving");
+});
+
 console.log("\n" + n + " smoke tests passed");

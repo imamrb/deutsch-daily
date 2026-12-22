@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v170";
+  var APP_VERSION = "v171";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -762,7 +762,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=170";
+        sc.src = "js/data/wordbank.js?v=171";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1808,24 +1808,37 @@
           '<button class="btn primary block" id="force-reload-yes">' + ICON.repeat + " Force reload</button>", "confirm");
         $("#force-reload-yes").addEventListener("click", function () {
           var btn = $("#force-reload-yes"); btn.disabled = true; btn.textContent = "Reloading…";
-          save(); /* flush state before leaving */
+          /* v171: hard deadline. SW/cache promises can hang forever on
+             iOS (owner: stuck on "Reloading…"), so navigation must not
+             wait on them. No asset fetches either — they hang on slow
+             networks and the SW just serves them from cache anyway. */
+          var gone = false;
+          function go() {
+            if (gone) return; gone = true;
+            try {
+              var u = new URL(location.href);
+              u.searchParams.set("fresh", Date.now());
+              location.replace(u.toString());
+            } catch (e) { location.reload(); }
+            /* if replace was ignored and we are still here, plain reload */
+            setTimeout(function () { location.reload(); }, 4000);
+          }
+          setTimeout(go, 2500);
+          try { save(); } catch (e) {} /* flush state, never block leaving */
           var jobs = [];
-          if ("serviceWorker" in navigator)
-            jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
-              return Promise.all(regs.map(function (r) { return r.unregister(); }));
-            }).catch(function () {}));
-          if (window.caches)
-            jobs.push(caches.keys().then(function (keys) {
-              return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-            }).catch(function () {}));
-          ["index.html", "js/app.js", "css/styles.css", "version.json"].forEach(function (p) {
-            jobs.push(fetch(p, { cache: "no-store" }).catch(function () {}));
-          });
-          Promise.all(jobs).then(function () {
-            var u = new URL(location.href);
-            u.searchParams.set("fresh", Date.now());
-            location.replace(u.toString());
-          });
+          try {
+            if ("serviceWorker" in navigator)
+              jobs.push(navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              }).catch(function () {}));
+          } catch (e) {}
+          try {
+            if (window.caches)
+              jobs.push(caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              }).catch(function () {}));
+          } catch (e) {}
+          Promise.all(jobs).then(go, go);
         });
       });
     });
@@ -4469,7 +4482,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=170";
+      sc.src = "js/data/exam.js?v=171";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
