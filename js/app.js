@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v134";
+  var APP_VERSION = "v135";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=134";
+        sc.src = "js/data/wordbank.js?v=135";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1180,7 +1180,10 @@
         (sess.listeningOff && sess.audioSkips >= 2
           ? '<p class="small muted srs-note">Listening is off for this session.</p>' : "") +
         '<div class="srs-prompt">' + prompt + "</div>" +
-        '<div class="srs-options" role="group" aria-label="Answers">' +
+        '<div class="srs-options' +
+        (options.some(function (o) { return String(o.label).length > 24; })
+          ? " srs-options-stack" : " srs-options-grid") +
+        '" role="group" aria-label="Answers">' +
         options.map(function (o, i) {
           var text = o.label;
           if (variant === "reverse") {
@@ -1190,7 +1193,8 @@
             else text = esc(text);
           } else text = esc(text);
           return '<button type="button" class="btn srs-option" data-srs-option="' + i + '">' +
-            text + "</button>";
+            '<span class="srs-option-letter" aria-hidden="true">' + "ABCD"[i] + "</span>" +
+            '<span class="srs-option-text">' + text + "</span></button>";
         }).join("") + "</div>" +
         '<div class="srs-actions">' +
         '<button type="button" class="btn quiet-btn" data-srs-dontknow>Don’t know</button>' +
@@ -3665,7 +3669,9 @@
       var active = findSession("cards", null);
       if (active) { mountCardsSession(active); return; }
       var due = dueKeysToday(), left = newCardsLeftToday();
-      var fresh = left > 0 ? newWordsPool() : [];
+      var pool = newWordsPool();
+      var fresh = left > 0 ? pool : [];
+      var canMore = left <= 0 && pool.length > 0;
       var recs = Object.keys(srs().records).map(function (k) { return srs().records[k]; });
       var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
       var suggest = due.length > 100 && srs().dismissedReviewOn !== today();
@@ -3683,9 +3689,12 @@
         (fresh.length
           ? '<button type="button" class="btn block' + (due.length ? "" : " primary") +
             '" id="srs-learn">Learn new words</button>'
-          : '<p class="small muted">' + (left <= 0
-              ? "New words done for today."
-              : "No new words in this lesson.") + "</p>") +
+          : canMore
+            ? '<p class="small muted">New words done for today.</p>' +
+              '<button type="button" class="btn block' + (due.length ? "" : " primary") +
+              '" id="srs-learn-more">Learn more</button>' +
+              '<p class="small muted">Extra words join your reviews.</p>'
+            : '<p class="small muted">No new words in this lesson.</p>') +
         "</div>" +
         '<p class="chip-row"><span class="chip">' + (recs.length - mastered) +
         ' learning</span><span class="chip">' + mastered + ' mastered</span>' +
@@ -3706,7 +3715,9 @@
       var rb = $("#srs-review", el);
       if (rb) rb.addEventListener("click", startReview);
       var lb = $("#srs-learn", el);
-      if (lb) lb.addEventListener("click", startLearn);
+      if (lb) lb.addEventListener("click", function () { startLearn(false); });
+      var mb = $("#srs-learn-more", el);
+      if (mb) mb.addEventListener("click", function () { startLearn(true); });
       $("#custom-add", el).addEventListener("click", function () {
         var de = $("#custom-de", el).value.trim(), en = $("#custom-en", el).value.trim();
         if (!de || !en) { toast("German + English needed"); return; }
@@ -3748,9 +3759,11 @@
       });
       mountCardsSession(sess);
     }
-    function startLearn() {
+    function startLearn(extra) {
       var left = newCardsLeftToday();
-      var words = newWordsPool().slice(0, Math.min(SRS.BATCH, left));
+      /* Learn more is the owner's explicit choice past the daily cap:
+         one more batch, enrolled and scheduled like any new word. */
+      var words = newWordsPool().slice(0, extra ? SRS.BATCH : Math.min(SRS.BATCH, left));
       if (!words.length) { drawCardsHome(); return; }
       var s = srs();
       if (s.newDay.date !== today()) s.newDay = { date: today(), keys: [] };
@@ -3786,7 +3799,9 @@
         return sess.answered[k].correct;
       }).length;
       var due = dueKeysToday().length;
-      var canLearn = newCardsLeftToday() > 0 && newWordsPool().length > 0;
+      var poolLeft = newWordsPool().length > 0;
+      var canLearn = newCardsLeftToday() > 0 && poolLeft;
+      var canMore = !canLearn && poolLeft;
       el.innerHTML = "<h1>Cards</h1>" +
         '<div class="empty"><p class="empty-line">' +
         (sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
@@ -3797,11 +3812,15 @@
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
         (canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
           '" id="srs-next-learn">Learn new words</button>' : "") +
+        (canMore ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
+          '" id="srs-next-more">Learn more</button>' : "") +
         '<a class="btn block" href="#/">Home</a></div></div>';
       var nr = $("#srs-next-review", el);
       if (nr) nr.addEventListener("click", startReview);
       var nl = $("#srs-next-learn", el);
-      if (nl) nl.addEventListener("click", startLearn);
+      if (nl) nl.addEventListener("click", function () { startLearn(false); });
+      var nm = $("#srs-next-more", el);
+      if (nm) nm.addEventListener("click", function () { startLearn(true); });
     }
   }
 
@@ -4174,7 +4193,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=134";
+      sc.src = "js/data/exam.js?v=135";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

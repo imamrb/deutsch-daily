@@ -2514,3 +2514,14 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .at-search-term{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .at-copy-btn{margin-left:auto;min-height:44px;padding:0 18px}
 .at-copy-btn.copied{background:var(--ok-bg);border-color:var(--green);color:var(--text)}
+
+/* v135 quiz options 2x2 grid; long options stack full width */
+.srs-options-grid{grid-template-columns:1fr 1fr}
+.srs-options-grid .srs-option{min-height:64px}
+.srs-options-grid .srs-option:last-child:nth-child(3){grid-column:1/-1}
+.srs-options-stack{grid-template-columns:1fr}
+.srs-option{display:flex;align-items:center;gap:10px;min-width:0}
+.srs-option-letter{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:var(--surface2);border:1px solid var(--border);
+  font-size:.85rem;font-weight:800}
+.srs-option-text{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
