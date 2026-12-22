@@ -437,3 +437,5 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v179 (owner): Progress page removed; Levels/Scores/Mistakes folded into Profile card details, legacy #/progress + #/stats redirect there, badges dropped. Profile tab menu emoji+text labels.
 
 - v182 (owner): Continue \u00b7 Day N primary on Profile tab main (below profile card), not only in Profile details; Edit account stays name/avatar tap.
+
+- v183 (owner): Finish card/step removed entirely (tree/list/counts = Intro + enabled learning sections only; Blocks checkboxes, confidence rating, manual Mark complete gone; Note & question moved to Intro). Lesson auto-completes when every enabled section is done — in completeStep for the last section, and lessonStepState auto-completes legacy all-done-but-Finish / sections-turned-off state; words join Cards as before. Skip on last section returns to tree; legacy step/7 clamps to last section. Tap to flip/back hint text removed from Cards (aria-label kept).

@@ -529,7 +529,7 @@ ok("v178 lesson sections toggles, tree+completion adapt", () => {
     assert.ok(app.includes('"' + k + '"') && store.includes(k + ": true"), k);
   assert.ok(app.includes("function enabledSteps()") && app.includes("function sectionOn(i)"), "helpers gone");
   assert.ok(app.includes("st.enabled.map") && app.includes("steps.map(function (i, pos)"), "tree/list must use enabled steps");
-  assert.ok(app.includes("doneSteps = enabledSteps()"), "Finish must complete enabled steps only");
+  assert.ok(app.includes("enabledSteps().every"), "completion must follow enabled steps only");
   assert.ok(app.includes("nextEnabledAfter(0)") && app.includes("nextEnabledAfter(i)"), "Intro/Skip flow must skip disabled");
   assert.ok(app.includes('data-lesson-section="') && app.includes("Keep at least one section on"), "Settings toggles gone");
   assert.ok(!app.includes("/8 done") && !app.includes('"/8"'), "hard-coded /8 count back");
@@ -568,4 +568,18 @@ ok("v182 Continue Day N on Profile tab", () => {
   assert.ok(prof.includes('href="#/lesson/'), "Continue must open lesson tree");
 });
 
+ok("v183 no Finish step, lesson auto-completes", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(!app.includes('"Speaking", "Finish"]') && !app.includes('"Speaking & Writing", "Finish"]'), "Finish step back in step names");
+  assert.ok(!app.includes("✓ Finish lesson") && !app.includes('id="lesson-complete"'), "Finish/manual complete back");
+  assert.ok(!app.includes("<h2>Blocks") && !app.includes("data-rating"), "Finish card content back");
+  assert.ok(app.includes("enabled.every(function (i) { return doneSteps.indexOf(i) >= 0; })"), "legacy all-sections-done must auto-complete");
+  assert.ok(app.includes("lessonComplete = true"), "last section must auto-complete lesson");
+  assert.ok(app.includes("[el.querySelector(\".intro-card\"), noteCard]"), "note/question must live in Intro");
+  assert.ok(app.includes("Intro always stays. The lesson completes by itself"), "settings copy stale");
+  assert.ok(!app.includes(">Tap to flip"), "tap-to-flip text back on Cards");
+});
+
 console.log("\n" + n + " smoke tests passed");
+
