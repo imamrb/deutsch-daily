@@ -442,3 +442,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 
 - v184 (owner): Continue \u00b7 Day N removed from Profile details / list view; kept on Profile tab main only (below profile card). Edit account stays at details bottom.
 - v189 (owner): Cards home = two buttons Study (new words) / Review (due, else learning practice), counts as sublabels; paused session resumes from its own button ("Paused · N left"); Resume button and "No reviews due today"/"New words paused" texts removed.
+- v190 (owner): Cards Study/Review paused sublabel is just "N left" (no Paused word).

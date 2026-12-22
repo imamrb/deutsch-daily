@@ -644,7 +644,7 @@ ok("v187 Writing/Test-Quiz/Cards sections, default off", () => {
   assert.ok(app.includes("startStudySelection(lesson.words"), "Cards step must study lesson words in SRS");
 });
 
-ok("v189 cards Study/Review two buttons, no Resume paused state", () => {
+ok("v190 cards Study/Review two buttons, no Resume/Paused label", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
@@ -652,7 +652,8 @@ ok("v189 cards Study/Review two buttons, no Resume paused state", () => {
   assert.ok(home.includes('id="srs-study"') && home.includes('id="srs-review"'), "Study + Review buttons missing");
   assert.ok(home.includes("cards-two-actions") && css.includes(".cards-two-actions"), "two-button layout missing");
   assert.ok(!home.includes("srs-resume") && !home.includes(">Resume<"), "Resume button back");
-  assert.ok(!home.includes("No reviews due today") && !home.includes("paused</p>"), "paused/no-reviews text back");
+  assert.ok(!home.includes("No reviews due today") && !home.includes("paused</p>") && !home.includes('"Paused'), "paused/no-reviews text back");
+  assert.ok(home.includes('pausedLeft(studyPaused) + " left"') && home.includes('pausedLeft(reviewPaused) + " left"'), "paused sublabel must be count left only");
   assert.ok(home.includes("new words") && home.includes('" due"') && home.includes('" learning"'),
     "Study=new words, Review=due/learning sublabels missing");
   assert.ok(home.includes("mountCardsSession(studyPaused)") && home.includes("mountCardsSession(reviewPaused)"),

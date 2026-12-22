@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v189";
+  var APP_VERSION = "v190";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -3961,7 +3961,7 @@
     function drawCardsHome() {
       /* Cards home (owner v189): two buttons only — Study (new words)
          and Review (due, else learning practice). A paused session
-         resumes from its own button ("Paused · N left"); no Resume
+         resumes from its own button ("N left"); no Resume
          button, no "No reviews due" / "New words paused" text.
          Tapping the Cards tab never jumps straight into a session. */
       function pausedSession(kind) {
@@ -3989,11 +3989,11 @@
       var learningCount = recs.length - mastered;
       var suggest = due.length > 100 && srs().dismissedReviewOn !== today();
       var studyN = Math.min(SRS.CARDS_BATCH, fresh.length, left);
-      var studySub = studyPaused ? "Paused · " + pausedLeft(studyPaused) + " left"
+      var studySub = studyPaused ? pausedLeft(studyPaused) + " left"
         : fresh.length ? studyN + (studyN === 1 ? " new word" : " new words")
         : canMore ? "More new words" : "No new words";
       var studyOff = !studyPaused && !fresh.length && !canMore;
-      var reviewSub = reviewPaused ? "Paused · " + pausedLeft(reviewPaused) + " left"
+      var reviewSub = reviewPaused ? pausedLeft(reviewPaused) + " left"
         : due.length ? due.length + " due"
         : learningCount ? learningCount + " learning" : "Nothing yet";
       var reviewOff = !reviewPaused && !due.length && !learningCount;
