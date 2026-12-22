@@ -290,8 +290,6 @@ details.why>summary::-webkit-details-marker{display:none}
 
 .step-head [data-step-label]{font-size:1.05rem}
 
-.step-dot.done span{background:var(--green);border-color:var(--green)}
-.step-dot.active span{background:var(--accent);border-color:var(--accent);width:12px;height:12px}
 
 .lesson-step h2{display:flex;align-items:center;gap:var(--s1)}
 .objective{line-height:1.5}
@@ -742,19 +740,10 @@ body.focus-mode{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 
 /* Lesson contents map + drawer: glanceable completion */
 
-.contents-btn .ic{width:18px;height:18px}
 
-.step-chip.done{background:var(--ok-bg);border-color:var(--green);color:var(--green)}
-.step-chip.current{background:var(--accent);border-color:var(--accent);color:var(--accent-text);box-shadow:0 4px 14px rgba(28,26,23,.18)}
 
-.contents-row .ic{color:var(--muted);flex:0 0 auto}
 
-.contents-status .ic{width:16px;height:16px}
-.contents-row.done .contents-status{border-color:var(--green);background:var(--ok-bg);color:var(--green)}
-.contents-row.current{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}
-.contents-row.current .contents-status{border-color:var(--accent);color:var(--accent)}
 
-.contents-main .small{overflow-wrap:anywhere}
 
 /* Words list view fix: flip-card min-height + swipe stack must not leak */
 .words-list .flip-scene{height:auto;min-height:0;margin:0;cursor:default}
@@ -838,10 +827,8 @@ body.focus-mode{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .step-back:hover{background:var(--surface2)}
 .step-head-label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-.step-menu-btn .ic{width:22px;height:22px}
 /* one-row scrollable step map; current pill centred by JS */
 
-.step-chip .ic{width:16px;height:16px}
 .swipe-hint{margin:6px 0 0}
 /* dialogue: no outer card, chat bubbles (others left, Imam right) */
 .lesson-step[data-step="3"]>.card{background:transparent;border:0;box-shadow:none;padding:4px 0;margin:0}
@@ -857,7 +844,6 @@ body.focus-mode{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .dlg-btn .ic{width:19px;height:19px}
 .dlg-de{margin:0;font-size:1.08rem;line-height:1.5}
 .dlg-en-text{margin:6px 0 0;color:var(--muted);font-size:.96rem;line-height:1.45}
-.dlg-ctrl{margin:12px 8px 0 0}
 /* tap-a-word: barely-there dotted underline */
 .tap-word{text-decoration:underline dotted
   color-mix(in srgb,var(--muted) 42%,transparent);text-decoration-thickness:1px;text-underline-offset:4px}
@@ -916,9 +902,6 @@ a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
 .badge.on{border-color:color-mix(in srgb,var(--amber) 55%,var(--border));box-shadow:inset 0 3px 0 var(--amber)}
 /* vocabulary / search rows: hierarchy, quiet actions */
 
-.word-card .row{margin-top:10px;gap:8px}
-.word-card .btn.small{min-height:44px}
-.word-card details.why{margin:4px 0}
 /* exam/speaking teil cards: title, meta chips, Start bottom-right */
 .teil-card h3{font-size:1.05rem;line-height:1.35}
 .teil-row{align-items:center;margin-top:10px}
@@ -966,8 +949,6 @@ a.lesson-row:active,a.unit-card:active,.quest:active{transform:translateY(1px)}
 .tree-row .chip{flex:0 0 auto}
 .next-chip{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:800;letter-spacing:.08em}
 
-.step-dot.done{background:var(--green);border-color:var(--green)}
-.step-dot.current{background:var(--accent);border-color:var(--accent);width:15px;height:15px}
 
 @media print{.view-toggle,.tree-head{display:none!important}}
 .tree-list>li{min-width:0}
@@ -1052,7 +1033,6 @@ html[data-theme="contrast"]{--card-border:#595959}
 
 .word-grid .word-row-actions,.word-list-rows .word-row-actions{flex-direction:column}
 .word-row-ex summary{font-weight:600;color:var(--accent)}
-.word-row-state .state-chip{display:none}
 
 @media(max-width:560px){
   .word-bar{flex-wrap:wrap}
@@ -1155,8 +1135,6 @@ h1{margin:0 0 var(--s25)}
 .step-done-row{display:flex;gap:var(--s25);align-items:stretch}
 .step-done-row .step-done{flex:1;width:auto}
 .step-skip{flex:0 0 auto}
-.step-gate-hint{margin:0 0 var(--s2);min-height:1.2em}
-.step-gate-hint:empty{display:none}
 .resume-card{border:1.5px solid var(--accent)}
 .resume-cta{flex:0 0 auto;display:inline-flex;align-items:center;min-height:48px;padding:.65rem 1.2rem;border-radius:var(--pill);background:var(--accent);color:var(--accent-text);font-weight:800}
 .fc-grade-set{flex-wrap:wrap;justify-content:flex-end}
@@ -1334,7 +1312,6 @@ input,select,textarea{font-size:1rem;line-height:1.45}
 
 /* ===== v45 emoji grade buttons (owner) ===== */
 
-.word-row-state{display:flex;align-items:center;flex-wrap:nowrap}
 .grade-btn .grade-emoji{font-size:1.45rem;line-height:1.1}
 
 .grade-btn .grade-when{font-size:.68rem}
@@ -1429,11 +1406,6 @@ html[data-theme="deutschland-nacht"] .hero{box-shadow:0 1px 3px rgba(0,0,0,.35)}
    Root cause of oversized list buttons: v49 ".emoji-btn{width:76px;height:80px}"
    came after ".emoji-btn-sm{44px}" at equal specificity and won the cascade.
    List pills are now small, specific, and labelled. */
-.word-row-state{gap:6px}
-.word-row-state .emoji-btn-sm{width:auto;height:36px;min-height:36px;border-radius:var(--pill);flex-direction:row;gap:5px;padding:0 12px;border-width:1.5px;box-shadow:none}
-.word-row-state .emoji-btn-sm span{font-size:1rem}
-.word-row-state .emoji-btn-sm small{font-size:.8rem;font-weight:700;color:var(--text);padding:0}
-.word-row-state .emoji-btn-sm:hover{transform:none}
 
 .word-row{gap:12px}
 .word-row-emoji{flex-basis:38px;width:38px;height:38px}
@@ -1509,9 +1481,6 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .mark-know[aria-pressed="true"]{background:var(--ok-bg);box-shadow:0 0 0 3px var(--ok-bg)}
 .mark-learn[aria-pressed="true"]{background:var(--warn-bg);box-shadow:0 0 0 3px var(--warn-bg)}
 /* compact list-row version */
-.word-row-state .mark-btn-sm{flex:0 0 auto;width:auto;height:36px;min-height:36px;padding:0 12px;gap:5px;font-size:.8rem;border-width:1.5px;box-shadow:none}
-.word-row-state .mark-btn-sm .ic{width:15px;height:15px}
-.word-row-state .mark-btn-sm:hover{transform:none}
 /* flashcards grades: colour-coded outlined, label + interval, no emoji */
 .grade-btn{background:transparent;border:1.5px solid var(--border);box-shadow:none}
 .grade-btn small{font-size:.85rem;font-weight:700}
@@ -1587,8 +1556,6 @@ body.focus-mode main :is(h1,h2,h3,.card,.word-row,button,a.btn,input,textarea,su
 .level-tab small{font-size:.68rem;font-weight:600;opacity:.75}
 .level-tab.active{background:var(--accent);color:var(--accent-text)}
 .level-tab.active small{opacity:.9}
-.soon-line{display:flex;gap:6px;margin:0 0 var(--s2)}
-.soon-chip{opacity:.55}
 .curr-progress{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--muted);font-weight:600;margin:var(--s2) 0}
 .curr-progress .bar{flex:1;height:8px;border-radius:99px;background:var(--surface);border:1px solid var(--border);overflow:hidden;display:block}
 .curr-progress .bar>span{display:block;height:100%;background:var(--accent);border-radius:99px}
@@ -1790,8 +1757,6 @@ body.focus-mode .info-pop{bottom:calc(28px + env(safe-area-inset-bottom))}
 .feedback{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px}
 .feedback:empty{display:none}
 .feedback .why{flex:1 1 100%}
-.lesson-step #ex-progress{display:none}
-#ex-score{margin:0 0 4px}
 .pop-icon-bad{background:var(--bad-bg);color:var(--red)}
 
 /* v83 inline input mark + Check morphs to indicator, then Next */
@@ -1842,7 +1807,6 @@ input[type=text],input[type=search],input[type=email],input[type=password],texta
 .ex-seg-row{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
 .ex-seg{flex:1}
 .ex-seg button{min-height:38px}
-.ex-seg-count{font-size:.85rem;font-weight:700;color:var(--muted);min-width:38px;text-align:right}
 .ex-filter{display:flex;gap:8px;margin-bottom:12px}
 .ex-group-head{font-size:.72rem;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:14px 4px 6px}
 .ex-group{background:var(--surface2);border-radius:16px;overflow:hidden}
@@ -1911,7 +1875,6 @@ body.title-collapsed .header-page-title{opacity:1;transform:translate(-50%,0)}
 .daynight button svg{width:19px;height:19px}
 .daynight button.active{color:var(--text)}
 /* home pills: single row each, equal width, no wrap (390 + 360) */
-  padding:.42rem .25rem;font-size:.86rem;white-space:nowrap;min-width:0}
 .home-quests{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex-wrap:nowrap}
 .home-quests .quest{justify-content:center;text-align:center;font-size:.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:380px){
@@ -2000,7 +1963,6 @@ table.sheet-table{display:table;width:100%;table-layout:fixed;border-collapse:co
   .sheet-table.cols-5{font-size:.8rem}
 }
 @media(min-width:1024px){table.sheet-table{font-size:.95rem}}
-.dlg-count{font-size:.85rem;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums;align-self:center}
 .pop-lemma{margin:2px 0 6px;color:var(--muted);font-size:.92rem}
 .pop-lemma b{color:var(--text)}
 
@@ -2016,7 +1978,6 @@ table.sheet-table{display:table;width:100%;table-layout:fixed;border-collapse:co
 .word-row-ex{grid-area:ex;margin-top:0}
 .word-row .word-note-editor{grid-column:1/-1;order:5}
 .word-row-head{font-size:1.06rem}
-.word-row-state{margin-top:7px}
 .fc-row{grid-template-areas:"emoji main" "emoji actions" "grades grades"}
 .fc-row-grades{grid-area:grades}
 .lesson-step[data-step="1"]>.card{background:transparent;border:0;box-shadow:none;padding:0}
@@ -2028,7 +1989,6 @@ table.sheet-table{display:table;width:100%;table-layout:fixed;border-collapse:co
 .word-row .word-row-actions,.word-list-rows .word-row .word-row-actions,
 .word-grid .word-row .word-row-actions{flex-direction:row}
 
-.word-row-state .word-row-actions{margin-left:auto}
 .word-row-ex{margin:0}
 details.why.word-row-ex{margin:0;padding:0}
 .word-row-ex summary{min-height:32px}
@@ -2044,9 +2004,6 @@ details.why.word-row-ex{margin:0;padding:0}
    36px transparent outlines, easy to miss/look absent on phone. Make them
    unmissable: 44px tap target, tinted fill, Learning first (markup order).
    Explicit display so no grid/flex rule can collapse the state row. */
-.word-row-state{display:flex;flex-wrap:wrap;gap:8px;align-items:center;visibility:visible}
-.word-row-state .mark-btn-sm{height:44px;min-height:44px;padding:0 16px;gap:6px;font-size:.88rem}
-.word-row-state .mark-btn-sm .ic{width:17px;height:17px}
 .mark-learn{background:var(--warn-bg)}
 .mark-know{background:var(--ok-bg)}
 .mark-learn[aria-pressed="true"]{box-shadow:0 0 0 2px var(--amber)}
@@ -2111,3 +2068,79 @@ details.accordion .sheet-table th,details.accordion .sheet-table td{overflow-wra
 .sheet-tip{margin:10px 0 12px;max-width:65ch}
 .tips-table-wrap{margin:4px 0 10px}
 .grammar-tips .sheet-table{background:var(--surface);border-radius:10px;overflow:hidden}
+
+/* ===== v103 combined fix pass ===== */
+/* Home progress label (bar only once it moves) */
+.home-progress-label{display:flex;justify-content:space-between;margin:10px 2px 4px;font-size:.82rem;font-weight:700;color:var(--muted)}
+/* Quest pills are status, not buttons; roomier spacing */
+.quest-row{gap:8px}
+.home-quests{gap:8px}
+.home-quests .quest{gap:6px;padding:.5rem .45rem}
+span.quest{cursor:default}
+span.quest:active{transform:none}
+/* Example/Note: muted-gold with chevron, never red, 44px */
+details.why>summary,.word-row-ex summary,.word-row-ex details.why summary{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 2px;
+  color:var(--gold,var(--amber));font-weight:650;font-size:.9rem;list-style:none;cursor:pointer}
+details.why>summary::-webkit-details-marker{display:none}
+details.why>summary::after{content:"";width:7px;height:7px;flex:0 0 auto;
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:rotate(45deg);transition:transform .2s}
+details.why[open]>summary::after{transform:rotate(225deg)}
+@media (prefers-reduced-motion:reduce){details.why>summary::after{transition:none}}
+/* 44px targets: icons, toggles, Play, chips, close */
+.word-row-actions .btn.icon-only{width:44px;height:44px;min-height:44px}
+.fc-row .fc-row-top .btn.icon-only{width:44px;height:44px;min-height:44px;max-height:44px;flex-basis:44px}
+.fc-row .fc-reveal-btn{height:44px;min-height:44px;max-height:44px;padding:0 14px}
+.curr-toggle{flex-basis:44px;width:44px;height:44px}
+.fc-undo-row .curr-toggle{width:44px;height:44px;flex-basis:44px}
+.icon-btn,body.focus-mode .icon-btn,.topbar .icon-btn{width:44px;height:44px;min-width:44px;min-height:44px;max-height:44px;flex-basis:44px}
+.step-toggle-slot .btn{min-height:44px}
+.step-toggle-slot{min-height:44px}
+.dlg-play-btn{min-height:44px;padding:0 16px}
+.dlg-stop-btn{width:44px;height:44px;flex-basis:44px}
+.ex-seg button{min-height:44px}
+button.chip{min-height:44px;padding:.5rem .95rem;cursor:pointer}
+.pop-close{width:44px;height:44px;flex-basis:44px}
+.toast-action{min-height:44px}
+/* Dialogue: quiet speaker + ghost EN/speaker, no dotted underline */
+.dlg-speaker{font-size:.68rem;letter-spacing:.08em;color:var(--muted)}
+.dialogue-line.me .dlg-speaker{color:var(--muted)}
+.dlg-btn{background:transparent;color:var(--muted);font-size:.72rem}
+.dlg-btn .ic{width:17px;height:17px}
+.dlg-btn:hover{background:var(--surface2);color:var(--text)}
+.dialogue-line .tap-word{text-decoration:none;border-radius:6px}
+.dialogue-line .tap-word:active{background:var(--surface2)}
+/* Lessons: empty circle fills green on completion */
+.lesson-row.done .curr-toggle{background:var(--green);border-color:var(--green);color:#fff}
+.lesson-row.done .curr-toggle svg{width:18px;height:18px}
+/* One segmented style: surface2 track, raised active segment */
+.segmented,.view-toggle,.level-tabs{background:var(--surface2);border:0;border-radius:12px;padding:3px;gap:2px}
+.segmented button,.view-toggle button,.level-tab{border-radius:9px;min-height:44px}
+.segmented button.active,.view-toggle button[aria-pressed="true"],.level-tab.active{
+  background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.18);font-weight:800}
+.level-tab.active small{color:var(--muted);opacity:1}
+/* Heatmap month labels not clipped at the right edge */
+.heat-months{padding-right:32px}
+.heat-month{overflow:visible;position:relative}
+/* Tables: form/article columns centred, words never broken */
+.tips-table td:not(:first-child),.tips-table thead th:not(:first-child){text-align:center}
+.sheet-table td.art-der,.sheet-table td.art-die,.sheet-table td.art-das{text-align:center;font-weight:700}
+.sheet-table th,.sheet-table td{overflow-wrap:normal;word-break:normal;hyphens:none}
+.grammar-back{margin:0 0 10px}
+/* Flipped card back: emoji, word, meaning, plural, example */
+.flip-back{justify-content:flex-start;justify-content:safe center;padding:24px 22px;gap:10px}
+.flip-back-emoji{font-size:2.4rem;line-height:1.1}
+.flip-back-word{font-size:1.7rem;font-weight:750;line-height:1.25;margin:0;color:var(--text)}
+.flip-back .word-en,.flip-back .fc-en{font-size:1.3rem;font-weight:700;color:var(--text);margin:0}
+.flip-back-plural{margin:0;font-size:.95rem}
+.flip-back .flip-example{background:var(--example-tint);border:1px solid var(--border);
+  border-radius:14px;padding:12px 14px;font-size:1.05rem;line-height:1.55;margin:4px 0 0;max-width:100%}
+.flip-back .row{margin-top:2px}
+.home-quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.home-quests .quest{min-width:0}
+.home-quests{gap:6px}
+.home-quests .quest{padding:.55rem .35rem;font-size:.8rem;gap:4px}
+.home-quests .quest svg{width:15px;height:15px;flex:none}
+.home-quests .quest-xp{font-size:.72rem}
+.lesson-row.done .curr-toggle .ic{color:#fff}

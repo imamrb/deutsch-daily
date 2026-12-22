@@ -101,11 +101,10 @@ ok("home stats + revenge + anki", () => {
 ok("cheat sheets + dialogue default", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
   const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
-  for (const k of ["sheet-table","sheet-scroll","dlgFull","Show all"]) assert.ok(app.includes(k)||css.includes(k),k);
+  for (const k of ["sheet-table","sheet-scroll"]) assert.ok(app.includes(k)||css.includes(k),k);
   assert.ok(!app.includes('pref("dialogue"'), "dialogue pref persistence back");
-  // v99 owner: dialogue ALL lines by default, line-by-line optional
-  assert.ok(app.includes("shown = lines.length, dlgFull = true"), "dialogue must start all lines");
-  assert.ok(app.includes('"Line by line"'), "line-by-line option missing");
+  // v103 owner: line-by-line removed, all dialogue lines shown
+  assert.ok(!/Line by line|dlgFull|dToggle/.test(app), "line-by-line back");
 });
 ok("lemmatisation lookup", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
@@ -122,7 +121,8 @@ ok("know/learning swipe only", () => {
   // v100 owner: no Know/Learning buttons in any list view; swipe only
   for (const k of ["data-mark-know","data-mark-learn","data-word-know","data-word-learn","markButtonsHtml"])
     assert.ok(!app.includes(k), k+" back in list view");
-  assert.ok(app.indexOf("data-w-learn") > -1 && app.indexOf("data-w-learn") < app.indexOf("data-w-know"), "swipe must be Learning|Know");
+  // v103 owner: words card order Know first, then Learning
+  assert.ok(app.indexOf("data-w-know") > -1 && app.indexOf("data-w-know") < app.indexOf("data-w-learn"), "swipe must be Know|Learning");
   assert.ok(app.includes("data-state-dot"), "list status dots missing");
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
   assert.ok(!/var listWrap =/.test(app), "listWrap var collision back (v97)");
@@ -150,5 +150,20 @@ ok("grammar tips coverage", () => {
   }
   assert.ok(Object.keys(seen).length >= 60, "tips too generic: " + Object.keys(seen).length);
   assert.ok(Math.max(...Object.values(seen)) <= 8, "one tip repeated everywhere");
+});
+ok("v103 fix pass guards", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("Back to lesson"), "cheat sheet back link missing");
+  assert.ok(app.includes("flip-back-emoji"), "flipped card emoji missing");
+  assert.ok(!app.includes("step-gate-hint"), "gate hint back");
+  assert.ok(!app.includes("soon-chip"), "soon chips back");
+  assert.ok(app.includes("Retry mistakes") && !app.includes("Mistake revenge"), "revenge label back");
+  global.window = {};
+  eval(fs.readFileSync(__dirname + "/../js/data/wordbank.js", "utf8"));
+  const words = global.window.DD_WORDBANK.words;
+  const seen = new Set();
+  for (const w of words) { assert.ok(!seen.has(w.d), "duplicate word " + w.d); seen.add(w.d); }
+  assert.strictEqual(words.find(w => w.d === "November").a, "der");
 });
 console.log("\n" + n + " smoke tests passed");

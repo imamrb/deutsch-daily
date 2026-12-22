@@ -8,6 +8,7 @@
   var SRS = window.DD_SRS, AUD = window.DD_AUDIO;
   var KEY = "deutschdaily.v1";
   var LEVEL_ORDER = ["basic", "A1", "A2", "B1", "B2", "C1", "C2"];
+  function levelLabel(l) { return l === "basic" ? "Basic" : l; } /* stored value stays "basic" */
   /* Guided hours to complete each level (increment). basic->B1 = 80+100+160 = 340h. */
   var LEVEL_HOURS = { A1: 80, A2: 100, B1: 160, B2: 200, C1: 250, C2: 300 };
   /* Inline SVG icons (professional UI: no emoji icons). */
@@ -91,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v102";
+  var APP_VERSION = "v103";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -517,7 +518,6 @@
       if (themePref() === "system") applySettings();
     });
   }
-  function ensureThemeToggle() { /* theme picker: Settings → Appearance */ }
 
   /* ---------- Plan engine ---------- */
   function levelLessons(level) {
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=102";
+        sc.src = "js/data/wordbank.js?v=103";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -684,7 +684,7 @@
       ["speaking-1","🎙️","First speaking",(S.speakingSessions||[]).length>=1],
       ["speaking-10","🎙️","10 speaking sessions",(S.speakingSessions||[]).length>=10],
       ["exam-1","📝","First exam sim",(S.examResults||[]).length>=1],
-      ["revenge-1","🎯","Mistake revenge",(g.revengeCleared||0)>=1],
+      ["revenge-1","🎯","Retry mistakes",(g.revengeCleared||0)>=1],
       ["a1-done","🎓","A1 complete",S.completedDays.length>=42],
       ["a2-done","🎓","A2 complete",S.completedDays.length>=84],
       ["b1-done","🎓","B1 complete",S.completedDays.length>=132],
@@ -708,7 +708,7 @@
     return [
       { id:"lesson", icon:ICON.book, short:"Lesson", label:"1 lesson", done:(a.lessons||0)>=1, href:"#/lesson/"+nextLessonDay(), xp:30 },
       { id:"cards", icon:ICON.layers, short:"10 cards", label:"10 cards", done:(a.cards||0)>=10, href:"#/flashcards", xp:20 },
-      revenge ? { id:"revenge", icon:ICON.target, short:"Revenge", label:"Revenge: "+Math.min(5,revenge)+" mistakes", done:(a.revenge||0)>=5, href:"#/revenge", xp:15 }
+      revenge ? { id:"revenge", icon:ICON.target, short:"Retry", label:"Retry "+Math.min(5,revenge)+" mistakes", done:(a.revenge||0)>=5, href:"#/revenge", xp:15 }
               : { id:"speak", icon:ICON.mic, short:"Speak", label:"Speak 1×", done:((a.revenge||0)>0)||(S.speakingSessions||[]).some(function(s){return s.date===today();}), href:"#/speaking", xp:20 }
     ];
   }
@@ -726,7 +726,7 @@
       '<p class="small muted quest-meta">' + ICON.flame + " " + S.streak.count + "-day streak · " + S.streak.freezes + " freezes" +
       (li.nextAt ? " · " + (li.nextAt - g.xp) + " XP to Level " + (li.level + 1) : " · max level") + "</p>" +
       '<div class="quest-row">' + dailyQuests().map(function (q) {
-        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '"><span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' + esc(q.label) + '</span><span class="muted">+' + q.xp + "</span></a>";
+        return '<span class="quest' + (q.done ? " done" : "") + '" aria-label="' + esc(q.label) + " +" + q.xp + ' XP' + (q.done ? ", done" : "") + '"><span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' + esc(q.label) + '</span><span class="muted">+' + q.xp + "</span></span>";
       }).join("") + "</div>" +
       '<p class="small muted">' + esc(wq.label) + (wq.done ? " ✓" : "") + "</p></div>";
   }
@@ -812,10 +812,6 @@
      English muted, example collapsed, icon actions right. */
   /* Know/Learning everywhere (v93): one state — knownWords + SRS cards.
      Lesson, Vocabulary, Search, Saved all read/write the same fields. */
-  function wordMarkState(de) {
-    return (S.knownWords || []).indexOf(de) >= 0 ? "know"
-      : (S.cards && S.cards[de]) ? "learning" : "";
-  }
   /* v100 owner: no Know/Learning buttons in list views — marking
      only in Swipe (Learning | Know); status dots remain in lists. */
   function wordRowHtml(w, extra) {
@@ -860,13 +856,14 @@
     for (var i = 0; i < sentences.length; i++)
       if (cautionRe.test(sentences[i]) && sentences[i].length < 220) { ci = i; break; }
     var caution = ci >= 0 ? sentences.splice(ci, 1)[0] : "";
-    function rich(t) {
+    function rich(t, colClass) {
       var h = esc(t);
       /* English glosses in parentheses recede so the German stands out. */
       h = h.replace(/\(([^)]{2,90})\)/g, '<span class="grammar-gloss">($1)</span>');
       /* Form lists (mich/dich/ihn, wird/werden) read as one unit. */
       h = h.replace(/\b[\wÄÖÜäöüß]+(?:\/[\wÄÖÜäöüß]+){1,}\b/g, '<b class="grammar-form">$&</b>');
       h = h.replace(/\b(der|die|das|den|dem|des)\b/g, function (m) {
+        if (colClass) return "<b>" + m + "</b>"; /* column colour carries gender */
         var base = m === "die" ? "die" : m === "das" ? "das" : "der";
         return '<b class="art-' + base + '">' + m + "</b>";
       });
@@ -884,13 +881,18 @@
        contrast, matched to this lesson's grammar topic
        (js/grammar-tips.js). No match -> no box, no filler. */
     var gt = window.DD_GRAMMAR_TIPS && window.DD_GRAMMAR_TIPS.tipFor(lesson);
+    var gtCol = gt && gt.table ? gt.table.head.map(function (h) {
+      var m = String(h).match(/^(der|die|das)\b/); return m ? "art-" + m[1] : h === "Plural" ? "plural" : ""; }) : [];
     var gtTable = gt && gt.table ? '<div class="sheet-wrap tips-table-wrap" tabindex="0" aria-label="Grammar table">' +
-      '<table class="sheet-table cols-' + gt.table.head.length + '"><thead><tr>' +
-      gt.table.head.map(function (h) { return '<th scope="col">' + rich(h) + "</th>"; }).join("") +
+      '<table class="sheet-table tips-table cols-' + gt.table.head.length + '"><thead><tr>' +
+      gt.table.head.map(function (h, i) {
+        return '<th scope="col"' + (gtCol[i] && gtCol[i] !== "plural" ? ' class="' + gtCol[i] + '"' : "") + ">" + rich(h, gtCol[i]) + "</th>";
+      }).join("") +
       "</tr></thead><tbody>" +
       gt.table.rows.map(function (r) {
         return "<tr>" + r.map(function (c, i) {
-          return i === 0 ? '<th scope="row">' + rich(c) + "</th>" : "<td>" + rich(c) + "</td>";
+          return i === 0 ? '<th scope="row">' + rich(c) + "</th>"
+            : "<td" + (gtCol[i] && gtCol[i] !== "plural" ? ' class="' + gtCol[i] + '"' : "") + ">" + rich(c, gtCol[i]) + "</td>";
         }).join("") + "</tr>";
       }).join("") + "</tbody></table></div>" : "";
     var tips = gt ? '<div class="grammar-tips" role="note"><span class="grammar-tips-label">Tips &amp; tricks</span>' +
@@ -1392,13 +1394,14 @@
     }
     var gHome = game();
     el.innerHTML =
-      "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Heute") + "</h1>" +
+      "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Today") + "</h1>" +
       '<div class="home-stats" role="group" aria-label="Streak, minutes, XP and day">' +
       [[ICON.flame, S.streak.count, "streak"], [ICON.clock, minsToday + "/" + S.plan.minutesPerDay, "min"],
        [ICON.starFill, gHome.xp, "XP"], [ICON.flag, Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons, "day"]]
         .map(function (x) { return '<span class="home-stat"><span class="home-stat-ic" aria-hidden="true">' + x[0] +
           '</span><b>' + x[1] + '</b><small>' + x[2] + "</small></span>"; }).join("") + "</div>" +
-      '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(S.plan.targetLevel) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' +
+      (pct > 0 ? '<p class="home-progress-label"><span>Progress to ' + esc(levelLabel(S.plan.targetLevel)) + '</span><span>' + pct + '%</span></p>' +
+        '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(levelLabel(S.plan.targetLevel)) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' : "") +
       resumeHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
@@ -1408,9 +1411,9 @@
       item(testDone, "#/test/" + week, ICON.pencil + " Test", testDone ? "✓" : "W" + week) +
       "</div>" +
       '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
-        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '" aria-label="' + esc(q.label) + ' +' + q.xp + ' XP">' +
+        return '<span class="quest' + (q.done ? " done" : "") + '" aria-label="' + esc(q.label) + ' +' + q.xp + ' XP' + (q.done ? ", done" : "") + '">' +
           '<span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' +
-          esc(q.short || q.label) + '</span><span class="muted quest-xp">+' + q.xp + "</span></a>";
+          esc(q.short || q.label) + '</span><span class="muted quest-xp">+' + q.xp + "</span></span>";
       }).join("") + "</div>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
@@ -1421,7 +1424,7 @@
       '<button type="button" class="btn small quiet-btn" id="light-day" aria-pressed="' + lightToday + '">' +
       (lightToday ? "Light day on" : "Light day") + "</button>" +
       infoBtn("Light day: reviews only today. The lesson moves to tomorrow; your streak still counts.", "Light day") +
-      "</div>" + neighboursHtml(d0) + questHtml() +
+      "</div>" + neighboursHtml(d0) +
       '<details class="accordion"><summary>' + ICON.clock + " Timer</summary>" + timerHtml() + "</details>" +
       '<details class="accordion"><summary>' + ICON.check + " Tests &amp; mocks</summary>" +
       '<div class="menu-list">' +
@@ -1479,7 +1482,7 @@
 
   function viewPlan(el) {
     var p = S.plan, c = planCalc();
-    function opts(list, cur) { return list.map(function (x) { return '<option value="' + x + '"' + (x === cur ? " selected" : "") + ">" + x + "</option>"; }).join(""); }
+    function opts(list, cur) { return list.map(function (x) { return '<option value="' + x + '"' + (x === cur ? " selected" : "") + ">" + levelLabel(x) + "</option>"; }).join(""); }
     function row(k, v) { return "<tr><th scope=\"row\">" + k + "</th><td><b>" + v + "</b></td></tr>"; }
     el.innerHTML = "<h1>Plan</h1>" +
       '<div class="row" role="group" aria-label="Preset">' +
@@ -1546,7 +1549,6 @@
     var todayDay = nextLessonDay(), todayCd = curriculumDay(todayDay);
     if (!curriculumTab) curriculumTab = todayCd ? phaseTab(todayCd.phase) : "A1";
     var tabs = ["All", "A1", "A2", "B1", "Exam"];
-    var soon = DATA.levels.filter(function (l) { return !l.available; }).map(function (l) { return l.id; });
     function inTab(d) { return curriculumTab === "All" || phaseTab(d.phase) === curriculumTab; }
     var tabDays = DATA.curriculum.filter(inTab);
     var tabDone = tabDays.filter(function (d) { return S.completedDays.indexOf(d.day) >= 0; }).length;
@@ -1560,9 +1562,6 @@
           '" data-tab="' + t + '" aria-selected="' + (curriculumTab === t) + '">' + t +
           '<small>' + dn + "/" + days.length + "</small></button>";
       }).join("") + "</div>" +
-      (soon.length ? '<p class="soon-line">' + soon.map(function (id) {
-        return '<span class="chip soon-chip" aria-disabled="true">' + id + " soon</span>";
-      }).join(" ") + "</p>" : "") +
       '<div class="curr-progress"><span>' + (curriculumTab === "All" ? "All levels" : curriculumTab) +
       " \u00b7 " + tabDone + "/" + tabDays.length + " done</span>" +
       '<span class="bar" role="progressbar" aria-valuenow="' + pct + '" aria-valuemin="0" aria-valuemax="100">' +
@@ -1602,7 +1601,7 @@
         '<span class="lesson-grammar">' + esc(d.grammar) + "</span></span></a>" +
         '<button type="button" class="curr-toggle" data-toggle-day="' + d.day + '" aria-label="' +
         (done ? "Redo day " + d.day : "Mark day " + d.day + " complete") + '" title="' +
-        (done ? "Redo" : "Mark complete") + '">' + (done ? ICON.repeat : ICON.check) + "</button></div>";
+        (done ? "Redo" : "Mark complete") + '">' + (done ? ICON.check : "") + "</button></div>";
     });
     if (listOpen) html += "</div>";
     if (shown > curriculumLimit) html += '<button type="button" class="btn block" id="curr-more">Show more (' + (shown - curriculumLimit) + ")</button>";
@@ -1649,13 +1648,13 @@
       '<a class="profile-tab-head card" href="#/profile/detail" aria-label="Open full profile">' +
       '<span class="pt-top"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
-      '<span class="pt-level">' + esc(S.plan.currentLevel) + " \u2192 " + esc(S.plan.targetLevel) + "</span>" +
+      '<span class="pt-level">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span>" +
       '<span class="pt-stats">' + ICON.starFill + " " + g.xp + ' XP <span class="pt-dot">\u00b7</span> ' +
       S.streak.count + "-day streak</span></span>" + chev + "</span>" +
       '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "%</span></span></a>" +
       dayNightHtml() +
-      group("Learn", [["#/revenge", "target", "Mistake revenge"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
+      group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "book", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
       group("Track", [["#/progress", "chart", "Progress"], ["#/journal", "journal", "Journal"]]) +
       group("Plan", [["#/plan", "calendar", "Study plan"], ["#/questions", "help", "Questions"],
@@ -1733,7 +1732,9 @@
   function exerciseHtml(ex, idx, prefix) {
     /* Owner: no persistent "?" / ___ placeholder. Blank = clean underline,
        tap it for a hint; feedback icon appears only after answering. */
-    var q = esc(ex.q).replace(/___/g,
+    var qText = ex.type === "order" && /^(Put|Order)\b/.test(ex.q) ? "Put the words in order."
+      : ex.type === "dictation" && /^(Listen|Type)\b/.test(ex.q) ? "Type what you hear." : ex.q;
+    var q = esc(qText).replace(/___/g,
       '<button type="button" class="ex-blank" data-ex-hint aria-label="Blank — tap for a hint"></button>');
     if (q.indexOf("ex-blank") >= 0) q = q.replace(/\?\s*$/, ".");
     var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + "</span>" + q + "</p>" +
@@ -1743,7 +1744,7 @@
         return '<button type="button" class="option" data-answer="' + esc(o) + '">' + esc(o) + "</button>";
       }).join("") + "</div>";
     } else if (ex.type === "order") {
-      h += '<p class="muted small">Tap in order:</p><div class="options" data-order-pool>' +
+      h += '<div class="options" data-order-pool>' +
         ex.options.map(function (o) { return '<button type="button" class="option" data-word="' + esc(o) + '">' + esc(o) + "</button>"; }).join("") +
         '</div><p aria-label="Your sentence">→ <b data-order-built></b></p><div class="row"><button type="button" class="btn small" data-order-undo>Undo</button><button type="button" class="btn small primary" data-check>Check</button></div>';
     } else {
@@ -1900,8 +1901,8 @@
     return t.charAt(0).toLowerCase() + t.slice(1);
   }
   function enhanceLesson(el, lesson, day) {
-    function prog(step, done, total) {
-      el.dispatchEvent(new CustomEvent("dd-step-progress", { detail: { step: step, done: done, total: total } }));
+    function prog(step, done, total, label) {
+      el.dispatchEvent(new CustomEvent("dd-step-progress", { detail: { step: step, done: done, total: total, label: label || "" } }));
     }
     function doneStep(step) { el.dispatchEvent(new CustomEvent("dd-complete-step", { detail: step })); }
     S.viewPrefs = S.viewPrefs || {};
@@ -1970,6 +1971,20 @@
         var back = document.createElement("div"); back.className = "flip-face flip-back";
         var rest = Array.prototype.slice.call(we.childNodes);
         if (head) { head.className = "word-head"; front.appendChild(head); }
+        var lw = lesson.words[wi];
+        if (lw && lw.emoji) {
+          var bEmoji = document.createElement("div");
+          bEmoji.className = "flip-back-emoji"; bEmoji.setAttribute("aria-hidden", "true");
+          bEmoji.textContent = lw.emoji; back.appendChild(bEmoji);
+        }
+        if (lw) {
+          var bWord = document.createElement("p");
+          bWord.className = "flip-back-word";
+          bWord.innerHTML = lw.article
+            ? '<span class="art-' + lw.article + '">' + esc(lw.article) + "</span> " + esc(lw.de.replace(/^(der|die|das)\s+/i, ""))
+            : esc(lw.de);
+          back.appendChild(bWord);
+        }
         var speakBtn = we.querySelector("[data-speak]");
         if (speakBtn) front.appendChild(speakBtn);
         var hint = document.createElement("p");
@@ -1980,6 +1995,7 @@
           if (n.classList && n.classList.contains("row") && en && n.contains(en)) {
             en.className = "word-en"; back.appendChild(en); return;
           }
+          if (n.tagName === "P") n.classList.add("flip-example");
           back.appendChild(n);
         });
         inner.appendChild(front); inner.appendChild(back); scene.appendChild(inner);
@@ -2016,8 +2032,8 @@
       var wNav = document.createElement("div");
       wNav.className = "word-nav";
       wNav.innerHTML = '<div class="mark-grade-row" role="group" aria-label="Mark this word">' +
-        '<button type="button" class="mark-btn mark-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning">' + ICON.sprout + '<span>Learning</span></button>' +
-        '<button type="button" class="mark-btn mark-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know">' + ICON.check + '<span>Know</span></button></div>' +
+        '<button type="button" class="mark-btn mark-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know">' + ICON.check + '<span>Know</span></button>' +
+        '<button type="button" class="mark-btn mark-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning">' + ICON.sprout + '<span>Learning</span></button></div>' +
         '<div class="undo-row"><button type="button" class="btn small quiet-btn" data-w-undo disabled aria-label="Undo — back to previous word">↩ Undo</button></div>';
       wordsCard.appendChild(wNav);
       var chunkHeads = $all("h3", wordsCard);
@@ -2097,7 +2113,7 @@
         wBar.querySelector("[data-w-progress]").textContent = focus
           ? (wIdx + 1) + "/" + wordEls.length
           : (q ? shown + " of " + wordEls.length : marked + "/" + wordEls.length + " marked");
-        prog(1, focus ? wIdx + 1 : marked, wordEls.length);
+        prog(1, focus ? wIdx + 1 : marked, wordEls.length, focus ? "word" : "marked");
       }
       wToggleBtn.addEventListener("click", function () {
         /* v94 owner: switching view resets transient state (position,
@@ -2222,56 +2238,13 @@
         $all(".example-line", gCard).forEach(function (n, i) { n.dataset.exIdx = i; io.observe(n); });
       }
     }
-    /* 3 Dialogue: line-by-line reveal + shadowing */
+    /* 3 Dialogue: all lines shown, shadowing + Play. */
     var dCard = cardByTitle("Dialogue");
     if (dCard) {
-      /* v99 owner: ALL lines by default every visit. Line-by-line
-         reveal stays as a per-visit option (toggle), never persisted
-         (legacy pref cleared). Play unchanged. */
-      if (S.viewPrefs) delete S.viewPrefs.dialogue;
-      var lines = $all(".dialogue-line", dCard), shown = lines.length, dlgFull = true;
-      lines.forEach(function (l, i) { if (i >= shown) l.hidden = true; });
-      var dPager = document.createElement("div");
-      dPager.className = "pager dlg-ctrl";
-      dPager.innerHTML = '<button type="button" class="btn pager-prev" data-dlg-prev aria-label="Previous dialogue line">' + ICON.arrowL + 'Previous</button>' +
-        '<span class="dlg-count" data-dlg-count aria-live="polite"></span>' +
-        '<button type="button" class="btn primary pager-next" data-dlg-next aria-label="Reveal next dialogue line">Next line' + ICON.arrowR + '</button>';
-      dCard.appendChild(dPager);
-      var dBtn = dPager.querySelector("[data-dlg-next]");
-      var dPrev = dPager.querySelector("[data-dlg-prev]");
-      function drawDlgPager() {
-        dPrev.disabled = shown <= 1;
-        dBtn.disabled = shown >= lines.length;
-        dBtn.innerHTML = shown >= lines.length ? "All shown ✓" : "Next line" + ICON.arrowR;
-        var c = dPager.querySelector("[data-dlg-count]");
-        if (c) c.textContent = shown + " / " + lines.length;
-      }
-      dBtn.addEventListener("click", function () {
-        if (shown < lines.length) { lines[shown].hidden = false; shown++; ensureVisible(lines[shown - 1], 18); }
-        if (shown >= lines.length) markEvidence(day, 3);
-        prog(3, shown, lines.length); drawDlgPager();
-      });
-      dPrev.addEventListener("click", function () {
-        if (shown > 1) { shown--; lines[shown].hidden = true; }
-        prog(3, shown, lines.length); drawDlgPager();
-      });
-      var dToggle = document.createElement("button");
-      dToggle.type = "button"; dToggle.className = "btn small quiet-btn";
-      function drawDialogue() {
-        lines.forEach(function (l, i) { l.hidden = !dlgFull && i >= shown; });
-        dPager.hidden = dlgFull; drawDlgPager();
-        dToggle.textContent = dlgFull ? "Line by line" : "Show all";
-        dToggle.setAttribute("aria-pressed", String(dlgFull));
-        if (dlgFull) markEvidence(day, 3);
-        prog(3, dlgFull ? lines.length : shown, lines.length);
-      }
-      dToggle.addEventListener("click", function () {
-        dlgFull = !dlgFull;
-        if (dlgFull) shown = lines.length; else shown = 1;
-        drawDialogue();
-        if (!dlgFull) ensureVisible(lines[0], 18);
-      });
-      dToggle.classList.add("dlg-ctrl"); dCard.appendChild(dToggle); drawDialogue();
+      if (S.viewPrefs) delete S.viewPrefs.dialogue; /* legacy pref */
+      var lines = $all(".dialogue-line", dCard);
+      markEvidence(day, 3);
+      prog(3, lines.length, lines.length);
       /* Play all (v76): sequential lines, highlight + reveal, pause/stop.
          Button lives in header row-2 slot (where Words List sits). */
       var playCtl = document.createElement("span");
@@ -2301,14 +2274,11 @@
       function dlgPlayLine(i) {
         if (i >= lines.length) {
           dlgState = "idle"; dlgHighlight(-1); dlgUi();
-          shown = lines.length; markEvidence(day, 3); prog(3, shown, lines.length); drawDlgPager();
+          markEvidence(day, 3); prog(3, lines.length, lines.length);
           return;
         }
         dlgIdx = i;
-        lines[i].hidden = false;
-        if (shown < i + 1) shown = i + 1;
         dlgHighlight(i); ensureVisible(lines[i], 18);
-        prog(3, shown, lines.length); drawDlgPager();
         var gen = ++dlgGen;
         var ok = AUD.speak(lesson.dialogue[i].de, S.settings.voiceRate,
           { voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
@@ -2377,8 +2347,7 @@
       seg.className = "ex-seg-row";
       seg.innerHTML = '<div class="segmented ex-seg" role="tablist" aria-label="Exercise view">' +
         '<button type="button" data-ex-view="focus" role="tab">One by one</button>' +
-        '<button type="button" data-ex-view="list" role="tab">List</button></div>' +
-        '<span class="ex-seg-count" data-ex-count></span>';
+        '<button type="button" data-ex-view="list" role="tab">List</button></div>';
       eCard.insertBefore(seg, exs[0]);
       var exListWrap = document.createElement("div");
       exListWrap.className = "ex-list-wrap"; exListWrap.hidden = true;
@@ -2445,8 +2414,8 @@
           h += "</div>";
         });
         if (!any) h += '<p class="muted small ex-list-empty">Nothing here.</p>';
-        h += '<div class="ex-summary"><span>' + answered + "/" + exs.length + " answered" +
-          (wrongIdx.length ? " · " + wrongIdx.length + " wrong" : "") + "</span>" +
+        h += '<div class="ex-summary"><span>' +
+          (wrongIdx.length ? wrongIdx.length + " wrong" : "All correct") + "</span>" +
           '<span class="ex-summary-btns">' +
           (wrongIdx.length ? '<button type="button" class="btn small" data-ex-retry>Retry wrong</button>' : "") +
           '<button type="button" class="btn small primary" data-ex-continue>' +
@@ -2472,13 +2441,12 @@
           b.classList.toggle("active", on);
           b.setAttribute("aria-selected", String(on));
         });
-        seg.querySelector("[data-ex-count]").textContent = answered + "/" + exs.length;
         exs.forEach(function (x, i) { x.hidden = overview || i !== cur; });
         exListWrap.hidden = !overview;
         nav.hidden = overview;
-        nav.querySelector("#ex-prev").disabled = cur === 0;
+        nav.querySelector("#ex-prev").hidden = cur === 0;
         if (overview) drawList();
-        prog(4, overview ? answered : Math.min(exs.length, answered + 1), exs.length);
+        prog(4, answered, exs.length, "answered");
       }
       drawExercises();
     }
@@ -2623,7 +2591,7 @@
           '<p class="dlg-de" lang="de">' + tappable(l.de) + "</p>" +
           '<p class="dlg-en-text" data-trans-text="' + i + '" hidden>' + esc(l.en) + "</p></div>";
       }).join("") + "</div>" +
-      '<div class="card"><h2>Exercises</h2><p class="muted small" id="ex-score">0/' + lesson.exercises.length + '</p><div class="progress" role="progressbar" aria-label="Exercises answered" aria-valuemin="0" aria-valuemax="' + lesson.exercises.length + '" aria-valuenow="0" id="ex-progress"><i style="width:0%"></i></div>' +
+      '<div class="card"><h2>Exercises</h2>' +
       lesson.exercises.map(function (ex, i) { return exerciseHtml(ex, i, "ex"); }).join("") + "</div>" +
       '<div class="card"><h2>Listening</h2>' +
       lesson.dictation.map(function (d, i) {
@@ -2718,7 +2686,7 @@
         '<div class="progress step-progress" role="progressbar" aria-label="Progress in this part" ' +
         'aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" data-step-progress><i style="width:0%"></i></div></div>';
       h1.parentNode.insertBefore(bar, h1);
-      h1.remove();
+      h1.className = "sr-only"; /* visible title lives in the step bar */
       var sections = STEP_NAMES.map(function (n, i) {
         var sec = document.createElement("section");
         sec.className = "lesson-step";
@@ -2728,7 +2696,6 @@
         var doneBar = document.createElement("div");
         doneBar.className = "step-done-bar";
         doneBar.innerHTML =
-          '<p class="small muted step-gate-hint" data-gate-hint="' + i + '" aria-live="polite"></p>' +
           '<div class="step-done-row">' +
           (i > 0 && i < 7
             ? '<button type="button" class="btn step-skip" data-step-skip="' + i +
@@ -2742,10 +2709,11 @@
       });
       sections.forEach(function (sec) { bar.parentNode.appendChild(sec); });
       var partProg = {};
-      function setProgress(i, done, total) {
-        partProg[i] = [done, total];
+      function setProgress(i, done, total, label) {
+        partProg[i] = [done, total, label || ""];
         if (i !== current) return;
-        bar.querySelector("[data-step-count]").textContent = total > 1 ? done + "/" + total : "";
+        bar.querySelector("[data-step-count]").textContent =
+          total > 1 ? done + "/" + total + (label ? " " + label : "") : "";
         var pct = total ? Math.round(done / total * 100) : 0;
         var pb = bar.querySelector("[data-step-progress]");
         pb.setAttribute("aria-valuenow", pct);
@@ -2757,14 +2725,14 @@
         if (i === 1) {
           var t = (sec.querySelector("[data-w-progress]") || {}).textContent || "";
           var m = t.match(/(\d+)\/(\d+)/);
-          return m ? [+m[1], +m[2]] : [0, lesson.words.length];
+          return m ? [+m[1], +m[2], /marked/.test(t) ? "marked" : "word"] : [0, lesson.words.length, "marked"];
         }
         if (i === 2) return [1, lesson.grammar.examples.length];
         if (i === 3) return [$all(".dialogue-line", sec).filter(function (n) { return !n.hidden; }).length,
           lesson.dialogue.length];
         if (i === 4) {
           var answered = $all(".exercise [data-feedback]", sec).filter(function (n) { return n.textContent; }).length;
-          return [Math.min(lesson.exercises.length, answered + 1), lesson.exercises.length];
+          return [answered, lesson.exercises.length, "answered"];
         }
         if (i === 5) return [$all("[data-dict-fb]", sec).filter(function (n) { return n.textContent; }).length,
           lesson.dictation.length];
@@ -2811,14 +2779,13 @@
       function refreshGates() {
         for (var i = 0; i < 8; i++) {
           var btn = el.querySelector('[data-step-done="' + i + '"]');
-          var hint = el.querySelector('[data-gate-hint="' + i + '"]');
           var skip = el.querySelector('[data-step-skip="' + i + '"]');
           if (!btn) continue;
           var ok = evidence(i), already = doneSteps.indexOf(i) >= 0;
-          btn.disabled = !ok;
-          btn.setAttribute("aria-disabled", String(!ok));
-          if (hint) hint.textContent = ok ? "" : GATE_HINTS[i];
-          if (skip) skip.hidden = already;
+          /* Done appears only once the part is complete (Finish always). */
+          btn.hidden = !(ok || i === 7);
+          btn.disabled = !ok && i !== 7;
+          if (skip) skip.hidden = already || ok;
         }
       }
       function completeStep(i) {
@@ -2836,17 +2803,14 @@
         S.lessonStepsDone[day] = doneSteps;
         save();
         var xp = game().xp - xpBefore;
-        if (i === 7) {
-          window.__ddCelebrate = { day: day, xp: xp, lessonComplete: true,
-            undoStep: wasDone ? null : 7, step: STEP_NAMES[7] };
-          location.hash = "#/"; /* celebration + next lesson on Home */
-        } else {
-          /* Owner correction 18 Dec: Done auto-advances into the next step.
-             Tree remains navigation on lesson open / via ‹ Lesson back. */
-          window.__ddCelebrate = { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1],
-            xp: xp, undoStep: wasDone ? null : i };
-          location.hash = "#/lesson/" + day + "/step/" + (i + 1);
-        }
+        /* Owner 22 Dec: Done returns to the lesson tree; the user picks
+           the next part there. Same for every step, Finish included. */
+        window.__ddCelebrate = i === 7
+          ? { day: day, xp: xp, lessonComplete: true,
+              undoStep: wasDone ? null : 7, step: STEP_NAMES[7] }
+          : { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1],
+              xp: xp, undoStep: wasDone ? null : i };
+        location.hash = "#/lesson/" + day;
       }
       function skipStep(i) {
         /* Skip: advance, but no XP and no complete mark — it stays NEXT. */
@@ -2856,7 +2820,7 @@
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
         S.lessonStep[day] = current; save();
-        sections.forEach(function (sec, j) { sec.hidden = j !== current; });
+        sections.forEach(function (sec, j) { sec.hidden = j !== current; sec.inert = j !== current; });
         bar.querySelector("[data-step-label]").textContent = STEP_NAMES[current];
         var slot = bar.querySelector("[data-step-toggle-slot]");
         var tog = el.querySelector("[data-w-toggle]");
@@ -2866,7 +2830,7 @@
         else if (tog) { var wb = el.querySelector(".word-bar"); if (wb) wb.appendChild(tog); }
         if (slot && playCtl && current === 3) slot.appendChild(playCtl);
         var ip = partProg[current] || initialProgress(current);
-        setProgress(current, ip[0], ip[1]);
+        setProgress(current, ip[0], ip[1], ip[2]);
         if (focus) window.scrollTo(0, 0);
       }
       bar.querySelector("[data-step-back]").addEventListener("click", function () {
@@ -2884,7 +2848,7 @@
       refreshGates();
       el.addEventListener("dd-complete-step", function (e) { completeStep(+e.detail || 0); });
       el.addEventListener("dd-step-progress", function (e) {
-        if (e.detail) setProgress(e.detail.step, e.detail.done, e.detail.total);
+        if (e.detail) setProgress(e.detail.step, e.detail.done, e.detail.total, e.detail.label);
       });
       el.addEventListener("dd-goto-step", function (e) { show(+e.detail || 0, true); });
       show(current, true);
@@ -2898,9 +2862,8 @@
         b.setAttribute("aria-label", t.hidden ? "Show English translation" : "Hide English translation"); });
     });
     bindExercises(el, lesson.exercises, { day: day, onScore: function (s) {
-      $("#ex-score", el).textContent = s.done + "/" + lesson.exercises.length + " · ✓ " + s.right;
-      var bar = $("#ex-progress", el);
-      if (bar) { bar.setAttribute("aria-valuenow", s.done); bar.firstChild.style.width = Math.round(s.done / lesson.exercises.length * 100) + "%"; }
+      el.dispatchEvent(new CustomEvent("dd-step-progress",
+        { detail: { step: 4, done: s.done, total: lesson.exercises.length, label: "answered" } }));
     } });
     $all("[data-dict]", el).forEach(function (box) {
       var d = lesson.dictation[+box.dataset.dict], fb = $("[data-dict-fb]", box);
@@ -3046,9 +3009,14 @@
       '<details class="accordion"><summary>Deck</summary><p class="small muted">' +
       Object.keys(S.cards).length + " cards · " + due.reviewCount + " reviews + " + due.newCount +
       " new today. Caps: 120 reviews, 15 new/day. Grade honestly — the date under each button is when the card returns.</p></details>";
+    function fcChrome(empty) {
+      var mb = $("#fc-mode", el); if (mb) mb.hidden = empty;
+      var lg = $(".status-legend", el); if (lg) lg.hidden = empty;
+    }
     function drawList() {
       var area = $("#card-area", el), meta = $("#fc-meta", el);
       var rest = queue.slice(idx);
+      fcChrome(!rest.length);
       meta.textContent = rest.length ? rest.length + " due" : "";
       if (!rest.length) {
         area.innerHTML = '<div class="empty"><p class="empty-line">' +
@@ -3126,6 +3094,7 @@
       if (modeBtn) modeBtn.textContent = fcMode === "list" ? "Swipe" : "List";
       if (fcMode === "list") { drawList(); return; }
       var area = $("#card-area", el), meta = $("#fc-meta", el);
+      fcChrome(idx >= queue.length);
       if (idx >= queue.length) {
         meta.textContent = queue.length ? queue.length + "/" + queue.length : "";
         area.innerHTML = '<div class="empty"><p class="empty-line">' +
@@ -3155,8 +3124,11 @@
         '<button class="btn" data-speak="' + esc(frontAudio) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
         '<p class="flip-hint">Tap to flip</p></div>' +
         '<div class="flip-face flip-back">' +
-        '<p class="fc-en"><b>' + esc(w.en) + "</b>" + (w.plural ? ' <span class="muted">· ' + esc(w.plural) + "</span>" : "") + "</p>" +
-        (w.example ? "<p>" + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" +
+        (w.emoji ? '<div class="flip-back-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
+        '<p class="flip-back-word">' + (w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, "")) : esc(w.de)) + "</p>" +
+        '<p class="fc-en"><b>' + esc(w.en) + "</b></p>" +
+        (w.plural ? '<p class="flip-back-plural muted">plural: ' + esc(w.plural) + "</p>" : "") +
+        (w.example ? '<p class="flip-example">' + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" +
           '<button class="btn small" data-speak="' + esc(w.example) + '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
         (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
         (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
@@ -3353,9 +3325,20 @@
     $("#search-q", el).addEventListener("input", function () {
       var q = this.value.trim().toLowerCase(), out = $("#search-results", el);
       if (q.length < 2) { out.innerHTML = ""; return; }
+      var lemmaHit = null;
+      try { var lk = lookupWord(q); if (lk && lk.word) lemmaHit = lk.word.de; } catch (e) {}
       var seenDe = {}, wh = Object.keys(words).filter(function (k) { var w = words[k];
-        if ((w.de + " " + w.en).toLowerCase().indexOf(q) < 0 || seenDe[w.de]) return false;
-        seenDe[w.de] = 1; return true; }).slice(0, 30)
+        if ((w.de + " " + w.en).toLowerCase().indexOf(q) < 0 && w.de !== lemmaHit || seenDe[w.de]) return false;
+        seenDe[w.de] = 1; return true; })
+        .sort(function (ka, kb) {
+          function rank(k) { var w = words[k], bare = bareWord(w.de).toLowerCase();
+            if (w.de === lemmaHit) return 0;
+            if (bare === q) return 1;
+            if (bare.indexOf(q) === 0) return 2;
+            if (w.de.toLowerCase().indexOf(q) === 0) return 3;
+            return 4; }
+          return rank(ka) - rank(kb);
+        }).slice(0, 30)
         .map(function (k) { var w = words[k];
           return wordRowHtml(w, w.day ? ' <a class="small" href="#/lesson/' + w.day + '">Day ' + w.day + "</a>" : ' <span class="small muted">(custom)</span>');
         }).join("");
@@ -3372,19 +3355,27 @@
     /* Cheat sheets (v90): fixed-layout tables that fit 360px; only the
        7-column modal table scrolls (sticky first column + hint).
        Article columns keep der/die/das colours. */
-    var genderClass = { masculine: "art-der", feminine: "art-die", neuter: "art-das" };
+    var genderClass = { masculine: "art-der", feminine: "art-die", neuter: "art-das", plural: "plural" };
     /* v101: parenthetical notes become a muted sub-line so the form
        itself stays one unbroken word; form lists bold, articles coloured. */
-    function sheetRich(t, block) {
+    function sheetRich(t, block, colClass) {
       var h = esc(t).replace(/\(([^)]{2,60})\)/g,
         block ? '<span class="sheet-sub">$1</span>' : '<span class="grammar-gloss">($1)</span>');
       h = h.replace(/\b[\wÄÖÜäöüß]+(?:\/[\wÄÖÜäöüß]+){1,}\b/g, '<b class="grammar-form">$&</b>');
+      /* In a gender column the cell colour carries the gender (dative
+         der under die stays rose, dem under das stays teal). */
       return h.replace(/\b(der|die|das|den|dem|des)\b/g, function (m) {
+        if (colClass) return "<b>" + m + "</b>";
         var base = m === "die" ? "die" : m === "das" ? "das" : "der";
         return '<b class="art-' + base + '">' + m + "</b>";
       });
     }
-    el.innerHTML = "<h1>Grammar</h1>" + DATA.grammarSheets.map(function (g) {
+    var prev = navStack.length > 1 ? navStack[navStack.length - 2] : "";
+    var backLabel = /^#\/lesson\//.test(prev) ? "Back to lesson" :
+      prev === "#/search" ? "Back to search" : prev === "#/profile" ? "Back to profile" : "Back";
+    el.innerHTML = (prev && prev !== "#/grammar"
+        ? '<p class="grammar-back"><a class="step-back" href="' + esc(prev) + '" aria-label="' + backLabel + '">' + ICON.arrowL + backLabel + "</a></p>" : "") +
+      "<h1>Grammar</h1>" + DATA.grammarSheets.map(function (g) {
       var cols = g.table.head.length, scroll = cols >= 6;
       var sheetTip = window.DD_GRAMMAR_TIPS && window.DD_GRAMMAR_TIPS.sheetTip(g.title);
       return '<details class="accordion sheet"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p class=\"sheet-intro\">" + sheetRich(g.intro) + "</p>" +
@@ -3394,14 +3385,14 @@
         '<div class="sheet-wrap' + (scroll ? " sheet-scroll" : "") + '" tabindex="0" aria-label="' + esc(g.title) + ' table">' +
         '<table class="sheet-table cols-' + cols + '"><thead><tr>' +
         g.table.head.map(function (h) {
-          return '<th scope="col"' + (genderClass[h] ? ' class="' + genderClass[h] + '"' : "") + ">" +
+          return '<th scope="col"' + (genderClass[h] && genderClass[h] !== "plural" ? ' class="' + genderClass[h] + '"' : "") + ">" +
             sheetRich({ masculine: "Masc.", feminine: "Fem.", neuter: "Neut.", plural: "Pl." }[h] || h, true) + "</th>";
         }).join("") + "</tr></thead><tbody>" +
         g.table.rows.map(function (r) {
           return "<tr>" + r.map(function (c, i) {
             var gc = genderClass[g.table.head[i]];
             return i === 0 ? '<th scope="row">' + sheetRich(c, true) + "</th>"
-              : "<td" + (gc ? ' class="' + gc + '"' : "") + ">" + sheetRich(c, true) + "</td>";
+              : "<td" + (gc && gc !== "plural" ? ' class="' + gc + '"' : "") + ">" + sheetRich(c, true, gc) + "</td>";
           }).join("") + "</tr>";
         }).join("") +
         '</tbody></table></div><ul class="sheet-notes">' + g.notes.map(function (n) { return "<li>" + sheetRich(n) + "</li>"; }).join("") + "</ul>" +
@@ -3468,14 +3459,14 @@
         : emptyState("No scores yet", "A weekly test after every 6 lessons.", "#/", "Home")) + "</div>" +
       '<h2 class="section-title">Mistakes <span class="chip">' + S.mistakes.length + "</span></h2>" + (S.mistakes.length
         ? S.mistakes.slice(-20).reverse().map(function (m) { return "<p>Day " + m.day + ": " + esc(m.q) + '<br><span class="feedback bad">✗ ' + esc(m.given) + '</span> → <span class="feedback ok">' + esc(m.correct) + "</span></p>"; }).join("") +
-          '<div class="row"><a class="btn primary" href="#/revenge">' + ICON.target + ' Revenge drill</a>' +
+          '<div class="row"><a class="btn primary" href="#/revenge">' + ICON.target + ' Retry mistakes</a>' +
           '<button class="btn small" id="mistakes-clear">Clear</button></div>'
         : '<p class="muted">None yet.</p>') +
       '<h2 class="section-title">Achievements</h2><p class="chip-row">' + (S.achievements.length ? S.achievements.map(function (a) { return '<span class="chip">' + esc(a) + "</span>"; }).join(" ") : '<span class="muted">None yet.</span>') + "</p>";
     var clr = $("#mistakes-clear", el);
     if (clr) clr.addEventListener("click", function () { S.mistakes = []; save(); render(); });
   }
-  /* Mistake revenge (v89): retry your own wrong answers, oldest first.
+  /* Retry mistakes (v89): retry your own wrong answers, oldest first.
      Original exercise reconstructed from the lesson (options/explanation
      intact); dictation/unknown fall back to stored question+answer.
      First-try correct clears the mistake; wrong keeps it for another
@@ -3502,16 +3493,16 @@
   function viewRevenge(el) {
     var queue = revengeQueue();
     if (!queue.length) {
-      el.innerHTML = "<h1>Mistake revenge</h1>" +
+      el.innerHTML = "<h1>Retry mistakes</h1>" +
         emptyState("No mistakes waiting", "Wrong answers from lessons collect here for a retry.", "#/lesson/" + nextLessonDay(), "Today's lesson");
       return;
     }
     var qs = queue.map(revengeExercise), cleared = 0;
-    el.innerHTML = "<h1>Mistake revenge</h1>" +
+    el.innerHTML = "<h1>Retry mistakes</h1>" +
       '<p class="quiet-line"><span class="chip">' + qs.length + ' to retry</span>' +
       '<span class="chip" id="rev-pos"></span></p>' +
       '<p class="small muted">Get it right first try and it leaves the list. Wrong again? It stays for another day.</p>' +
-      '<div class="progress" role="progressbar" aria-label="Revenge progress" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="1"><i id="rev-bar"></i></div>' +
+      '<div class="progress" role="progressbar" aria-label="Retry progress" aria-valuemin="0" aria-valuemax="' + qs.length + '" aria-valuenow="1"><i id="rev-bar"></i></div>' +
       '<div class="card" id="rev-card">' + qs.map(function (ex, i) {
         return '<p class="small muted rev-day" data-rev-day="' + i + '">Day ' + queue[i].day + "</p>" + exerciseHtml(ex, i, "rev");
       }).join("") +
@@ -3545,7 +3536,7 @@
     showQ();
     $("#rev-finish", el).addEventListener("click", function () {
       if (score.done < qs.length) { toast("Answer every question first"); return; }
-      if (cleared >= Math.min(5, qs.length)) awardXP(15, "Revenge", "revenge:" + today());
+      if (cleared >= Math.min(5, qs.length)) awardXP(15, "Retry mistakes", "revenge:" + today());
       touchStreak(); save();
       $("#rev-result", el).textContent = cleared + " cleared · " + (qs.length - cleared) + " stay for another day" +
         (S.mistakes.length ? " · " + S.mistakes.length + " mistakes left" : " · list empty");
@@ -3589,7 +3580,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=102";
+      sc.src = "js/data/exam.js?v=103";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -3642,12 +3633,6 @@
     var mode = X.modes[modeId];
     var SESS = { idx: 0, answers: {}, replays: 0, startedAt: Date.now(),
       writingText: "", writingChecked: {}, ratings: {}, speakPart: 0, saved: false };
-    function itemsOf(sec) {
-      var out = [];
-      (sec.texts || sec.clips || []).forEach(function (t) { t.items.forEach(function (i) { out.push(i); }); });
-      if (sec.cloze) sec.cloze.items.forEach(function (i) { out.push(i); });
-      return out;
-    }
     function itemHtml(it) {
       var picked = SESS.answers[it.id];
       return '<div class="exercise"><p><b>' + esc(it.q) + '</b></p><div class="options" role="group" aria-label="' + esc(it.q) + '">' +
@@ -4548,10 +4533,10 @@
     function tile(icon, val, label) {
       return '<div class="stat tile"><span class="tile-ic" aria-hidden="true">' + icon + "</span><b>" + val + "</b><span>" + label + "</span></div>";
     }
-    el.innerHTML = '<div class="profile-hero card"><span class="avatar big ' + frame + '" aria-hidden="true">' +
+    el.innerHTML = '<h1 class="sr-only">Profile</h1><div class="profile-hero card"><span class="avatar big ' + frame + '" aria-hidden="true">' +
       esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-id"><b>' + esc(u.name || "Guest") + "</b>" +
-      '<span class="chip">' + esc(S.plan.currentLevel) + " \u2192 " + esc(S.plan.targetLevel) + "</span></span>" +
+      '<span class="chip">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span></span>" +
       ringHtml(pct, pct + "% of lessons") + "</div>" +
       '<div class="chip-row">' +
       '<span class="chip">\uD83D\uDD25 ' + S.streak.count + "</span>" +
@@ -4559,8 +4544,8 @@
       '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span>" +
       '<span class="chip">Lv ' + li.level + " \u00b7 " + esc(li.title) + "</span></div>" +
       '<div class="quest-row">' + dailyQuests().map(function (q) {
-        return '<a class="quest' + (q.done ? " done" : "") + '" href="' + q.href + '">' +
-          (q.done ? "\u2713 " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></a>";
+        return '<span class="quest' + (q.done ? " done" : "") + '">' +
+          (q.done ? "\u2713 " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></span>";
       }).join("") + "</div>" +
       '<div class="grid tiles">' +
       tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "lessons") +
@@ -4597,7 +4582,7 @@
       [132, "B1 lessons complete · B1 mock"], [156, "Exam prep complete"]];
     el.innerHTML = "<h1>Progress</h1>" +
       '<div class="progress-line">' + ringHtml(pct, pct + "% to " + S.plan.targetLevel) +
-      '<div class="progress-main"><p class="small muted">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) +
+      '<div class="progress-main"><p class="small muted">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) +
       " · finish <b>" + fmtDate(c.projectedFinish) + '</b> <span class="chip ' + (c.realistic ? "done-chip" : "warn-chip") + '">' +
       (c.realistic ? "Realistic" : "Light") + "</span></p>" +
       '<div class="progress" role="progressbar" aria-label="Progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div></div>' +
@@ -4752,7 +4737,7 @@
   function viewSettings(el) {
     el.innerHTML = "<h1>Settings</h1>" +
       '<div class="row">' + forceReloadHtml() + "</div>" +
-      '<p class="quiet-line">' + esc(S.plan.currentLevel) + " → " + esc(S.plan.targetLevel) + " · " +
+      '<p class="quiet-line">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) + " · " +
       S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml() +
       '<details class="accordion"><summary>Audio</summary>' +

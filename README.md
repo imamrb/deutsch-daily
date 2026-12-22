@@ -49,7 +49,7 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
 - **Gamification** — XP/levels/titles (A1 Starter → B1 Champion), daily + weekly quests, streak flame/freezes, 18 badges, combo + perfect-lesson bonus, mistake-revenge quest + drill (`#/revenge`: retry own wrong answers, first-try correct clears), avatar frames, level-up confetti; Tinder-style swipe cards (→ Know, ← Again, ↑ Easy, ↓ Hard, undo) on flashcards + lesson Words
 - Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), **speaking loop** (`#/speaking`: timed Teil 1–3, shadowing, speech-recognition check, rubric history), mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
-- **Guided lesson flow** — 8 steps (Intro → Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish); lesson tree (Tree/List toggle) is the navigation, one step at a time inside, Done at content end auto-advances to the next step (evidence-gated, Skip = no XP/no complete), no floating Continue; word notes via compact note icon (dot when a note exists)
+- **Guided lesson flow** — 8 steps (Intro → Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish); lesson tree (Tree/List toggle) is the navigation, one step at a time inside, Done at content end returns to the lesson tree to pick the next part (evidence-gated, Skip = no XP/no complete), no floating Continue; word notes via compact note icon (dot when a note exists)
 - **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
 - **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
@@ -218,7 +218,7 @@ private repo `imamrb/derwortschatz`. Canonical words that originated in
 Deutsch Daily live there as the **Deutsch Daily** lektionen group
 (`public/words/lektionen/deutsch-daily/deutsch-daily.json`, 249 words synced
 18 Dec 2026 + 123 B1 (lessons 91–102) + 106 B1 (lessons 103–114) + 75 B1 (lessons 115–126) + 15 B1 (lessons 127–132) + 69 exam-prep (lessons 133–144) + 96 exam-prep (lessons 145–156) words = 733 in the group; both sites
-now hold the identical 3,404-word canonical set —
+now hold the identical 3,396-word canonical set —
 derwortschatz's other groups already matched it word-for-word, examples
 included). Future word additions: add once to `js/data/wordbank.js` here,
 then sync the new entries into that group file in imamrb/derwortschatz,
@@ -238,7 +238,7 @@ Step 2 live (18 Dec 2026): full app. **A1 + A2 + B1 + exam prep complete (full 1
 156 lessons, 2,311 words, 1,547 exercises** (batches added 18 Dec 2026: Perfekt,
 housing, jobs/applications, media/phone/internet, holidays/nature/environment,
 services/bank/post/authorities, A2 consolidation + mock, B1 opinions/society/news
-with Konjunktiv II). Canonical word bank: 3,404 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
+with Konjunktiv II). Canonical word bank: 3,396 words. Step 3 in progress: weekly content batches A2 → B1 → exam,
 tests/mocks engine already built. Mark-complete/redo, activity calendar and profile page
 added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
 
@@ -247,13 +247,13 @@ added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
 Intro (can-do objective, time estimate, warm-up recall from the previous
 lesson) → Words (list or swipe, Know/Learning, emoji + article colours,
 pronunciation tips) → Grammar (pattern first, worked examples, common-mistake
-callout, quick check) → Dialogue (line-by-line reveal + shadowing) →
+callout, quick check) → Dialogue (all lines + shadowing) →
 Exercises (one at a time, instant feedback with explanation, retry wrong
 ones) → Listening (dictation, slow replay, word-level diff, transcript
 reveal) → Speaking & Writing (sentence starters, 60-second speaking timer,
 writing self-check + correction export, model comparison) → Finish
 (summary, can-do self-rating that feeds flashcards, next-lesson preview).
-Focus mode: lesson/exam hide the tab nav; tree/List navigation inside lessons, Done auto-advances (no floating Continue). Card system: one radius/border/shadow token set, accent edge = article/skill/level/status, chat-style dialogue bubbles.
+Focus mode: lesson/exam hide the tab nav; tree/List navigation inside lessons, Done returns to the tree (no floating Continue). Card system: one radius/border/shadow token set, accent edge = article/skill/level/status, chat-style dialogue bubbles.
 Service worker updates prompt Reload instead of serving stale UI silently.
 Presentation is derived from existing lesson data — no schema change;
 hand-written per-lesson objectives/explanations are a future enrichment.
@@ -272,7 +272,7 @@ timers, TTS listening with replay count, writing timer + self-check, speaking
 Teil timers + recorder + rubric, real scoring/pass prediction, results in
 Progress). Speaking loop shipped 18 Dec 2026 (`#/speaking`: timed telc/DTZ
 Teil 1–3 tasks with prep/speak timers + sentence starters, recorder saved to
-the speaking log, dialogue shadowing line-by-line, German speech-recognition
+the speaking log, dialogue shadowing, German speech-recognition
 check with word-match % where supported + graceful iOS/Android/HyperOS
 fallback, 1–5 rubric self-score, session history in Progress).
 

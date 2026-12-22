@@ -341,3 +341,16 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   der blue/die rose/das teal, fit 393px). Cheat sheets get a Memory
   hook line each. Smoke guard: 156/156 coverage, >=60 distinct tips,
   no tip repeated >8 times (no generic filler).
+- v103 fix pass (owner): Done returns to the lesson tree for every
+  step incl. Finish (supersedes auto-advance); Done shows only when
+  evidence complete or Finish, no gate-hint sentence. Dialogue
+  line-by-line removed entirely, all lines shown (supersedes v98/v99).
+  Words swipe order Know | Learning (supersedes v100 order); lists
+  still have no buttons. Flipped card backs (swipe + flashcards):
+  emoji, word + article colour, meaning, plural, example box.
+  Cheat sheets opened from a lesson/search/profile get a Back link
+  to that exact place. Home quest pills are status only, not links.
+  Exercises one counter (x/y answered), Previous hidden on Q1.
+  "Mistake revenge" renamed "Retry mistakes" (route unchanged).
+  Wordbank deduped 3,404 -> 3,396 (8 exact duplicates merged,
+  November article fixed to der); derwortschatz sync still owed.
