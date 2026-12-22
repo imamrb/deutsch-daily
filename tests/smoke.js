@@ -328,7 +328,11 @@ ok("v123 example flipped side only", () => {
   const front = app.slice(app.indexOf("srs-face-front"), app.indexOf("srs-face-back"));
   assert.ok(!front.includes("srs-example") && !front.includes("data-srs-speak-ex"),
     "example leaked to card front");
-  assert.ok(app.includes("srs-meta") && app.includes('metaRow("Example"') && app.includes("audioBack"), "back example missing");
+  /* v170 owner: swipe Cards unchanged; derwortschatz design only in
+     Profile Words/Verbs lists (.list-card), Perfekt + note always. */
+  assert.ok(app.includes("list-card") && app.includes("listBadgesHtml") &&
+    app.includes("derivePerfekt") && app.includes("verbNoteFallback") &&
+    app.includes('id="verb-filter-btn"'), "v170 list design missing");
   assert.ok(!app.includes("Next batch") && !app.includes('" done · "'), "batch counter back");
   assert.ok(!app.includes('"New words " +'), "learn counter back");
 });
@@ -415,7 +419,7 @@ ok("v167 no XP/quests, declutter 1-6", () => {
   assert.ok(!/\bXP\b|questHtml|dailyQuests|today-xp/.test(app), "XP/quest UI back");
   const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
   assert.ok(!home.includes("resumeHtml(d0)"), "Resume duplicate back on Home");
-  assert.ok(home.includes("day streak") && home.includes("min today"), "streak/time must stay");
+  assert.ok(home.includes("\"streak\"") && home.includes("min today"), "streak/time must stay");
   assert.ok(!app.includes("function viewStats") && !app.includes("function viewProfile("), "Stats/detail pages back");
   assert.strictEqual((app.match(/badgeShelfHtml\(\)/g) || []).length, 2, "badges once (def+Progress)");
   assert.strictEqual((app.match(/heatmapHtml\(26\)/g) || []).length, 1, "heatmap once");

@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v169";
+  var APP_VERSION = "v170";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -762,7 +762,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=169";
+        sc.src = "js/data/wordbank.js?v=170";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1503,6 +1503,83 @@
      their own variants with state/grades). Emoji anchor, article colour,
      English muted, example collapsed, icon actions right. */
   /* v111: status display only — the quiz sets the state, lists show it. */
+  /* v170 owner: derwortschatz list design for Profile Words + Verbs
+     lists — collapsed emoji + word + meaning, expanded badges,
+     label/value meta rows, example + translation, note, audio pill.
+     Lesson Words and Cards flip cards keep their own builders. */
+  /* Perfekt for every verb (owner: never missing in expanded list).
+     Strong participles mapped; regular/separable/inseparable/-ieren
+     derived by rule. Aux: sein for movement/change + bleiben/sein. */
+  var STRONG_PART = {abbiegen:"abgebogen",abfahren:"abgefahren",abfliegen:"abgeflogen",abgeben:"abgegeben",ablaufen:"abgelaufen","abschließen":"abgeschlossen","abwägen":"abgewogen",abwaschen:"abgewaschen",anbieten:"angeboten",anfangen:"angefangen",anhalten:"angehalten","anhängen":"angehängt",ankommen:"angekommen",anrufen:"angerufen",ansehen:"angesehen",anziehen:"angezogen",aufschreiben:"aufgeschrieben",aufstehen:"aufgestanden",ausgeben:"ausgegeben",ausgehen:"ausgegangen","ausschließen":"ausgeschlossen",aussehen:"ausgesehen",aussprechen:"ausgesprochen",aussteigen:"ausgestiegen",austragen:"ausgetragen",ausziehen:"ausgezogen",backen:"gebacken",befehlen:"befohlen",beginnen:"begonnen",bekommen:"bekommen",beraten:"beraten",beschreiben:"beschrieben",besprechen:"besprochen",bestehen:"bestanden",bewerben:"beworben",bitten:"gebeten",bleiben:"geblieben",braten:"gebraten",brechen:"gebrochen",bringen:"gebracht",denken:"gedacht","dürfen":"gedurft",einhalten:"eingehalten",einladen:"eingeladen",einsteigen:"eingestiegen",eintragen:"eingetragen",einziehen:"eingezogen",empfehlen:"empfohlen",entscheiden:"entschieden",erkennen:"erkannt",erwerben:"erworben",essen:"gegessen",fahren:"gefahren",fallen:"gefallen",fangen:"gefangen",fernsehen:"ferngesehen",finden:"gefunden",fliegen:"geflogen",fressen:"gefressen",geben:"gegeben",geboren:"geboren",gefallen:"gefallen",gehen:"gegangen",geschehen:"geschehen",gewinnen:"gewonnen",graben:"gegraben","großschreiben":"großgeschrieben",haben:"gehabt",halten:"gehalten","hängen":"gehangen","heißen":"geheißen",helfen:"geholfen",herunterladen:"heruntergeladen",hinterlassen:"hinterlassen",hochladen:"hochgeladen",kennen:"gekannt",kennenlernen:"kennengelernt",kommen:"gekommen","können":"gekonnt",laden:"geladen",lassen:"gelassen",laufen:"gelaufen",leihen:"geliehen",lesen:"gelesen",liegen:"gelegen","lügen":"gelogen",messen:"gemessen",mitbringen:"mitgebracht",mitkommen:"mitgekommen",mitnehmen:"mitgenommen","mögen":"gemocht","müssen":"gemusst",nehmen:"genommen",nennen:"genannt",pfeifen:"gepfiffen",raten:"geraten",reiten:"geritten",riechen:"gerochen",rufen:"gerufen",saufen:"gesoffen",scheinen:"geschienen",schlafen:"geschlafen",schlagen:"geschlagen","schließen":"geschlossen",schneiden:"geschnitten",schreiben:"geschrieben",schreien:"geschrien",schwimmen:"geschwommen",sehen:"gesehen",sein:"gewesen",singen:"gesungen",sitzen:"gesessen",sollen:"gesollt",sprechen:"gesprochen",stattfinden:"stattgefunden",stechen:"gestochen",stehen:"gestanden",stehlen:"gestohlen",sterben:"gestorben","stoßen":"gestoßen",streiten:"gestritten",teilnehmen:"teilgenommen",tragen:"getragen",treffen:"getroffen",treten:"getreten",trinken:"getrunken",tun:"getan","überfliegen":"überflogen","übernehmen":"übernommen",umsteigen:"umgestiegen",umziehen:"umgezogen",unterbrechen:"unterbrochen",unternehmen:"unternommen",unterschreiben:"unterschrieben",unterstreichen:"unterstrichen",verbergen:"verborgen",verbieten:"verboten",verbinden:"verbunden",verboten:"verboten",vergessen:"vergessen",vergleichen:"verglichen",verlieren:"verloren",verschieben:"verschoben",verschreiben:"verschrieben",verschwinden:"verschwunden",versprechen:"versprochen",verstehen:"verstanden",vorschlagen:"vorgeschlagen",wachsen:"gewachsen",waschen:"gewaschen",wegbringen:"weggebracht",wehtun:"wehgetan",werden:"geworden",werfen:"geworfen",widerrufen:"widerrufen",widersprechen:"widersprochen",wiegen:"gewogen",wissen:"gewusst",wollen:"gewollt",ziehen:"gezogen","zurückbringen":"zurückgebracht","zurückfahren":"zurückgefahren","zurückgeben":"zurückgegeben","zurückgehen":"zurückgegangen","zurückkommen":"zurückgekommen","zurücklaufen":"zurückgelaufen","zurückrufen":"zurückgerufen",losfahren:"losgefahren",verlassen:"verlassen",vornehmen:"vorgenommen",einschreiben:"eingeschrieben"};
+  var SEIN_VERBS = {abbiegen:1,abfahren:1,abfliegen:1,ablaufen:1,ankommen:1,aufstehen:1,ausgehen:1,aussteigen:1,bleiben:1,einsteigen:1,einziehen:1,fahren:1,fallen:1,fliegen:1,gehen:1,geschehen:1,joggen:1,klettern:1,kommen:1,landen:1,laufen:1,losfahren:1,passieren:1,reisen:1,reiten:1,schwimmen:1,sein:1,spazieren:1,steigen:1,sterben:1,umsteigen:1,umziehen:1,verschwinden:1,wachsen:1,wandern:1,werden:1,"zurückfahren":1,"zurückgehen":1,"zurückkommen":1,"zurücklaufen":1};
+  var SEP_PREFIX = ["zusammen","herunter","zurück","weiter","groß","fern","fest","teil","statt","weg","vor","nach","aus","ein","auf","mit","bei","los","ab","an","zu","um"];
+  function sepPrefix(inf) {
+    for (var i = 0; i < SEP_PREFIX.length; i++)
+      if (inf.indexOf(SEP_PREFIX[i]) === 0 && inf.length > SEP_PREFIX[i].length + 3) return SEP_PREFIX[i];
+    return "";
+  }
+  function derivePerfekt(infRaw) {
+    var inf = String(infRaw || "").trim().toLowerCase();
+    if (inf.indexOf("sich ") === 0) inf = inf.slice(5).split(" ")[0];
+    else if (inf.indexOf(" ") >= 0) return "";
+    if (!inf) return "";
+    var part = STRONG_PART[inf];
+    if (!part) {
+      var sep = sepPrefix(inf), base = sep ? inf.slice(sep.length) : inf;
+      if (STRONG_PART[base]) part = sep + STRONG_PART[base];
+      else {
+        var stem = base.replace(/e?n$/, "");
+        var end = /(d|t)$/.test(stem) || /[^aeiouäöü][mn]$/.test(stem) ? "et" : "t";
+        if (/ieren$/.test(base)) part = sep + stem + "t";
+        else if (/^(be|er|ver|ent|emp|zer|miss)/.test(base)) part = sep + stem + end;
+        else part = sep + "ge" + stem + end;
+      }
+    }
+    return (SEIN_VERBS[inf] ? "ist " : "hat ") + part;
+  }
+  function verbNoteFallback(infRaw, perfekt) {
+    var inf = String(infRaw || "").trim().toLowerCase();
+    if (inf.indexOf("sich ") === 0) return "Reflexive verb — use mich / dich / sich.";
+    if (["können","müssen","wollen","dürfen","sollen","mögen","möchten"].indexOf(inf) >= 0)
+      return "Modal verb — second verb goes to the end (infinitive).";
+    var sep = sepPrefix(inf);
+    if (sep) return "Separable: " + sep + " goes to the end. \u201CIch \u2026 " + sep + ".\u201D";
+    if (perfekt && perfekt.indexOf("ist ") === 0) return "Perfekt with sein (movement / change).";
+    if (perfekt && /en$/.test(perfekt)) return "Strong verb: participle ends in -en.";
+    return "Regular verb: participle with ge- \u2026 -t.";
+  }
+  function listBadgesHtml(badges, level) {
+    return '<div class="list-badges">' + badges.map(function (b) {
+      return '<span class="list-badge' + (b[1] ? " " + b[1] : "") + '">' + esc(b[0]) + "</span>";
+    }).join("") + (level ? '<span class="list-badge list-badge-level">' + esc(level) + "</span>" : "") + "</div>";
+  }
+  function listMetaHtml(label, valueHtml) {
+    return '<div class="list-meta"><span class="list-meta-label">' + label +
+      '</span><div class="list-meta-value">' + valueHtml + "</div></div>";
+  }
+  function listExampleHtml(example, exampleEn) {
+    if (!example) return "";
+    return listMetaHtml("Example", '<b lang="de">' + esc(example) + "</b>" +
+      (exampleEn ? '<span class="list-example-en">' + esc(exampleEn) + "</span>" : ""));
+  }
+  function listNoteHtml(note) {
+    return note ? listMetaHtml("\uD83D\uDCA1 Note", esc(note)) : "";
+  }
+  function listAudioHtml(de, example, extraBtns) {
+    return '<div class="word-row-actions list-audio"><button type="button" class="btn small list-audio-btn" data-speak="' + esc(de) +
+      '" aria-label="Listen to ' + esc(de) + '">' + ICON.speaker + " Listen</button>" +
+      (example ? '<button type="button" class="btn small list-audio-btn" data-speak="' + esc(example) +
+        '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
+      (extraBtns || "") + "</div>";
+  }
+  function verbGridHtml(forms) {
+    var pron = [["ich","ich"],["du","du"],["er/sie/es","er"],["wir","wir"],["ihr","ihr"],["sie/Sie","sie"]];
+    var cls = ["pron-ich","pron-du","pron-er","pron-wir","pron-ihr","pron-sie"];
+    return '<div class="verb-grid">' + pron.map(function (pr, i) {
+      return forms[pr[1]] ? '<div class="verb-cell"><span class="verb-pron ' + cls[i] + '">' + pr[0] +
+        '</span><b lang="de">' + esc(forms[pr[1]]) + "</b></div>" : "";
+    }).join("") + "</div>";
+  }
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
     var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
@@ -1510,26 +1587,25 @@
     var stateKind = st === "mastered" ? "done" : st === "learning" ? "learning" : "";
     var state = stateKind ? statusDot(stateKind, st === "mastered" ? "Mastered" : "Learning") +
       ' <span class="chip' + (st === "mastered" ? " done-chip" : "") + '">' + (st === "mastered" ? "Mastered" : "Learning") + "</span>"  : "";
-    return '<div class="word-row word-row-lesson' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
+    var type = wordType(w);
+    var badges = [];
+    if (type) badges.push([String(type).toUpperCase(), "list-badge-type"]);
+    if (w.article) badges.push([w.article.toUpperCase(), "list-badge-art art-" + w.article]);
+    return '<div class="word-row word-row-lesson list-card' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
       '<div class="word-row-main"><b class="word-row-head" lang="de">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
-      (w.plural ? ' <span class="muted word-row-extra">\u00b7 plural ' + esc(w.plural) + "</span>" : "") +
-      (w.group ? ' <span class="muted word-row-extra">\u00b7 ' + esc(w.group) + "</span>" : "") +
-      (w.level ? ' <span class="chip word-row-extra">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
-      (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
-      '</div><div class="word-row-actions">' +
-      '<button type="button" class="btn small" data-speak="' + esc(w.de) +
-      '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
-      (w.example ? '<button type="button" class="btn small" data-speak="' + esc(w.example) +
-        '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
-      starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
-      /* v88: Note/Example LAST, full width below actions — expanding
-         grows downward only, buttons/text never move (Search/Vocab/Saved). */
-      '<div class="word-row-ex">' +
-      (w.example ? '<p class="word-row-example" lang="de">' + esc(w.example) +
-        (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p>" : "") +
-      (w.note ? '<p class="small muted word-row-note">' + esc(w.note) + "</p>" : "") +
-      "</div></div>";
+      (state ? " " + state : "") + (extra || "") + "</span></div>" +
+      '<div class="word-row-ex list-detail">' +
+      listBadgesHtml(badges, w.level) +
+      (w.verbForms ? verbGridHtml(w.verbForms) : "") +
+      (w.plural ? listMetaHtml("Plural", '<b lang="de">' + esc(w.plural) + "</b>") : "") +
+      (type === "verb" && derivePerfekt(w.de) ? listMetaHtml("Perfekt", '<b lang="de">' + esc(derivePerfekt(w.de)) + "</b>" +
+        ' <span class="chip">' + esc(derivePerfekt(w.de).split(" ")[0]) + "</span>") : "") +
+      listExampleHtml(w.example, w.exampleEn) +
+      listNoteHtml(w.note || (type === "verb" ? verbNoteFallback(w.de, derivePerfekt(w.de)) : "")) +
+      "</div>" +
+      listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de) + wordNoteHtml(w)) +
+      "</div>";
   }
 
   /* v97 owner: Grammar explanation is content, not hidden. Short
@@ -4143,9 +4219,11 @@
       if (w.type !== "verb" || /Leben in Deutschland/.test(w.section || "")) return;
       var k = w.d.toLowerCase(); if (seen[k]) return; seen[k] = 1;
       var c = curated[k] || {};
+      var perf = c.perfekt || derivePerfekt(w.d);
       out.push({ inf: w.d, en: w.e, emoji: w.m || "", level: w.level || "",
-        present: c.present || w.v || null, perfekt: c.perfekt || "", aux: c.aux || "",
-        example: w.xd || "", exampleEn: w.xe || "", note: w.note || "" });
+        present: c.present || w.v || null, perfekt: perf, aux: c.aux || perf.split(" ")[0] || "",
+        example: w.xd || "", exampleEn: w.xe || "",
+        note: w.note || verbNoteFallback(w.d, perf) });
     });
     if (!out.length) out = DATA.verbs.slice();
     return out.sort(function (a, b) { return a.inf.localeCompare(b.inf, "de"); });
@@ -4162,9 +4240,11 @@
     var verbs = DATA.verbs;
     el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip" id="verb-count">… verbs</span></div>' +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label>' +
-      '<div class="chip-row" id="verb-levels" role="group" aria-label="Levels"></div>' +
-      '<div class="chip-row" id="verb-cats" role="group" aria-label="Categories"></div>' +
-      '<div class="row"><a class="btn primary" id="verb-quiz-link" href="#/verbs/quiz">Study quiz</a></div><p class="small muted" id="verb-showing" aria-live="polite"></p><div id="verb-table"></div>';
+      '<div class="row verb-filter-row"><button type="button" class="btn" id="verb-filter-btn" aria-expanded="false" aria-controls="verb-filters">Filter</button>' +
+      '<a class="btn primary" id="verb-quiz-link" href="#/verbs/quiz">Study quiz</a></div>' +
+      '<div id="verb-filters" hidden>' +
+      '<p class="filter-label">Level</p><div class="chip-row" id="verb-levels" role="group" aria-label="Levels"></div>' +
+      '<p class="filter-label">Category</p><div class="chip-row" id="verb-cats" role="group" aria-label="Categories"></div></div>' + '<p class="small muted" id="verb-showing" aria-live="polite"></p><div id="verb-table"></div>';
     var verbLimit = 15, selLevels = [], selCats = [];
     function chipRow(id, values, sel, counts) {
       var host = $(id, el); if (!host) return;
@@ -4182,6 +4262,9 @@
       });
     }
     function drawTable(q) {
+      var fb = $("#verb-filter-btn", el);
+      if (fb) { var n = selLevels.length + selCats.length;
+        fb.textContent = n ? "Filter \u00b7 " + n : "Filter"; }
       var ql = $("#verb-quiz-link", el);
       if (ql) ql.href = "#/verbs/quiz?level=" + encodeURIComponent(selLevels.join(",")) + "&cat=" + encodeURIComponent(selCats.join(","));
       chipRow("#verb-levels", ["A1", "A2", "B1"], selLevels, function (L) {
@@ -4199,29 +4282,29 @@
       var sh = $("#verb-showing", el);
       if (sh) sh.textContent = "Showing " + Math.min(verbLimit, list.length) + " of " + list.length + " verbs";
       $("#verb-table", el).innerHTML = list.slice(0, verbLimit).map(function (v) {
-        var c = v;
         var aux = (v.perfekt || "").split(" ")[0], part = (v.perfekt || "").split(" ").slice(1).join(" ");
-        return '<div class="word-row verb-row"><span class="word-row-emoji" aria-hidden="true">' + esc(c.emoji || "\u2022") + "</span>" +
-          '<div class="word-row-main"><b class="word-row-head" lang="de">' + esc(v.inf) + '</b><span class="word-row-meta">' + esc(v.en) +
-          (c.level ? ' <span class="chip word-row-extra">' + esc(c.level) + "</span>" : "") + "</span></div>" +
-          '<div class="word-row-ex verb-detail">' +
-          (v.present ? '<div class="verb-grid">' + pron.map(function (pr, i) {
-            return '<div class="verb-cell"><span class="verb-pron ' + pronCls[i] + '">' + pr[0] + '</span><b>' + esc(v.present[pr[1]] || "") + "</b></div>";
-          }).join("") + "</div>" : "") +
-          (v.perfekt ? '<p class="verb-perfekt"><span class="muted">Perfekt</span> <b>' + esc(aux) + " " + esc(part) + "</b>" +
-          (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "") + "</p>" : "") +
-          (c.example ? '<p class="word-row-example" lang="de">' + esc(c.example) +
-            (c.exampleEn ? '<br><span class="muted">' + esc(c.exampleEn) + "</span>" : "") + "</p>" : "") +
+        var cat = verbCategory(v);
+        return '<div class="word-row verb-row list-card"><span class="word-row-emoji" aria-hidden="true">' + esc(v.emoji || "\u2022") + "</span>" +
+          '<div class="word-row-main"><b class="word-row-head" lang="de">' + esc(v.inf) + '</b>' +
+          '<span class="word-row-meta"><span class="word-row-en">' + esc(v.en) + "</span></span></div>" +
+          '<div class="word-row-ex list-detail">' +
+          listBadgesHtml([["VERB", "list-badge-type"], [cat.toUpperCase(), "list-badge-cat"]], v.level) +
+          (v.present ? verbGridHtml(v.present) : "") +
+          (v.perfekt ? listMetaHtml("Perfekt", '<b lang="de">' + esc(aux) + " " + esc(part) + "</b>" +
+            (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "")) : "") +
+          listExampleHtml(v.example, v.exampleEn) +
+          listNoteHtml(v.note) +
           "</div>" +
-          '<div class="word-row-actions"><button type="button" class="btn small" data-speak="' + esc(v.inf) +
-          '" aria-label="Listen to ' + esc(v.inf) + '">' + ICON.speaker + " Listen</button>" +
-          (c.example ? '<button type="button" class="btn small" data-speak="' + esc(c.example) +
-            '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
-          starBtn("word:" + v.inf, v.inf) + "</div></div>";
+          listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf)) +
+          "</div>";
       }).join("") + (list.length > verbLimit ? '<button type="button" class="btn block" id="verb-more">Show more verbs (' + (list.length-verbLimit) + ')</button>' : "");
       bindCommon($("#verb-table", el));
       var vm = $("#verb-more", el); if (vm) vm.addEventListener("click", function(){ verbLimit += 30; drawTable($("#verb-search", el).value); });
     }
+    $("#verb-filter-btn", el).addEventListener("click", function () {
+      var box = $("#verb-filters", el), open = box.hidden;
+      box.hidden = !open; this.setAttribute("aria-expanded", String(open));
+    });
     loadWordbank().then(function () { verbs = allVerbs(); drawTable($("#verb-search", el).value); });
     drawTable("");
     $("#verb-search", el).addEventListener("input", function () { verbLimit = 15; drawTable(this.value); });
@@ -4386,7 +4469,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=169";
+      sc.src = "js/data/exam.js?v=170";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

@@ -2642,3 +2642,53 @@ html[data-theme] a.today-item{color:var(--text)}
 
 .grammar-week-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
 .grammar-week-head .section-title{margin-bottom:var(--s2)}
+
+/* v170 owner: derwortschatz list design — Profile Words + Verbs lists
+   only (.list-card). Lesson Words / Cards flip cards unchanged.
+   Collapsed: emoji + word + meaning + chevron. Expanded: badges,
+   label/value meta rows, example + translation, note, audio pill.
+   No italic text. */
+.list-card{border-radius:20px;padding:16px}
+.list-card .word-row-emoji{background:transparent;font-size:1.9rem;width:44px;height:44px;flex-basis:44px}
+.list-card .word-row-head{font-size:1.3rem;font-weight:800}
+.list-card .word-row-en{color:var(--muted);font-size:1rem}
+.list-card .word-row-main{padding-right:28px}
+.list-card.open{grid-template-areas:"emoji main main" "ex ex ex" "actions actions actions"}
+.list-detail{display:flex;flex-direction:column;gap:12px;font-style:normal}
+.list-detail *{font-style:normal}
+.list-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.list-badge{display:inline-flex;align-items:center;min-height:30px;padding:2px 14px;border:1.5px solid var(--border);border-radius:var(--pill);font-size:.78rem;font-weight:800;letter-spacing:.08em;color:var(--muted);background:transparent}
+.list-badge-type{border-color:var(--der);color:var(--der)}
+.list-badge-cat{border-color:var(--amber);color:var(--amber)}
+.list-badge-art.art-der{border-color:var(--der)}
+.list-badge-art.art-die{border-color:var(--die)}
+.list-badge-art.art-das{border-color:var(--das)}
+.list-badge-level{margin-left:auto}
+.list-meta{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:baseline}
+.list-meta-label{font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.list-meta-value{line-height:1.55;font-size:1rem;min-width:0}
+.list-meta-value b{font-weight:750}
+.list-example-en{display:block;color:var(--muted);margin-top:2px}
+.list-card .verb-grid{margin:0}
+.list-card .verb-cell{background:var(--surface2);border-radius:14px;padding:12px 16px}
+.list-audio{display:flex;align-items:center;gap:4px;background:var(--surface2);border-radius:var(--pill);padding:4px;width:100%}
+.list-audio .list-audio-btn{flex:1;background:transparent;border:0;box-shadow:none;border-radius:var(--pill);min-height:48px;font-size:1rem;font-weight:750;color:var(--text)}
+.list-audio .list-audio-btn:active{background:var(--surface)}
+.list-audio .btn.icon-only{background:transparent;border:0;box-shadow:none;border-radius:var(--pill);width:48px;height:48px;min-height:48px;flex:0 0 48px}
+@media(max-width:380px){
+  .list-meta{grid-template-columns:80px minmax(0,1fr)}
+  .list-card .word-row-head{font-size:1.2rem}
+}
+
+.list-card{grid-template-columns:44px minmax(0,1fr)}
+/* v170b conjugation one line, smaller; audio pill visible + no wrap */
+.list-card .verb-grid{gap:6px}
+.list-card .verb-cell{padding:10px 12px;gap:6px;flex-wrap:nowrap;min-width:0}
+.list-card .verb-pron{font-size:.74rem;white-space:nowrap}
+.list-card .verb-cell b{font-size:.92rem;white-space:nowrap}
+.list-card.open .list-audio{background:var(--surface2);padding:4px;flex-wrap:nowrap}
+.list-audio .list-audio-btn{min-width:0;padding:.5rem .4rem}
+.list-audio .btn.icon-only{width:44px;height:44px;min-height:44px;flex-basis:44px}
+.verb-filter-row{gap:8px}
+.verb-filter-row .btn{flex:1;min-height:52px;margin:0}
+.filter-label{margin:14px 2px 6px;font-size:.78rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
