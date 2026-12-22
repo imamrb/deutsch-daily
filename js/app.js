@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v133";
+  var APP_VERSION = "v134";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=133";
+        sc.src = "js/data/wordbank.js?v=134";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4174,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=133";
+      sc.src = "js/data/exam.js?v=134";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5693,12 +5693,23 @@
     if (brand === "iphone") {
       var ios = iosMajor();
       var term = (ios && ios < 26) ? "Spoken Content" : "Read &amp; Speak";
-      var otherTerm = term === "Read &amp; Speak" ? "Spoken Content" : "Read &amp; Speak";
+      /* Step 1 names the detected iOS version + its exact search word
+         (owner): iOS 26+ = Read & Speak, older = Spoken Content.
+         Version unreadable (e.g. iPad desktop browser): show both,
+         labelled by version, each with its own Copy button. */
+      var firstStep = ios
+        ? step("Your iPhone uses <b>iOS " + ios + "</b>.<br>Open <b>Settings</b>. Pull down, tap <b>search</b> at the top." + typeThis(term) +
+          '<span class="at-fallback-note">No search? Settings → Accessibility → ' + term + " → Voices.</span>")
+        : step("Open <b>Settings</b>. Pull down, tap <b>search</b> at the top.<br>" +
+          "Type the word for your iOS version:" +
+          "<br><b>iOS 26 or newer:</b>" + typeThis("Read &amp; Speak") +
+          "<b>iOS 18 or older:</b>" + typeThis("Spoken Content") +
+          '<span class="at-fallback-note">No search? Settings → Accessibility → that word → Voices.</span>');
       steps = [
-        step("Open <b>Settings</b> yourself — websites cannot open it. Pull down, tap <b>search</b>." + typeThis(term) +
-          '<span class="at-fallback-note">No search? Settings → Accessibility → ' + term + " → Voices.</span>"),
-        step("Tap <b>" + term + "</b> — says <b>Accessibility</b> under it.<br>" +
-          "✕ Not Siri. Nothing? Type <b>" + otherTerm + "</b> instead."),
+        firstStep,
+        step(ios
+          ? "Tap <b>" + term + "</b> — says <b>Accessibility</b> under it.<br>✕ Not Siri."
+          : "Tap the word you typed — says <b>Accessibility</b> under it.<br>✕ Not Siri."),
         step("Tap <b>Voices</b> → <b>German</b>."),
         step("Tap a <b>German</b> voice. Pick <b>Anna</b> if you see it.<br>Tap <b>⬇️ Download</b>.<br>Enhanced or Premium sounds better. Use Wi-Fi."),
         step("Wait until the download finishes.<br>Tap the voice so it gets a tick <b>✓</b>.<br>Turn the silent switch off. Turn the volume up 🔊.<br>Come back here and tap <b>Test sound</b>.")

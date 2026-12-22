@@ -302,4 +302,14 @@ ok("v124 copy search term, no open settings", () => {
   assert.ok(!app.includes("android.settings.SETTINGS") && !app.includes(">Open Settings<"),
     "open settings button back");
 });
+
+ok("v134 iphone search term by ios version in step 1", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes('Your iPhone uses <b>iOS " + ios + "</b>'), "detected iOS version not named in step 1");
+  assert.ok(app.includes('ios < 26) ? "Spoken Content" : "Read &amp; Speak"'), "term by version mapping gone");
+  assert.ok(app.includes("<b>iOS 26 or newer:</b>") && app.includes("<b>iOS 18 or older:</b>"),
+    "unknown-version fallback must label both terms");
+  assert.ok(!app.includes("otherTerm"), "confusing other-term step back");
+});
 console.log("\n" + n + " smoke tests passed");
