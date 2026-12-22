@@ -2385,3 +2385,9 @@ body.title-collapsed .brand-text{opacity:0}
 .at-device{text-decoration:none;color:var(--text)}
 a.at-fix{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .at-guide{border-top:0;margin-top:0;padding-top:0}
+
+/* v113 search-first audio guides */
+.at-search-term{display:flex;align-items:center;gap:8px;margin:8px 0 2px;padding:10px 12px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--muted)}
+.at-search-term b{color:var(--text);font-size:1.05rem;letter-spacing:.01em}
+.at-guide li.at-fallback{color:var(--muted);font-size:.85rem;list-style:none;margin-left:-1.3rem}

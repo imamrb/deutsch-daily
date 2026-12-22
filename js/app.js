@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v112";
+  var APP_VERSION = "v113";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -545,7 +545,7 @@
   function daysBetween(a, b) { var pa = a.split("-").map(Number), pb = b.split("-").map(Number); return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000); }
   function audioHint() {
     var ua = navigator.userAgent || "";
-    if (/iPhone|iPad|iPod/i.test(ua)) return "Audio could not play. Check the silent switch / volume. Download a German voice: iOS 26: Settings > Accessibility > Read & Speak > Voices > German. iOS 18 or older: Settings > Accessibility > Spoken Content > Voices > German. Then tap again.";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "Audio could not play. Check the silent switch / volume. Download a German voice: open Settings, search \u201cRead & Speak\u201d (older iPhone: \u201cSpoken Content\u201d), tap Voices > German. Then tap again.";
     if (/Android/i.test(ua)) return "Audio could not play. Check media volume. Download the German voice in Settings — search Settings for \u201cText-to-speech\u201d, pick Google\u2019s engine, then Install voice data > Deutsch. Then tap again. Help: Settings \u2192 Audio \u2192 Test sound.";
     return "Audio could not play. Check volume and that a German text-to-speech voice is installed on this device, then tap again.";
   }
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=112";
+        sc.src = "js/data/wordbank.js?v=113";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2377,8 +2377,8 @@
         "Copy questions from Profile → Questions for correction. Tap a German word for its dictionary entry.</p>") +
       acc("Audio",
         "<p>Speaker buttons read German aloud; voice/speed in Settings → Audio. No sound on iPhone: " +
-        "silent switch OFF + volume up. German voice — iOS 26: Settings → Accessibility → Read &amp; Speak → Voices → German. " +
-        "iOS 18 or older: Settings → Accessibility → Spoken Content → Voices → German. " +
+        "silent switch OFF + volume up. German voice: open Settings, search “Read &amp; Speak” " +
+        "(older iPhone: “Spoken Content”), tap Voices → German. " +
         "Android: search Settings for “Text-to-speech”, pick Google’s engine, Install voice data → Deutsch.</p>" +
         '<a class="btn" href="#/settings">Settings</a>') +
       acc("Progress &amp; backup",
@@ -4151,7 +4151,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=112";
+      sc.src = "js/data/exam.js?v=113";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5504,52 +5504,69 @@
     return m ? parseInt(m[1], 10) : 0;
   }
   function guideStepsHtml(brand) {
-    var name = GUIDE_BRANDS.filter(function (x) { return x[0] === brand; })[0][1];
+    /* Search-first guides (owner): don't make people hunt through menus.
+       Step 1 is always: open Settings, tap its search bar, type this word.
+       Then say exactly which result to tap and which German voice to pick.
+       The old menu path stays only as a small fallback line. */
     var steps, extra = "";
-    var androidTail = "<li>Media volume up, then come back here and tap <b>Test sound</b>.</li>";
+    function typeThis(term) {
+      return '<span class="at-search-term">Type: <b>' + term + "</b></span>";
+    }
+    var androidTail = "<li>Come back here, volume up, tap <b>Test sound</b>.</li>";
     var playBtns = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.TTS_SETTINGS;end">Open speech settings</a>' +
       '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Google speech app (Play Store)</a></div>' +
-      '<p class="small muted">If “Open speech settings” does nothing on your phone, follow the steps above.</p>';
+      '<p class="small muted">If \u201cOpen speech settings\u201d does nothing, use the search steps above.</p>';
+    function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
+      return "<li>Open your phone <b>Settings</b>. Tap the <b>search bar</b> at the top." + typeThis("Text-to-speech") + "</li>" +
+        "<li>Tap the result called <b>" + resultName + "</b>" +
+        (resultUnder ? " — it says <b>" + resultUnder + "</b> under it" : "") +
+        ". Not TalkBack, not Select to Speak.</li>" +
+        "<li>Tap <b>Preferred engine</b> and pick <b>Google\u2019s engine</b>. It is called " +
+        "<b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>.</li>" +
+        "<li>Tap the <b>gear \u2699</b> next to Google\u2019s engine, then <b>Install voice data</b>.</li>" +
+        "<li>Tap <b>Deutsch (Deutschland)</b> — that is German — then the <b>download</b> button. " +
+        "Wait until it finishes. No Deutsch in the list? Search Settings for <b>Language</b>, add <b>Deutsch</b>, then do these steps again.</li>" +
+        "<li>Keep Google\u2019s engine picked. That is all — nothing to switch on in Deutsch Daily.</li>" +
+        (brandExtra || "") + androidTail +
+        '<li class="at-fallback">No search bar? ' + fallbackPath + ".</li>";
+    }
     if (brand === "iphone") {
       var ios = iosMajor();
-      var newPath = "<b>iOS 26 or newer:</b> Settings → Accessibility → <b>Read &amp; Speak</b> → Voices";
-      var oldPath = "<b>iOS 18 or older:</b> Settings → Accessibility → <b>Spoken Content</b> → Voices";
-      var first = (ios >= 26 || !ios) ? newPath : oldPath, second = first === newPath ? oldPath : newPath;
-      steps = "<li>Open iPhone <b>Settings</b>. " + first + "." +
-        (ios ? "" : " Not sure which iOS you have? Try Read &amp; Speak first.") + "</li>" +
-        "<li>Can\u2019t find it? Use the other name — " + second + ".</li>" +
-        "<li>Tap <b>German</b>. Tap the download button next to a voice (for example <b>Anna</b>). " +
-        "If you see <b>Enhanced</b> or <b>Premium</b>, download that one — it sounds better. Use Wi-Fi; it can be big.</li>" +
-        "<li>Wait for the download to finish, then tap the voice so it is selected. " +
-        "Deutsch Daily then finds it by itself — nothing to switch on in the app.</li>" +
-        "<li>Silent switch <b>off</b>, volume up, then come back here and tap <b>Test sound</b>.</li>";
-      extra = '<p class="small muted">Apple does not let websites open that Settings page, so follow the steps above.</p>';
+      var term = (ios && ios < 26) ? "Spoken Content" : "Read &amp; Speak";
+      var otherTerm = term === "Read &amp; Speak" ? "Spoken Content" : "Read &amp; Speak";
+      steps = "<li>Open iPhone <b>Settings</b>. Pull the list down a little so the <b>search bar</b> shows at the top, then tap it." +
+        typeThis(term) + "</li>" +
+        "<li>Tap the result called <b>" + term + "</b> — it says <b>Accessibility</b> under it. " +
+        "Not Siri, not VoiceOver. Nothing shows? Clear the search and type <b>" + otherTerm + "</b> instead " +
+        "(older iPhones use that name).</li>" +
+        "<li>Tap <b>Voices</b>, then tap <b>German</b>.</li>" +
+        "<li>Pick a voice, for example <b>Anna</b>. Tap the <b>download</b> button next to it. " +
+        "See <b>Enhanced</b> or <b>Premium</b>? Download that one — it sounds better. Use Wi-Fi; it can be big.</li>" +
+        "<li>Wait for the download to finish, then tap the voice so it has a <b>tick \u2713</b>. " +
+        "Deutsch Daily finds it by itself — nothing to switch on in the app.</li>" +
+        "<li>Silent switch <b>off</b>, volume up, come back here and tap <b>Test sound</b>.</li>" +
+        '<li class="at-fallback">No search? Settings \u2192 Accessibility \u2192 ' + term + " \u2192 Voices \u2192 German.</li>";
+      extra = '<p class="small muted">Apple does not let websites open that Settings page, so use the search steps above.</p>';
     } else if (brand === "samsung") {
-      steps = "<li>Open <b>Settings → General management → Text-to-speech</b>. Can\u2019t find it? Search Settings for <b>Text-to-speech</b>.</li>" +
-        "<li>Under <b>Preferred engine</b>, pick <b>Google\u2019s engine</b> — it is called <b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b> (not Samsung text-to-speech).</li>" +
-        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → tap the download button. Wait for it to finish.</li>" +
-        "<li>Keep Google\u2019s engine selected — that turns the voice on. No Deutsch in the list? First add German: Settings → General management → Language → add Deutsch, then come back.</li>" + androidTail;
+      steps = androidSteps("Text-to-speech", "General management",
+        "Settings \u2192 General management \u2192 Text-to-speech",
+        "<li>Do not pick <b>Samsung text-to-speech</b> — pick Google\u2019s engine above.</li>");
       extra = playBtns;
     } else if (brand === "xiaomi") {
-      steps = "<li>Open <b>Settings → Additional settings → Accessibility → Vision → Text-to-speech output</b>. " +
-        "On some Xiaomi phones it is <b>Settings → Additional settings → Languages &amp; input → Text-to-speech output</b>. " +
-        "Can\u2019t find it? Search Settings for <b>Text-to-speech</b>.</li>" +
-        "<li>Under <b>Preferred engine</b>, pick <b>Google\u2019s engine</b> — called <b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>.</li>" +
-        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → tap the download button. Wait for it to finish.</li>" +
-        "<li>Keep Google\u2019s engine selected — that turns the voice on. Also set Chrome battery to <b>No restrictions</b> (Settings → Apps → Chrome → Battery) so speech is not stopped.</li>" + androidTail;
+      steps = androidSteps("Text-to-speech output", "",
+        "Settings \u2192 Additional settings \u2192 Accessibility \u2192 Vision \u2192 Text-to-speech output",
+        "<li>Still stops? Search Settings for <b>Chrome</b> \u2192 Battery \u2192 <b>No restrictions</b>, so speech is not stopped.</li>");
       extra = playBtns;
     } else if (brand === "pixel") {
-      steps = "<li>Open <b>Settings → Accessibility → Text-to-speech output</b>. " +
-        "On some phones it is <b>Settings → System → Languages &amp; input → Text-to-speech output</b>. " +
-        "Can\u2019t find it? Search Settings for <b>Text-to-speech</b>.</li>" +
-        "<li>Under <b>Preferred engine</b>, pick <b>Google\u2019s engine</b> — called <b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>.</li>" +
-        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → tap the download button. Wait for it to finish.</li>" +
-        "<li>Keep Google\u2019s engine selected — that turns the voice on.</li>" + androidTail;
+      steps = androidSteps("Text-to-speech output", "Accessibility",
+        "Settings \u2192 Accessibility \u2192 Text-to-speech output", "");
       extra = playBtns;
     } else {
-      steps = "<li>Download a <b>German (Deutsch)</b> voice in your device speech settings. Mac: System Settings → Accessibility → Spoken Content → System Voice → German. Windows: Settings → Time &amp; language → Speech → Manage voices → Add voices → German.</li>" +
-        "<li>Select that German voice / enable it as the speech voice.</li>" +
-        "<li>Volume up, then come back here and tap <b>Test sound</b>.</li>";
+      steps = "<li>Open your device <b>Settings</b> and use its <b>search bar</b>." +
+        typeThis("Speech") + "</li>" +
+        "<li><b>Mac:</b> tap <b>Spoken Content</b> (under Accessibility), then <b>System Voice</b> \u2192 pick a <b>German</b> voice and download it.</li>" +
+        "<li><b>Windows:</b> tap <b>Speech</b> (under Time &amp; language) \u2192 <b>Manage voices</b> \u2192 <b>Add voices</b> \u2192 <b>German (Deutsch)</b>.</li>" +
+        "<li>Wait for the download, keep the German voice picked, then come back here and tap <b>Test sound</b>.</li>";
     }
     return '<div class="at-guide"><ol>' + steps + "</ol>" + extra + "</div>";
   }
