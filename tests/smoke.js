@@ -230,4 +230,13 @@ ok("v109 tips table columns", () => {
     ".tips-table tbody td.art-das", "var(--skill-speaking-bg)", "var(--skill-writing-bg)"])
     assert.ok(css.includes(k), k);
 });
+ok("v110 tips table one row background", () => {
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
+  const tail = css.slice(css.indexOf("v110 correction"));
+  assert.ok(tail.includes(".tips-table tbody tr{background:var(--surface)}"), "row bg");
+  assert.ok(tail.includes("tbody tr:nth-child(even){background:var(--surface2)}"), "zebra whole row");
+  assert.ok(tail.includes("tbody th{background:transparent"), "word side no tint fill");
+  assert.ok(tail.includes("tbody td{background:transparent"), "meaning side no tint fill");
+  assert.ok(!tail.includes("background:var(--vocab-tint)"), "column tint back");
+});
 console.log("\n" + n + " smoke tests passed");

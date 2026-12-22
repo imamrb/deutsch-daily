@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v109";
+  var APP_VERSION = "v110";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -579,7 +579,7 @@
     if (!ok) { done(); toast(audioHint(), 7000); }
     safety = setTimeout(done, 30000);
   }
-  /* Flipped card back (v109): example on one line where it fits —
+  /* Flipped card back (v110): example on one line where it fits —
      shrink to a readable 15px floor, wrap only when still too long. */
   function fitFlipExample(back) {
     if (!back) return;
@@ -670,7 +670,7 @@
     var done = S.completedDays.length;
     var remaining = Math.max(0, totalLessons - done);
     var daysNeeded = lessonsPerDay > 0 ? Math.ceil(remaining / lessonsPerDay) : 0;
-    /* Honest finish (v109): the later of the lesson schedule and the
+    /* Honest finish (v110): the later of the lesson schedule and the
        guided-hours maths at this pace. A 26-week window at 30 min/day
        must not promise B1 in 26 weeks when the hours say ~85. */
     var weeklyHours = (plan.daysPerWeek * plan.minutesPerDay + 60) / 60;
@@ -717,7 +717,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=109";
+        sc.src = "js/data/wordbank.js?v=110";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1669,7 +1669,7 @@
       if (pr === "steady") { S.plan.minutesPerDay = 60; S.plan.daysPerWeek = 6; }
       if (pr === "light") { S.plan.minutesPerDay = 30; S.plan.daysPerWeek = 6; }
       /* A preset is an explicit re-plan: duration follows the pace so
-         lessons/day and the finish date stay honest (v109). */
+         lessons/day and the finish date stay honest (v110). */
       if (pr !== "custom") {
         S.plan.durationWeeks = honestWeeks(S.plan.currentLevel, S.plan.targetLevel, S.plan.minutesPerDay, S.plan.daysPerWeek);
         S.plan.useEndDate = false; S.plan.endDate = "";
@@ -2162,7 +2162,7 @@
         var back = document.createElement("div"); back.className = "flip-face flip-back";
         var rest = Array.prototype.slice.call(we.childNodes);
         if (head) { head.className = "word-head"; front.appendChild(head); }
-        var lw = lesson.words[wi]; /* v109: back never repeats the German word */
+        var lw = lesson.words[wi]; /* v110: back never repeats the German word */
         var speakBtn = we.querySelector("[data-speak]");
         if (speakBtn) front.appendChild(speakBtn);
         var hint = document.createElement("p");
@@ -3766,7 +3766,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=109";
+      sc.src = "js/data/exam.js?v=110";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4578,7 +4578,7 @@
   }
 
 
-  /* ---------- Welcome / first run (v109 redesign) ----------
+  /* ---------- Welcome / first run (v110 redesign) ----------
      Plain value first, then the profile lessons actually use (v106
      fields), pace with an honest finish date, one clear Start.
      Fresh users start blank with Light 30 min/day preselected;
@@ -5062,7 +5062,7 @@
       window.DD_CLOUD.signOut().then(function () { render(); }).catch(cloudErr);
     });
   }
-  /* ---------- Test Audio surface (v109) ----------
+  /* ---------- Test Audio surface (v110) ----------
      One plain panel in Settings -> Audio and at #/audio-test (linked
      from Profile): tap Test (the tap unlocks speech) -> result rows
      (German voices, selected voice, engine, last error); tap a voice
@@ -5398,7 +5398,7 @@
     });
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(refreshAudioTest);
     function saveAudioSettings() {
-      /* voice choice lives in the Test Audio panel selector (v109) */
+      /* voice choice lives in the Test Audio panel selector (v110) */
       S.settings.flashcardAudio = $("#set-fc-audio", el).value;
       S.settings.muted = $("#set-muted", el).checked;
       S.settings.soundFx = $("#set-soundfx", el).checked;
