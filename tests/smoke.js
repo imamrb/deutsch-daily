@@ -740,5 +740,14 @@ ok("v194 Words listing footer = Verbs footer", () => {
   assert.ok(verbs.includes('listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf),'), "Verbs footer unchanged");
 });
 
+ok("v195 Cards studying header removed, Pause -> Cards home", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const mount = app.slice(app.indexOf("function mountCardsSession"), app.indexOf("function drawCardsDone"));
+  assert.ok(!mount.includes("<h1>Cards</h1>"), "Cards title header back in session");
+  assert.ok(mount.includes("noHeadLabel: true"), "Study label header must stay hidden");
+  assert.ok(mount.includes("saveSession(sess)") && mount.includes("drawCardsHome()"), "Pause must save + go Cards home");
+  assert.ok(app.includes("srs-head-pause-only"), "Pause-only head missing");
+});
+
 console.log("\n" + n + " smoke tests passed");
 

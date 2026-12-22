@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v194";
+  var APP_VERSION = "v195";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -1113,7 +1113,8 @@
     function headHtml(label, doneCount, total) {
       if (hooks.hideHead) return "";
       var pct = total ? Math.round(doneCount / total * 100) : 0;
-      return '<div class="srs-head"><span class="small muted">' + esc(label) + "</span>" +
+      return '<div class="srs-head' + (hooks.noHeadLabel ? " srs-head-pause-only" : "") + '">' +
+        (hooks.noHeadLabel ? "" : '<span class="small muted">' + esc(label) + "</span>") +
         (hooks.onPause ? '<button type="button" class="btn small quiet-btn" data-srs-pause>Pause</button>' : "") +
         '</div><div class="progress srs-progress" role="progressbar" aria-label="' + esc(label) +
         '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
@@ -4135,9 +4136,12 @@
       mountCardsSession(sess);
     }
     function mountCardsSession(sess) {
-      el.innerHTML = "<h1>Cards</h1><div class='srs-flow' id='cards-flow'></div>";
+      /* v195 owner: no header while studying Cards (no Cards title,
+         no Study label) — progress + Pause only. Pause -> Cards home. */
+      el.innerHTML = "<div class='srs-flow' id='cards-flow'></div>";
       var flow = $("#cards-flow", el);
       mountSession(flow, sess, {
+        noHeadLabel: true,
         onPause: function () {
           /* Pause goes to the Cards stats screen (owner correction,
              not app Home); session saved; Study/Review resumes it. */
