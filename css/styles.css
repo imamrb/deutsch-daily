@@ -2755,5 +2755,5 @@ a.pt-progress{text-decoration:none;color:var(--text);min-height:44px}
 .list-card .word-row-en{transition:font-size .2s ease}
 @media (prefers-reduced-motion:reduce){.list-card .word-row-en{transition:none}}
 
-/* v195: Cards studying header removed — Pause only, right */
-.srs-head-pause-only{justify-content:flex-end}
+/* v196: Cards studying — Cards button only, left */
+.srs-head-cards-only{justify-content:flex-start}

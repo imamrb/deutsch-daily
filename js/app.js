@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v195";
+  var APP_VERSION = "v196";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -1033,7 +1033,7 @@
       batchIndex: opts.batchIndex || 0, batchCount: opts.batchCount || 1,
       keys: keys, words: words,
       phase: opts.kind === "learn" ? "learn" : "quiz",
-      learnIdx: 0, skipped: {}, pos: 0, answered: {}, articleDone: {},
+      learnIdx: 0, skipped: {}, pos: 0, answered: {}, articleDone: {}, wrongByKey: {},
       pendingArticle: null, audioSkips: 0, listeningOff: false,
       xpCorrect: 0, xpKey: opts.xpKey || null, practice: !!opts.practice,
       createdOn: today(), done: false, updatedAt: STORE.nowIso(),
@@ -1108,21 +1108,69 @@
      resumes at the next unanswered question. */
   function mountSession(container, sess, hooks) {
     hooks = hooks || {};
+    /* Flip / Next / focus change stops audio (owner v196): leaving
+       the app or tabbing away never leaves speech running. */
+    if (!window.__ddAudioStopBound) {
+      window.__ddAudioStopBound = true;
+      window.addEventListener("blur", function () { AUD.stopSpeaking(); });
+      document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState !== "visible") AUD.stopSpeaking();
+      });
+    }
+    container.addEventListener("focusin", function (e) {
+      if (!e.target.closest || !e.target.closest(".srs-audio-btn, [data-srs-speak], [data-srs-listen]"))
+        AUD.stopSpeaking();
+    });
     var pool = poolWords(), flipped = false, feedback = null, played = false;
     function progress() { if (hooks.onProgress) hooks.onProgress(sess); }
     function headHtml(label, doneCount, total) {
       if (hooks.hideHead) return "";
       var pct = total ? Math.round(doneCount / total * 100) : 0;
-      return '<div class="srs-head' + (hooks.noHeadLabel ? " srs-head-pause-only" : "") + '">' +
+      return '<div class="srs-head' + (hooks.noHeadLabel ? " srs-head-cards-only" : "") + '">' +
+        (hooks.onPause ? '<button type="button" class="btn small quiet-btn" data-srs-cards>Cards</button>' : "") +
         (hooks.noHeadLabel ? "" : '<span class="small muted">' + esc(label) + "</span>") +
-        (hooks.onPause ? '<button type="button" class="btn small quiet-btn" data-srs-pause>Pause</button>' : "") +
         '</div><div class="progress srs-progress" role="progressbar" aria-label="' + esc(label) +
         '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
         '"><i style="width:' + pct + '%"></i></div>';
     }
     function bindPause() {
-      var b = container.querySelector("[data-srs-pause]");
-      if (b) b.addEventListener("click", function () { hooks.onPause(); });
+      var b = container.querySelector("[data-srs-cards]");
+      if (b) b.addEventListener("click", function () {
+        AUD.stopSpeaking(); hooks.onPause();
+      });
+    }
+    /* Quiz progress (owner v196): a wrong answer moves the bar BACK.
+       Progress = cleared words / (words + wrong answers still to
+       re-clear): wrong grows the denominator (bar drops), clearing
+       the re-queued word shrinks it again, so a finished quiz is
+       100%. wrongByKey persists in the session, so reload keeps it. */
+    function quizProgress() {
+      if (!sess.wrongByKey) { /* legacy session: seed from answered */
+        sess.wrongByKey = {};
+        Object.keys(sess.answered).forEach(function (k) {
+          if (sess.answered[k] && sess.answered[k].correct === false)
+            sess.wrongByKey[k] = 1;
+        });
+      }
+      var remaining = {};
+      sess.queue.slice(sess.pos).forEach(function (e) { remaining[e.key] = 1; });
+      var cleared = 0, pendingWrong = 0;
+      sess.keys.forEach(function (k) {
+        var a = sess.answered[k];
+        var done = a && (a.correct || a.skipped || !remaining[k]);
+        if (done) cleared++;
+        else if (sess.wrongByKey[k]) pendingWrong += sess.wrongByKey[k];
+      });
+      return { done: cleared, total: sess.keys.length + pendingWrong };
+    }
+    function paintProgress() {
+      var qp = quizProgress();
+      var pct = qp.total ? Math.round(qp.done / qp.total * 100) : 0;
+      var bar = container.querySelector(".srs-progress");
+      if (!bar) return;
+      bar.setAttribute("aria-valuenow", String(pct));
+      var fill = bar.querySelector("i");
+      if (fill) fill.style.width = pct + "%";
     }
     function draw() {
       progress();
@@ -1136,6 +1184,7 @@
       else drawQuiz();
     }
     function advanceLearn(skipped) {
+      AUD.stopSpeaking(); /* Next stops audio (owner v196) */
       var k = sess.keys[sess.learnIdx];
       if (skipped && k) sess.skipped[k] = true;
       sess.learnIdx++;
@@ -1186,6 +1235,7 @@
       bindPause();
       var card = container.querySelector("[data-srs-flip]");
       function flip() {
+        AUD.stopSpeaking(); /* flip stops audio (owner v196) */
         sfx("flip"); flipped = !flipped;
         card.classList.toggle("flipped", flipped);
         card.setAttribute("aria-pressed", String(flipped));
@@ -1218,7 +1268,7 @@
     function currentEntry() { return sess.queue[sess.pos]; }
     function drawArticle() {
       var k = sess.pendingArticle, w = sess.words[k];
-      container.innerHTML = headHtml("Article", sess.pos, sess.queue.length) +
+      container.innerHTML = headHtml("Article", quizProgress().done, quizProgress().total) +
         '<p class="srs-prompt-word">' + esc(SRS.bareDe(w.de)) + "</p>" +
         '<p class="small muted srs-prompt-sub">der, die or das?</p>' +
         '<div class="srs-article-row" role="group" aria-label="Choose the article">' +
@@ -1247,7 +1297,7 @@
             feedback = { correct: false, text: "Correct: " + w.de, article: true };
             /* feedback over the next question would confuse; show it
                on a plain panel with Next */
-            container.innerHTML = headHtml("Article", sess.pos, sess.queue.length) +
+            container.innerHTML = headHtml("Article", quizProgress().done, quizProgress().total) +
               '<p class="srs-prompt-word">' + esc(SRS.bareDe(w.de)) + "</p>" + feedbackHtml();
             bindPause(); bindFeedbackNext();
           }
@@ -1261,7 +1311,9 @@
     }
     function bindFeedbackNext() {
       var b = container.querySelector("[data-srs-feedback-next]");
-      if (b) b.addEventListener("click", function () { feedback = null; draw(); });
+      if (b) b.addEventListener("click", function () {
+        AUD.stopSpeaking(); feedback = null; draw();
+      });
     }
     function drawQuiz() {
       var entry = currentEntry();
@@ -1284,13 +1336,14 @@
         sess.pos++;
         saveSession(sess);
         feedback = { correct: false, text: "Skipped — not enough choices. Due tomorrow." };
-        container.innerHTML = headHtml("Quiz", sess.pos, sess.queue.length) + feedbackHtml();
+        container.innerHTML = headHtml("Quiz", quizProgress().done, quizProgress().total) + feedbackHtml();
         bindPause(); bindFeedbackNext();
         return;
       }
       var options = SRS.makeOptions(w, distractors, variant, rng);
-      var total = sess.keys.length;
-      var doneCount = Object.keys(sess.answered).length;
+      var qp = quizProgress();
+      var total = qp.total;
+      var doneCount = qp.done;
       var label = sess.label || (sess.kind === "review" ? "Review" : "Quiz");
       var prompt = "";
       if (variant === "listening") {
@@ -1372,6 +1425,7 @@
     }
     function answer(entry, w, variant, chosen, btn, options) {
       if (feedback) return;
+      AUD.stopSpeaking();
       var correct = !!(chosen && chosen.correct);
       var first = !sess.answered[entry.key];
       if (first) {
@@ -1415,6 +1469,8 @@
           setTimeout(function () { draw(); }, 450);
         }
       } else {
+        if (!sess.wrongByKey) sess.wrongByKey = {};
+        sess.wrongByKey[entry.key] = (sess.wrongByKey[entry.key] || 0) + 1;
         var step = SRS.requeue(sess.queue, sess.pos);
         sess.queue = step.queue; sess.pos = step.pos;
         saveSession(sess);
@@ -1431,6 +1487,7 @@
         var nextBtn = container.querySelector("[data-srs-feedback-next]");
         if (nextBtn) nextBtn.focus({ preventScroll: true });
       }
+      paintProgress(); /* wrong answer: bar visibly moves back */
       progress();
     }
     draw();
@@ -4136,17 +4193,16 @@
       mountCardsSession(sess);
     }
     function mountCardsSession(sess) {
-      /* v195 owner: no header while studying Cards (no Cards title,
-         no Study label) — progress + Pause only. Pause -> Cards home. */
+      /* v196 owner: no header while studying Cards (no title, no
+         Study label) — Cards button left + progress. Cards -> home. */
       el.innerHTML = "<div class='srs-flow' id='cards-flow'></div>";
       var flow = $("#cards-flow", el);
       mountSession(flow, sess, {
         noHeadLabel: true,
         onPause: function () {
-          /* Pause goes to the Cards stats screen (owner correction,
-             not app Home); session saved; Study/Review resumes it. */
+          /* Cards button: session saved, back to Cards home;
+             Study/Review resumes it ("N left"). */
           saveSession(sess);
-          toast("Paused — progress saved");
           drawCardsHome();
         },
         onFinish: function (s) { drawCardsDone(s); }

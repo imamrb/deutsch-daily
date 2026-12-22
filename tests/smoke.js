@@ -740,13 +740,28 @@ ok("v194 Words listing footer = Verbs footer", () => {
   assert.ok(verbs.includes('listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf),'), "Verbs footer unchanged");
 });
 
-ok("v195 Cards studying header removed, Pause -> Cards home", () => {
+ok("v196 Cards button left, wrong answer drops progress, Next stops audio", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
   const mount = app.slice(app.indexOf("function mountCardsSession"), app.indexOf("function drawCardsDone"));
   assert.ok(!mount.includes("<h1>Cards</h1>"), "Cards title header back in session");
   assert.ok(mount.includes("noHeadLabel: true"), "Study label header must stay hidden");
-  assert.ok(mount.includes("saveSession(sess)") && mount.includes("drawCardsHome()"), "Pause must save + go Cards home");
-  assert.ok(app.includes("srs-head-pause-only"), "Pause-only head missing");
+  assert.ok(mount.includes("saveSession(sess)") && mount.includes("drawCardsHome()"), "Cards button must save + go Cards home");
+  assert.ok(!mount.includes("Paused"), "Paused wording must stay removed");
+  assert.ok(app.includes('data-srs-cards>Cards</button>'), "left Cards button missing");
+  assert.ok(!app.includes("data-srs-pause"), "Pause button must stay removed");
+  assert.ok(css.includes(".srs-head-cards-only{justify-content:flex-start}"), "Cards button must sit left");
+  assert.ok(app.includes("sess.wrongByKey[entry.key]"), "wrong answers must count against progress");
+  assert.ok(app.includes("total: sess.keys.length + pendingWrong"), "wrong answer must grow progress total (bar drops)");
+  assert.ok(app.includes("paintProgress(); /* wrong answer"), "bar must repaint immediately on answer");
+  const adv = app.slice(app.indexOf("function advanceLearn"), app.indexOf("function drawLearn"));
+  assert.ok(adv.includes("AUD.stopSpeaking()"), "Next must stop audio");
+  const fb = app.slice(app.indexOf("function bindFeedbackNext"), app.indexOf("function drawQuiz"));
+  assert.ok(fb.includes("AUD.stopSpeaking()"), "feedback Next must stop audio");
+  assert.ok(app.includes("flip stops audio"), "flip must stop audio");
+  assert.ok(app.includes('window.addEventListener("blur"'), "focus loss must stop audio");
+  assert.ok(app.includes("visibilitychange"), "hiding app must stop audio");
+  assert.ok(app.includes('container.addEventListener("focusin"'), "focus change must stop audio");
 });
 
 console.log("\n" + n + " smoke tests passed");

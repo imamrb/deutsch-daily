@@ -449,3 +449,10 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v193 (owner): Cards Study "10 new words" = random draw from the full word list filtered to the current study level (Words-browsing pool; Einbürgerungstest section stays out) — NOT current lesson and no bookmark/custom-first selection (supersedes v111 Cards new-word order). Enrolled/in-session words skipped; daily cap 10 + Study more random batch unchanged; lesson Words unchanged. Cards compact: card height min(400px, 100dvh-384px) so Next + I already know this stay visible above tab bar.
 - v194 (owner): Words listing audio footer same as Verbs — 🔊 Listen | 🔊 Example | bookmark only (note button removed from listing footer; note data/editor elsewhere kept).
 - v195 (owner): Cards studying header removed (no Cards title / Study label in session; progress + Pause only). Pause returns to Cards home (Study/Review), session saved/resumable.
+
+- v196 (owner): Cards studying — Pause button removed, left **Cards** button
+  (saves session, back to Cards home, Study/Review resumes "N left"); no
+  Paused toast. Quiz progress bar drops on a wrong answer: progress =
+  cleared / (words + wrong answers still to re-clear), wrongByKey persisted
+  in session, bar repaints immediately on answer, finished quiz = 100%.
+  Next (learn + feedback) stops audio.
