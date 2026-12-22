@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v117";
+  var APP_VERSION = "v118";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=117";
+        sc.src = "js/data/wordbank.js?v=118";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=117";
+      sc.src = "js/data/exam.js?v=118";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5520,32 +5520,29 @@
     return m ? parseInt(m[1], 10) : 0;
   }
   function guideSteps(brand) {
-    /* Simple steps (owner): one short step per screen, emoji picture
-       aid, few words. Search-first: type this word, tap this result. */
+    /* Simple steps (owner): one short step per screen, few words. Search-first: type this word, tap this result. */
     var steps, extra = "";
     function typeThis(term) {
       return '<span class="at-search-term">🔍 Type: <b>' + term + "</b></span>";
     }
-    function step(emoji, html) {
-      return '<span class="at-step-emoji" aria-hidden="true">' + emoji + "</span><p>" + html + "</p>";
-    }
+    function step(html) { return "<p>" + html + "</p>"; }
     var playBtns = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.TTS_SETTINGS;end">Open speech settings</a>' +
       '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
     function androidSteps(resultName, resultUnder, fallbackPath, brandExtra) {
       var list = [
-        step("⚙️", "Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis("Text-to-speech") +
+        step("Play Store → <b>Speech services by Google</b> → <b>Install</b> or <b>Update</b>.<br>Already done? Tap Next."),
+        step("Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis("Text-to-speech") +
           '<span class="at-fallback-note">No search? ' + fallbackPath + ".</span>"),
-        step("👆", "Tap <b>" + resultName + "</b>" +
+        step("Tap <b>" + resultName + "</b>" +
           (resultUnder ? " — says <b>" + resultUnder + "</b> under it" : "") +
           ".<br>✕ Not TalkBack."),
-        step("🔊", "<b>Preferred engine</b> → pick <b>Google</b>.<br>" +
-          "Not in the list? Play Store → <b>Speech services by Google</b> → <b>Install</b>. Then pick it here."),
-        step("⚙️", "Tap the <b>gear</b> next to Google → <b>Install voice data</b>."),
-        step("⬇️", "Tap <b>Deutsch (Deutschland)</b> → <b>download</b>. Wait till done."),
-        step("✅", "Keep <b>Google</b> picked. Settings done.")
+        step("<b>Preferred engine</b> → pick <b>Google</b>."),
+        step("Tap the <b>gear</b> next to Google → <b>Install voice data</b>."),
+        step("⬇️ Tap <b>Deutsch (Deutschland)</b> → <b>download</b>. Wait till done."),
+        step("Keep <b>Google</b> picked. Settings done.")
       ];
       if (brandExtra) list.push(brandExtra);
-      list.push(step("▶️", "Back here. Volume up. Tap <b>Test sound</b>."));
+      list.push(step("🔊 Back here. Volume up. Tap <b>Test sound</b>."));
       return list;
     }
     if (brand === "iphone") {
@@ -5553,24 +5550,24 @@
       var term = (ios && ios < 26) ? "Spoken Content" : "Read &amp; Speak";
       var otherTerm = term === "Read &amp; Speak" ? "Spoken Content" : "Read &amp; Speak";
       steps = [
-        step("⚙️", "Open <b>Settings</b>. Pull down, tap <b>search</b>." + typeThis(term) +
+        step("Open <b>Settings</b>. Pull down, tap <b>search</b>." + typeThis(term) +
           '<span class="at-fallback-note">No search? Settings → Accessibility → ' + term + " → Voices.</span>"),
-        step("👆", "Tap <b>" + term + "</b> — says <b>Accessibility</b> under it.<br>" +
+        step("Tap <b>" + term + "</b> — says <b>Accessibility</b> under it.<br>" +
           "✕ Not Siri. Nothing? Type <b>" + otherTerm + "</b> instead."),
-        step("🗣️", "Tap <b>Voices</b> → <b>German</b>."),
-        step("⬇️", "Tap <b>Anna</b> → <b>download</b>.<br>Enhanced / Premium = better. Use Wi-Fi."),
-        step("✅", "Wait till done. Tap the voice — tick <b>✓</b>."),
-        step("🔊", "Silent switch <b>off</b>. Volume up. Tap <b>Test sound</b>.")
+        step("Tap <b>Voices</b> → <b>German</b>."),
+        step("⬇️ Tap <b>Anna</b> → <b>download</b>.<br>Enhanced / Premium = better. Use Wi-Fi."),
+        step("Wait till done. Tap the voice — tick <b>✓</b>."),
+        step("🔊 Silent switch <b>off</b>. Volume up. Tap <b>Test sound</b>.")
       ];
     } else if (brand === "samsung") {
       steps = androidSteps("Text-to-speech", "General management",
         "Settings → General management → Text-to-speech",
-        step("✕", "Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
+        step("Do <b>not</b> pick Samsung text-to-speech. Pick <b>Google</b>."));
       extra = playBtns;
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "",
         "Settings → Additional settings → Accessibility → Vision → Text-to-speech output",
-        step("🔋", "Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."));
+        step("Still stops? Search <b>Chrome</b> → Battery → <b>No restrictions</b>."));
       extra = playBtns;
     } else if (brand === "pixel") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
@@ -5578,13 +5575,13 @@
       extra = playBtns;
     } else {
       steps = [
-        step("⚙️", "Open <b>Settings</b>. Use <b>search</b>." + typeThis("Speech")),
-        step("🍎", "<b>Mac:</b> Spoken Content → System Voice → <b>German</b> → download."),
-        step("🪟", "<b>Windows:</b> Speech → Manage voices → Add voices → <b>German</b>."),
-        step("▶️", "Wait till done. Back here. Tap <b>Test sound</b>.")
+        step("Open <b>Settings</b>. Use <b>search</b>." + typeThis("Speech")),
+        step("<b>Mac:</b> Spoken Content → System Voice → <b>German</b> → download."),
+        step("<b>Windows:</b> Speech → Manage voices → Add voices → <b>German</b>."),
+        step("Wait till done. Back here. Tap <b>Test sound</b>.")
       ];
     }
-    return { steps: steps, extra: extra, extraStep: 2 };
+    return { steps: steps, extra: extra, extraStep: 0 };
   }
   function guideStepsHtml(brand) { /* one step only (wizard) */
     var g = guideSteps(brand);

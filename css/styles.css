@@ -2467,7 +2467,6 @@ a.at-fix{background:var(--surface);color:var(--text);border:1px solid var(--mute
 
 .audio-test a.at-fix{color:var(--text)}
 
-/* v117 simple audio steps: emoji aid, fewer words */
-.at-step-emoji{display:block;font-size:2.4rem;line-height:1;margin-bottom:12px}
+/* v117 simple audio steps: fewer words */
 .at-wizard{min-height:190px}
 .at-wizard-step p{margin:0}
