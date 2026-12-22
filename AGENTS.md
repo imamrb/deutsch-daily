@@ -415,3 +415,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v158 (owner): browser auto-translate off (meta google notranslate, html translate=no); German content lang=de (word heads, examples, exercise sentences, grammar pattern, dialogue already).
 - v159 (owner): Exam mock tests ordered by current study level first (from highest lesson reached/next lesson/plan start, never target level), labelled "Your level"; other levels below in order.
 - v159 Speaking: below B1, Shadowing (current study level) first/default, B1 Exam tasks second as goal; at B1 Exam tasks first.
+- v160 (owner): XP quest lines removed from Profile detail too (Home already v156).

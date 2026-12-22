@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v159";
+  var APP_VERSION = "v160";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=159";
+        sc.src = "js/data/wordbank.js?v=160";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4390,7 +4390,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=159";
+      sc.src = "js/data/exam.js?v=160";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5691,10 +5691,6 @@
       '<span class="chip">\u2744\uFE0F ' + S.streak.freezes + "</span>" +
       '<span class="chip xp-chip">\u2B50 ' + g.xp + " XP</span>" +
       '<span class="chip">Lv ' + li.level + " \u00b7 " + esc(li.title) + "</span></div>" +
-      '<div class="quest-row">' + dailyQuests().map(function (q) {
-        return '<span class="quest' + (q.done ? " done" : "") + '">' +
-          (q.done ? "\u2713 " : q.icon + " ") + esc(q.short || q.label) + " \u00b7 +" + q.xp + " XP</span>";
-      }).join("") + "</div>" +
       '<div class="grid tiles">' +
       tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "lessons") +
       tile("\uD83C\uDCCF", enrolledCount(), "words") +
