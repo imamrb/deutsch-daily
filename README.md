@@ -27,7 +27,7 @@ Presets: **Light** (30 min/day, default for new/reset users), **Steady** (1 h/da
 ## How a study day works (intensive preset = 4 × 30 min blocks)
 
 1. **Core lesson** — 12–15 new words with audio, 1 grammar point, dialogue
-2. **Flashcards** — spaced repetition (SM-2), capped so reviews never flood you
+2. **Cards** — learn 5 words, then a short quiz; right answers return after 1, 3, 7, 16, 35, 90 days, wrong tomorrow; review chunks of 20, max 10 new/day in Cards. Lesson Words and Cards share one schedule, one scored try per word per day
 3. **Listening & reading** — dictation, comprehension
 4. **Speaking & writing** — record yourself, short writing with model answer
 
@@ -46,11 +46,11 @@ Sunday: weekly test + mistake review. Blocks can split morning/evening.
   option, tap-again-to-stop, test audio + voice status; speaking recorder + log, writing journal
 - **Vocabulary** (`#/words`): canonical word bank shared with derwortschatz.com — searchable,
   group/level filters, bookmark, add to flashcards, notes + verb forms
-- **Gamification** — XP/levels/titles (A1 Starter → B1 Champion), daily + weekly quests, streak flame/freezes, 18 badges, combo + perfect-lesson bonus, mistake-revenge quest + drill (`#/revenge`: retry own wrong answers, first-try correct clears), avatar frames, level-up confetti; Tinder-style swipe cards (→ Know, ← Again, ↑ Easy, ↓ Hard, undo) on flashcards + lesson Words
+- **Gamification** — XP/levels/titles (A1 Starter → B1 Champion), daily + weekly quests, streak flame/freezes, 18 badges, combo + perfect-lesson bonus, mistake-revenge quest + drill (`#/revenge`: retry own wrong answers, first-try correct clears), avatar frames, level-up confetti; Memrise-style learn batches of 5 + 4-choice quiz (no Know/Learning buttons; quiz sets the schedule)
 - Weekly tests, phase mocks, **exam simulator** (`#/exam`, telc + DTZ: timed sections, scoring, pass prediction), **speaking loop** (`#/speaking`: timed Teil 1–3, shadowing, speech-recognition check, rubric history), mistake notebook, stats & pace check
 - **Mark complete / Redo** any lesson (inside the lesson, with undo; redo keeps notes/bookmarks)
 - **Guided lesson flow** — 8 steps (Intro → Words → Grammar → Dialogue → Exercises → Listening → Speaking & Writing → Finish); lesson tree (Tree/List toggle) is the navigation, one step at a time inside, Done at content end returns to the lesson tree to pick the next part (evidence-gated, Skip = no XP/no complete), no floating Continue; word notes via compact note icon (dot when a note exists)
-- **How it works** (`#/help`) — daily routine, blocks, flashcard grading, notes/questions, audio help, backup/sync, offline
+- **How it works** (`#/help`) — daily routine, blocks, words & cards schedule, notes/questions, audio help, backup/sync, offline
 - **Profile page** (`#/profile`) + GitHub-style **activity calendar** (26-week heatmap of lessons/minutes/cards/exercises) on Profile & Progress
 - Study timer, achievements, settings (voice speed, font size, theme, calendar reminder)
 - Installable PWA, works offline, progress stored only in your browser, export/import backup
@@ -246,14 +246,14 @@ added 18 Dec 2026. Owner: Md Imam Hossain. Agent instructions: see `AGENTS.md`.
 ## Lesson anatomy (8 guided steps)
 
 Intro (can-do objective, time estimate, warm-up recall from the previous
-lesson) → Words (list or swipe, Know/Learning, emoji + article colours,
+lesson) → Words (learn batches + quiz, or list; emoji + article colours,
 pronunciation tips) → Grammar (pattern first, worked examples, common-mistake
 callout, quick check) → Dialogue (all lines + shadowing) →
 Exercises (one at a time, instant feedback with explanation, retry wrong
 ones) → Listening (dictation, slow replay, word-level diff, transcript
 reveal) → Speaking & Writing (sentence starters, 60-second speaking timer,
 writing self-check + correction export, model comparison) → Finish
-(summary, can-do self-rating that feeds flashcards, next-lesson preview).
+(summary, can-do self-rating, next-lesson preview).
 Focus mode: lesson/exam hide the tab nav; tree/List navigation inside lessons, Done returns to the tree (no floating Continue). Card system: one radius/border/shadow token set, accent edge = article/skill/level/status, chat-style dialogue bubbles.
 Service worker updates prompt Reload instead of serving stale UI silently.
 Presentation is derived from existing lesson data — no schema change;

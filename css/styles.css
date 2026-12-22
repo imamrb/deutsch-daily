@@ -2294,3 +2294,89 @@ body.title-collapsed .brand-text{opacity:0}
   background:transparent;color:var(--das);font-weight:800}
 .grammar-tips .tips-table thead th.art-der,.grammar-tips .tips-table thead th.art-die,
 .grammar-tips .tips-table thead th.art-das{background:var(--surface2)}
+
+/* v111 word reviews: learn card + quiz, one system in lesson Words
+   and Cards. Theme variables only; tap targets >= 44px. */
+.srs-flow{margin-top:var(--s2)}
+.srs-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:44px}
+.srs-progress{margin:.25rem 0 var(--s3)}
+.srs-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  box-shadow:var(--shadow);padding:var(--s5) var(--s4);text-align:center;cursor:pointer;
+  min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--s2)}
+.srs-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.srs-emoji{font-size:3rem;line-height:1.1}
+.srs-word{font-size:1.9rem;font-weight:800;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+.srs-meaning{font-size:1.6rem;font-weight:800;margin:0;text-wrap:balance}
+.srs-example{margin:0;text-wrap:pretty}
+.srs-actions{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}
+.srs-actions .btn{min-height:44px}
+.srs-next{margin-top:var(--s2)}
+.srs-know{margin-top:var(--s2)}
+.srs-prompt{text-align:center;padding:var(--s4) 0 var(--s3)}
+.srs-prompt-word{font-size:1.9rem;font-weight:800;margin:0 0 var(--s2);text-wrap:balance;overflow-wrap:anywhere}
+.srs-prompt-sub{margin:var(--s2) 0 0}
+.srs-listen{min-height:56px;font-size:1.1rem;padding:.8rem 1.6rem}
+.srs-options{display:grid;gap:.55rem;margin:var(--s2) 0}
+.srs-option{text-align:left;justify-content:flex-start;min-height:54px;padding:.75rem .95rem;
+  font-size:1.05rem;color:var(--text);background:var(--surface)}
+.srs-option:hover{border-color:var(--muted)}
+.srs-option.correct{background:var(--ok-bg);box-shadow:inset 0 0 0 2px var(--green);border-color:var(--green)}
+.srs-option.wrong{background:var(--bad-bg);box-shadow:inset 0 0 0 2px var(--red);border-color:var(--red)}
+.srs-option:disabled{opacity:1;cursor:default}
+.srs-feedback{border:1px solid var(--border);border-radius:12px;padding:var(--s3);margin-top:var(--s3)}
+.srs-feedback p{margin:0 0 var(--s3);font-weight:700}
+.srs-feedback.ok{background:var(--ok-bg)}
+.srs-feedback.bad{background:var(--bad-bg)}
+.srs-article-row{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s2);margin:var(--s3) 0}
+.srs-article{min-height:56px;font-size:1.15rem;font-weight:800}
+.srs-note{margin:0 0 var(--s2)}
+.srs-due-line{font-size:1.1rem;margin:var(--s2) 0}
+.srs-suggest{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  background:var(--warn-bg);border:1px solid var(--border);border-radius:12px;
+  padding:var(--s3);margin:var(--s3) 0}
+.srs-suggest p{margin:0}
+.srs-home-actions{display:grid;gap:var(--s2);margin:var(--s3) 0}
+.srs-deck-row{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);
+  padding:.55rem 0;border-bottom:1px solid var(--border)}
+.srs-deck-row:last-child{border-bottom:0}
+
+/* v111 Test Audio for non-tech people: one big button, plain result. */
+.at-test{min-height:60px;font-size:1.15rem;font-weight:800}
+.at-result{margin:var(--s3) 0}
+.at-result-line{font-size:1.05rem;margin:0}
+.at-result-line.ok{color:var(--green);font-weight:700}
+.at-result-line.bad{color:var(--red);font-weight:700}
+.at-heard-row{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2);margin-top:var(--s3)}
+.at-heard-row .btn{min-height:52px}
+.at-next-steps{margin:var(--s2) 0 0;padding-left:1.3rem}
+.at-next-steps li{margin:.3rem 0}
+.at-fix{min-height:52px;margin:var(--s2) 0 var(--s3)}
+.at-details{margin-top:var(--s3)}
+
+/* v111 iOS patterns, low-risk only: grouped inset lists on Test
+   Audio, segmented heard/not-heard + Learn/List, large title. */
+#app[data-route="audio-test"] h1{font-size:2rem;letter-spacing:-.02em}
+.audio-test .at-voices,.audio-test .at-devices{border-radius:16px;padding:0;gap:0;overflow:hidden}
+.audio-test .at-voices{overflow-y:auto}
+.audio-test .at-voice,.audio-test .at-device{border-radius:0;min-height:52px;padding:8px 14px;
+  border-bottom:1px solid var(--border)}
+.audio-test .at-voice:last-child,.audio-test .at-device:last-child{border-bottom:0}
+.audio-test .at-voice.selected,.audio-test .at-device.selected{background:var(--vocab-tint)}
+.at-details .at-rows{background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:2px 14px}
+.at-details .at-rows>div{border-top:0;border-bottom:1px solid var(--border);padding:12px 0}
+.at-details .at-rows>div:last-child{border-bottom:0}
+.at-heard-row{background:var(--surface2);border-radius:12px;padding:3px;gap:2px}
+.at-heard-row .btn{border-radius:9px;border:0;background:transparent;color:var(--text)}
+.at-heard-row .btn.primary{background:var(--surface);color:var(--text);
+  box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.w-seg-toggle{display:inline-flex}
+.w-seg-toggle button{min-height:44px;padding:0 16px;border:0;background:transparent;
+  color:var(--text);font-weight:650;cursor:pointer}
+/* v111 audit fixes: 44px targets (step back, segmented), toast expiry
+   is in JS. */
+.step-back{min-height:44px}
+.w-seg-toggle button{min-height:44px;height:44px}
+
+/* v111 iOS targets */
+.step-back{min-height:44px}

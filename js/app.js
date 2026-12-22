@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v110";
+  var APP_VERSION = "v111";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -237,8 +237,12 @@
   }
   personalizeData(LESSONS);
   personalizeData(DATA);
+  var storageWarned = false;
   function save() {
-    STORE.save(S);
+    if (!STORE.save(S) && !storageWarned) {
+      storageWarned = true;
+      toast("Storage is full — progress may not save. Export a backup in Settings.", 8000, "warn");
+    }
     if (window.DD_CLOUD) window.DD_CLOUD.schedulePush();
   }
   function setNote(k, v) {
@@ -487,7 +491,7 @@
   function completeLesson(day, opts) {
     opts = opts || {};
     var wasDone = S.completedDays.indexOf(day) >= 0;
-    var added = LESSONS[day] ? addWordsToSrs(LESSONS[day].words) : 0;
+    var added = 0; /* v111: finishing a lesson enrols nothing; the Words quiz does */
     if (!wasDone) { S.completedDays.push(day); S.completedDays.sort(function (a, b) { return a - b; }); }
     S.blocks[day] = S.blocks[day] || {};
     ["core", "cards", "listen", "speak"].forEach(function (b) { S.blocks[day][b] = true; });
@@ -498,7 +502,7 @@
       awardXP(perfect?50:30, perfect?"Perfect lesson":"Lesson complete", "lesson:"+day); }
     touchStreak(); checkAchievements(); save();
     if (!opts.quiet) {
-      toastUndo("Day " + day + " complete" + (added ? " — " + added + " new flashcards" : ""), function () {
+      toastUndo("Day " + day + " complete", function () {
         redoLesson(day, { quiet: true, undoOfComplete: true }); render();
       });
     }
@@ -515,6 +519,7 @@
     };
     S.completedDays = S.completedDays.filter(function (d) { return d !== day; });
     if (S.lessonStepsDone) delete S.lessonStepsDone[day];
+    if (S.srs) { delete S.srs.lessonWordsDone[day]; delete S.srs.lessonBatch[day]; }
     S.blocks[day] = {};
     if (S.exerciseAttempts) delete S.exerciseAttempts[day];
     S.mistakes = S.mistakes.filter(function (m) { return m.day !== day; });
@@ -540,8 +545,8 @@
   function daysBetween(a, b) { var pa = a.split("-").map(Number), pb = b.split("-").map(Number); return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000); }
   function audioHint() {
     var ua = navigator.userAgent || "";
-    if (/iPhone|iPad|iPod/i.test(ua)) return "Audio could not play. Check the silent switch / volume. On iPhone: Settings > Accessibility > Spoken Content > Voices > German — download a German voice, then tap again.";
-    if (/Android/i.test(ua)) return "Audio could not play. Check media volume. Xiaomi/HyperOS: Settings > Additional settings > Accessibility > Text-to-speech — select Google Speech Services and download the German voice; set Chrome battery to Unrestricted, then tap again. Diagnostics: Settings → Audio.";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "Audio could not play. Check the silent switch / volume. Download a German voice: iOS 26: Settings > Accessibility > Read & Speak > Voices > German. iOS 18 or older: Settings > Accessibility > Spoken Content > Voices > German. Then tap again.";
+    if (/Android/i.test(ua)) return "Audio could not play. Check media volume. Download the German voice in Settings — search Settings for \u201cText-to-speech\u201d, pick Google\u2019s engine, then Install voice data > Deutsch. Then tap again. Help: Settings \u2192 Audio \u2192 Test sound.";
     return "Audio could not play. Check volume and that a German text-to-speech voice is installed on this device, then tap again.";
   }
   var activeSpeakBtn = null;
@@ -717,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=110";
+        sc.src = "js/data/wordbank.js?v=111";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -752,11 +757,515 @@
     S.customCards.forEach(function (w) { map[w.de.toLowerCase()] = Object.assign({ custom: true }, w); });
     return map;
   }
-  function wordKey(w) { return w.de; }
-  function addWordsToSrs(words) {
-    var added = 0;
-    words.forEach(function (w) { if (!S.cards[wordKey(w)]) { S.cards[wordKey(w)] = SRS.newCard(); added++; } });
-    return added;
+  /* ---------- Word reviews (v111): one system, lesson Words + Cards ----------
+     Learn batches of 5, then a quiz. Only the first attempt of a word
+     on a day moves its schedule (js/srs.js); viewing or skipping a
+     learn card enrols nothing and earns no XP. Know/Learning buttons
+     are gone: status dots elsewhere only display this state. */
+  function srs() {
+    if (!S.srs || typeof S.srs !== "object") S.srs = SRS.emptySrs();
+    ["records", "sessions", "lessonWordsDone", "lessonBatch"].forEach(function (k) {
+      if (!S.srs[k] || typeof S.srs[k] !== "object") S.srs[k] = {};
+    });
+    if (!S.srs.newDay || !Array.isArray(S.srs.newDay.keys)) S.srs.newDay = { date: "", keys: [] };
+    return S.srs;
+  }
+  function touchSrs() { var s = srs(); s.seq = (s.seq || 0) + 1; }
+  var posMapCache = null;
+  function canonicalPos(de) {
+    if (!window.DD_WORDBANK) return null;
+    if (!posMapCache) {
+      posMapCache = {};
+      window.DD_WORDBANK.words.forEach(function (w) {
+        var full = ((w.a ? w.a + " " : "") + w.d).toLowerCase();
+        if (!posMapCache[full]) posMapCache[full] = w.type;
+        if (!posMapCache[w.d.toLowerCase()]) posMapCache[w.d.toLowerCase()] = w.type;
+      });
+    }
+    return posMapCache[String(de).toLowerCase()] ||
+      posMapCache[SRS.bareDe(de).toLowerCase()] || null;
+  }
+  function wordType(w) {
+    return SRS.normPos(w.type || canonicalPos(w.de), w.article);
+  }
+  function enrichWord(w, day) {
+    return {
+      de: w.de, en: w.en || "", article: w.article || null,
+      plural: w.plural || null, emoji: w.emoji || "",
+      example: w.example || "", exampleEn: w.exampleEn || "",
+      type: wordType(w), level: w.level || (day && LESSONS[day] ? LESSONS[day].level : null),
+      day: day || w.day || null, note: w.note || "", verbForms: w.verbForms || null,
+      custom: !!w.custom
+    };
+  }
+  function recordForWord(w) {
+    var recs = srs().records;
+    var exact = recs[SRS.keyFor(enrichWord(w))];
+    if (exact) return exact;
+    var found = null;
+    Object.keys(recs).forEach(function (k) { if (!found && recs[k].de === w.de) found = recs[k]; });
+    return found;
+  }
+  function wordStatus(w) {
+    var r = recordForWord(w);
+    if (!r) return "";
+    return r.state === "mastered" ? "mastered" : "learning";
+  }
+  function dueKeysToday() { return SRS.dueKeys(srs().records, today()); }
+  function enrolledCount() { return Object.keys(srs().records).length; }
+  /* One-time migration, after the word bank loads so part of speech is
+     right. Backup kept forever; rerun is a no-op. */
+  var migrationStarted = false;
+  function migrateLegacyIfNeeded(done) {
+    if (srs().migrated) { if (done) done(false); return; }
+    if (!window.DD_WORDBANK) {
+      if (!migrationStarted) {
+        migrationStarted = true;
+        loadWordbank().then(function () {
+          migrationStarted = false;
+          migrateLegacyIfNeeded(done);
+          if (currentRoute === "" || currentRoute === "flashcards") render();
+        });
+      }
+      return;
+    }
+    var out = SRS.migrateLegacy(
+      { knownWords: S.knownWords || [], cards: S.cards || {} }, today(),
+      function (de) { return canonicalPos(de); });
+    var s = srs();
+    if (!s.backup) s.backup = out.backup;
+    Object.keys(out.records).forEach(function (k) {
+      if (!s.records[k]) s.records[k] = out.records[k];
+    });
+    s.migrated = true;
+    touchSrs(); save();
+    if (done) done(true);
+  }
+  /* Distractor pool: canonical bank + lesson words + your own words. */
+  var poolCache = null, poolCacheWithBank = false;
+  function poolWords() {
+    if (poolCache && poolCacheWithBank === !!window.DD_WORDBANK) return poolCache;
+    var map = {}, dayOf = {};
+    Object.keys(LESSONS).forEach(function (d) {
+      LESSONS[d].words.forEach(function (w) {
+        if (!dayOf[w.de.toLowerCase()]) dayOf[w.de.toLowerCase()] = +d;
+      });
+    });
+    if (window.DD_WORDBANK) window.DD_WORDBANK.words.forEach(function (raw) {
+      var w = enrichWord(canonicalWord(raw), dayOf[canonicalWord(raw).de.toLowerCase()] || null);
+      map[SRS.keyFor(w)] = w;
+    });
+    Object.keys(LESSONS).forEach(function (d) {
+      LESSONS[d].words.forEach(function (w) {
+        var e = enrichWord(w, +d);
+        if (!map[SRS.keyFor(e)]) map[SRS.keyFor(e)] = e;
+        else if (!map[SRS.keyFor(e)].day) map[SRS.keyFor(e)].day = +d;
+      });
+    });
+    (S.customCards || []).forEach(function (w) {
+      var e = enrichWord(Object.assign({ custom: true }, w));
+      map[SRS.keyFor(e)] = e;
+    });
+    poolCache = Object.keys(map).map(function (k) { return map[k]; });
+    poolCacheWithBank = !!window.DD_WORDBANK;
+    return poolCache;
+  }
+  function audioOk() {
+    if (S.settings.muted || !AUD.status) return false;
+    try {
+      var st = AUD.status(S.settings.voiceURI, S.settings.voiceMode);
+      return !!(st.supported && st.germanCount > 0);
+    } catch (e) { return false; }
+  }
+  function unfinishedSessionKeys() {
+    var keys = {};
+    Object.keys(srs().sessions).forEach(function (id) {
+      var sess = srs().sessions[id];
+      if (sess && !sess.done) (sess.keys || []).forEach(function (k) { keys[k] = 1; });
+    });
+    return keys;
+  }
+  /* New words for Cards: your own words first, then the current lesson
+     onward in the same level. Never the whole bank. Max 10 a day. */
+  function newWordsPool() {
+    var busy = unfinishedSessionKeys(), out = [], seen = {};
+    function take(w) {
+      var e = enrichWord(w, w.day || null), k = SRS.keyFor(e);
+      if (seen[k] || busy[k] || recordForWord(e)) return;
+      seen[k] = 1; out.push(e);
+    }
+    (S.customCards || []).forEach(function (w) { take(Object.assign({ custom: true }, w)); });
+    var start = nextLessonDay(), level = LESSONS[start] ? LESSONS[start].level : null;
+    for (var d = start; d <= 156 && LESSONS[d]; d++) {
+      if (level && LESSONS[d].level !== level) break;
+      LESSONS[d].words.forEach(function (w) { take(Object.assign({}, w, { day: d })); });
+      if (out.length >= 30) break;
+    }
+    return out;
+  }
+  function newCardsLeftToday() {
+    var s = srs();
+    var used = s.newDay.date === today() ? s.newDay.keys.length : 0;
+    return Math.max(0, SRS.MAX_NEW_CARDS_DAY - used);
+  }
+  function findSession(surface, day) {
+    var found = null;
+    Object.keys(srs().sessions).forEach(function (id) {
+      var sess = srs().sessions[id];
+      if (sess && !sess.done && sess.surface === surface &&
+          (day == null || sess.day === day)) found = sess;
+    });
+    return found;
+  }
+  function saveSession(sess) {
+    sess.updatedAt = STORE.nowIso();
+    srs().sessions[sess.id] = sess;
+    touchSrs(); save();
+  }
+  function createSession(opts) {
+    /* opts: kind learn|review, surface lesson|cards, day, batchIndex,
+       batchCount, words[], xpKey, practice */
+    var words = {}, keys = [], pool = poolWords(), canAudio = audioOk();
+    opts.words.forEach(function (w) {
+      var e = enrichWord(w, w.day || opts.day || null), k = SRS.keyFor(e);
+      if (words[k]) return;
+      words[k] = e; keys.push(k);
+    });
+    var sess = {
+      id: opts.surface + ":" + opts.kind + ":" + today() + ":" +
+        SRS.hash(keys.join("|") + "|" + Date.now()).toString(36),
+      kind: opts.kind, surface: opts.surface, day: opts.day || null,
+      batchIndex: opts.batchIndex || 0, batchCount: opts.batchCount || 1,
+      keys: keys, words: words,
+      phase: opts.kind === "learn" ? "learn" : "quiz",
+      learnIdx: 0, skipped: {}, pos: 0, answered: {}, articleDone: {},
+      pendingArticle: null, audioSkips: 0, listeningOff: false,
+      xpCorrect: 0, xpKey: opts.xpKey || null, practice: !!opts.practice,
+      createdOn: today(), done: false, updatedAt: STORE.nowIso(),
+      queue: keys.map(function (k) {
+        var w = words[k], rec = recordForWord(w);
+        return {
+          key: k, requeues: 0,
+          variant: opts.kind === "review"
+            ? SRS.variantFor(rec, w, today(), { audioOk: canAudio, pool: pool })
+            : "normal",
+          bonus: SRS.articleBonusFor(w, today())
+        };
+      })
+    };
+    saveSession(sess);
+    return sess;
+  }
+  function finishSession(sess) {
+    if (sess.done) return;
+    sess.done = true; sess.phase = "done";
+    if (sess.xpCorrect > 0)
+      awardXP(sess.xpCorrect, sess.kind === "review" ? "Review" : "Words",
+        sess.xpKey || ("srs:" + sess.id));
+    if (sess.surface === "lesson" && !sess.practice) {
+      srs().lessonBatch[sess.day] = sess.batchIndex + 1;
+      if (sess.batchIndex + 1 >= sess.batchCount)
+        srs().lessonWordsDone[sess.day] = today();
+    }
+    saveSession(sess);
+    checkAchievements();
+  }
+  function articleWordHtml(w, hideArticle) {
+    if (w.article && !hideArticle)
+      return '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " +
+        esc(SRS.bareDe(w.de));
+    return esc(SRS.bareDe(w.de));
+  }
+  /* Mount one session (learn cards and/or quiz) into a container.
+     hooks: onProgress(sess), onFinish(sess), onPause() optional.
+     Every answer is saved before any feedback timer runs, so a reload
+     resumes at the next unanswered question. */
+  function mountSession(container, sess, hooks) {
+    hooks = hooks || {};
+    var pool = poolWords(), flipped = false, feedback = null, played = false;
+    function progress() { if (hooks.onProgress) hooks.onProgress(sess); }
+    function headHtml(label, doneCount, total) {
+      var pct = total ? Math.round(doneCount / total * 100) : 0;
+      return '<div class="srs-head"><span class="small muted">' + esc(label) + "</span>" +
+        (hooks.onPause ? '<button type="button" class="btn small quiet-btn" data-srs-pause>Pause</button>' : "") +
+        '</div><div class="progress srs-progress" role="progressbar" aria-label="' + esc(label) +
+        '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct +
+        '"><i style="width:' + pct + '%"></i></div>';
+    }
+    function bindPause() {
+      var b = container.querySelector("[data-srs-pause]");
+      if (b) b.addEventListener("click", function () { hooks.onPause(); });
+    }
+    function draw() {
+      progress();
+      if (sess.done || (sess.phase === "quiz" && sess.pos >= sess.queue.length && !sess.pendingArticle)) {
+        finishSession(sess);
+        if (hooks.onFinish) hooks.onFinish(sess);
+        return;
+      }
+      if (sess.phase === "learn") drawLearn();
+      else if (sess.pendingArticle) drawArticle();
+      else drawQuiz();
+    }
+    function advanceLearn(skipped) {
+      var k = sess.keys[sess.learnIdx];
+      if (skipped && k) sess.skipped[k] = true;
+      sess.learnIdx++;
+      flipped = false;
+      if (sess.learnIdx >= sess.keys.length) { sess.phase = "quiz"; sess.pos = 0; }
+      saveSession(sess);
+      draw();
+    }
+    function drawLearn() {
+      var k = sess.keys[sess.learnIdx], w = sess.words[k];
+      if (!w) { sess.phase = "quiz"; saveSession(sess); draw(); return; }
+      var label = "New words " + (sess.learnIdx + 1) + "/" + sess.keys.length;
+      container.innerHTML = headHtml(label, sess.learnIdx, sess.keys.length) +
+        '<div class="srs-card" data-srs-flip role="button" tabindex="0" aria-pressed="' + flipped +
+        '" aria-label="Word card ' + esc(w.de) + ' — tap to flip">' +
+        (!flipped
+          ? (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
+            '<p class="srs-word">' + articleWordHtml(w) + "</p>" +
+            (w.example ? '<p class="srs-example">' + esc(w.example) + "</p>" : "") +
+            '<p class="flip-hint">Tap to flip</p>'
+          : (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
+            '<p class="srs-meaning">' + esc(w.en) + "</p>" +
+            (w.plural ? '<p class="muted">plural ' + esc(w.plural) + "</p>" : "") +
+            (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "")) +
+        "</div>" +
+        '<div class="srs-actions">' +
+        '<button type="button" class="btn" data-srs-speak aria-label="Listen to ' + esc(w.de) + '">' +
+        ICON.speaker + " Listen</button>" +
+        (w.example ? '<button type="button" class="btn" data-srs-speak-ex aria-label="Listen to example">' +
+          ICON.speaker + " Example</button>" : "") +
+        "</div>" +
+        '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>' +
+        (!flipped ? '<button type="button" class="btn block srs-know" data-srs-know>I already know this</button>' : "");
+      bindPause();
+      var card = container.querySelector("[data-srs-flip]");
+      function flip() { sfx("flip"); flipped = !flipped; drawLearn(); }
+      card.addEventListener("click", flip);
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
+      });
+      container.querySelector("[data-srs-speak]").addEventListener("click", function () {
+        speak(w.de, this);
+      });
+      var exBtn = container.querySelector("[data-srs-speak-ex]");
+      if (exBtn) exBtn.addEventListener("click", function () { speak(w.example, this); });
+      container.querySelector("[data-srs-next]").addEventListener("click", function () {
+        advanceLearn(false);
+      });
+      var know = container.querySelector("[data-srs-know]");
+      if (know) know.addEventListener("click", function () { advanceLearn(true); });
+    }
+    function currentEntry() { return sess.queue[sess.pos]; }
+    function drawArticle() {
+      var k = sess.pendingArticle, w = sess.words[k];
+      container.innerHTML = headHtml("Article", sess.pos, sess.queue.length) +
+        '<p class="srs-prompt-word">' + esc(SRS.bareDe(w.de)) + "</p>" +
+        '<p class="small muted srs-prompt-sub">der, die or das?</p>' +
+        '<div class="srs-article-row" role="group" aria-label="Choose the article">' +
+        ["der", "die", "das"].map(function (a) {
+          return '<button type="button" class="btn srs-article" data-srs-article="' + a + '">' + a + "</button>";
+        }).join("") + "</div>" +
+        (feedback ? feedbackHtml() : "");
+      bindPause(); bindFeedbackNext();
+      $all("[data-srs-article]", container).forEach(function (b) {
+        b.addEventListener("click", function () {
+          if (feedback) return;
+          var correct = b.dataset.srsArticle === w.article;
+          var rec = recordForWord(w);
+          if (rec) {
+            var out = SRS.articleResult(rec, correct,
+              { eventId: sess.id + ":" + k + ":article" });
+            if (out.changed) srs().records[k] = out.record;
+          }
+          sess.articleDone[k] = true;
+          sess.pendingArticle = null;
+          sess.pos++;
+          saveSession(sess);
+          sfx(correct ? "correct" : "wrong");
+          if (correct) { feedback = null; draw(); }
+          else {
+            feedback = { correct: false, text: "Correct: " + w.de, article: true };
+            /* feedback over the next question would confuse; show it
+               on a plain panel with Next */
+            container.innerHTML = headHtml("Article", sess.pos, sess.queue.length) +
+              '<p class="srs-prompt-word">' + esc(SRS.bareDe(w.de)) + "</p>" + feedbackHtml();
+            bindPause(); bindFeedbackNext();
+          }
+        });
+      });
+    }
+    function feedbackHtml() {
+      return '<div class="srs-feedback ' + (feedback.correct ? "ok" : "bad") + '" role="status">' +
+        "<p>" + (feedback.correct ? "✓ " : "✗ ") + esc(feedback.text) + "</p>" +
+        '<button type="button" class="btn primary block" data-srs-feedback-next>Next</button></div>';
+    }
+    function bindFeedbackNext() {
+      var b = container.querySelector("[data-srs-feedback-next]");
+      if (b) b.addEventListener("click", function () { feedback = null; draw(); });
+    }
+    function drawQuiz() {
+      var entry = currentEntry();
+      if (!entry) { draw(); return; }
+      var w = sess.words[entry.key];
+      var variant = entry.variant || "normal";
+      if (variant === "listening" && (sess.listeningOff || !audioOk())) variant = "normal";
+      var rng = SRS.seededRng(sess.id + "|" + entry.key + "|" + entry.requeues);
+      var distractors = SRS.pickDistractors(w, pool, { rng: rng });
+      if (distractors.length < 2) {
+        /* Too few fair choices: skip scoring, due tomorrow, move on. */
+        var rec0 = recordForWord(w);
+        var out0 = SRS.defer(rec0, w, today(),
+          { eventId: sess.id + ":" + entry.key + ":skip" });
+        if (out0.changed) srs().records[entry.key] = out0.record;
+        if (!sess.answered[entry.key])
+          sess.answered[entry.key] = { skipped: "choices" };
+        sess.pos++;
+        saveSession(sess);
+        feedback = { correct: false, text: "Skipped — not enough choices. Due tomorrow." };
+        container.innerHTML = headHtml("Quiz", sess.pos, sess.queue.length) + feedbackHtml();
+        bindPause(); bindFeedbackNext();
+        return;
+      }
+      var options = SRS.makeOptions(w, distractors, variant, rng);
+      var total = sess.keys.length;
+      var doneCount = Object.keys(sess.answered).length;
+      var label = (sess.kind === "review" ? "Review " : "Quiz ") +
+        Math.min(doneCount + 1, total) + "/" + total;
+      var prompt = "";
+      if (variant === "listening") {
+        prompt = '<button type="button" class="btn primary srs-listen" data-srs-listen aria-label="Play the word">' +
+          ICON.speaker + (played ? " Play again" : " Play") + "</button>" +
+          '<p class="small muted srs-prompt-sub">What does it mean?</p>';
+      } else if (variant === "reverse") {
+        prompt = '<p class="srs-prompt-word">' + esc(w.en) + "</p>" +
+          '<p class="small muted srs-prompt-sub">Which German word?</p>';
+      } else {
+        prompt = '<p class="srs-prompt-word">' + articleWordHtml(w, entry.bonus) + "</p>" +
+          '<button type="button" class="btn small quiet-btn" data-srs-speak aria-label="Listen">' +
+          ICON.speaker + " Listen</button>";
+      }
+      container.innerHTML = headHtml(label, doneCount, total) +
+        (sess.listeningOff && sess.audioSkips >= 2
+          ? '<p class="small muted srs-note">Listening is off for this session.</p>' : "") +
+        '<div class="srs-prompt">' + prompt + "</div>" +
+        '<div class="srs-options" role="group" aria-label="Answers">' +
+        options.map(function (o, i) {
+          var text = o.label;
+          if (variant === "reverse") {
+            var m = text.match(/^(der|die|das)\s+(.+)$/i);
+            if (m) text = '<span class="art-' + m[1].toLowerCase() + '">' + esc(m[1]) +
+              "</span> " + esc(m[2]);
+            else text = esc(text);
+          } else text = esc(text);
+          return '<button type="button" class="btn srs-option" data-srs-option="' + i + '">' +
+            text + "</button>";
+        }).join("") + "</div>" +
+        '<div class="srs-actions">' +
+        '<button type="button" class="btn quiet-btn" data-srs-dontknow>Don’t know</button>' +
+        (variant === "listening"
+          ? '<button type="button" class="btn quiet-btn" data-srs-audioskip>Audio didn’t play</button>' : "") +
+        "</div>" +
+        (feedback ? feedbackHtml() : "");
+      bindPause(); bindFeedbackNext();
+      var listenBtn = container.querySelector("[data-srs-listen]");
+      if (listenBtn) listenBtn.addEventListener("click", function () {
+        played = true;
+        speak(w.de, this);
+        this.innerHTML = ICON.speaker + " Play again";
+      });
+      var speakBtn = container.querySelector("[data-srs-speak]");
+      if (speakBtn) speakBtn.addEventListener("click", function () {
+        /* With an article bonus coming, do not speak the article. */
+        speak(entry.bonus ? SRS.bareDe(w.de) : w.de, this);
+      });
+      $all("[data-srs-option]", container).forEach(function (b) {
+        b.addEventListener("click", function () {
+          answer(entry, w, variant, options[+b.dataset.srsOption], b, options);
+        });
+      });
+      container.querySelector("[data-srs-dontknow]").addEventListener("click", function () {
+        answer(entry, w, variant, null, null, options);
+      });
+      var skipBtn = container.querySelector("[data-srs-audioskip]");
+      if (skipBtn) skipBtn.addEventListener("click", function () {
+        if (feedback) return;
+        var rec = recordForWord(w);
+        var out = SRS.defer(rec, w, today(),
+          { eventId: sess.id + ":" + entry.key + ":audio-skip" });
+        if (out.changed) srs().records[entry.key] = out.record;
+        if (!sess.answered[entry.key])
+          sess.answered[entry.key] = { skipped: "audio" };
+        sess.audioSkips = (sess.audioSkips || 0) + 1;
+        if (sess.audioSkips >= 2) sess.listeningOff = true;
+        sess.pos++;
+        played = false;
+        saveSession(sess);
+        draw();
+      });
+    }
+    function answer(entry, w, variant, chosen, btn, options) {
+      if (feedback) return;
+      var correct = !!(chosen && chosen.correct);
+      var first = !sess.answered[entry.key];
+      if (first) {
+        var rec = recordForWord(w);
+        var out = SRS.score(rec, w, correct, {
+          today: today(), skippedLearn: !!sess.skipped[entry.key],
+          eventId: sess.id + ":" + entry.key + ":first"
+        });
+        if (out.scored) {
+          srs().records[entry.key] = out.record;
+          S.reviews.total++; if (correct) S.reviews.correct++;
+          if (correct) sess.xpCorrect++;
+          logActivity("cards", 1);
+          comboHit(correct);
+          touchStreak();
+        }
+        sess.answered[entry.key] = { correct: correct, scored: out.scored };
+      }
+      sfx(correct ? "correct" : "wrong");
+      /* Mark the options, save the new position first, then feedback. */
+      $all("[data-srs-option]", container).forEach(function (b, i) {
+        b.disabled = true;
+        if (options[i].correct) b.classList.add("correct");
+        else if (btn && b === btn) b.classList.add("wrong");
+      });
+      var dk = container.querySelector("[data-srs-dontknow]");
+      if (dk) dk.disabled = true;
+      played = false;
+      if (correct) {
+        if (first && entry.bonus && variant !== "reverse" && !sess.articleDone[entry.key]) {
+          sess.pendingArticle = entry.key;
+          saveSession(sess);
+          setTimeout(function () { draw(); }, 450);
+        } else {
+          sess.pos++;
+          saveSession(sess);
+          setTimeout(function () { draw(); }, 450);
+        }
+      } else {
+        var step = SRS.requeue(sess.queue, sess.pos);
+        sess.queue = step.queue; sess.pos = step.pos;
+        saveSession(sess);
+        feedback = {
+          correct: false,
+          text: "Correct: " + (variant === "reverse" ? w.de : w.en)
+        };
+        var holder = document.createElement("div");
+        holder.innerHTML = feedbackHtml();
+        container.appendChild(holder.firstChild);
+        bindFeedbackNext();
+        var nextBtn = container.querySelector("[data-srs-feedback-next]");
+        if (nextBtn) nextBtn.focus({ preventScroll: true });
+      }
+      progress();
+    }
+    draw();
+    return { draw: draw, session: sess };
   }
   function logMinutes(min) {
     var t = today(); S.studyLog[t] = (S.studyLog[t] || 0) + min; logActivity("minutes", min); save();
@@ -816,7 +1325,7 @@
     } else g.combo = 0;
   }
   function badgeDefs() {
-    var words = Object.keys(S.cards).length, g = game();
+    var words = enrolledCount(), g = game();
     return [
       ["first-lesson","🌱","First lesson",S.completedDays.length>=1],
       ["streak-3","🔥","3-day streak",S.streak.count>=3],
@@ -957,16 +1466,14 @@
   /* Clean word row shared by Vocabulary + Search (lesson/flashcards build
      their own variants with state/grades). Emoji anchor, article colour,
      English muted, example collapsed, icon actions right. */
-  /* Know/Learning everywhere (v93): one state — knownWords + SRS cards.
-     Lesson, Vocabulary, Search, Saved all read/write the same fields. */
-  /* v100 owner: no Know/Learning buttons in list views — marking
-     only in Swipe (Learning | Know); status dots remain in lists. */
+  /* v111: status display only — the quiz sets the state, lists show it. */
   function wordRowHtml(w, extra) {
     var bare = w.de.replace(/^(der|die|das)\s+/i, "");
     var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-    var stateKind = (S.knownWords || []).indexOf(w.de) >= 0 ? "done"
-      : (S.cards && S.cards[w.de]) ? "learning" : "";
-    var state = stateKind ? statusDot(stateKind, stateKind === "done" ? "Know" : "Learning") : "";
+    var st = wordStatus(w);
+    var stateKind = st === "mastered" ? "done" : st === "learning" ? "learning" : "";
+    var state = stateKind ? statusDot(stateKind, st === "mastered" ? "Mastered" : "Learning") +
+      (st === "mastered" ? ' <span class="chip done-chip">Mastered</span>' : "") : "";
     return '<div class="word-row word-row-lesson' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
       '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
@@ -1309,7 +1816,10 @@
     $("#pop-save").addEventListener("click", function () {
       var v = $("#pop-note").value.trim();
       setNote("word:" + w.de, v);
-      addWordsToSrs([w]); save(); closeModal(); toast("Saved");
+      if (!recordForWord(w) && !S.customCards.some(function (c) { return c.de === w.de; }))
+        S.customCards.push(STORE.stamp(enrichWord(w)));
+      poolCache = null;
+      save(); closeModal(); toast("Saved — learn it in Cards");
     });
   }
   function download(name, content, type) {
@@ -1517,11 +2027,10 @@
       }).join("") + "</div></details>";
   }
   function viewHome(el) {
-    var c = planCalc(), days = todaysLessons(), due = SRS.dueCards(S.cards, today());
+    migrateLegacyIfNeeded();
+    var c = planCalc(), days = todaysLessons(), dueCount = dueKeysToday().length;
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
     var minsToday = Math.max(S.studyLog[today()] || 0, (S.activity[today()] || {}).minutes || 0);
-    var tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
-    var dueTomorrow = Object.keys(S.cards).filter(function (k) { return S.cards[k].due && S.cards[k].due <= tomorrow.toISOString().slice(0, 10); }).length;
     var active7 = 0;
     for (var di = 0; di < 7; di++) { var dd = new Date(); dd.setDate(dd.getDate() - di);
       var aa = S.activity[dd.toISOString().slice(0, 10)];
@@ -1554,7 +2063,9 @@
       (function () { var st0 = lessonStepState(d0);
         return item(st0.lessonDone, "#/lesson/" + d0,
           ICON.book + " Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
-      item(Object.keys(S.cards).length > 0 && !due.queue.length, "#/flashcards", ICON.layers + " Cards", due.queue.length ? due.queue.length + " due" : (Object.keys(S.cards).length ? "✓" : "start")) +
+      (dueCount > 0
+        ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
+        : item(enrolledCount() > 0, "#/flashcards", ICON.layers + " Cards", enrolledCount() ? "✓" : "start")) +
       item(testDone, "#/test/" + week, ICON.pencil + " Test", testDone ? "✓" : "W" + week) +
       "</div>" +
       '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
@@ -1855,19 +2366,20 @@
       acc("Blocks &amp; timer",
         "<p>Your minutes split into four blocks: lesson, flashcards, listening, speaking &amp; writing. " +
         "Split morning/evening if you like. Tick blocks on Finish; the Home timer logs minutes.</p>") +
-      acc("Flashcard grades",
-        "<p>Cards open in <b>Swipe</b> — flip, then grade. Tap <b>List</b> for all cards; your choice is remembered.</p>" +
-        "<ul><li><b>Again</b> — forgot; back today.</li><li><b>Hard</b> — effort; short interval.</li>" +
-        "<li><b>Good</b> — normal recall.</li><li><b>Easy</b> — instant; longest interval.</li></ul>" +
-        '<p class="muted">Caps: 15 new, 120 reviews/day.</p><a class="btn" href="#/flashcards">Cards</a>') +
+      acc("Words &amp; Cards",
+        "<p>Learn 5 words, then a short quiz — in the lesson and in Cards. " +
+        "Right answers come back after 1, 3, 7, 16, 35, then 90 days. " +
+        "Wrong answers come back tomorrow. One scored try per word per day; " +
+        "extra practice is free.</p>" +
+        '<p class="muted">Cards: review chunks of 20, up to 10 new words a day.</p><a class="btn" href="#/flashcards">Cards</a>') +
       acc("Notes &amp; questions",
         "<p>Note icon on any word adds a mnemonic (dot = note saved). Lesson note/question: Finish → Note &amp; question. " +
         "Copy questions from Profile → Questions for correction. Tap a German word for its dictionary entry.</p>") +
       acc("Audio",
         "<p>Speaker buttons read German aloud; voice/speed in Settings → Audio. No sound on iPhone: " +
-        "silent switch OFF + volume up. German voice: Settings → Accessibility → Spoken Content → Voices. " +
-        "Xiaomi/HyperOS: Settings → Additional settings → Accessibility → Text-to-speech " +
-        "(Google Speech Services, German voice downloaded; Chrome battery Unrestricted).</p>" +
+        "silent switch OFF + volume up. German voice — iOS 26: Settings → Accessibility → Read &amp; Speak → Voices → German. " +
+        "iOS 18 or older: Settings → Accessibility → Spoken Content → Voices → German. " +
+        "Android: search Settings for “Text-to-speech”, pick Google’s engine, Install voice data → Deutsch.</p>" +
         '<a class="btn" href="#/settings">Settings</a>') +
       acc("Progress &amp; backup",
         "<p>Saved on this device. Export a backup in Settings, or sign in for cloud sync.</p>" +
@@ -2128,121 +2640,35 @@
         prog(0, ++warmDone, warm.length);
       });
     });
-    /* 1 Words: chunks of 5 + pronunciation tips */
+    /* 1 Words: learn batches of 5, then a quiz (v111). Same review
+       system as Cards; finishing every batch quiz completes the step,
+       passing every word is not required. List view shows status only. */
     var wordsCard = cardByTitle("Words");
     if (wordsCard) {
       var wordEls = $all(".word", wordsCard);
-      wordEls.forEach(function (we, i) {
-        if (i % 5 === 0) {
-          var h = document.createElement("h3");
-          h.textContent = (i + 1) + "–" + Math.min(i + 5, wordEls.length);
-          we.parentNode.insertBefore(h, we);
-        }
-        var tip = pronTip(lesson.words[i] ? lesson.words[i].de : "");
-        if (tip) {
-          var p = document.createElement("p");
-          p.className = "small muted"; p.textContent = tip;
-          we.appendChild(p);
-        }
-      });
-    }
-    if (wordsCard) {
-      /* Restructure each word into a 3D flip card: front emoji + word +
-         audio, back meaning / plural / example / actions. List mode
-         un-flips via CSS (.words-list). */
-      wordEls.forEach(function (we, wi) {
-        var head = we.querySelector(".row b"), en = we.querySelector(".row.between > span");
-        var scene = document.createElement("div");
-        scene.className = "flip-scene word-flip"; if (lesson.words[wi] && lesson.words[wi].article) scene.dataset.article = lesson.words[wi].article;
-        scene.setAttribute("tabindex", "0"); scene.setAttribute("role", "button");
-        scene.setAttribute("aria-label", "Word card " + (wi + 1) + " — tap to flip");
-        scene.setAttribute("aria-pressed", "false");
-        var inner = document.createElement("div"); inner.className = "flip-inner";
-        var front = document.createElement("div"); front.className = "flip-face flip-front";
-        var back = document.createElement("div"); back.className = "flip-face flip-back";
-        var rest = Array.prototype.slice.call(we.childNodes);
-        if (head) { head.className = "word-head"; front.appendChild(head); }
-        var lw = lesson.words[wi]; /* v110: back never repeats the German word */
-        var speakBtn = we.querySelector("[data-speak]");
-        if (speakBtn) front.appendChild(speakBtn);
-        var hint = document.createElement("p");
-        hint.className = "flip-hint"; hint.textContent = "Tap to flip";
-        front.appendChild(hint);
-        rest.forEach(function (n) {
-          if (n === head || n === speakBtn) return;
-          if (n.classList && n.classList.contains("row") && en && n.contains(en)) {
-            en.className = "word-en flip-meaning";
-            if (lw && lw.emoji) {
-              var bEmoji = document.createElement("span");
-              bEmoji.className = "flip-back-emoji"; bEmoji.setAttribute("aria-hidden", "true");
-              bEmoji.textContent = lw.emoji; en.insertBefore(bEmoji, en.firstChild);
-            }
-            back.appendChild(en); return;
-          }
-          if (n.tagName === "SPAN") n.classList.add("flip-back-plural");
-          if (n.tagName === "P") n.classList.add("flip-example");
-          back.appendChild(n);
-        });
-        inner.appendChild(front); inner.appendChild(back); scene.appendChild(inner);
-        we.innerHTML = ""; we.appendChild(scene);
-        function flip() {
-          if (scene.__swipeReset) scene.__swipeReset();
-          sfx("flip");
-          var on = scene.classList.toggle("flipped");
-          scene.setAttribute("aria-pressed", String(on));
-          if (on) fitFlipExample(back);
-        }
-        scene.addEventListener("click", function (e) {
-          if (e.target.closest("button,textarea,a,input,details,summary,label,.tap-word")) return;
-          flip();
-        });
-        scene.addEventListener("keydown", function (e) {
-          if ((e.key === "Enter" || e.key === " ") && e.target === scene) { e.preventDefault(); flip(); }
-        });
-        var tx = null;
-        scene.addEventListener("touchstart", function (e) { tx = e.changedTouches[0].clientX; }, { passive: true });
-        scene.addEventListener("touchend", function (e) {
-          if (tx != null && Math.abs(e.changedTouches[0].clientX - tx) > 60) flip();
-          tx = null;
-        }, { passive: true });
-      });
-      var wMode = pref("words", "list"), wIdx = 0, wHistory = [];
+      wordEls.forEach(function (we) { we.hidden = true; });
+      var wMode = pref("words", "learn");
+      if (wMode !== "list") wMode = "learn";
       var wBar = document.createElement("div");
-      wBar.className = "row between";
       wBar.className = "row between word-bar";
       wBar.innerHTML = '<span class="small muted" data-w-progress></span>' +
-        '<button type="button" class="btn small" data-w-toggle aria-label="Switch between list and swipe view"></button>';
+        '<span class="segmented w-seg-toggle" data-w-toggle role="group" aria-label="Words view">' +
+        '<button type="button" data-w-mode="learn">Learn</button>' +
+        '<button type="button" data-w-mode="list">List</button></span>';
       var wToggleBtn = wBar.querySelector("[data-w-toggle]");
       var wh = wordsCard.querySelector("h2");
       wh.parentNode.insertBefore(wBar, wh.nextSibling);
-      var wNav = document.createElement("div");
-      wNav.className = "word-nav";
-      wNav.innerHTML = '<div class="mark-grade-row" role="group" aria-label="Mark this word">' +
-        '<button type="button" class="mark-btn mark-know" data-w-know aria-pressed="false" aria-label="Know this word" title="Know">' + ICON.check + '<span>Know</span></button>' +
-        '<button type="button" class="mark-btn mark-learn" data-w-learn aria-pressed="false" aria-label="Still learning — queue in flashcards" title="Still learning">' + ICON.sprout + '<span>Learning</span></button></div>' +
-        '<div class="undo-row"><button type="button" class="btn small quiet-btn" data-w-undo disabled aria-label="Undo — back to previous word">↩ Undo</button></div>';
-      wordsCard.appendChild(wNav);
-      var chunkHeads = $all("h3", wordsCard);
-      /* List view = clean rows (emoji anchor, article colour, plural,
-         English muted, example collapsed, icon actions, Know/Learning).
-         Never un-flip the swipe card: v35 flip-back rotation leaked into
-         list mode and mirrored every row (owner bug, 18 Dec). */
-      S.knownWords = S.knownWords || [];
-      function wordState(w) {
-        if (S.knownWords.indexOf(w.de) >= 0) return "know";
-        if (S.cards && S.cards[w.de]) return "learning";
-        return "";
-      }
-      /* v97 root cause: this was `var listWrap`, redeclared by Exercises
-         below in the same scope — marking updated the exercise container,
-         so Know/Learning looked dead/removed. Keep names unique. */
+      var flowWrap = document.createElement("div");
+      flowWrap.className = "srs-flow";
+      wordsCard.appendChild(flowWrap);
+      /* List view = clean rows, status dots only (never un-flip cards:
+         v35 flip-back rotation mirrored rows, owner bug 18 Dec). */
       var wordListWrap = document.createElement("div");
       wordListWrap.className = "word-list-rows";
       wordListWrap.innerHTML = lesson.words.map(function (w, i) {
         var bare = w.de.replace(/^(der|die|das)\s+/i, "");
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-        return '<div class="word-row word-row-lesson" data-word-row="' + i + '" data-search="' +
-          esc((w.de + " " + w.en + " " + (w.plural || "")).toLowerCase()) + '">' +
+        return '<div class="word-row word-row-lesson" data-word-row="' + i + '">' +
           '<span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
           '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
           '<span class="word-row-meta">' + esc(w.en) +
@@ -2252,101 +2678,128 @@
           '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
           '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
           starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
-          /* Example last (grid full-width row): expanding grows downward
-             only; word text + buttons never move. */
           (w.example ? '<details class="why word-row-ex"><summary>Example</summary><p>' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></details>" : "") +
           "</div>";
       }).join("");
       wordsCard.appendChild(wordListWrap);
+      var wordBatches = SRS.batches(lesson.words, SRS.BATCH);
       function drawWordStates() {
-        var marked = 0;
         $all("[data-word-row]", wordListWrap).forEach(function (row, i) {
-          var st = wordState(lesson.words[i]);
-          if (st) marked++;
+          var st = wordStatus(lesson.words[i]);
           var dot = row.querySelector("[data-state-dot]");
           dot.hidden = !st;
-          dot.innerHTML = st ? statusDot(st === "know" ? "done" : "learning", st === "know" ? "Know" : "Learning") : "";
-          row.classList.toggle("is-know", st === "know");
+          dot.innerHTML = st ? statusDot(st === "mastered" ? "done" : "learning",
+            st === "mastered" ? "Mastered" : "Learning") : "";
+          row.classList.toggle("is-know", st === "mastered");
           row.classList.toggle("is-learning", st === "learning");
         });
-        return marked;
+      }
+      function wordsDoneCount(sess) {
+        var batchIdx = sess ? sess.batchIndex : (srs().lessonBatch[day] || 0);
+        var answered = sess ? Object.keys(sess.answered).length : 0;
+        return Math.min(lesson.words.length, batchIdx * SRS.BATCH + answered);
+      }
+      function drawWordsProgress(sess) {
+        var doneCount = wordsDoneCount(sess);
+        wBar.querySelector("[data-w-progress]").textContent =
+          doneCount + "/" + lesson.words.length + " words";
+        prog(1, doneCount, lesson.words.length, "words");
+      }
+      function lessonSession(batchIdx, practice) {
+        return createSession({
+          kind: "learn", surface: "lesson", day: day,
+          batchIndex: batchIdx, batchCount: wordBatches.length,
+          words: wordBatches[batchIdx].map(function (w) { return enrichWord(w, day); }),
+          xpKey: "srs:lesson:" + day + ":batch:" + batchIdx,
+          practice: !!practice
+        });
+      }
+      function mountFlow() {
+        if (!window.DD_WORDBANK) {
+          flowWrap.innerHTML = '<p class="muted">Loading words…</p>';
+          loadWordbank().then(function () {
+            migrateLegacyIfNeeded();
+            if (flowWrap.isConnected && wMode === "learn") mountFlow();
+          });
+          return;
+        }
+        migrateLegacyIfNeeded();
+        var sess = findSession("lesson", day);
+        if (!sess) {
+          var batchIdx = srs().lessonBatch[day] || 0;
+          if (batchIdx >= wordBatches.length) { drawWordsDone(); return; }
+          sess = lessonSession(batchIdx, false);
+        }
+        mountSession(flowWrap, sess, {
+          onProgress: function (s) { drawWordsProgress(s); drawWordStates(); },
+          onFinish: function (s) { drawBatchDone(s); }
+        });
+      }
+      function drawBatchDone(sess) {
+        drawWordsProgress(null);
+        drawWordStates();
+        var right = Object.keys(sess.answered).filter(function (k) {
+          return sess.answered[k].correct;
+        }).length;
+        if (sess.batchIndex + 1 < sess.batchCount) {
+          flowWrap.innerHTML = '<div class="empty"><p class="empty-line">Batch ' +
+            (sess.batchIndex + 1) + "/" + sess.batchCount + " done · " + right + "/" +
+            sess.keys.length + ' right</p>' +
+            '<button type="button" class="btn primary" data-w-next-batch>Next batch</button></div>';
+          flowWrap.querySelector("[data-w-next-batch]").addEventListener("click", function () {
+            if (sess.practice) {
+              var next = lessonSession(sess.batchIndex + 1, true);
+              mountSession(flowWrap, next, {
+                onProgress: function (s) { drawWordsProgress(s); },
+                onFinish: drawBatchDone
+              });
+            } else mountFlow();
+          });
+        } else {
+          markEvidence(day, 1);
+          drawWordsDone(right, sess.keys.length);
+        }
+      }
+      function drawWordsDone(right, total) {
+        drawWordsProgress(null);
+        flowWrap.innerHTML = '<div class="empty"><p class="empty-line">Words done ✓' +
+          (total != null ? " · " + right + "/" + total + " right" : "") + "</p>" +
+          '<button type="button" class="btn primary" data-w-done>✓ Done</button> ' +
+          '<button type="button" class="btn" data-w-practice>Practice again</button></div>';
+        flowWrap.querySelector("[data-w-done]").addEventListener("click", function () {
+          doneStep(1);
+        });
+        flowWrap.querySelector("[data-w-practice]").addEventListener("click", function () {
+          var sess = lessonSession(0, true);
+          mountSession(flowWrap, sess, {
+            onProgress: function (s) { drawWordsProgress(s); },
+            onFinish: drawBatchDone
+          });
+        });
       }
       function drawWords() {
-        var focus = wMode === "focus";
-        wordsCard.classList.toggle("words-list", !focus);
-        $all(".word-flip", wordsCard).forEach(function (sc) {
-          sc.classList.remove("flipped"); sc.setAttribute("aria-pressed", "false");
-          if (sc.__swipeReset) sc.__swipeReset();
-          sc.style.transform = ""; sc.style.transition = "";
+        var learn = wMode === "learn";
+        wordsCard.classList.toggle("words-list", !learn);
+        flowWrap.hidden = !learn;
+        wordListWrap.hidden = learn;
+        $all("[data-w-mode]", wToggleBtn).forEach(function (b) {
+          var on = (b.dataset.wMode === "learn") === learn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", String(on));
         });
-        wordEls.forEach(function (we, i) { we.hidden = !focus || i !== wIdx; });
-        chunkHeads.forEach(function (h) { h.hidden = true; });
-        wordListWrap.hidden = focus;
-        wNav.hidden = !focus;
-        wNav.querySelector("[data-w-undo]").disabled = !wHistory.length;
-        var curState = lesson.words[wIdx] ? wordState(lesson.words[wIdx]) : "";
-        wNav.querySelector("[data-w-know]").setAttribute("aria-pressed", String(curState === "know"));
-        wNav.querySelector("[data-w-learn]").setAttribute("aria-pressed", String(curState === "learning"));
-        var q = "", shown = 0;
-        $all("[data-word-row]", wordListWrap).forEach(function (row) {
-          var hit = !q || row.dataset.search.indexOf(q) >= 0;
-          row.hidden = !hit; if (hit) shown++;
-        });
-        var marked = drawWordStates();
-        wToggleBtn.textContent = focus ? "List" : "Swipe";
-        wToggleBtn.setAttribute("aria-pressed", String(focus));
-        wBar.querySelector("[data-w-progress]").textContent = focus
-          ? (wIdx + 1) + "/" + wordEls.length
-          : (q ? shown + " of " + wordEls.length : marked + "/" + wordEls.length + " marked");
-        prog(1, focus ? wIdx + 1 : marked, wordEls.length, focus ? "word" : "marked");
+        drawWordStates();
+        drawWordsProgress(findSession("lesson", day));
+        if (learn) mountFlow();
       }
-      wToggleBtn.addEventListener("click", function () {
-        /* v94 owner: switching view resets transient state (position,
-           flip, expanded examples/notes, undo, scroll); saved
-           Know/Learning/notes/bookmarks persist. */
-        wMode = wMode === "focus" ? "list" : "focus"; setPref("words", wMode);
-        wIdx = 0; wHistory = [];
-        $all("details[open]", wordsCard).forEach(function (d) { d.open = false; });
-        $all("[data-note-editor]", wordsCard).forEach(function (e) { e.hidden = true; });
+      wToggleBtn.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-w-mode]");
+        if (!b || b.dataset.wMode === wMode) return;
+        wMode = b.dataset.wMode;
+        setPref("words", wMode);
         drawWords(); window.scrollTo(0, 0);
       });
-      function wSnapshot() {
-        var w = lesson.words[wIdx];
-        wHistory.push({ idx: wIdx, known: (S.knownWords || []).slice(),
-          cardKey: w ? w.de : null,
-          card: w && S.cards && S.cards[w.de] ? JSON.parse(JSON.stringify(S.cards[w.de])) : null });
-      }
-      wNav.querySelector("[data-w-undo]").addEventListener("click", function () {
-        var h = wHistory.pop(); if (!h) return;
-        S.knownWords = h.known;
-        if (h.cardKey && S.cards) { if (h.card) S.cards[h.cardKey] = h.card; else delete S.cards[h.cardKey]; }
-        wIdx = h.idx; save(); drawWords(); toast("Undone");
-      });
-      wNav.querySelector("[data-w-know]").addEventListener("click", function () {
-        sfx("know"); wSnapshot();
-        var kw = lesson.words[wIdx];
-        if (kw && S.knownWords.indexOf(kw.de) < 0) { S.knownWords.push(kw.de); save(); }
-        if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
-        wIdx++; drawWords();
-      });
-      wNav.querySelector("[data-w-learn]").addEventListener("click", function () {
-        sfx("learning"); wSnapshot();
-        var w = lesson.words[wIdx];
-        if (w) { addWordsToSrs([w]); save(); }
-        if (wIdx >= wordEls.length - 1) { doneStep(1); return; }
-        /* silent marking (owner): Learning queues, no popup */
-        wIdx++; drawWords();
-      });
       drawWords();
-      wordEls.forEach(function (we) {
-        var sc = we.querySelector(".word-flip");
-        bindSwipeCard(sc, {
-          onRight: function () { wNav.querySelector("[data-w-know]").click(); },
-          onLeft: function () { wNav.querySelector("[data-w-learn]").click(); }
-        });
-        sc.addEventListener("click", function (e) { if (sc.dataset.swiped) e.stopImmediatePropagation(); }, true);
-      });
     }
     /* 2 Grammar: pattern first + common mistake + quick check */
     var gCard = cardByTitle("Grammar");
@@ -2753,7 +3206,7 @@
       blocks.map(function (b) {
         return '<label class="check"><input type="checkbox" data-block="' + b[0] + '"' + (S.blocks[day][b[0]] ? " checked" : "") + '><span><span class="skill-dot ' + b[3] + '" aria-hidden="true"></span>' + b[1] + ' <span class="muted small">' + b[2] + " min</span></span></label>";
       }).join("") + '<a class="btn small quiet-btn" href="#/flashcards">Cards</a></div>' +
-      '<div class="card"><h2>Words' + infoBtn("der = masculine, die = feminine, das = neuter. Tap a word in an example for its dictionary entry. Tap the card to flip it.", "Words") + "</h2>" +
+      '<div class="card"><h2>Words' + infoBtn("Learn 5 words, then a short quiz. Words come back for review in Cards.", "Words") + "</h2>" +
       lesson.words.map(function (w, i) {
         return '<div class="word"><div class="row between"><b>' + articleHtml(w) + "</b><span>" + esc(w.en) + "</span></div>" +
           (w.plural ? '<span class="small muted">plural: ' + esc(w.plural) + "</span>" : "") +
@@ -2850,10 +3303,9 @@
       $all("[data-rating]", summary).forEach(function (b) {
         b.addEventListener("click", function () {
           S.selfRating = S.selfRating || {}; S.selfRating[day] = b.dataset.rating;
-          if (b.dataset.rating === "Need review") addWordsToSrs(lesson.words);
           save(); el.dispatchEvent(new CustomEvent("dd-step-progress", { detail: { step: 7, done: 1, total: 1 } }));
           summary.querySelector("[data-rating-note]").textContent = "Rated: " + b.dataset.rating +
-            (b.dataset.rating === "Need review" ? " — words queued in flashcards" : "");
+            (b.dataset.rating === "Need review" ? " — review them in Cards" : "");
         });
       });
       cards.forEach(function (c) { var h = c.querySelector("h2");
@@ -2911,7 +3363,7 @@
         if (i === 1) {
           var t = (sec.querySelector("[data-w-progress]") || {}).textContent || "";
           var m = t.match(/(\d+)\/(\d+)/);
-          return m ? [+m[1], +m[2], /marked/.test(t) ? "marked" : "word"] : [0, lesson.words.length, "marked"];
+          return m ? [+m[1], +m[2], "words"] : [0, lesson.words.length, "words"];
         }
         if (i === 2) return [1, lesson.grammar.examples.length];
         if (i === 3) return [$all(".dialogue-line", sec).filter(function (n) { return !n.hidden; }).length,
@@ -2931,12 +3383,7 @@
         if (i === 0 || i === 7) return true;
         if (doneSteps.indexOf(i) >= 0) return true;
         var ev = stepEvidenceOf(day, i);
-        if (i === 1) {
-          var marked = lesson.words.filter(function (w) {
-            return (S.knownWords || []).indexOf(w.de) >= 0 || (S.cards && S.cards[w.de]);
-          }).length;
-          return marked >= lesson.words.length;
-        }
+        if (i === 1) return !!(srs().lessonWordsDone[day] || ev);
         if (i === 2) return !!ev;
         if (i === 3) return !!ev ||
           $all(".dialogue-line", sections[3]).every(function (n) { return !n.hidden; });
@@ -3175,226 +3622,164 @@
     if (redoBtn) redoBtn.addEventListener("click", function () { redoLesson(day); render(); });
   }
 
-  /* ---------- Flashcards ---------- */
+  /* ---------- Cards: review + learn, one system with lesson Words ---------- */
   function viewFlashcards(el) {
-    var due = SRS.dueCards(S.cards, today()), queue = due.queue.slice(), words = allWords(), idx = 0, flipped = false, lastGrade = null;
-    var fcMode = pref("flashcards", "swipe"); /* v74: Cards swipe default, explicit choice remembered */
-    el.innerHTML = '<div class="row between"><h1>Cards</h1>' +
-      '<span class="small muted" id="fc-meta"></span>' +
-      '<button type="button" class="btn small" id="fc-mode" aria-label="Switch card view"></button></div>' +
-      '<p class="status-legend" aria-label="Card status colours">' +
-      statusDot("new", "New card") + 'New ' + statusDot("due", "Due card") + 'Due</p>' +
-      '<div id="card-area"></div>' +
-      '<details class="accordion"><summary>Add word</summary>' +
-      '<label>German<input type="text" id="custom-de" placeholder="der Bahnhof" aria-label="German, with article if noun"></label>' +
-      '<label>Plural<input type="text" id="custom-plural" placeholder="die Bahnhöfe" aria-label="Plural (optional)"></label>' +
-      '<label>English<input type="text" id="custom-en" placeholder="train station"></label>' +
-      '<label>Example<input type="text" id="custom-example" placeholder="Der Bahnhof ist groß." aria-label="Example sentence"></label>' +
-      '<label>Emoji<input type="text" id="custom-emoji" placeholder="🚉" maxlength="8" aria-label="Emoji (optional, memory aid)"></label>' +
-      '<button class="btn primary block" id="custom-add">Add card</button></details>' +
-      '<details class="accordion"><summary>Deck</summary><p class="small muted">' +
-      Object.keys(S.cards).length + " cards · " + due.reviewCount + " reviews + " + due.newCount +
-      " new today. Caps: 120 reviews, 15 new/day. Grade honestly — the date under each button is when the card returns.</p></details>";
-    function fcChrome(empty) {
-      var mb = $("#fc-mode", el); if (mb) mb.hidden = empty;
-      var lg = $(".status-legend", el); if (lg) lg.hidden = empty;
-    }
-    function drawList() {
-      var area = $("#card-area", el), meta = $("#fc-meta", el);
-      var rest = queue.slice(idx);
-      fcChrome(!rest.length);
-      meta.textContent = rest.length ? rest.length + " due" : "";
-      if (!rest.length) {
-        area.innerHTML = '<div class="empty"><p class="empty-line">' +
-          (queue.length ? "Session complete ✓" : "No cards due") + "</p>" +
-          '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Continue · Day ' + nextLessonDay() + "</a></div>";
-        return;
-      }
-      area.innerHTML =
-        (lastGrade ? '<div class="row fc-undo-row"><button type="button" class="curr-toggle" data-fc-list-undo aria-label="Undo grade" title="Undo grade">' + ICON.repeat + "</button></div>" : "") +
-        '<div class="fc-list">' + rest.map(function (key, i) {
-        var w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
-        var bare = w.de.replace(/^(der|die|das)\s+/i, "");
-        var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
-        var stKind = S.cards[key].isNew ? "new" : "due";
-        return '<div class="fc-row word-row has-status status-edge-' + stKind + '"' + (w.article ? ' data-article="' + w.article + '"' : "") +
-          '><div class="fc-row-top"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
-          '<div class="fc-row-main"><b class="word-row-head">' + head + "</b>" +
-          (w.plural ? '<span class="fc-plural muted">pl. ' + esc(w.plural.replace(/^die\s+/i, "")) + "</span>" : "") +
-          statusDot(stKind, stKind === "new" ? "New card" : "Due card") + "</div>" +
-          '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
-          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
-          '<button type="button" class="btn small fc-reveal-btn" data-fc-reveal="' + i + '" aria-expanded="false">Reveal</button></div>' +
-          '<div class="fc-en fc-reveal-body" hidden><span class="word-row-en">' + esc(w.en) + "</span>" +
-          (w.example ? '<p class="fc-example">' + esc(w.example) +
-            (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p>" : "") +
-          "</div>" +
-          '<div class="fc-row-grades" hidden>' +
-          '<span class="fc-grade-set" hidden>' +
-          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
-            var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
-            var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + "d";
-            return '<button type="button" class="btn small grade-btn grade-' + g[1].toLowerCase() +
-              '" data-fc-grade="' + g[0] + '" data-fc-i="' + i + '" aria-label="Grade ' + g[1] +
-              ": " + esc(w.de) + ", returns " + when + '" title="' + g[1] + '"><small>' + g[1] + "</small>" +
-              '<span class="grade-when">' + when + "</span></button>";
-          }).join("") + "</span></div></div>";
-      }).join("") + "</div>";
-      bindCommon(area);
-      var listUndo = $("[data-fc-list-undo]", area);
-      if (listUndo) listUndo.addEventListener("click", function () {
-        if (!lastGrade) return;
-        S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
-        if (lastGrade.queue) queue = lastGrade.queue.slice();
-        idx = lastGrade.idx; lastGrade = null;
-        save(); draw(); toast("Grade undone");
-      });
-      $all("[data-fc-reveal]", area).forEach(function (b) {
-        b.addEventListener("click", function () {
-          var row = b.closest(".fc-row"), en = row.querySelector(".fc-en");
-          var grades = row.querySelector(".fc-grade-set");
-          en.hidden = !en.hidden;
-          if (!en.hidden) sfx("flip"); /* reveal sounds, hide silent */
-          if (grades) { grades.hidden = en.hidden; grades.closest(".fc-row-grades").hidden = en.hidden; } /* grade only after reveal */
-          b.textContent = en.hidden ? "Reveal" : "Hide";
-          b.setAttribute("aria-expanded", String(!en.hidden));
-        });
-      });
-      $all("[data-fc-grade]", area).forEach(function (b) {
-        b.addEventListener("click", function () {
-          var i = +b.dataset.fcI, g = +b.dataset.fcGrade, key = queue[idx + i];
-          sfx(g === 0 ? "learning" : "know");
-          lastGrade = { key: key, prev: JSON.parse(JSON.stringify(S.cards[key])), idx: idx, queueLen: queue.length,
-            queue: queue.slice(), reviews: JSON.parse(JSON.stringify(S.reviews)) };
-          S.cards[key] = SRS.grade(S.cards[key], g, today());
-          S.reviews.total++; if (g > 0) S.reviews.correct++;
-          logActivity("cards", 1); comboHit(g > 0); awardXP(g >= 2 ? 2 : 1, "Card");
-          queue.splice(idx + i, 1);
-          if (g === 0) queue.push(key);
-          touchStreak(); save(); draw();
-        });
-      });
-    }
-    function draw() {
-      var modeBtn = $("#fc-mode", el);
-      if (modeBtn) modeBtn.textContent = fcMode === "list" ? "Swipe" : "List";
-      if (fcMode === "list") { drawList(); return; }
-      var area = $("#card-area", el), meta = $("#fc-meta", el);
-      fcChrome(idx >= queue.length);
-      if (idx >= queue.length) {
-        meta.textContent = queue.length ? queue.length + "/" + queue.length : "";
-        area.innerHTML = '<div class="empty"><p class="empty-line">' +
-          (queue.length ? "Session complete ✓" : "No cards due") + "</p>" +
-          '<a class="btn primary" href="#/lesson/' + nextLessonDay() + '">Today’s lesson · Day ' + nextLessonDay() + "</a>" +
-          (lastGrade ? ' <button type="button" class="curr-toggle" data-fc-undo aria-label="Undo grade" title="Undo grade">' + ICON.repeat + "</button>" : "") + "</div>";
-        var ub = $("[data-fc-undo]", area);
-        if (ub) ub.addEventListener("click", function () {
-          S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
-          queue.length = lastGrade.queueLen; idx = lastGrade.idx; lastGrade = null;
-          save(); flipped = true; draw(); toast("Grade undone");
-        });
-        return;
-      }
-      var key = queue[idx], w = words[key.toLowerCase()] || { de: key, en: "(custom)" };
-      var note = S.notes["word:" + key];
-      meta.textContent = (idx + 1) + "/" + queue.length + " · " + (queue.length - idx) + " due";
-      var frontAudio = S.settings.flashcardAudio === "word-example" && w.example ? w.de + ". " + w.example : w.de;
-      area.innerHTML =
-        '<div class="flip-scene fc-scene has-status status-edge-' + (S.cards[key].isNew ? "new" : "due") + (flipped ? " flipped" : "") + '" id="fc" role="button" tabindex="0"' + (w.article ? ' data-article="' + w.article + '"' : "") + ' ' +
-        'aria-label="Flashcard ' + esc(w.de) + ' — tap or press space to flip" aria-pressed="' + flipped + '">' +
-        '<div class="flip-inner">' +
-        '<div class="flip-face flip-front">' +
-        (w.emoji ? '<div class="fc-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
-        '<div class="front">' + (w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(w.de.replace(/^(der|die|das)\s+/i, "")) : esc(w.de)) + "</div>" +
-        statusDot(S.cards[key].isNew ? "new" : "due", S.cards[key].isNew ? "New card" : "Due card") +
-        '<button class="btn" data-speak="' + esc(frontAudio) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
-        '<p class="flip-hint">Tap to flip</p></div>' +
-        '<div class="flip-face flip-back">' +
-        '<p class="fc-en flip-meaning">' + (w.emoji ? '<span class="flip-back-emoji" aria-hidden="true">' + esc(w.emoji) + "</span>" : "") +
-        "<b>" + esc(w.en) + "</b></p>" +
-        (w.plural ? '<p class="flip-back-plural muted">plural: ' + esc(w.plural) + "</p>" : "") +
-        (w.example ? '<p class="flip-example">' + esc(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p>" +
-          '<button class="btn small" data-speak="' + esc(w.example) + '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
-        (w.verbForms ? '<p class="small">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" · ") + "</p>" : "") +
-        (w.note ? '<details class="why"><summary>Note</summary><p class="small muted">' + esc(w.note) + "</p></details>" : "") +
-        (note ? '<details class="why"><summary>My note</summary><p class="note-line">' + esc(note) + "</p></details>" : "") +
-        "</div></div></div>" +
-        (flipped ? '<div class="grade-grid">' +
-          [["0", "Again"], ["1", "Hard"], ["2", "Good"], ["3", "Easy"]].map(function (g) {
-            var iv = SRS.grade(S.cards[key], +g[0], today()).interval;
-            var when = iv === 0 ? "today" : iv === 1 ? "tomorrow" : "in " + iv + " days";
-            return '<button class="btn grade-btn grade-' + g[1].toLowerCase() + '" data-grade="' + g[0] + '" title="' + g[1] + '" aria-label="Grade ' + g[1] + ", returns " + when + '"><small>' + g[1] + '</small><span class="grade-when">' + when + "</span></button>";
-          }).join("") + "</div>" : "");
-      bindCommon(area);
-      if (flipped) fitFlipExample(area.querySelector(".flip-back"));
-      var fc = $("#fc", area);
-      function flip() { if (fc.__swipeReset) fc.__swipeReset(); sfx("flip"); flipped = !flipped; draw(); var n = $("#fc", area); if (n) n.focus({ preventScroll: true }); }
-      fc.addEventListener("click", function (e) { if (!e.target.closest("button,details,summary,a")) flip(); });
-      fc.addEventListener("keydown", function (e) {
-        if ((e.key === "Enter" || e.key === " ") && e.target === fc) { e.preventDefault(); flip(); }
-      });
-      function grade(g) {
-        sfx(g === 0 ? "learning" : "know");
-        lastGrade = { key: key, prev: JSON.parse(JSON.stringify(S.cards[key])), idx: idx, queueLen: queue.length,
-          reviews: JSON.parse(JSON.stringify(S.reviews)) };
-        S.cards[key] = SRS.grade(S.cards[key], g, today());
-        S.reviews.total++; if (g > 0) S.reviews.correct++;
-        logActivity("cards", 1); comboHit(g>0); awardXP(g>=2?2:1,"Card");
-        if (g === 0) queue.push(key);
-        touchStreak(); save(); idx++; flipped = false; draw();
-      }
-      $all("[data-grade]", area).forEach(function (b) {
-        b.addEventListener("click", function () { grade(+b.dataset.grade); });
-      });
-      var nav = document.createElement("div"); nav.className = "card-nav";
-      nav.innerHTML = '<div class="row fc-tools"><button type="button" class="curr-toggle" data-fc-undo aria-label="Undo grade" title="Undo grade" ' + (lastGrade?"":"disabled") + '>' + ICON.repeat + "</button>" +
-        '<span class="small muted">Swipe ← next · → prev · tap flip</span></div>' +
-        (queue.length <= 20 ? '<div class="fc-dots" aria-hidden="true">' + queue.map(function (_, i) {
-          return '<span class="' + (i === idx ? "on" : "") + '"></span>';
-        }).join("") + "</div>" : "");
-      area.appendChild(nav);
-      nav.querySelector("[data-fc-undo]").addEventListener("click", function () {
-        if (!lastGrade) return;
-        S.cards[lastGrade.key] = lastGrade.prev; S.reviews = lastGrade.reviews;
-        queue.length = lastGrade.queueLen; idx = lastGrade.idx; lastGrade = null;
-        save(); flipped = true; draw(); toast("Grade undone");
-      });
-      /* v77 Cards swipe = navigate (Der Wortschatz style), not grade.
-         Swipe left = next, right = prev; tap flips; grades below. */
-      function navigate(dir) {
-        var next = idx + dir;
-        if (next < 0 || next >= queue.length) return false;
-        idx = next; flipped = false; draw();
-        var n = $("#fc", area);
-        if (n) { n.classList.add(dir > 0 ? "slide-next" : "slide-prev"); n.focus({ preventScroll: true }); }
-        return true;
-      }
-      bindSwipeCard(fc, { rightLabel: "Prev", leftLabel: "Next",
-        onRight: function () { return navigate(-1); },
-        onLeft: function () { return navigate(1); } });
-      fc.addEventListener("click", function (e) { if (fc.dataset.swiped) e.stopImmediatePropagation(); }, true);
-      fc.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowRight") navigate(1);
-        else if (e.key === "ArrowLeft") navigate(-1);
-        else if (flipped && ["1", "2", "3", "4"].indexOf(e.key) >= 0) grade(+e.key - 1);
-      });
-    }
-    $("#fc-mode", el).addEventListener("click", function () {
-      /* v94: fresh start in new view — position/flip/undo/scroll reset;
-         graded cards stay graded (queue keeps only ungraded rest). */
-      fcMode = fcMode === "list" ? "swipe" : "list";
-      setPref("flashcards", fcMode);
-      queue = queue.slice(idx); idx = 0; flipped = false; lastGrade = null;
-      draw(); window.scrollTo(0, 0);
+    el.innerHTML = "<h1>Cards</h1><p class='muted'>Loading…</p>";
+    loadWordbank().then(function () {
+      migrateLegacyIfNeeded();
+      if (!el.isConnected) return;
+      drawCardsHome();
     });
-    draw();
-    $("#custom-add", el).addEventListener("click", function () {
-      var de = $("#custom-de", el).value.trim(), en = $("#custom-en", el).value.trim();
-      if (!de || !en) { toast("German + English needed"); return; }
-      var m = de.match(/^(der|die|das)\s+/i);
-      var w = { de: de, article: m ? m[1].toLowerCase() : null, plural: $("#custom-plural", el).value.trim() || null, en: en, emoji: $("#custom-emoji", el).value.trim(), example: $("#custom-example", el).value.trim(), exampleEn: "" };
-      S.customCards.push(STORE.stamp(w)); addWordsToSrs([w]); save(); toast("Card added"); render();
-    });
+    function wordForRecord(key) {
+      var rec = srs().records[key];
+      var hit = poolWords().filter(function (w) { return SRS.keyFor(w) === key; })[0];
+      if (hit) return hit;
+      var all = allWords()[String(rec.de).toLowerCase()];
+      if (all) return enrichWord(all, all.day || null);
+      return enrichWord({ de: rec.de, type: rec.pos, en: "" });
+    }
+    function drawCardsHome() {
+      var active = findSession("cards", null);
+      if (active) { mountCardsSession(active); return; }
+      var due = dueKeysToday(), left = newCardsLeftToday();
+      var fresh = left > 0 ? newWordsPool() : [];
+      var recs = Object.keys(srs().records).map(function (k) { return srs().records[k]; });
+      var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
+      var suggest = due.length > 100 && srs().dismissedReviewOn !== today();
+      el.innerHTML = "<h1>Cards</h1>" +
+        (due.length ? '<p class="srs-due-line">Review due: <b>' + due.length + "</b></p>" : "") +
+        (suggest
+          ? '<div class="srs-suggest" role="note"><p>Many reviews due. Do one chunk of 20, then your lesson.</p>' +
+            '<button type="button" class="btn small quiet-btn" id="srs-suggest-x" aria-label="Dismiss for today">Dismiss</button></div>'
+          : "") +
+        '<div class="srs-home-actions">' +
+        (due.length
+          ? '<button type="button" class="btn primary block" id="srs-review">Review ' +
+            Math.min(SRS.CHUNK, due.length) + (Math.min(SRS.CHUNK, due.length) === 1 ? " word</button>" : " words</button>")
+          : "") +
+        (fresh.length
+          ? '<button type="button" class="btn block' + (due.length ? "" : " primary") +
+            '" id="srs-learn">Learn new words</button>'
+          : '<p class="small muted">' + (left <= 0
+              ? "New words done for today."
+              : "No new words in this lesson.") + "</p>") +
+        "</div>" +
+        '<p class="chip-row"><span class="chip">' + (recs.length - mastered) +
+        ' learning</span><span class="chip">' + mastered + ' mastered</span>' +
+        '<span class="chip">' + left + " new left today</span></p>" +
+        '<details class="accordion"><summary>Add word</summary>' +
+        '<label>German<input type="text" id="custom-de" placeholder="der Bahnhof" aria-label="German, with article if noun"></label>' +
+        '<label>Plural<input type="text" id="custom-plural" placeholder="die Bahnhöfe" aria-label="Plural (optional)"></label>' +
+        '<label>English<input type="text" id="custom-en" placeholder="train station"></label>' +
+        '<label>Example<input type="text" id="custom-example" placeholder="Der Bahnhof ist groß." aria-label="Example sentence"></label>' +
+        '<label>Emoji<input type="text" id="custom-emoji" placeholder="🚉" maxlength="8" aria-label="Emoji (optional, memory aid)"></label>' +
+        '<button class="btn primary block" id="custom-add">Add word</button></details>' +
+        '<details class="accordion"><summary>Deck</summary>' + deckHtml() + "</details>";
+      bindCommon(el);
+      var x = $("#srs-suggest-x", el);
+      if (x) x.addEventListener("click", function () {
+        srs().dismissedReviewOn = today(); touchSrs(); save(); drawCardsHome();
+      });
+      var rb = $("#srs-review", el);
+      if (rb) rb.addEventListener("click", startReview);
+      var lb = $("#srs-learn", el);
+      if (lb) lb.addEventListener("click", startLearn);
+      $("#custom-add", el).addEventListener("click", function () {
+        var de = $("#custom-de", el).value.trim(), en = $("#custom-en", el).value.trim();
+        if (!de || !en) { toast("German + English needed"); return; }
+        var m = de.match(/^(der|die|das)\s+/i);
+        var w = { de: de, article: m ? m[1].toLowerCase() : null,
+          plural: $("#custom-plural", el).value.trim() || null, en: en,
+          emoji: $("#custom-emoji", el).value.trim(),
+          example: $("#custom-example", el).value.trim(), exampleEn: "",
+          type: m ? "noun" : "other", custom: true };
+        S.customCards.push(STORE.stamp(w));
+        poolCache = null;
+        save(); toast("Added — learn it here in Cards"); drawCardsHome();
+      });
+    }
+    function deckHtml() {
+      var keys = Object.keys(srs().records).sort(function (a, b) {
+        var ra = srs().records[a], rb = srs().records[b];
+        if ((ra.state === "mastered") !== (rb.state === "mastered"))
+          return ra.state === "mastered" ? 1 : -1;
+        return String(ra.due || "9999") < String(rb.due || "9999") ? -1 : 1;
+      });
+      if (!keys.length) return '<p class="small muted">No words yet. Learn new words above.</p>';
+      return keys.slice(0, 40).map(function (k) {
+        var r = srs().records[k];
+        return '<div class="srs-deck-row"><span>' + esc(r.de) + "</span>" +
+          (r.state === "mastered"
+            ? '<span class="chip done-chip">Mastered</span>'
+            : '<span class="chip">' + (SRS.isDue(r, today()) ? "due" : "due " + fmtDate(r.due)) + "</span>") +
+          "</div>";
+      }).join("") + (keys.length > 40
+        ? '<p class="small muted">and ' + (keys.length - 40) + " more in Words</p>" : "");
+    }
+    function startReview() {
+      var keys = dueKeysToday().slice(0, SRS.CHUNK);
+      if (!keys.length) { drawCardsHome(); return; }
+      var sess = createSession({
+        kind: "review", surface: "cards",
+        words: keys.map(wordForRecord)
+      });
+      mountCardsSession(sess);
+    }
+    function startLearn() {
+      var left = newCardsLeftToday();
+      var words = newWordsPool().slice(0, Math.min(SRS.BATCH, left));
+      if (!words.length) { drawCardsHome(); return; }
+      var s = srs();
+      if (s.newDay.date !== today()) s.newDay = { date: today(), keys: [] };
+      words.forEach(function (w) {
+        var k = SRS.keyFor(w);
+        if (s.newDay.keys.indexOf(k) < 0) s.newDay.keys.push(k);
+      });
+      var sess = createSession({ kind: "learn", surface: "cards", words: words });
+      mountCardsSession(sess);
+    }
+    function mountCardsSession(sess) {
+      el.innerHTML = "<h1>Cards</h1><div class='srs-flow' id='cards-flow'></div>";
+      var flow = $("#cards-flow", el);
+      mountSession(flow, sess, {
+        onPause: function () {
+          /* Paused: session stays saved; home offers Resume. */
+          drawCardsHomePaused(sess);
+        },
+        onFinish: function (s) { drawCardsDone(s); }
+      });
+    }
+    function drawCardsHomePaused(sess) {
+      el.innerHTML = "<h1>Cards</h1>" +
+        '<div class="empty"><p class="empty-line">' +
+        (sess.kind === "review" ? "Review" : "New words") + " paused</p>" +
+        '<button type="button" class="btn primary" id="srs-resume">Resume</button></div>';
+      $("#srs-resume", el).addEventListener("click", function () {
+        mountCardsSession(sess);
+      });
+    }
+    function drawCardsDone(sess) {
+      var right = Object.keys(sess.answered).filter(function (k) {
+        return sess.answered[k].correct;
+      }).length;
+      var due = dueKeysToday().length;
+      var canLearn = newCardsLeftToday() > 0 && newWordsPool().length > 0;
+      el.innerHTML = "<h1>Cards</h1>" +
+        '<div class="empty"><p class="empty-line">' +
+        (sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
+        " · " + right + "/" + sess.keys.length + " right</p>" +
+        (due > 0 ? '<p class="small muted">Review due: ' + due + "</p>" : "") +
+        '<div class="srs-home-actions">' +
+        (due > 0 ? '<button type="button" class="btn primary block" id="srs-next-review">Review ' +
+          Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
+        (canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
+          '" id="srs-next-learn">Learn new words</button>' : "") +
+        '<a class="btn block" href="#/">Home</a></div></div>';
+      var nr = $("#srs-next-review", el);
+      if (nr) nr.addEventListener("click", startReview);
+      var nl = $("#srs-next-learn", el);
+      if (nl) nl.addEventListener("click", startLearn);
+    }
   }
 
   /* ---------- Notes / Questions / Bookmarks ---------- */
@@ -3634,7 +4019,7 @@
     var expected = Math.min(c.totalLessons, Math.max(0, Math.floor(Math.max(0, daysBetween(S.plan.startDate, today())) / 7 * S.plan.daysPerWeek * c.lessonsPerDay)));
     el.innerHTML = "<h1>Stats</h1>" +
       '<div class="grid"><div class="stat"><b>' + S.streak.count + "</b><span>day streak</span></div>" +
-      '<div class="stat"><b>' + Object.keys(S.cards).length + "</b><span>words</span></div>" +
+      '<div class="stat"><b>' + enrolledCount() + "</b><span>words</span></div>" +
       '<div class="stat"><b>' + retention + "%</b><span>retention · " + S.reviews.total + "</span></div>" +
       '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + "</b><span>lessons · plan ~" + expected + "</span></div></div>" +
       '<h2 class="section-title">Minutes · 14 days</h2><div class="bars">' +
@@ -3766,7 +4151,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=110";
+      sc.src = "js/data/exam.js?v=111";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4904,7 +5289,7 @@
       }).join("") + "</div>" +
       '<div class="grid tiles">' +
       tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "lessons") +
-      tile("\uD83C\uDCCF", Object.keys(S.cards).length, "words") +
+      tile("\uD83C\uDCCF", enrolledCount(), "words") +
       tile("\u23F1\uFE0F", totalMin >= 60 ? Math.round(totalMin / 60 * 10) / 10 + "h" : totalMin + "\u2032", "study") +
       tile("\uD83C\uDFAF", retention + "%", "retention") + "</div>" +
       '<h2 class="section-title">Activity</h2><div class="profile-heat">' + heatmapHtml(26) + '</div>' +
@@ -4945,7 +5330,7 @@
       '<div class="grid">' +
       '<div class="stat"><b>🔥 ' + S.streak.count + '</b><span>day streak</span></div>' +
       '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons</span></div>' +
-      '<div class="stat"><b>' + Object.keys(S.cards).length + '</b><span>cards</span></div>' +
+      '<div class="stat"><b>' + enrolledCount() + '</b><span>cards</span></div>' +
       '<div class="stat"><b>' + retention + '%</b><span>retention · ' + S.reviews.total + "</span></div></div>" +
       '<h2 class="section-title">Levels</h2>' + levelRows +
       '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
@@ -5114,41 +5499,57 @@
     }
     return detectedDevice;
   }
+  function iosMajor() {
+    var m = /\bOS (\d+)[_.]/.exec(navigator.userAgent || "");
+    return m ? parseInt(m[1], 10) : 0;
+  }
   function guideStepsHtml(brand) {
     var name = GUIDE_BRANDS.filter(function (x) { return x[0] === brand; })[0][1];
     var steps, extra = "";
-    var androidTail = "<li>Media volume up, then come back here and tap <b>Test audio</b>.</li>";
+    var androidTail = "<li>Media volume up, then come back here and tap <b>Test sound</b>.</li>";
     var playBtns = '<div class="row"><a class="btn small" href="intent://#Intent;action=android.settings.TTS_SETTINGS;end">Open speech settings</a>' +
-      '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Speech services by Google</a></div>' +
+      '<a class="btn small quiet-btn" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Google speech app (Play Store)</a></div>' +
       '<p class="small muted">If “Open speech settings” does nothing on your phone, follow the steps above.</p>';
     if (brand === "iphone") {
-      steps = "<li>Open iPhone <b>Settings → Accessibility → Spoken Content → Voices</b>.</li>" +
-        "<li>Tap <b>German</b>, then download a voice (for example <b>Anna</b>). Wait for the download to finish.</li>" +
-        "<li>That enables it — Deutsch Daily picks the German voice automatically. Nothing to switch on in the app.</li>" +
-        "<li>Silent switch <b>off</b>, volume up, then come back here and tap <b>Test audio</b>.</li>";
-      extra = '<p class="small muted">iOS does not let websites open that Settings page, so follow the steps above.</p>';
+      var ios = iosMajor();
+      var newPath = "<b>iOS 26 or newer:</b> Settings → Accessibility → <b>Read &amp; Speak</b> → Voices";
+      var oldPath = "<b>iOS 18 or older:</b> Settings → Accessibility → <b>Spoken Content</b> → Voices";
+      var first = (ios >= 26 || !ios) ? newPath : oldPath, second = first === newPath ? oldPath : newPath;
+      steps = "<li>Open iPhone <b>Settings</b>. " + first + "." +
+        (ios ? "" : " Not sure which iOS you have? Try Read &amp; Speak first.") + "</li>" +
+        "<li>Can\u2019t find it? Use the other name — " + second + ".</li>" +
+        "<li>Tap <b>German</b>. Tap the download button next to a voice (for example <b>Anna</b>). " +
+        "If you see <b>Enhanced</b> or <b>Premium</b>, download that one — it sounds better. Use Wi-Fi; it can be big.</li>" +
+        "<li>Wait for the download to finish, then tap the voice so it is selected. " +
+        "Deutsch Daily then finds it by itself — nothing to switch on in the app.</li>" +
+        "<li>Silent switch <b>off</b>, volume up, then come back here and tap <b>Test sound</b>.</li>";
+      extra = '<p class="small muted">Apple does not let websites open that Settings page, so follow the steps above.</p>';
     } else if (brand === "samsung") {
-      steps = "<li>Open <b>Settings → General management → Text-to-speech</b>.</li>" +
-        "<li>Set the preferred engine to <b>Speech services by Google</b> (not Samsung text-to-speech).</li>" +
-        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → download.</li>" +
-        "<li>Back in Text-to-speech, keep <b>Speech services by Google</b> selected — that enables the voice.</li>" + androidTail;
+      steps = "<li>Open <b>Settings → General management → Text-to-speech</b>. Can\u2019t find it? Search Settings for <b>Text-to-speech</b>.</li>" +
+        "<li>Under <b>Preferred engine</b>, pick <b>Google\u2019s engine</b> — it is called <b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b> (not Samsung text-to-speech).</li>" +
+        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → tap the download button. Wait for it to finish.</li>" +
+        "<li>Keep Google\u2019s engine selected — that turns the voice on. No Deutsch in the list? First add German: Settings → General management → Language → add Deutsch, then come back.</li>" + androidTail;
       extra = playBtns;
     } else if (brand === "xiaomi") {
-      steps = "<li>Open <b>Settings → Additional settings → Accessibility → Text-to-speech output</b>.</li>" +
-        "<li>Select <b>Google Speech Services</b> as the engine.</li>" +
-        "<li>Tap its settings → <b>Install voice data → Deutsch (German)</b> → download.</li>" +
-        "<li>Keep <b>Google Speech Services</b> selected — that enables the voice. Also set Chrome battery to <b>Unrestricted</b> (Settings → Apps → Chrome → Battery) so speech is not stopped.</li>" + androidTail;
+      steps = "<li>Open <b>Settings → Additional settings → Accessibility → Vision → Text-to-speech output</b>. " +
+        "On some Xiaomi phones it is <b>Settings → Additional settings → Languages &amp; input → Text-to-speech output</b>. " +
+        "Can\u2019t find it? Search Settings for <b>Text-to-speech</b>.</li>" +
+        "<li>Under <b>Preferred engine</b>, pick <b>Google\u2019s engine</b> — called <b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>.</li>" +
+        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → tap the download button. Wait for it to finish.</li>" +
+        "<li>Keep Google\u2019s engine selected — that turns the voice on. Also set Chrome battery to <b>No restrictions</b> (Settings → Apps → Chrome → Battery) so speech is not stopped.</li>" + androidTail;
       extra = playBtns;
     } else if (brand === "pixel") {
-      steps = "<li>Open <b>Settings → System → Languages &amp; input → Text-to-speech output</b> (on some phones: Settings → Accessibility → Text-to-speech).</li>" +
-        "<li>Preferred engine: <b>Speech services by Google</b>.</li>" +
-        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → download.</li>" +
-        "<li>Keep <b>Speech services by Google</b> selected — that enables the voice.</li>" + androidTail;
+      steps = "<li>Open <b>Settings → Accessibility → Text-to-speech output</b>. " +
+        "On some phones it is <b>Settings → System → Languages &amp; input → Text-to-speech output</b>. " +
+        "Can\u2019t find it? Search Settings for <b>Text-to-speech</b>.</li>" +
+        "<li>Under <b>Preferred engine</b>, pick <b>Google\u2019s engine</b> — called <b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>.</li>" +
+        "<li>Tap the gear next to it → <b>Install voice data → Deutsch (German)</b> → tap the download button. Wait for it to finish.</li>" +
+        "<li>Keep Google\u2019s engine selected — that turns the voice on.</li>" + androidTail;
       extra = playBtns;
     } else {
-      steps = "<li>Install a <b>German (Deutsch, de-DE)</b> voice in your device speech settings. Mac: System Settings → Accessibility → Spoken Content → System Voice → German. Windows: Settings → Time &amp; language → Speech → add German.</li>" +
+      steps = "<li>Download a <b>German (Deutsch)</b> voice in your device speech settings. Mac: System Settings → Accessibility → Spoken Content → System Voice → German. Windows: Settings → Time &amp; language → Speech → Manage voices → Add voices → German.</li>" +
         "<li>Select that German voice / enable it as the speech voice.</li>" +
-        "<li>Volume up, then come back here and tap <b>Test audio</b>.</li>";
+        "<li>Volume up, then come back here and tap <b>Test sound</b>.</li>";
     }
     return '<div class="at-guide"><button type="button" class="btn small quiet-btn at-back" data-at-guide-back>' +
       ICON.arrowL + "Back</button><h3>" + esc(name) + ": download a German voice</h3><ol>" + steps + "</ol>" + extra + "</div>";
@@ -5169,22 +5570,23 @@
   function audioTestHtml() {
     detectDevice();
     return '<div class="audio-test" data-audio-test>' +
-      '<button type="button" class="btn primary block at-test" data-at-test aria-label="Test audio — play a German sentence">' +
-      ICON.speaker + " Test audio</button>" +
-      '<p class="small muted at-say">Plays: “Guten Tag! Ich lerne Deutsch in Berlin.” Uses your device’s German voice.</p>' +
+      '<button type="button" class="btn primary block at-test" data-at-test aria-label="Test sound — play a German sentence">' +
+      ICON.speaker + " Test sound</button>" +
+      '<p class="at-say">You should hear: “Guten Tag! Ich lerne Deutsch in Berlin.”</p>' +
+      '<div class="at-result" data-at-result aria-live="polite"></div>' +
+      '<button type="button" class="btn block at-fix" data-at-fix>I heard nothing — fix it</button>' +
+      '<div data-at-guide hidden></div>' +
+      '<h3 class="at-h">Choose a voice</h3>' +
+      '<p class="small muted at-say">Tap a voice to hear it. “Auto” is fine for most people.</p>' +
+      '<div class="at-voices" data-at-voices role="radiogroup" aria-label="German voice"></div>' +
+      '<details class="accordion at-details"><summary>Details</summary>' +
       '<dl class="at-rows">' +
-      '<div><dt>Result</dt><dd data-at="result" aria-live="polite">Not tested yet — tap Test audio. The tap also unlocks sound.</dd></div>' +
       '<div><dt>German voices</dt><dd data-at="voices">Checking…</dd></div>' +
       '<div><dt>Selected voice</dt><dd data-at="selected">Checking…</dd></div>' +
       '<div><dt>Engine</dt><dd data-at="engine">Checking…</dd></div>' +
       '<div><dt>Device</dt><dd data-at="device">Checking…</dd></div>' +
       '<div data-at-error-row hidden><dt>Last error</dt><dd data-at="error"></dd></div>' +
-      "</dl>" +
-      '<h3 class="at-h">German voice</h3>' +
-      '<p class="small muted at-say">Tap a voice to hear it and save it. Used for words, dialogues and tests.</p>' +
-      '<div class="at-voices" data-at-voices role="radiogroup" aria-label="German voice"></div>' +
-      '<button type="button" class="btn block quiet-btn at-fix" data-at-fix>No sound? Fix audio</button>' +
-      '<div data-at-guide hidden></div>' +
+      "</dl></details>" +
       "</div>";
   }
   function voiceRowHtml(v, selected, label, sub) {
@@ -5200,11 +5602,27 @@
     var german = (AUD.voices ? AUD.voices() : []).filter(function (v) { return v.german; });
     function set(key, text) { var n = panel.querySelector('[data-at="' + key + '"]'); if (n) n.textContent = text; }
     var r = audioTestState;
-    set("result", r.result === "playing" ? "Playing — can you hear German?"
-      : r.result === "ok" ? "Finished. If you heard German, audio works."
-      : r.result === "error" ? "No sound (" + r.error + "). Tap “Fix audio” below, then Test audio again."
-      : S.settings.muted ? "Audio is muted — tapping Test audio turns mute off and plays."
-      : "Not tested yet — tap Test audio. The tap also unlocks sound.");
+    var resultBox = panel.querySelector("[data-at-result]");
+    if (resultBox) {
+      if (r.result === "playing")
+        resultBox.innerHTML = '<p class="at-result-line">Playing… listen.</p>';
+      else if (r.result === "ask")
+        resultBox.innerHTML = '<p class="at-result-line"><b>Did you hear German?</b></p>' +
+          '<div class="at-heard-row">' +
+          '<button type="button" class="btn primary" data-at-heard>I heard it</button>' +
+          '<button type="button" class="btn" data-at-notheard>I heard nothing</button></div>';
+      else if (r.result === "ok")
+        resultBox.innerHTML = '<p class="at-result-line ok">✓ Audio works. You are done.</p>';
+      else if (r.result === "notheard" || r.result === "error")
+        resultBox.innerHTML = '<p class="at-result-line bad">No sound yet. Try this:</p>' +
+          '<ol class="at-next-steps"><li>Turn the volume up.</li>' +
+          '<li>On iPhone, turn the silent switch off.</li>' +
+          '<li>Tap <b>I heard nothing — fix it</b> below and follow the steps for your phone.</li></ol>';
+      else
+        resultBox.innerHTML = '<p class="at-result-line">' +
+          (S.settings.muted ? "Sound is muted. Tap Test sound to turn it on."
+            : "Tap Test sound.") + "</p>";
+    }
     set("voices", !st.supported ? "Speech is not supported in this browser."
       : german.length ? german.length + " available on this device"
       : st.voicesLoaded ? "None found — tap “Fix audio” to install one."
@@ -5227,14 +5645,13 @@
     var list = panel.querySelector("[data-at-voices]");
     if (list) {
       var autoSel = S.settings.voiceMode !== "specific";
-      list.innerHTML = voiceRowHtml(null, autoSel, "Auto — best German voice", "Recommended · picks the best voice on this device") +
+      list.innerHTML = voiceRowHtml(null, autoSel, "Auto", "Recommended for most people") +
         german.map(function (v) {
           var g = AUD.genderOfVoice ? AUD.genderOfVoice(v) : null;
           return voiceRowHtml(v, !autoSel && S.settings.voiceURI === v.voiceURI, v.name,
-            v.lang + (v.localService ? " · on device" : " · online") +
-            (g ? " · " + (g === "female" ? "female" : "male") + " voice" : ""));
+            "German voice" + (g ? " · " + (g === "female" ? "female" : "male") : ""));
         }).join("") +
-        (german.length ? "" : '<p class="small muted at-say">No German voices to choose yet — tap “Fix audio” below.</p>');
+        (german.length ? "" : '<p class="small muted at-say">No German voice on this device yet. Tap “I heard nothing — fix it” above.</p>');
     }
   }
   function bindAudioTest(root) {
@@ -5255,7 +5672,7 @@
       var ok = AUD.speak("Guten Tag! Ich lerne Deutsch in Berlin.", S.settings.voiceRate, {
         voiceURI: S.settings.voiceURI, voiceMode: S.settings.voiceMode, pitch: S.settings.voicePitch,
         onStart: function () { audioTestState = { result: "playing", error: "" }; refreshAudioTest(); },
-        onEnd: function () { audioTestState = { result: "ok", error: "" }; refreshAudioTest(); },
+        onEnd: function () { audioTestState = { result: "ask", error: "" }; refreshAudioTest(); },
         onError: function (err) { audioTestState = { result: "error", error: err || "error" }; refreshAudioTest(); }
       });
       if (!ok) { audioTestState = { result: "error", error: "unsupported" }; refreshAudioTest(); }
@@ -5263,6 +5680,15 @@
     panel.addEventListener("click", function (e) {
       var t = e.target;
       if (t.closest("[data-at-test]")) { playTest(); return; }
+      if (t.closest("[data-at-heard]")) {
+        audioTestState = { result: "ok", error: "" }; refreshAudioTest(); return;
+      }
+      if (t.closest("[data-at-notheard]")) {
+        audioTestState = { result: "notheard", error: "" }; refreshAudioTest();
+        var fix = panel.querySelector("[data-at-fix]");
+        if (fix) ensureVisible(fix, 18);
+        return;
+      }
       var voiceBtn = t.closest("[data-at-voice]");
       if (voiceBtn) {
         var uri = voiceBtn.dataset.atVoice;
@@ -5293,9 +5719,9 @@
   }
   function viewAudioTest(el) {
     el.innerHTML = "<h1>Test audio</h1>" +
-      '<p class="muted">Hear the German voice this device will use for lessons.</p>' +
+      '<p class="muted">Tap the big button. You should hear a German sentence.</p>' +
       '<div class="card">' + audioTestHtml() + "</div>" +
-      '<p class="small muted">Speed and mute: <a href="#/settings">Settings → Audio</a>.</p>';
+      '<p class="small muted">Speed and mute are in <a href="#/settings">Settings</a>.</p>';
     bindAudioTest(el);
   }
   function viewSettings(el) {
@@ -5355,6 +5781,7 @@
       }).join("") + "</div>" +
       '<label>Font size<input type="number" inputmode="numeric" id="set-font" min="14" max="22" value="' + S.settings.fontSize + '"></label>' +
       '<button class="btn primary" id="set-save">Save</button></details>' +
+      '<p class="small muted">Word reviews are saved on this device only until cloud sync is set up.</p>' +
       '<details class="accordion"><summary>Backup</summary>' +
       '<div class="row"><button class="btn" id="backup-export" aria-label="Export backup as JSON">Export</button>' +
       '<label class="btn">Import<input type="file" id="backup-import" accept="application/json" hidden aria-label="Import backup JSON"></label>' +
@@ -5443,7 +5870,8 @@
     $("#backup-import", el).addEventListener("change", function () {
       var f = this.files[0]; if (!f) return;
       f.text().then(function (t) {
-        S = STORE.importState(t); save(); applySettings(); toast("Backup imported"); render();
+        S = STORE.importState(t); STORE.clear(); save(); applySettings();
+        migrateLegacyIfNeeded(); toast("Backup imported"); render();
       }).catch(function () { toast("That file is not a valid backup"); });
     });
     $("#ics", el).addEventListener("click", function () {
@@ -5459,13 +5887,14 @@
       download("deutsch-daily-reminder.ics", ics, "text/calendar");
     });
         $("#anki-export", el).addEventListener("click", function () {
-      var keys = Object.keys(S.cards || {});
-      if (!keys.length) { toast("No flashcards yet"); return; }
+      var keys = Object.keys(srs().records || {});
+      if (!keys.length) { toast("No words yet"); return; }
       var words = allWords();
       function clean(t) { return String(t || "").replace(/[\t\r\n]+/g, " ").trim(); }
       var lines = ["#separator:tab", "#html:false", "#columns:Front\tBack\tTags"];
       keys.sort().forEach(function (k) {
-        var w = words[k.toLowerCase()] || { de: k };
+        var rec = srs().records[k];
+        var w = words[String(rec.de).toLowerCase()] || { de: rec.de };
         var back = [w.en, w.plural ? "plural " + w.plural : "", w.example || ""].filter(Boolean).join(" · ");
         lines.push([clean(w.de || k), clean(back), "deutsch-daily" + (w.day ? " day" + w.day : "")].join("\t"));
       });
@@ -5502,15 +5931,15 @@ $("#vocab-export", el).addEventListener("click", function () {
             en: w.e, emoji: w.m || "", example: w.xd || "", exampleEn: w.xe || "", note: w.note || "", verbForms: w.v || null }));
           added++;
         });
-        addWordsToSrs(S.customCards.slice(-added)); save();
-        toast(added + " words imported to flashcards");
+        poolCache = null; save();
+        toast(added + " words imported — learn them in Cards");
       }).catch(function () { toast("That file is not valid derwortschatz JSON"); });
     });
     $("#reset", el).addEventListener("click", function () {
       modal("<h2>Reset everything?</h2><p>This deletes all progress in this browser. Export a backup first if unsure.</p>" +
         '<button class="btn danger block" id="reset-yes">Delete everything</button>', "confirm");
       $("#reset-yes").addEventListener("click", function () {
-        S = defaults(); save(); applySettings(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
+        S = defaults(); STORE.clear(); save(); applySettings(); closeModal(); location.hash = "#/"; render(); toast("Reset done");
       });
     });
   }
@@ -5626,10 +6055,11 @@ $("#vocab-export", el).addEventListener("click", function () {
   document.addEventListener("keydown", function (e) {
     var t = e.target;
     if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
-    if (e.key === " ") { var fc = document.querySelector("#fc"); if (fc) { e.preventDefault(); fc.click(); } return; }
     if (/^[1-4]$/.test(e.key)) {
-      var grades = document.querySelectorAll("[data-grade]");
-      if (grades.length) { grades[+e.key - 1] && grades[+e.key - 1].click(); return; }
+      var quizOpts = Array.prototype.filter.call(
+        document.querySelectorAll("[data-srs-option]"),
+        function (b) { return !b.disabled && b.offsetParent !== null; });
+      if (quizOpts.length) { quizOpts[+e.key - 1] && quizOpts[+e.key - 1].click(); return; }
       var opts = Array.prototype.filter.call(document.querySelectorAll(".option[data-answer]"), function (b) { return !b.disabled && b.offsetParent !== null; });
       if (opts[+e.key - 1]) opts[+e.key - 1].click();
     }
@@ -5637,10 +6067,24 @@ $("#vocab-export", el).addEventListener("click", function () {
   window.addEventListener("offline", function () { toast("You are offline — lessons and progress still work on this device.", 5000); });
   window.addEventListener("online", function () { toast("Back online"); });
   applySettings(); save(); render();
-  setTimeout(function () { loadWordbank(); }, 2500); /* canonical examples everywhere, without blocking first paint */
+  /* v111: migrate Know/Learning marks once, as soon as the word bank
+     (part of speech) is available; otherwise load it lazily as before. */
+  if (!srs().migrated) migrateLegacyIfNeeded();
+  else setTimeout(function () { loadWordbank(); }, 2500);
+  /* Two tabs: take in the other tab's answers, never overwrite them. */
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY || !e.newValue) return;
+    try {
+      var other = JSON.parse(e.newValue);
+      if (other && other.srs) {
+        S.srs = SRS.mergeSrs(srs(), other.srs);
+        if (currentRoute === "") render();
+      }
+    } catch (err) {}
+  });
   if (window.DD_CLOUD) window.DD_CLOUD.init({
     getState: function () { return S; },
-    setState: function (merged) { S = STORE.migrate(merged); STORE.save(S); applySettings(); render(); },
+    setState: function (merged) { S = STORE.migrate(merged); STORE.save(S); applySettings(); migrateLegacyIfNeeded(); render(); },
     onStatus: function () {
       var n = document.getElementById("cloud-status");
       if (n) n.textContent = cloudStatusText();

@@ -145,6 +145,10 @@
         out.exerciseIndex[d] = Math.max(out.exerciseIndex[d] || 0, m[d] || 0);
       });
     });
+    /* v111 word reviews: per-record newer wins (same merge as two tabs) */
+    out.srs = (global.DD_SRS && global.DD_SRS.mergeSrs)
+      ? global.DD_SRS.mergeSrs(local.srs || {}, remote.srs || {})
+      : (newest.srs || local.srs || remote.srs || null);
     out.plan = newest.plan; out.settings = newest.settings;
     out.user = Object.assign({}, newest.user || {});
     if (local.user && local.user.id && !(out.user && out.user.id)) out.user = local.user;
@@ -168,6 +172,13 @@
     if (!s.gamification || typeof s.gamification !== "object") s.gamification = { xp: 0 };
     if (!s.streak || typeof s.streak !== "object") s.streak = { count: 0, lastDate: "", freezes: 2 };
     if (!s.reviews || typeof s.reviews !== "object") s.reviews = { total: 0, correct: 0 };
+    if (!s.srs || typeof s.srs !== "object" || Array.isArray(s.srs))
+      s.srs = { v: 2, migrated: false, backup: null, records: {}, sessions: {},
+        newDay: { date: "", keys: [] }, dismissedReviewOn: "",
+        lessonWordsDone: {}, lessonBatch: {}, seq: 0 };
+    ["records","sessions","lessonWordsDone","lessonBatch"].forEach(function (k) {
+      if (!s.srs[k] || typeof s.srs[k] !== "object" || Array.isArray(s.srs[k])) s.srs[k] = {};
+    });
     return s;
   }
 
@@ -175,7 +186,7 @@
   function init(h) {
     hooks = Object.assign(hooks, h || {});
     if (typeof document === "undefined") return Promise.resolve(status);
-    return import("./firebase-config.js?v=107").then(function (cfg) {
+    return import("./firebase-config.js?v=111").then(function (cfg) {
       if (!cfg.firebaseConfig) { status.configured = false; emit(); return status; }
       status.configured = true;
       return Promise.all([

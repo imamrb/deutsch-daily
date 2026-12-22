@@ -64,19 +64,21 @@ ok("merge output passes schema guard", () => {
   assert.deepStrictEqual(e.completedDays, []);
 });
 
-/* SRS intervals used by grade buttons */
-ok("srs grade intervals", () => {
-  const c = SRS.newCard();
-  assert.strictEqual(SRS.grade(c, 0, "2026-12-18").interval, 0);
-  assert.strictEqual(SRS.grade(c, 2, "2026-12-18").interval, 1);
-  assert.strictEqual(SRS.grade(c, 3, "2026-12-18").interval, 3);
+/* v111 word reviews: ladder replaces SM-2 grades (full suite in
+   tests/srs.test.js) */
+ok("srs ladder", () => {
+  assert.deepStrictEqual(SRS.LADDER, [1, 3, 7, 16, 35, 90]);
+  const w = { de: "der Hund", en: "dog", type: "noun", article: "der" };
+  const r = SRS.score(null, w, true, { today: "2026-12-18" }).record;
+  assert.strictEqual(r.due, "2026-12-19");
+  assert.strictEqual(SRS.score(r, w, true, { today: "2026-12-18" }).scored, false);
 });
 /* sound map (v70): no generic tap/nav sounds, ever */
 ok("sound map: meaningful only", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
   assert.ok(!app.includes('sfx("tap")') && !app.includes('sfx("nav")'), "generic tap/nav sound back");
-  for (const k of ["know","learning","correct","wrong","complete","flip","toggle","undo"])
-    assert.ok(app.includes('sfx("' + k + '")') || app.includes('sfx(g === 0'), k);
+  for (const k of ["correct","wrong","complete","flip","toggle","undo"])
+    assert.ok(app.includes('sfx("' + k + '")') || app.includes('"' + k + '"'), k);
   assert.ok(app.includes("sfxLast"), "throttle missing");
 });
 /* popup system (v82): one component family, queued toast stays gone */
@@ -116,21 +118,24 @@ ok("words list compact grid", () => {
   assert.ok(css.includes("word-row-lesson") && css.includes('"ex ex actions"'));
   assert.ok(!app.includes("data-w-search"), "lesson word search strip back");
 });
-ok("know/learning swipe only", () => {
+ok("quiz sets state, lists show status only", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
-  // v100 owner: no Know/Learning buttons in any list view; swipe only
-  for (const k of ["data-mark-know","data-mark-learn","data-word-know","data-word-learn","markButtonsHtml"])
-    assert.ok(!app.includes(k), k+" back in list view");
-  // v103 owner: words card order Know first, then Learning
-  assert.ok(app.indexOf("data-w-know") > -1 && app.indexOf("data-w-know") < app.indexOf("data-w-learn"), "swipe must be Know|Learning");
+  // v111 owner: Know/Learning buttons gone everywhere; the quiz sets
+  // the state, lists only display it (status dots).
+  for (const k of ["data-mark-know","data-mark-learn","data-word-know","data-word-learn",
+      "markButtonsHtml","data-w-know","data-w-learn","data-grade","data-fc-grade"])
+    assert.ok(!app.includes(k), k+" back");
   assert.ok(app.includes("data-state-dot"), "list status dots missing");
+  assert.ok(app.includes("mountSession") && app.includes("I already know this"));
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
   assert.ok(!/var listWrap =/.test(app), "listWrap var collision back (v97)");
 });
-ok("view switch resets transient state", () => {
+ok("session resume + segmented words toggle", () => {
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
-  assert.ok(app.includes("wIdx = 0; wHistory = []"));
-  assert.ok(app.includes("queue = queue.slice(idx); idx = 0; flipped = false; lastGrade = null;"));
+  // v111: sessions persist, so reload/pause resumes the next question;
+  // Learn/List is a segmented control.
+  assert.ok(app.includes("findSession") && app.includes("saveSession"));
+  assert.ok(app.includes('data-w-mode="learn"') && app.includes('data-w-mode="list"'));
 });
 ok("grammar tips coverage", () => {
   // v102 owner: every lesson gets a topic-matched tip, no generic filler
@@ -155,7 +160,7 @@ ok("v103 fix pass guards", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   assert.ok(app.includes("Back to lesson"), "cheat sheet back link missing");
-  assert.ok(app.includes("flip-back-emoji"), "flipped card emoji missing");
+  assert.ok(app.includes("srs-emoji"), "learn card emoji missing");
   assert.ok(!app.includes("step-gate-hint"), "gate hint back");
   assert.ok(!app.includes("soon-chip"), "soon chips back");
   assert.ok(app.includes("Retry mistakes") && !app.includes("Mistake revenge"), "revenge label back");
@@ -194,8 +199,8 @@ ok("v108 light default + welcome + test audio", () => {
   /* test audio surface: panel, unlock, voices/engine/error, guidance, deep link */
   for (const k of ["audioTestHtml", "bindAudioTest", "viewAudioTest", "#/audio-test",
     "German voices", "Selected voice", "Engine", "Last error",
-    "Speech services by Google", "Install voice data",
-    "Spoken Content", "android.settings.TTS_SETTINGS", "com.google.android.tts"])
+    "Speech services by Google", "Speech Recognition &amp; Synthesis", "Install voice data",
+    "Spoken Content", "Read &amp; Speak", "iosMajor", "android.settings.TTS_SETTINGS", "com.google.android.tts"])
     assert.ok(app.includes(k), k);
   assert.ok(audio.includes("unlock") && audio.includes("unlocked"), "audio unlock state");
   assert.ok(!/\.mp3/.test(app + audio), "hosted mp3 back");
@@ -214,14 +219,15 @@ ok("v108 fix-audio guide + detection + voice selector", () => {
     "selected voice must reach dialogue");
   assert.ok(!app.includes("set-voice-mode"), "duplicate voice select back in Settings");
 });
-ok("v108 flipped card back", () => {
+ok("v111 learn card back", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
-  assert.ok(!app.includes("flip-back-word"), "German word repeated on card back");
-  assert.ok(app.includes("flip-meaning") && app.includes("fitFlipExample"), "meaning/fit missing");
-  assert.ok(css.includes(".flip-example.fit-one-line") && css.includes("white-space:nowrap"), "one-line example");
-  assert.ok(app.includes("size > 15"), "readable font floor");
+  // back = meaning + plural + example translation, no German repeat
+  assert.ok(app.includes("srs-meaning") && app.includes("srs-card"), "learn card missing");
+  assert.ok(css.includes(".srs-option.correct") && css.includes(".srs-option.wrong"));
+  assert.ok(css.includes(".at-voices") && css.includes("border-radius:16px"),
+    "grouped inset voice list missing");
 });
 ok("v109 tips table columns", () => {
   const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
@@ -232,7 +238,7 @@ ok("v109 tips table columns", () => {
 });
 ok("v110 tips table one row background", () => {
   const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
-  const tail = css.slice(css.indexOf("v110 correction"));
+  const tail = css.slice(css.indexOf("v110 correction"), css.indexOf("v111 word reviews"));
   assert.ok(tail.includes(".tips-table tbody tr{background:var(--surface)}"), "row bg");
   assert.ok(tail.includes("tbody tr:nth-child(even){background:var(--surface2)}"), "zebra whole row");
   assert.ok(tail.includes("tbody th{background:transparent"), "word side no tint fill");

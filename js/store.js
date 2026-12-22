@@ -43,7 +43,13 @@
       lessonStepsDone: {}, lessonStep: {}, stepEvidence: {}, viewPrefs: {},
       lightDays: {}, knownWords: [], exerciseIndex: {}, selfRating: {},
       gamification: { xp: 0, xpLog: {}, xpEvents: {}, combo: 0, bestCombo: 0, perfectLessons: [], revengeCleared: 0, unlocks: [], frame: "", leaderboard: { xp: 0, level: 1, title: "A1 Starter", updatedAt: null } },
-      reviews: { total: 0, correct: 0 }
+      reviews: { total: 0, correct: 0 },
+      /* v111 word reviews: records/sessions keyed by German+part of
+         speech; legacy cards/knownWords kept untouched as the
+         migration source + backup. See js/srs.js. */
+      srs: { v: 2, migrated: false, backup: null, records: {}, sessions: {},
+        newDay: { date: "", keys: [] }, dismissedReviewOn: "",
+        lessonWordsDone: {}, lessonBatch: {}, seq: 0 }
     };
   }
 
@@ -110,6 +116,16 @@
         return i >= 0 && i < 8 && a.indexOf(i) === j;
       });
     });
+    /* v111: repair the srs shape without wiping records or backup */
+    if (!s.srs || typeof s.srs !== "object" || Array.isArray(s.srs)) s.srs = d.srs;
+    ["records","sessions","lessonWordsDone","lessonBatch"].forEach(function (k) {
+      if (!s.srs[k] || typeof s.srs[k] !== "object" || Array.isArray(s.srs[k])) s.srs[k] = {};
+    });
+    if (!s.srs.newDay || typeof s.srs.newDay !== "object" || !Array.isArray(s.srs.newDay.keys))
+      s.srs.newDay = { date: "", keys: [] };
+    if (typeof s.srs.seq !== "number") s.srs.seq = 0;
+    if (typeof s.srs.dismissedReviewOn !== "string") s.srs.dismissedReviewOn = "";
+    s.srs.v = 2;
     s.version = 3;
     if (!s.updatedAt) s.updatedAt = nowIso();
     return s;
@@ -122,10 +138,21 @@
       return migrate(JSON.parse(raw));
     } catch (e) { return defaults(); }
   }
+  /* Returns true when saved. Two tabs: merge the stored srs state in
+     before writing, so an older tab can never overwrite a newer
+     answer (per-record newer wins, see DD_SRS.mergeSrs). Reset/import
+     clear() first, so they still replace everything. */
   function save(state) {
+    try {
+      var raw = global.localStorage.getItem(KEY);
+      if (raw && state.srs && global.DD_SRS && global.DD_SRS.mergeSrs) {
+        var stored = JSON.parse(raw);
+        if (stored && stored.srs) state.srs = global.DD_SRS.mergeSrs(state.srs, stored.srs);
+      }
+    } catch (e) {}
     state.updatedAt = nowIso();
-    try { global.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
-    return state;
+    try { global.localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) { return false; }
   }
   function exportState(state) { return JSON.stringify(state, null, 2); }
   function importState(text) {
