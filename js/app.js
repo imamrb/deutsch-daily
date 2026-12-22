@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v160";
+  var APP_VERSION = "v161";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -689,6 +689,20 @@
     for (var i = 1; i <= DATA.curriculum.length; i++) if (S.completedDays.indexOf(i) < 0) return i;
     return DATA.curriculum.length;
   }
+  /* Weekly test w covers Days (w-1)*6+1..w*6. It is due only once every
+     lesson in that block is complete (owner v161) — never as a Today task
+     while those lessons are still unfinished. Earliest due, not yet taken. */
+  function dueWeeklyTest() {
+    for (var w = 1; w * 6 <= DATA.curriculum.length + 5; w++) {
+      var from = (w - 1) * 6 + 1, to = Math.min(w * 6, DATA.curriculum.length);
+      if (from > DATA.curriculum.length) break;
+      var allDone = true;
+      for (var d = from; d <= to; d++) if (S.completedDays.indexOf(d) < 0) { allDone = false; break; }
+      var taken = (S.testScores || []).some(function (t) { return t.label === "Weekly test " + w; });
+      if (allDone && !taken) return w;
+    }
+    return 0;
+  }
   function todaysLessons() {
     var c = planCalc(), n = Math.max(1, Math.round(c.lessonsPerDay)), out = [], start = nextLessonDay();
     for (var i = 0; i < n && start + i <= DATA.curriculum.length; i++) out.push(start + i);
@@ -712,7 +726,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=160";
+        sc.src = "js/data/wordbank.js?v=161";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2068,8 +2082,7 @@
     var lightToday = !!S.lightDays[today()];
     var d0 = days[0], cd0 = curriculumDay(d0);
     var lessonDone = S.completedDays.indexOf(d0) >= 0;
-    var week = Math.max(1, Math.ceil(Math.max(1, c.done) / 6));
-    var testDone = (S.testScores || []).some(function (t) { return t.label === "Weekly test " + week; });
+    var week = dueWeeklyTest(); /* 0 = no weekly test due yet */
     var started = S.lessonStep && S.lessonStep[d0];
     function item(done, href, label, badge) {
       return '<a class="today-item' + (done ? " done" : "") + '" href="' + href + '">' +
@@ -2095,13 +2108,13 @@
       '<div class="row between today-head"><h2 class="section-title">Today</h2><span class="chip xp-chip">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + ' XP today</span></div><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
         return item(st0.lessonDone, "#/lesson/" + d0,
-          ICON.book + " Lesson <span class=\"small muted\">+30 XP</span>", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
+          ICON.book + " Next lesson · Day " + d0 + " <span class=\"small muted\">+30 XP</span>", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
       (findSession("cards", null)
         ? item(false, "#/flashcards", ICON.layers + " Resume cards", "paused")
         : dueCount > 0
           ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
           : item(((S.activity[today()] || {}).cards || 0) > 0, "#/flashcards", ICON.layers + " Cards <span class=\"small muted\">+20 XP</span>", ((S.activity[today()] || {}).cards || 0) > 0 ? "✓" : enrolledCount() ? "" : "start")) +
-      item(testDone, "#/test/" + week, ICON.pencil + " Test <span class=\"small muted\">+20 XP</span>", testDone ? "✓" : "W" + week) +
+      (week ? item(false, "#/test/" + week, ICON.pencil + " Weekly test " + week + " <span class=\"small muted\">+20 XP</span>", "W" + week) : "") +
       "</div>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
@@ -2116,7 +2129,7 @@
       '<details class="accordion"><summary>' + ICON.clock + " Timer</summary>" + timerHtml() + "</details>" +
       '<details class="accordion"><summary>' + ICON.check + " Tests &amp; mocks</summary>" +
       '<div class="menu-list">' +
-      '<a href="#/test/' + week + '">Weekly test ' + week + "</a>" +
+      (week ? '<a href="#/test/' + week + '">Weekly test ' + week + "</a>" : "") +
       '<a href="#/mock/42">A1 mock</a><a href="#/mock/84">A2 mock</a>' +
       '<a href="#/mock/132">B1 mock</a><a href="#/exam">Exam simulator</a><a href="#/speaking">Speaking</a><a href="#/progress">Progress</a></div>' +
       '<p class="small muted">' + (c.done >= 100
@@ -4390,7 +4403,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=160";
+      sc.src = "js/data/exam.js?v=161";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5764,7 +5777,7 @@
         ? S.testScores.slice().reverse().map(function (t) { return "<p>" + esc(t.label) + ": <b>" + t.score + "%</b> <span class='muted small'>" + fmtDate(t.date) + "</span></p>"; }).join("")
         : emptyState("No scores yet", "Weekly tests and mocks live on Home.", "#/", "Home")) +
       '<div class="menu-list">' +
-      '<a href="#/test/' + Math.max(1, Math.ceil(Math.max(1, c.done) / 6)) + '">Weekly test' + "</a>" +
+      (dueWeeklyTest() ? '<a href="#/test/' + dueWeeklyTest() + '">Weekly test ' + dueWeeklyTest() + "</a>" : "") +
       '<a href="#/mock/42">A1 mock' + '</a><a href="#/mock/84">A2 mock' + "</a>" +
       '<a href="#/mock/132">B1 mock' + '</a><a href="#/exam">Exam simulator' + '</a><a href="#/stats">Stats' + "</a></div>" +
       '<h2 class="section-title">Milestones</h2>' + milestones.map(function (ms) {

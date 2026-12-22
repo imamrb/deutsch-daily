@@ -363,4 +363,12 @@ ok("v142 cards home pattern + review learning words", () => {
     home.indexOf("cards-primary") < home.indexOf("cardsDeckHtml()"),
     "order must be stats row, primary card, folded deck");
 });
+ok("v161 weekly test gated on week lessons complete", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("function dueWeeklyTest()"), "dueWeeklyTest helper gone");
+  assert.ok(app.includes("var week = dueWeeklyTest();"), "Home must gate weekly test");
+  assert.ok(!app.includes("Math.ceil(Math.max(1, c.done) / 6)"), "old ungated week calc back");
+  assert.ok(app.includes('" Next lesson · Day "'), "Today must show next lesson");
+});
 console.log("\n" + n + " smoke tests passed");

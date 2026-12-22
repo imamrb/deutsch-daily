@@ -416,3 +416,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v159 (owner): Exam mock tests ordered by current study level first (from highest lesson reached/next lesson/plan start, never target level), labelled "Your level"; other levels below in order.
 - v159 Speaking: below B1, Shadowing (current study level) first/default, B1 Exam tasks second as goal; at B1 Exam tasks first.
 - v160 (owner): XP quest lines removed from Profile detail too (Home already v156).
+- v161 (owner): Weekly test is a Today task only when its 6-lesson block is complete and test not taken (dueWeeklyTest, earliest due); otherwise Today shows Next lesson · Day N, no test row (More/Progress links gated too).
