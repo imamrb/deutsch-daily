@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v172";
+  var APP_VERSION = "v173";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=172";
+        sc.src = "js/data/wordbank.js?v=173";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2144,6 +2144,9 @@
     var c = planCalc(), days = todaysLessons(), dueCount = dueKeysToday().length;
     var pct = c.totalLessons ? Math.min(100, Math.round(c.done / c.totalLessons * 100)) : 0;
     var minsToday = Math.max(S.studyLog[today()] || 0, (S.activity[today()] || {}).minutes || 0);
+    /* Words today: distinct words scored today (lesson Words + Cards,
+       one SRS advancement per word per day), toward the 10-word day. */
+    var wordsToday = Math.min(SRS.MAX_NEW_CARDS_DAY, (S.activity[today()] || {}).cards || 0);
     var d0 = days[0], cd0 = curriculumDay(d0);
     var lessonDone = S.completedDays.indexOf(d0) >= 0;
     var week = dueWeeklyTest(); /* 0 = no weekly test due yet */
@@ -2155,8 +2158,10 @@
     }
     el.innerHTML =
       "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Today") + "</h1>" +
-      '<div class="home-stats" role="group" aria-label="Streak and minutes today">' +
-      [[ICON.flame, S.streak.count, "streak"], [ICON.clock, minsToday + " of " + S.plan.minutesPerDay, "min today"]]
+      '<div class="home-stats home-stats-3" role="group" aria-label="Streak, minutes learned and words today">' +
+      [[ICON.flame, S.streak.count + (S.streak.count === 1 ? " day" : " days"), "streak"],
+       [ICON.clock, minsToday + "/" + S.plan.minutesPerDay + " min", "learned today"],
+       [ICON.layers, wordsToday + "/" + SRS.MAX_NEW_CARDS_DAY, "words today"]]
         .map(function (x) { return '<span class="home-stat"><span class="home-stat-ic" aria-hidden="true">' + x[0] +
           '</span><b>' + x[1] + '</b><small>' + x[2] + "</small></span>"; }).join("") + "</div>" +
       (function () { var ranges = { basic: ["A2", 1, 42], A1: ["A2", 43, 84], A2: ["B1", 85, 132], B1: ["B2", 133, 156] };
@@ -2394,13 +2399,13 @@
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>Profile</h1>" +
-      '<div class="profile-tab-head card">' +
+      '<a class="profile-tab-head card" href="#/settings/account" aria-label="Edit account">' +
       '<span class="pt-top"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
       '<span class="pt-level">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span>" +
-      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></span>" +
+      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span>" + chev + "</span>" +
       '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="pt-pct">' + pct + "% lessons</span></span></div>" +
+      '<span class="pt-pct">' + pct + "% lessons</span></span></a>" +
       dayNightHtml() + timeSpentHtml() +
       group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "layers", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
@@ -4495,7 +4500,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=172";
+      sc.src = "js/data/exam.js?v=173";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5847,10 +5852,10 @@
       (c.status.syncing ? " · syncing…" : c.status.lastSyncedAt ? " · last synced " + c.status.lastSyncedAt.slice(0, 16).replace("T", " ") : "");
     return "Sign in to sync progress across devices.";
   }
-  function accountHtml() {
+  function accountHtml(open) {
     var u = S.user || {}, c = window.DD_CLOUD, configured = !!(c && c.status.configured);
     var cloudUser = c && c.status.user;
-    var h = '<details class="accordion"><summary>Account</summary>';
+    var h = '<details class="accordion" id="account-section"' + (open ? " open" : "") + '><summary>Account</summary>';
     if (u.signedIn && u.name) {
       h += '<div class="row"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name)) + "</span>" +
         "<span><b>" + esc(u.name) + "</b>" + (u.email ? '<br><span class="muted small">' + esc(u.email) + "</span>" : "") +
@@ -6284,12 +6289,12 @@
       '<p class="small muted">Speed and mute are in <a href="#/settings">Settings</a>.</p>';
     bindAudioTest(el);
   }
-  function viewSettings(el) {
+  function viewSettings(el, section) {
     el.innerHTML = "<h1>Settings</h1>" +
       '<div class="row">' + forceReloadHtml() + "</div>" +
       '<p class="quiet-line">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) + " · " +
       S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
-      accountHtml() +
+      accountHtml(section === "account") +
       '<details class="accordion"><summary>Your profile</summary>' +
       '<p class="small muted">Lessons use your name, country and city: female replaces Anna, male replaces Imam.</p>' +
       '<label>Name<input type="text" id="set-name" autocomplete="given-name" required value="' + esc(S.settings.name || "Imam") + '"></label>' +
@@ -6355,6 +6360,11 @@
       '<button class="btn danger" id="reset">Reset everything</button></details>' +
       aboutHtml();
     bindCommon(el); bindAccount(el); bindForceReload(el); bindAudioTest(el);
+    if (section === "account") {
+      var acc = $("#account-section", el), nameInput = $("#profile-name", el);
+      if (acc) acc.scrollIntoView({ block: "start" });
+      if (nameInput) setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 60);
+    }
     function profilePreview() {
       var c = COUNTRIES.filter(function (x) { return x[0] === $("#set-country", el).value; })[0] || COUNTRIES[0];
       var female = $("#set-gender", el).value === "female";
@@ -6591,7 +6601,7 @@ $("#vocab-export", el).addEventListener("click", function () {
       else if (route === "profile" && parts[1] === "detail") viewProfileTab(el); /* legacy: detail removed v169 */
       else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);
-      else if (route === "settings") viewSettings(el);
+      else if (route === "settings") viewSettings(el, parts[1]);
       else if (route === "audio-test") viewAudioTest(el);
       else if (route === "audio-fix") viewAudioFix(el, parts[1]);
       else if (route === "more") viewProfileTab(el); /* legacy #/more */

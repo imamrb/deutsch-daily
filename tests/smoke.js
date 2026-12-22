@@ -419,7 +419,7 @@ ok("v167 no XP/quests, declutter 1-6", () => {
   assert.ok(!/\bXP\b|questHtml|dailyQuests|today-xp/.test(app), "XP/quest UI back");
   const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
   assert.ok(!home.includes("resumeHtml(d0)"), "Resume duplicate back on Home");
-  assert.ok(home.includes("\"streak\"") && home.includes("min today"), "streak/time must stay");
+  assert.ok(home.includes("\"streak\"") && home.includes("learned today"), "streak/time must stay");
   assert.ok(!app.includes("function viewStats") && !app.includes("function viewProfile("), "Stats/detail pages back");
   assert.strictEqual((app.match(/badgeShelfHtml\(\)/g) || []).length, 2, "badges once (def+Progress)");
   assert.strictEqual((app.match(/heatmapHtml\(26\)/g) || []).length, 1, "heatmap once");
@@ -449,6 +449,25 @@ ok("v172 Today always Lesson/Cards/Test, SW no stale app.js", () => {
   assert.ok(!sw.includes("ignoreSearch: true"), "SW ignoreSearch serves stale versioned assets");
   assert.ok(sw.includes('e.request.mode === "navigate"'), "navigation must be network-first");
   assert.ok(app.includes('updateViaCache: "none"'), "SW update check must bypass HTTP cache");
+});
+
+ok("v173 home stats streak/minutes/words", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  const home = app.slice(app.indexOf("function viewHome"), app.indexOf("function viewPlan"));
+  assert.ok(home.includes('" day" : " days"') && home.includes('"streak"'), "1 day streak label gone");
+  assert.ok(home.includes('"learned today"'), "minutes learned label gone");
+  assert.ok(home.includes('wordsToday + "/" + SRS.MAX_NEW_CARDS_DAY') && home.includes('"words today"'), "0/10 words today gone");
+  assert.ok(css.includes(".home-stats-3{grid-template-columns:repeat(3"), "home stats must be 3 columns");
+});
+
+ok("v173 profile name tap opens account edit", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes('<a class="profile-tab-head card" href="#/settings/account"'), "profile head must link to account");
+  assert.ok(app.includes('accountHtml(section === "account")'), "account section must open");
+  assert.ok(app.includes('viewSettings(el, parts[1])'), "settings sub-route gone");
 });
 
 console.log("\n" + n + " smoke tests passed");
