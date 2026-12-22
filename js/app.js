@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v173";
+  var APP_VERSION = "v174";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=173";
+        sc.src = "js/data/wordbank.js?v=174";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2399,13 +2399,16 @@
       }).join("") + "</div>";
     }
     el.innerHTML = "<h1>Profile</h1>" +
-      '<a class="profile-tab-head card" href="#/settings/account" aria-label="Edit account">' +
-      '<span class="pt-top"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
+      '<div class="profile-tab-head card">' +
+      '<span class="pt-top"><a class="pt-account-link" href="#/settings/account" aria-label="Edit account">' +
+      '<span class="avatar big" aria-hidden="true">' + esc(initials(u.name || "Guest")) + "</span>" +
       '<span class="profile-tab-id"><b>' + esc(u.name || "Guest") + "</b>" +
       '<span class="pt-level">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " + esc(levelLabel(S.plan.targetLevel)) + "</span>" +
-      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span>" + chev + "</span>" +
-      '<span class="pt-progress"><span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
-      '<span class="pt-pct">' + pct + "% lessons</span></span></a>" +
+      '<span class="pt-stats">' + ICON.flame + " " + S.streak.count + "-day streak</span></span></a>" +
+      '<a class="pt-details-link" href="#/profile/details" aria-label="Your activity and progress details">' + chev + "</a></span>" +
+      '<a class="pt-progress" href="#/profile/details" aria-label="Your activity and progress details">' +
+      '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
+      '<span class="pt-pct">' + pct + "% lessons</span></a></div>" +
       dayNightHtml() + timeSpentHtml() +
       group("Learn", [["#/revenge", "target", "Retry mistakes"], ["#/speaking", "speaker", "Speaking"], ["#/exam", "check", "Exam"], ["#/grammar", "book", "Grammar"], ["#/verbs", "repeat", "Verbs"],
         ["#/words", "layers", "Words"], ["#/bookmarks", "bookmark", "Saved"]]) +
@@ -2438,6 +2441,49 @@
     return '<div class="segmented daynight" role="group" aria-label="Day or night theme">' +
       '<button type="button" data-daynight="day" aria-pressed="' + !night + '" class="' + (!night ? "active" : "") + '">' + sun + "Day</button>" +
       '<button type="button" data-daynight="night" aria-pressed="' + night + '" class="' + (night ? "active" : "") + '">' + moon + "Night</button></div>";
+  }
+
+
+  /* Profile details (owner v174): tap card -> activity, time spent,
+     words learned, streak, lessons. Helpful + motivating only:
+     real numbers, one plain next step, no gimmicks. */
+  function viewProfileDetails(el) {
+    var u = S.user || {}, c = planCalc();
+    var recs = Object.keys(srs().records).map(function (k) { return srs().records[k]; });
+    var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
+    var learning = recs.length - mastered;
+    var totalMins = 0;
+    Object.keys(S.activity || {}).forEach(function (d) {
+      totalMins += Math.max(S.studyLog[d] || 0, (S.activity[d] || {}).minutes || 0);
+    });
+    Object.keys(S.studyLog || {}).forEach(function (d) {
+      if (!S.activity[d]) totalMins += S.studyLog[d] || 0;
+    });
+    var timeText = totalMins >= 60
+      ? Math.floor(totalMins / 60) + "h " + (totalMins % 60) + "m" : totalMins + " min";
+    var next = nextLessonDay();
+    var line = S.completedDays.length >= c.totalLessons
+      ? "All lessons done — exam practice next."
+      : S.completedDays.length
+        ? S.completedDays.length + (S.completedDays.length === 1 ? " lesson" : " lessons") +
+          " done. Next: Day " + next + "."
+        : "Start with Day 1 — a little every day adds up.";
+    el.innerHTML = '<a class="btn small quiet-btn at-back" href="#/profile">' + ICON.arrowL + "Profile</a>" +
+      "<h1>" + esc(u.name || "Guest") + "</h1>" +
+      '<p class="muted">' + esc(levelLabel(S.plan.currentLevel)) + " \u2192 " +
+      esc(levelLabel(S.plan.targetLevel)) + " · " + line + "</p>" +
+      '<div class="grid">' +
+      '<div class="stat"><b>' + S.streak.count + (S.streak.count === 1 ? " day" : " days") + '</b><span>streak</span></div>' +
+      '<div class="stat"><b>' + S.completedDays.length + " / " + c.totalLessons + '</b><span>lessons done</span></div>' +
+      '<div class="stat"><b>' + recs.length + '</b><span>words learned</span></div>' +
+      '<div class="stat"><b>' + timeText + '</b><span>time spent</span></div></div>' +
+      '<p class="small muted">' + learning + " words learning · " + mastered + " mastered</p>" +
+      timeSpentHtml() +
+      '<h2 class="section-title">Activity</h2>' + heatmapHtml(26) +
+      '<h2 class="section-title">Recent</h2>' + recentActivityHtml(5) +
+      '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue · Day ' + next + "</a>" +
+      '<a class="btn block" href="#/settings/account">Edit account</a></div>';
+    bindCommon(el);
   }
 
   function viewHelp(el) {
@@ -4500,7 +4546,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=173";
+      sc.src = "js/data/exam.js?v=174";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -6598,7 +6644,7 @@ $("#vocab-export", el).addEventListener("click", function () {
       else if (route === "stats") viewProgress(el); /* legacy: Stats merged into Progress v169 */
       else if (route === "revenge") viewRevenge(el);
       else if (route === "progress") viewProgress(el);
-      else if (route === "profile" && parts[1] === "detail") viewProfileTab(el); /* legacy: detail removed v169 */
+      else if (route === "profile" && (parts[1] === "details" || parts[1] === "detail")) viewProfileDetails(el);
       else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el, parts[1]);

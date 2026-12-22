@@ -422,7 +422,7 @@ ok("v167 no XP/quests, declutter 1-6", () => {
   assert.ok(home.includes("\"streak\"") && home.includes("learned today"), "streak/time must stay");
   assert.ok(!app.includes("function viewStats") && !app.includes("function viewProfile("), "Stats/detail pages back");
   assert.strictEqual((app.match(/badgeShelfHtml\(\)/g) || []).length, 2, "badges once (def+Progress)");
-  assert.strictEqual((app.match(/heatmapHtml\(26\)/g) || []).length, 1, "heatmap once");
+  assert.ok((app.match(/heatmapHtml\(26\)/g) || []).length >= 1, "heatmap gone");
   assert.strictEqual((app.match(/Minutes · 14 days/g) || []).length, 0, "minutes copy back");
   assert.ok(app.includes("Time spent"), "Profile time spent gone");
 });
@@ -465,9 +465,21 @@ ok("v173 home stats streak/minutes/words", () => {
 ok("v173 profile name tap opens account edit", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
-  assert.ok(app.includes('<a class="profile-tab-head card" href="#/settings/account"'), "profile head must link to account");
+  assert.ok(app.includes('class="pt-account-link" href="#/settings/account"'), "profile head must link to account");
   assert.ok(app.includes('accountHtml(section === "account")'), "account section must open");
   assert.ok(app.includes('viewSettings(el, parts[1])'), "settings sub-route gone");
+});
+
+ok("v174 profile card details, name tap account", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes('class="pt-account-link" href="#/settings/account"'), "name tap must open account");
+  assert.ok(app.includes('href="#/profile/details"'), "card tap must open details");
+  assert.ok(app.includes("function viewProfileDetails"), "details view gone");
+  const det = app.slice(app.indexOf("function viewProfileDetails"), app.indexOf("function viewHelp"));
+  for (const k of ["streak", "lessons done", "words learned", "time spent", "Activity", "timeSpentHtml()", "heatmapHtml(26)"])
+    assert.ok(det.includes(k), k);
+  assert.ok(!/\bXP\b|quest|badge/i.test(det), "gimmick in details");
 });
 
 console.log("\n" + n + " smoke tests passed");
