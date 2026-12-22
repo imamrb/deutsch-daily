@@ -372,7 +372,7 @@ ok("service worker keeps data", () => {
   assert.ok(app.includes('" Cards · " + dueCount + " due"'), "home review line missing");
   assert.ok(!app.includes("data-w-know") && !app.includes("data-w-learn"),
     "Know/Learning buttons back");
-  assert.ok(app.includes("I already know this"));
+  assert.ok(!app.includes("I already know this"), "I already know button removed v197");
   assert.ok(app.includes("data-srs-dontknow"), "Don’t know missing before answering (v136)");
   assert.ok(app.includes("Audio didn’t play"));
   assert.ok(app.includes("Word reviews are saved on this device only"),

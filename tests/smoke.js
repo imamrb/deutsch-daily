@@ -126,7 +126,7 @@ ok("quiz sets state, lists show status only", () => {
       "markButtonsHtml","data-w-know","data-w-learn","data-grade","data-fc-grade"])
     assert.ok(!app.includes(k), k+" back");
   assert.ok(app.includes("data-state-dot"), "list status dots missing");
-  assert.ok(app.includes("mountSession") && app.includes("I already know this"));
+  assert.ok(app.includes("mountSession") && !app.includes("I already know this"), "I already know button removed v197");
   assert.ok(!app.includes("data-add-word"), "redundant + button back");
   assert.ok(!/var listWrap =/.test(app), "listWrap var collision back (v97)");
 });

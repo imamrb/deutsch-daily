@@ -2331,7 +2331,6 @@ button.w-seg{border:0;background:transparent;font:inherit}
 .srs-actions{display:flex;gap:var(--s2);flex-wrap:wrap;margin:var(--s3) 0}
 .srs-actions .btn{min-height:44px}
 .srs-next{margin-top:var(--s2)}
-.srs-know{margin-top:var(--s2)}
 .srs-prompt{text-align:center;padding:var(--s4) 0 var(--s3)}
 .srs-prompt-word{font-size:1.9rem;font-weight:800;margin:0 0 var(--s2);text-wrap:balance;overflow-wrap:anywhere}
 .srs-prompt-sub{margin:var(--s2) 0 0}
@@ -2431,9 +2430,6 @@ a.at-fix{display:flex;align-items:center;justify-content:center;text-decoration:
 .srs-audio-btn:active{background:var(--surface)}
 .srs-audio-btn svg{width:20px;height:20px}
 .srs-next{margin-top:var(--s3);min-height:52px}
-.srs-know{display:block;margin:2px auto 0;min-height:44px;padding:0 16px;border:0;background:none;
-  color:var(--muted);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;
-  text-underline-offset:3px}
 @media (prefers-reduced-motion:reduce){.srs-card{transition:none}}
 /* lesson header: one slim row + one progress, no pill boxes */
 .lesson-steps{padding:4px 4px 6px}
@@ -2717,8 +2713,8 @@ a.pt-progress{text-decoration:none;color:var(--text);min-height:44px}
 /* v191 owner: English-first card (Cards + lesson Words). Front emoji +
    English centered; flipped corners type/level, muted plural/perfekt,
    centered example, audio one shared background.
-   v193 owner: compact card — height capped by viewport so Next (and
-   "I already know this") stay visible above the tab bar without
+   v193 owner: compact card — height capped by viewport so Next
+   stays visible above the tab bar without
    scrolling; long flipped content scrolls inside the card. */
 .srs-card{height:min(400px,calc(100dvh - 384px));min-height:300px}
 .srs-face{border-radius:20px;padding:16px;gap:8px;font-style:normal}

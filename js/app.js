@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v196";
+  var APP_VERSION = "v197";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -1230,8 +1230,7 @@
           (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "") +
           audioBack +
         "</div></div></div>" +
-        '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>' +
-        (!flipped ? '<button type="button" class="srs-know" data-srs-know>I already know this</button>' : "");
+        '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>';
       bindPause();
       var card = container.querySelector("[data-srs-flip]");
       function flip() {
@@ -1239,10 +1238,6 @@
         sfx("flip"); flipped = !flipped;
         card.classList.toggle("flipped", flipped);
         card.setAttribute("aria-pressed", String(flipped));
-        /* know-action only before first flip; remove without re-render
-           so the flip animation is never interrupted */
-        var knowBtn = container.querySelector("[data-srs-know]");
-        if (knowBtn && flipped) knowBtn.remove();
       }
       card.addEventListener("click", function (e) {
         if (e.target.closest(".srs-audio-btn")) return;
@@ -1262,8 +1257,6 @@
       container.querySelector("[data-srs-next]").addEventListener("click", function () {
         advanceLearn(false);
       });
-      var know = container.querySelector("[data-srs-know]");
-      if (know) know.addEventListener("click", function () { advanceLearn(true); });
     }
     function currentEntry() { return sess.queue[sess.pos]; }
     function drawArticle() {
