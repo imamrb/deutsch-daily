@@ -2391,3 +2391,47 @@ a.at-fix{display:flex;align-items:center;justify-content:center;text-decoration:
   background:var(--surface2);border:1px solid var(--border);border-radius:12px;color:var(--muted)}
 .at-search-term b{color:var(--text);font-size:1.05rem;letter-spacing:.01em}
 .at-guide li.at-fallback{color:var(--muted);font-size:.85rem;list-style:none;margin-left:-1.3rem}
+
+/* v114 Words step declutter + smooth 3D flip + quiz focus */
+.srs-flip-scene{perspective:1200px;-webkit-perspective:1200px}
+.srs-card{position:relative;min-height:252px;padding:0;background:transparent;border:0;box-shadow:none;
+  display:block;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
+  transition:transform .45s cubic-bezier(.2,.7,.3,1);will-change:transform}
+.srs-card.flipped{transform:rotateY(180deg)}
+.srs-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:var(--s2);text-align:center;padding:var(--s4);background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  overflow:hidden}
+.srs-face-back{transform:rotateY(180deg)}
+.srs-emoji{font-size:2.6rem}
+.srs-card-audio{display:flex;gap:2px;margin-top:var(--s2);background:var(--surface2);
+  border:1px solid var(--border);border-radius:999px;padding:3px}
+.srs-audio-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 16px;border:0;
+  border-radius:999px;background:transparent;color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+.srs-audio-btn:active{background:var(--surface)}
+.srs-audio-btn svg{width:20px;height:20px}
+.srs-next{margin-top:var(--s3);min-height:52px}
+.srs-know{display:block;margin:2px auto 0;min-height:44px;padding:0 16px;border:0;background:none;
+  color:var(--muted);font:inherit;font-weight:600;cursor:pointer;text-decoration:underline;
+  text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.srs-card{transition:none}}
+/* lesson header: one slim row + one progress, no pill boxes */
+.lesson-steps{padding:4px 4px 6px}
+.step-head-label{background:none;border:0;padding:.2rem 0}
+.step-subbar{margin-top:2px;row-gap:4px}
+.step-skip{background:none;border:0;color:var(--muted);box-shadow:none}
+.step-done-bar{margin-top:var(--s3)}
+/* quiz/test: one focus — prompt on a card, quiet secondary actions */
+.srs-prompt{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+  padding:var(--s4) var(--s3);margin-bottom:var(--s3)}
+.srs-prompt .btn.quiet-btn{min-height:44px}
+.srs-actions{justify-content:center;margin:var(--s2) 0 0}
+.srs-actions .btn.quiet-btn{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.at-guide li{margin-bottom:10px;line-height:1.6}
+.srs-card{min-height:312px}
+.step-head{background:none;border:0;box-shadow:none;padding:0}
+.step-head .step-back{flex:0 0 auto;background:none;color:var(--muted);min-height:44px;padding:0 4px}
+.step-head .step-head-label{flex:0 0 auto;margin-left:auto;background:none;color:var(--text);
+  border:0;box-shadow:none;font-size:1.05rem;padding:0 4px}
+.step-head .step-head-label::before{display:none}
+:is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-head .step-head-label{background:none;color:var(--text);border:0}

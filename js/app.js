@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v113";
+  var APP_VERSION = "v114";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=113";
+        sc.src = "js/data/wordbank.js?v=114";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -985,6 +985,7 @@
     var pool = poolWords(), flipped = false, feedback = null, played = false;
     function progress() { if (hooks.onProgress) hooks.onProgress(sess); }
     function headHtml(label, doneCount, total) {
+      if (hooks.hideHead) return "";
       var pct = total ? Math.round(doneCount / total * 100) : 0;
       return '<div class="srs-head"><span class="small muted">' + esc(label) + "</span>" +
         (hooks.onPause ? '<button type="button" class="btn small quiet-btn" data-srs-pause>Pause</button>' : "") +
@@ -1020,39 +1021,54 @@
       var k = sess.keys[sess.learnIdx], w = sess.words[k];
       if (!w) { sess.phase = "quiz"; saveSession(sess); draw(); return; }
       var label = "New words " + (sess.learnIdx + 1) + "/" + sess.keys.length;
-      container.innerHTML = headHtml(label, sess.learnIdx, sess.keys.length) +
-        '<div class="srs-card" data-srs-flip role="button" tabindex="0" aria-pressed="' + flipped +
-        '" aria-label="Word card ' + esc(w.de) + ' — tap to flip">' +
-        (!flipped
-          ? (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
-            '<p class="srs-word">' + articleWordHtml(w) + "</p>" +
-            (w.example ? '<p class="srs-example">' + esc(w.example) + "</p>" : "") +
-            '<p class="flip-hint">Tap to flip</p>'
-          : (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
-            '<p class="srs-meaning">' + esc(w.en) + "</p>" +
-            (w.plural ? '<p class="muted">plural ' + esc(w.plural) + "</p>" : "") +
-            (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "")) +
-        "</div>" +
-        '<div class="srs-actions">' +
-        '<button type="button" class="btn" data-srs-speak aria-label="Listen to ' + esc(w.de) + '">' +
+      var audioRow = '<div class="srs-card-audio">' +
+        '<button type="button" class="srs-audio-btn" data-srs-speak aria-label="Listen to ' + esc(w.de) + '">' +
         ICON.speaker + " Listen</button>" +
-        (w.example ? '<button type="button" class="btn" data-srs-speak-ex aria-label="Listen to example">' +
-          ICON.speaker + " Example</button>" : "") +
+        (w.example ? '<button type="button" class="srs-audio-btn" data-srs-speak-ex aria-label="Listen to example">' +
+          ICON.speaker + " Example</button>" : "") + "</div>";
+      container.innerHTML = headHtml(label, sess.learnIdx, sess.keys.length) +
+        '<div class="srs-flip-scene"><div class="srs-card' + (flipped ? " flipped" : "") +
+        '" data-srs-flip role="button" tabindex="0" aria-pressed="' + flipped +
+        '" aria-label="Word card ' + esc(w.de) + ' — tap to flip">' +
+        '<div class="srs-face srs-face-front">' +
+          (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
+          '<p class="srs-word">' + articleWordHtml(w) + "</p>" +
+          (w.example ? '<p class="srs-example">' + esc(w.example) + "</p>" : "") +
+          '<p class="flip-hint">Tap to flip</p>' + audioRow +
         "</div>" +
+        '<div class="srs-face srs-face-back">' +
+          (w.emoji ? '<div class="srs-emoji" aria-hidden="true">' + esc(w.emoji) + "</div>" : "") +
+          '<p class="srs-meaning">' + esc(w.en) + "</p>" +
+          (w.plural ? '<p class="muted">plural ' + esc(w.plural) + "</p>" : "") +
+          (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "") +
+          '<p class="flip-hint">Tap to flip back</p>' + audioRow +
+        "</div></div></div>" +
         '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>' +
-        (!flipped ? '<button type="button" class="btn block srs-know" data-srs-know>I already know this</button>' : "");
+        (!flipped ? '<button type="button" class="srs-know" data-srs-know>I already know this</button>' : "");
       bindPause();
       var card = container.querySelector("[data-srs-flip]");
-      function flip() { sfx("flip"); flipped = !flipped; drawLearn(); }
-      card.addEventListener("click", flip);
+      function flip() {
+        sfx("flip"); flipped = !flipped;
+        card.classList.toggle("flipped", flipped);
+        card.setAttribute("aria-pressed", String(flipped));
+        /* know-action only before first flip; remove without re-render
+           so the flip animation is never interrupted */
+        var knowBtn = container.querySelector("[data-srs-know]");
+        if (knowBtn && flipped) knowBtn.remove();
+      }
+      card.addEventListener("click", function (e) {
+        if (e.target.closest(".srs-audio-btn")) return;
+        flip();
+      });
       card.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); }
       });
-      container.querySelector("[data-srs-speak]").addEventListener("click", function () {
-        speak(w.de, this);
+      $all("[data-srs-speak]", container).forEach(function (b) {
+        b.addEventListener("click", function () { speak(w.de, b); });
       });
-      var exBtn = container.querySelector("[data-srs-speak-ex]");
-      if (exBtn) exBtn.addEventListener("click", function () { speak(w.example, this); });
+      $all("[data-srs-speak-ex]", container).forEach(function (b) {
+        b.addEventListener("click", function () { speak(w.example, b); });
+      });
       container.querySelector("[data-srs-next]").addEventListener("click", function () {
         advanceLearn(false);
       });
@@ -2731,7 +2747,7 @@
           if (batchIdx >= wordBatches.length) { drawWordsDone(); return; }
           sess = lessonSession(batchIdx, false);
         }
-        mountSession(flowWrap, sess, {
+        mountSession(flowWrap, sess, { hideHead: true,
           onProgress: function (s) { drawWordsProgress(s); drawWordStates(); },
           onFinish: function (s) { drawBatchDone(s); }
         });
@@ -2750,7 +2766,7 @@
           flowWrap.querySelector("[data-w-next-batch]").addEventListener("click", function () {
             if (sess.practice) {
               var next = lessonSession(sess.batchIndex + 1, true);
-              mountSession(flowWrap, next, {
+              mountSession(flowWrap, next, { hideHead: true,
                 onProgress: function (s) { drawWordsProgress(s); },
                 onFinish: drawBatchDone
               });
@@ -2772,7 +2788,7 @@
         });
         flowWrap.querySelector("[data-w-practice]").addEventListener("click", function () {
           var sess = lessonSession(0, true);
-          mountSession(flowWrap, sess, {
+          mountSession(flowWrap, sess, { hideHead: true,
             onProgress: function (s) { drawWordsProgress(s); },
             onFinish: drawBatchDone
           });
@@ -3416,7 +3432,7 @@
           if (!btn) continue;
           var ok = evidence(i), already = doneSteps.indexOf(i) >= 0;
           /* Done appears only once the part is complete (Finish always). */
-          btn.hidden = !(ok || i === 7);
+          btn.hidden = i === 1 ? true : !(ok || i === 7); /* Words: Next is the one primary; flow Done appears at completion */
           btn.disabled = !ok && i !== 7;
           if (skip) skip.hidden = already || ok;
         }
@@ -4151,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=113";
+      sc.src = "js/data/exam.js?v=114";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5522,7 +5538,9 @@
         (resultUnder ? " — it says <b>" + resultUnder + "</b> under it" : "") +
         ". Not TalkBack, not Select to Speak.</li>" +
         "<li>Tap <b>Preferred engine</b> and pick <b>Google\u2019s engine</b>. It is called " +
-        "<b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>.</li>" +
+        "<b>Speech Recognition &amp; Synthesis</b> or <b>Speech services by Google</b>. " +
+        "Not in the list? Open the <b>Play Store</b>, search <b>Speech Services by Google</b>, " +
+        "tap <b>Install</b> (or <b>Update</b>), then come back and pick it here.</li>" +
         "<li>Tap the <b>gear \u2699</b> next to Google\u2019s engine, then <b>Install voice data</b>.</li>" +
         "<li>Tap <b>Deutsch (Deutschland)</b> — that is German — then the <b>download</b> button. " +
         "Wait until it finishes. No Deutsch in the list? Search Settings for <b>Language</b>, add <b>Deutsch</b>, then do these steps again.</li>" +
