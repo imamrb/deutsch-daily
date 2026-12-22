@@ -308,6 +308,20 @@ ok("v168 lesson task no (done today) text, Done badge only", () => {
   assert.ok(home.includes('" Lesson · Day " + lastDone, "Done"'),
     "done lesson row must be Lesson · Day N + Done badge");
 });
+ok("v169 watch out strong traps only", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const m = app.match(/var cautionRe = (\/.+\/i);/);
+  assert.ok(m, "cautionRe gone");
+  const re = eval(m[1]);
+  for (const s of ["Careful: ich will means I want.", "Watch out for stem changes.",
+    "Do not confuse dass with das.", "Never use darauf for a person.",
+    "Note worden, not geworden!", "Similar words are often a trap."])
+    assert.ok(re.test(s), "strong trap missed: " + s);
+  for (const s of ["The verb is always second.", "Only the masculine changes.",
+    "Note that sie can mean her.", "Remember der becomes den.",
+    "Sein is irregular.", "You must learn the article."])
+    assert.ok(!re.test(s), "weak sentence earned Watch out: " + s);
+});
 ok("v123 example flipped side only", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");

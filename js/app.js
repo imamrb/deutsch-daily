@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v168";
+  var APP_VERSION = "v169";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -762,7 +762,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=168";
+        sc.src = "js/data/wordbank.js?v=169";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1541,9 +1541,11 @@
     var sentences = (String(lesson.grammar.explanation || "").replace(/\.\.\./g, "…")
       .match(/[^.!?]+[.!?]+["']?\s*/g) || [])
       .map(function (x) { return x.trim().replace(/…/g, "..."); }).filter(Boolean);
-    /* v101: only strong caution words earn the Watch out box — weak
-       matches (but/change) labelled ordinary sentences as warnings. */
-    var cautionRe = /\b(note|watch|careful|never|always|only|exception|irregular|must|remember)\b/i;
+    /* v169 owner: Watch out only for strong traps (careful / watch
+       out / do-not-confuse-or-use / never use / trap / "not X!").
+       Ordinary rule sentences (always/only/must/note/remember/
+       irregular) stay in the explanation — 16 of 156 lessons. */
+    var cautionRe = /\b(careful|watch out|do not confuse|trap|never (use|translate|for)|do not (use|normally use))\b|,\s*not [^.!?]+!|—\s*not [^.!?]+!/i;
     var ci = -1;
     for (var i = 0; i < sentences.length; i++)
       if (cautionRe.test(sentences[i]) && sentences[i].length < 220) { ci = i; break; }
@@ -4384,7 +4386,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=168";
+      sc.src = "js/data/exam.js?v=169";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -6474,10 +6476,10 @@ $("#vocab-export", el).addEventListener("click", function () {
         viewVerbQuiz(el, qp);
       }
       else if (route === "verbs") viewVerbs(el);
-      else if (route === "stats") viewProgress(el); /* legacy: Stats merged into Progress v168 */
+      else if (route === "stats") viewProgress(el); /* legacy: Stats merged into Progress v169 */
       else if (route === "revenge") viewRevenge(el);
       else if (route === "progress") viewProgress(el);
-      else if (route === "profile" && parts[1] === "detail") viewProfileTab(el); /* legacy: detail removed v168 */
+      else if (route === "profile" && parts[1] === "detail") viewProfileTab(el); /* legacy: detail removed v169 */
       else if (route === "profile") viewProfileTab(el);
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
