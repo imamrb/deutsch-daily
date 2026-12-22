@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v115";
+  var APP_VERSION = "v116";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=115";
+        sc.src = "js/data/wordbank.js?v=116";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4167,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=115";
+      sc.src = "js/data/exam.js?v=116";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5615,7 +5615,7 @@
     return '<div class="audio-test" data-audio-test>' +
       '<button type="button" class="btn primary block at-test" data-at-test aria-label="Test sound — play a German sentence">' +
       ICON.speaker + " Test sound</button>" +
-      '<p class="at-say">You should hear: “Guten Tag! Ich lerne Deutsch in Berlin.”</p>' +
+      '<p class="at-say">You should hear: <b>“Guten Tag! Ich lerne Deutsch in Berlin.”</b></p>' +
       '<div class="at-result" data-at-result aria-live="polite"></div>' +
       '<a class="btn block at-fix" href="#/audio-fix">I heard nothing — fix it</a>' +
       '<h3 class="at-h">Choose a voice</h3>' +

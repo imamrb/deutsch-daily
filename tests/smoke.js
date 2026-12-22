@@ -258,4 +258,15 @@ ok("v115 fix audio wizard one step", () => {
   for (const k of [".at-wizard-step{font-size:1.25rem", ".at-wizard-nav .btn{min-height:56px"])
     assert.ok(css.includes(k), k);
 });
+
+ok("v116 test audio result colours", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  assert.ok(app.includes("You should hear: <b>"), "sentence not emphasised");
+  for (const k of [".at-heard-row .btn.primary{background:var(--accent);color:var(--accent-text)",
+    ".at-heard-row .btn:not(.primary){background:var(--surface);color:var(--text)",
+    ".at-result-line{color:var(--text)", ".at-say{color:var(--text)"])
+    assert.ok(css.includes(k), k);
+});
 console.log("\n" + n + " smoke tests passed");

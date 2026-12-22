@@ -2450,3 +2450,19 @@ a.at-fix{display:flex;align-items:center;justify-content:center;text-decoration:
 .at-wizard-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s2);margin-top:var(--s3)}
 .at-wizard-nav .btn{min-height:56px;font-size:1.05rem;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.at-wizard-bar span{transition:none}}
+
+/* v116 Test Audio result colours: clear text, clear primary/secondary.
+   The v111 segmented override washed both answers to near-identical
+   surfaces; primary is now the filled accent, secondary outlined. */
+.at-say{color:var(--text);font-size:1.05rem;line-height:1.5}
+.at-say b{color:var(--text);font-weight:800}
+.at-result{background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:14px}
+.at-result-line{color:var(--text);font-size:1.1rem;line-height:1.45}
+.at-heard-row{background:transparent;padding:0;gap:var(--s2)}
+.at-heard-row .btn{min-height:54px;border-radius:12px;font-weight:750;font-size:1rem}
+.at-heard-row .btn.primary{background:var(--accent);color:var(--accent-text);border:1px solid var(--accent);box-shadow:none}
+.at-heard-row .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
+.at-heard-row .btn:not(.primary){background:var(--surface);color:var(--text);border:1px solid var(--muted)}
+a.at-fix{background:var(--surface);color:var(--text);border:1px solid var(--muted);font-weight:700}
+
+.audio-test a.at-fix{color:var(--text)}
