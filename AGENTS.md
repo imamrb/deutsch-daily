@@ -435,3 +435,5 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v178 (owner): Settings -> Lesson sections toggles (Words/Grammar/Dialogue/Exercises/Listening/Speaking & Writing; Intro+Finish always on, at least one learning section on). Tree/list/counts/NEXT/Resume/Today use enabled steps only; Intro Done and Skip jump to next enabled; opening a disabled step redirects to next enabled; Finish completes enabled steps only, disabled never block lesson completion. settings.lessonSections, migrate-merged. Plan lives in Profile tab (More -> Study plan), not Settings (plan summary/button removed from Settings).
 
 - v179 (owner): Progress page removed; Levels/Scores/Mistakes folded into Profile card details, legacy #/progress + #/stats redirect there, badges dropped. Profile tab menu emoji+text labels.
+
+- v182 (owner): Continue \u00b7 Day N primary on Profile tab main (below profile card), not only in Profile details; Edit account stays name/avatar tap.

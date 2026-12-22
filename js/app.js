@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v181";
+  var APP_VERSION = "v182";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -2441,7 +2441,7 @@
       '</div><p class="small muted">' + total + " min \u00b7 Target " + S.plan.minutesPerDay + " min/day</p>";
   }
   function viewProfileTab(el) {
-    var u = S.user || {}, c = planCalc();
+    var u = S.user || {}, c = planCalc(), next = nextLessonDay();
     var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
     var chev = '<span class="menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span>';
     function group(title, items) {
@@ -2460,6 +2460,9 @@
       '<a class="pt-progress" href="#/profile/details" aria-label="Your activity and progress details">' +
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></a></div>" +
+      /* Continue on the Profile tab itself (owner v182), not only in
+         details / Edit account. */
+      '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue \u00b7 Day ' + next + "</a></div>" +
       dayNightHtml() +
       group("Learn", [["#/revenge", "target", "🎯 Retry mistakes"], ["#/speaking", "speaker", "🗣️ Speaking"], ["#/exam", "check", "📝 Exam"], ["#/grammar", "book", "📖 Grammar"], ["#/verbs", "repeat", "🔁 Verbs"],
         ["#/words", "layers", "🔤 Words"], ["#/bookmarks", "bookmark", "🔖 Saved"]]) +

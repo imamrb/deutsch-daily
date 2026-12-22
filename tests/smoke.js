@@ -559,4 +559,13 @@ ok("v181 finish from remaining lessons, no start/end fields", () => {
   assert.ok(!app.includes('id="plan-start"') && !app.includes('id="plan-end"') && !app.includes('id="plan-use-end"'), "date inputs back");
 });
 
+ok("v182 Continue Day N on Profile tab", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const prof = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
+  assert.ok(prof.includes("nextLessonDay()"), "Profile tab must compute next day");
+  assert.ok(prof.includes('Continue \\u00b7 Day '), "Continue Day N missing from Profile tab");
+  assert.ok(prof.includes('href="#/lesson/'), "Continue must open lesson tree");
+});
+
 console.log("\n" + n + " smoke tests passed");
