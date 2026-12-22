@@ -223,4 +223,11 @@ ok("v108 flipped card back", () => {
   assert.ok(css.includes(".flip-example.fit-one-line") && css.includes("white-space:nowrap"), "one-line example");
   assert.ok(app.includes("size > 15"), "readable font floor");
 });
+ok("v109 tips table columns", () => {
+  const css = require("fs").readFileSync(__dirname + "/../css/styles.css", "utf8");
+  for (const k of [".tips-table tbody th{background:var(--vocab-tint)",
+    ".tips-table thead th.art-der", ".tips-table tbody td.art-die",
+    ".tips-table tbody td.art-das", "var(--skill-speaking-bg)", "var(--skill-writing-bg)"])
+    assert.ok(css.includes(k), k);
+});
 console.log("\n" + n + " smoke tests passed");

@@ -2251,3 +2251,26 @@ body.title-collapsed .brand-text{opacity:0}
 .flip-example.fit-one-line{white-space:nowrap}
 .flip-back .row{justify-content:center;width:100%}
 .flip-back details,.flip-back>p.small{width:100%}
+
+/* v109 tips table columns (owner): word/label column vs form/meaning
+   columns were the same colour and zebra blended them. First column =
+   tinted + bold + divider; form columns = plain surface + semibold;
+   article columns keep der blue / die rose / das teal on matching
+   tints (header too); plural = neutral tint; no zebra. All vars, so
+   light + dark themes keep contrast (contrast-check pairs added). */
+.grammar-tips .tips-table tbody tr{background:transparent}
+.grammar-tips .tips-table th,.grammar-tips .tips-table td{border-left:1px solid var(--border)}
+.grammar-tips .tips-table th:first-child,.grammar-tips .tips-table td:first-child{border-left:0}
+.grammar-tips .tips-table thead th{background:var(--surface2);color:var(--muted)}
+.grammar-tips .tips-table thead th:first-child{background:var(--vocab-tint);color:var(--text)}
+.grammar-tips .tips-table tbody th{background:var(--vocab-tint);color:var(--text);
+  font-weight:800;border-right:2px solid var(--border)}
+.grammar-tips .tips-table tbody td{background:var(--surface);color:var(--text);font-weight:600}
+.grammar-tips .tips-table thead th.art-der,.grammar-tips .tips-table tbody td.art-der{
+  background:var(--vocab-tint);color:var(--der);font-weight:800}
+.grammar-tips .tips-table thead th.art-die,.grammar-tips .tips-table tbody td.art-die{
+  background:var(--skill-speaking-bg);color:var(--die);font-weight:800}
+.grammar-tips .tips-table thead th.art-das,.grammar-tips .tips-table tbody td.art-das{
+  background:var(--skill-writing-bg);color:var(--das);font-weight:800}
+.grammar-tips .tips-table tbody td:last-child:not(.art-der):not(.art-die):not(.art-das){font-weight:700}
+.grammar-tips .tips-table thead th{letter-spacing:.02em;font-size:.7rem;white-space:nowrap}
