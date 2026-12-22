@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v156";
+  var APP_VERSION = "v157";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=156";
+        sc.src = "js/data/wordbank.js?v=157";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4157,23 +4157,11 @@
   }
   function viewVerbs(el) {
     var verbs = DATA.verbs, drill = null;
-    el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + "</span></div>" +
-      '<div class="card"><p id="verb-prompt" class="objective"></p>' +
-      '<label>Your form<input type="text" id="verb-input" autocomplete="off" autocapitalize="off" aria-label="Your verb form"></label>' +
-      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn" id="verb-next" aria-label="Next verb">Next' + ICON.arrowR + '</button>' +
-      '<span class="muted small" id="verb-score"></span></div>' +
-      '<p class="feedback" id="verb-fb"></p></div>' +
+    el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + " verbs</span></div>" +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label>' +
       '<div class="row filter-selects"><label>Level<select id="verb-level"><option value="">All levels</option><option>A1</option><option>A2</option><option>B1</option></select></label>' +
       '<label>Category<select id="verb-cat"><option value="">All categories</option><option>Regular</option><option>Strong</option><option>Separable</option><option>Modal</option><option>Sein verbs</option></select></label></div>' +
       '<div class="row"><a class="btn primary" id="verb-quiz-link" href="#/verbs/quiz">Study quiz</a></div><div id="verb-table"></div>';
-    var score = { right: 0, total: 0 }, pronouns = ["ich", "du", "er", "wir", "ihr", "sie"];
-    function newDrill() {
-      var v = verbs[Math.floor(Math.random() * verbs.length)], pr = pronouns[Math.floor(Math.random() * pronouns.length)];
-      drill = { v: v, pr: pr };
-      $("#verb-prompt", el).innerHTML = "<b>" + pr + " ___</b> · " + esc(v.inf) + " (" + esc(v.en) + ") · Perfekt: " + esc(v.perfekt);
-      $("#verb-input", el).value = ""; $("#verb-fb", el).textContent = "";
-    }
     var verbLimit = 15;
     function drawTable(q) {
       var wb = canonicalMap();
@@ -4211,17 +4199,7 @@
       var vm = $("#verb-more", el); if (vm) vm.addEventListener("click", function(){ verbLimit += 30; drawTable($("#verb-search", el).value); });
     }
     loadWordbank().then(function () { drawTable($("#verb-search", el).value); });
-    newDrill(); drawTable("");
-    $("#verb-check", el).addEventListener("click", function () {
-      var given = $("#verb-input", el).value, want = drill.v.present[drill.pr], ok = normAnswer(given) === normAnswer(want);
-      score.total++; if (ok) { score.right++; awardXP(2,"Verb drill"); } comboHit(ok);
-      var fb = $("#verb-fb", el);
-      fb.textContent = ok ? "✓ Richtig: " + drill.pr + " " + want : "✗ " + drill.pr + " " + want + " (you wrote: " + given + ")";
-      fb.className = "feedback " + (ok ? "ok" : "bad");
-      $("#verb-score", el).textContent = score.right + "/" + score.total;
-      if (ok) setTimeout(newDrill, 900);
-    });
-    $("#verb-next", el).addEventListener("click", newDrill);
+    drawTable("");
     $("#verb-search", el).addEventListener("input", function () { verbLimit = 15; drawTable(this.value); });
     ["#verb-level", "#verb-cat"].forEach(function (sel) {
       $(sel, el).addEventListener("change", function () { verbLimit = 15; drawTable($("#verb-search", el).value); });
@@ -4412,7 +4390,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=156";
+      sc.src = "js/data/exam.js?v=157";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -6476,8 +6454,8 @@ $("#vocab-export", el).addEventListener("click", function () {
     var navMap = { "": "home", curriculum: "curriculum", lesson: "curriculum", flashcards: "flashcards",
       notes: "notes", speaking: "speaking", exam: "exam", progress: "progress", settings: "settings" };
     var desktop = window.matchMedia("(min-width:1024px)").matches;
-    var active = navMap[route] || "profile";
-    if (!desktop && ["speaking", "exam", "progress", "settings"].indexOf(route) >= 0) active = "profile";
+    var active = navMap[route] || "";
+    if (!desktop && ["speaking", "exam", "progress", "settings"].indexOf(route) >= 0) active = "";
     $all(".bottom-nav a").forEach(function (a) {
       var on = a.dataset.nav === active;
       a.classList.toggle("active", on);

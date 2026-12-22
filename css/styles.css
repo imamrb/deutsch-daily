@@ -2610,3 +2610,6 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .word-row-actions .btn.small{padding:.5rem .85rem;font-size:.95rem}
 .today-head{align-items:center;margin-top:var(--s4)}
 .today-head .section-title{margin:0}
+.filter-selects{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.filter-selects label{font-size:.85rem;font-weight:700}
+.filter-selects select{width:100%;min-height:44px}
