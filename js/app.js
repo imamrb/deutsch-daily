@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v132";
+  var APP_VERSION = "v133";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -732,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=132";
+        sc.src = "js/data/wordbank.js?v=133";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4174,7 +4174,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=132";
+      sc.src = "js/data/exam.js?v=133";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5674,7 +5674,10 @@
     var playBtns = '<div class="row"><a class="btn small" href="https://play.google.com/store/apps/details?id=com.google.android.tts" target="_blank" rel="noopener">Get Google speech app</a></div>';
     function androidSteps(resultName, resultUnder, fallbackPath, brandExtra, langLabel, preDownloadStep, avoidText) {
       var list = [
-        step("Play Store → <b>Speech Recognition &amp; Synthesis</b> → <b>Install</b> or <b>Update</b>.<br>Old name: Speech services by Google. Already done? Tap Next."),
+        step("Play Store → <b>Speech Recognition &amp; Synthesis</b> → <b>Install</b> or <b>Update</b>.<br>Old name: Speech services by Google. Already done? Tap Next.")
+      ];
+      if (preDownloadStep) list.push(preDownloadStep);
+      list.push(
         step("Open <b>Settings</b>. Tap <b>search</b> at the top." + typeThis(resultName) +
           '<span class="at-fallback-note">No search? ' + fallbackPath + ".</span>"),
         step("Tap <b>" + resultName + "</b>" +
@@ -5682,8 +5685,7 @@
           ".<br>✕ Not TalkBack."),
         step("Choose who speaks.<br>Tap <b>Google</b> to select it." + (avoidText ? "<br>" + avoidText : "")),
         step("Stay on this screen.<br>Find the words <b>Preferred engine</b>.<br>Tap the small <b>⚙️ Settings icon</b> beside them.<br>Then tap <b>Install voice data</b>.")
-      ];
-      if (preDownloadStep) list.push(preDownloadStep);
+      );
       list.push(step("Find <b>" + (langLabel || "Deutsch (Deutschland)") + "</b> in the list.<br>Tap it, then tap <b>⬇️ Download</b>.<br>Wait until the download finishes. This saves the German voice on your phone."));
       list.push(brandExtra || step("Come back to this app.<br>Turn the volume up 🔊.<br>Tap <b>Test sound</b>."));
       return list;
@@ -5704,7 +5706,7 @@
     } else if (brand === "samsung") {
       steps = androidSteps("Text-to-speech", "Accessibility",
         "Settings → Accessibility → Text-to-speech",
-        step("Come back to this app.<br>Turn the volume up 🔊.<br>Tap <b>Test sound</b>."), "Germany", step("Add German to your phone:<br>Settings → <b>General management</b> → <b>Language</b>.<br>Tap <b>Add language</b> → <b>Deutsch (Deutschland)</b>.<br>Not listed? Tap <b>⋮</b> → <b>All languages</b>.<br>Tap <b>Keep current</b> — your phone language does not change.<br>Then go back to <b>Install voice data</b>."), "Do not tap <b>Samsung text-to-speech</b>.");
+        step("Come back to this app.<br>Turn the volume up 🔊.<br>Tap <b>Test sound</b>."), "Germany", step("Add German to your phone:<br>Settings → <b>General management</b> → <b>Language</b>.<br>Tap <b>Add language</b> → <b>Deutsch (Deutschland)</b>.<br>Not listed? Tap <b>⋮</b> → <b>All languages</b>.<br>Tap <b>Keep current</b> — your phone language does not change."), "Do not tap <b>Samsung text-to-speech</b>.");
       extra = { 0: playBtns };
     } else if (brand === "xiaomi") {
       steps = androidSteps("Text-to-speech output", "Accessibility",
