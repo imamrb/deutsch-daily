@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v143";
+  var APP_VERSION = "v144";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=143";
+        sc.src = "js/data/wordbank.js?v=144";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2054,9 +2054,11 @@
       (function () { var st0 = lessonStepState(d0);
         return item(st0.lessonDone, "#/lesson/" + d0,
           ICON.book + " Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
-      (dueCount > 0
-        ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
-        : item(enrolledCount() > 0, "#/flashcards", ICON.layers + " Cards", enrolledCount() ? "✓" : "start")) +
+      (findSession("cards", null)
+        ? item(false, "#/flashcards", ICON.layers + " Resume cards", "paused")
+        : dueCount > 0
+          ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
+          : item(enrolledCount() > 0, "#/flashcards", ICON.layers + " Cards", enrolledCount() ? "✓" : "start")) +
       item(testDone, "#/test/" + week, ICON.pencil + " Test", testDone ? "✓" : "W" + week) +
       "</div>" +
       '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
@@ -3780,20 +3782,13 @@
       var flow = $("#cards-flow", el);
       mountSession(flow, sess, {
         onPause: function () {
-          /* Paused: session stays saved; home offers Resume. */
-          drawCardsHomePaused(sess);
+          /* Pause goes Home (owner); session saved, resume from
+             Home's Resume cards item or the Cards tab. */
+          saveSession(sess);
+          toast("Paused — progress saved");
+          location.hash = "#/";
         },
         onFinish: function (s) { drawCardsDone(s); }
-      });
-    }
-    function drawCardsHomePaused(sess) {
-      el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
-        '<div class="empty srs-done-zone"><p class="empty-line">' +
-        (sess.kind === "review" ? "Review" : "New words") + " paused</p>" +
-        '<div class="done-actions"><button type="button" class="btn primary" id="srs-resume">Resume</button></div></div>' +
-        cardsDeckHtml();
-      $("#srs-resume", el).addEventListener("click", function () {
-        mountCardsSession(sess);
       });
     }
     function drawCardsDone(sess) {
@@ -4195,7 +4190,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=143";
+      sc.src = "js/data/exam.js?v=144";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
