@@ -359,3 +359,7 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   labelled with what fits (article/preposition/pronoun/ending/verb/
   missing word, derived from options), "Choose/Type the X for the
   blank" line, correct answer fills the blank after answering.
+- v105 name personalization (owner): Settings > Your name + gender
+  (default Imam/male). Female name replaces Anna, male name replaces
+  Imam, in titles/dialogues/examples/prompts/wordbank; Ben stays the
+  friend. Applied at load, save reloads; voice gender follows.

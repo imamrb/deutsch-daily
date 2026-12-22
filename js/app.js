@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v104";
+  var APP_VERSION = "v105";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -123,6 +123,36 @@
   function pref(k, dflt) { S.viewPrefs = S.viewPrefs || {}; return S.viewPrefs[k] || dflt; }
   function setPref(k, v) { S.viewPrefs = S.viewPrefs || {}; S.viewPrefs[k] = v; save(); }
   var S = STORE.load();
+  /* v105 name personalization: lessons are written for Imam (male lead)
+     and Anna (female lead). A female learner's name replaces Anna, a
+     male learner's name replaces Imam, in titles, dialogues (speaker +
+     text), examples and prompts. Ben stays the friend either way, so
+     dialogues with both men keep two distinct speakers. Agreement is
+     unchanged (same gender). Applied once at load; changing the name
+     in Settings reloads. Default: Imam, male. */
+  function learnerName() {
+    var n = String((S.settings && S.settings.name) || "Imam").trim().split(/\s+/)[0];
+    return /^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n) ? n : "Imam";
+  }
+  function personalizeString(s) {
+    var name = learnerName(), female = S.settings && S.settings.gender === "female";
+    var from = female ? "Anna" : "Imam";
+    if (name === from) return s;
+    return s.replace(new RegExp("\\b" + from + "s\\b", "g"), name + "s")
+            .replace(new RegExp("\\b" + from + "\\b", "g"), name);
+  }
+  function personalizeData(root, seen) {
+    if (!root || typeof root !== "object") return;
+    seen = seen || [];
+    if (seen.indexOf(root) >= 0) return;
+    seen.push(root);
+    Object.keys(root).forEach(function (k) {
+      if (typeof root[k] === "string") root[k] = personalizeString(root[k]);
+      else personalizeData(root[k], seen);
+    });
+  }
+  personalizeData(LESSONS);
+  personalizeData(DATA);
   function save() {
     STORE.save(S);
     if (window.DD_CLOUD) window.DD_CLOUD.schedulePush();
@@ -437,6 +467,7 @@
     if (AUD.warmUp) AUD.warmUp(S.settings.voiceURI, S.settings.voiceMode);
   }, { once: true, capture: true, passive: true });
   function speakerGender(name) {
+    if (name && name === learnerName()) return S.settings.gender === "female" ? "female" : "male";
     if (/^(anna|maria|lena|sara|julia|laura|emma|mia|frau|mutter|oma|schwester|lehrerin|verkäuferin|ärztin)/i.test(name || "")) return "female";
     if (/^(ben|imam|tom|max|paul|jonas|lukas|herr|vater|opa|bruder|lehrer|verkäufer|arzt)/i.test(name || "")) return "male";
     return null;
@@ -570,8 +601,8 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=104";
-        sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
+        sc.src = "js/data/wordbank.js?v=105";
+        sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
       });
@@ -3618,7 +3649,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=104";
+      sc.src = "js/data/exam.js?v=105";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4778,6 +4809,13 @@
       '<p class="quiet-line">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) + " · " +
       S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml() +
+      '<details class="accordion"><summary>Your name</summary>' +
+      '<p class="small muted">Lessons use your name: female replaces Anna, male replaces Imam.</p>' +
+      '<label>Name<input type="text" id="set-name" autocomplete="given-name" value="' + esc(S.settings.name || "Imam") + '"></label>' +
+      '<label>Gender<select id="set-gender" aria-label="Gender">' +
+      '<option value="female"' + (S.settings.gender === "female" ? " selected" : "") + '>Female</option>' +
+      '<option value="male"' + (S.settings.gender !== "female" ? " selected" : "") + '>Male</option></select></label>' +
+      '<button class="btn primary" id="set-name-save">Save name</button></details>' +
       '<details class="accordion"><summary>Audio</summary>' +
       '<label>Voice<select id="set-voice-mode" aria-label="Voice mode">' +
       '<option value="auto"' + (S.settings.voiceMode === "auto" ? " selected" : "") + ">Auto</option>" +
@@ -4835,6 +4873,13 @@
       '<button class="btn danger" id="reset">Reset everything</button></details>' +
       aboutHtml();
     bindCommon(el); bindAccount(el); bindForceReload(el);
+    $("#set-name-save", el).addEventListener("click", function () {
+      var n = $("#set-name", el).value.trim().split(/\s+/)[0];
+      if (!/^[A-Za-zÄÖÜäöüß][A-Za-zÄÖÜäöüß'-]*$/.test(n)) { toast("Please enter a first name (letters only)."); return; }
+      S.settings.name = n;
+      S.settings.gender = $("#set-gender", el).value === "female" ? "female" : "male";
+      save(); location.reload();
+    });
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(function () {
       var a = $("#audio-status", el); if (a) a.textContent = audioStatusText();
       var sel = $("#set-voice-uri", el); if (sel) sel.innerHTML = voiceOptionsHtml();
