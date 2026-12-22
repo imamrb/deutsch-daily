@@ -290,7 +290,7 @@ ok("v123 example flipped side only", () => {
   const front = app.slice(app.indexOf("srs-face-front"), app.indexOf("srs-face-back"));
   assert.ok(!front.includes("srs-example") && !front.includes("data-srs-speak-ex"),
     "example leaked to card front");
-  assert.ok(app.includes("srs-example-de") && app.includes("audioBack"), "back example missing");
+  assert.ok(app.includes("srs-meta") && app.includes('metaRow("Example"') && app.includes("audioBack"), "back example missing");
   assert.ok(!app.includes("Next batch") && !app.includes('" done · "'), "batch counter back");
   assert.ok(!app.includes('"New words " +'), "learn counter back");
 });
@@ -369,6 +369,6 @@ ok("v161 weekly test gated on week lessons complete", () => {
   assert.ok(app.includes("function dueWeeklyTest()"), "dueWeeklyTest helper gone");
   assert.ok(app.includes("var week = dueWeeklyTest();"), "Home must gate weekly test");
   assert.ok(!app.includes("Math.ceil(Math.max(1, c.done) / 6)"), "old ungated week calc back");
-  assert.ok(app.includes('" Next lesson · Day "'), "Today must show next lesson");
+  assert.ok(app.includes('" Lesson · Day "'), "Today must show next lesson");
 });
 console.log("\n" + n + " smoke tests passed");

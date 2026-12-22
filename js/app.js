@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v163";
+  var APP_VERSION = "v164";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -750,7 +750,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=163";
+        sc.src = "js/data/wordbank.js?v=164";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2117,7 +2117,7 @@
     var week = dueWeeklyTest(); /* 0 = no weekly test due yet */
     var started = S.lessonStep && S.lessonStep[d0];
     function item(done, href, label, badge) {
-      return '<a class="today-item' + (done ? " done" : "") + '" href="' + href + '">' +
+      return '<a class="today-item' + (done ? " done" : "") + '" href="' + href + '"' + (done ? ' aria-label="Done"' : "") + '>' +
         '<span class="today-check" aria-hidden="true">' + (done ? ICON.check : "") + "</span>" +
         '<span class="today-label">' + label + "</span>" + (badge ? '<span class="chip">' + badge + "</span>" : "") + "</a>";
     }
@@ -2142,32 +2142,32 @@
         var lessonsToday = (S.activity[today()] || {}).lessons || 0;
         var planned = Math.max(1, days.length);
         if (st0.lessonDone)
-          return item(true, "#/exam", ICON.book + " All lessons complete", "✓");
+          return item(true, "#/exam", ICON.book + " Lesson · all complete", "Done");
         if (lessonsToday >= planned)
-          return item(true, "#/lesson/" + d0, ICON.book + " Lesson done today", "✓");
+          return item(true, "#/lesson/" + d0, ICON.book + " Lesson · Day " + d0, "Done");
         return item(false, "#/lesson/" + d0,
-          ICON.book + " Next lesson · Day " + d0 + " <span class=\"small muted\">+30 XP</span>",
+          ICON.book + " Lesson · Day " + d0,
           lightToday ? "light day" : st0.doneCount + "/8"); })() +
       (function () {
         var cardsToday = (S.activity[today()] || {}).cards || 0;
-        if (findSession("cards", null))
-          return item(false, "#/flashcards", ICON.layers + " Resume cards", "Paused");
-        if (dueCount > 0)
-          return item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "");
         if (cardsToday > 0)
-          return item(true, "#/flashcards", ICON.layers + " Cards done today", "✓");
+          return item(true, "#/flashcards", ICON.layers + " Cards", "Done");
+        if (findSession("cards", null))
+          return item(false, "#/flashcards", ICON.layers + " Cards · resume", "Paused");
+        if (dueCount > 0)
+          return item(false, "#/flashcards", ICON.layers + " Cards · " + dueCount + " due", "Review");
         if (enrolledCount() && newCardsLeftToday() <= 0)
-          return item(true, "#/flashcards", ICON.layers + " Cards · nothing due", "✓");
+          return item(true, "#/flashcards", ICON.layers + " Cards · nothing due", "Done");
         return item(false, "#/flashcards", ICON.layers + " Cards", enrolledCount() ? "" : "start");
       })() +
       (function () {
         if (week)
-          return item(false, "#/test/" + week, ICON.pencil + " Weekly test " + week, "W" + week);
+          return item(false, "#/test/" + week, ICON.pencil + " Test · Weekly test " + week, "Due");
         var takenToday = (S.testScores || []).filter(function (t) {
           return t.date === today() && /^Weekly test \d+$/.test(t.label || "");
         })[0];
         return takenToday
-          ? item(true, "#/progress", ICON.pencil + " " + esc(takenToday.label) + " done", "✓")
+          ? item(true, "#/progress", ICON.pencil + " Test · " + esc(takenToday.label), "Done")
           : "";
       })() +
       "</div>" +
@@ -4530,7 +4530,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=163";
+      sc.src = "js/data/exam.js?v=164";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

@@ -369,7 +369,7 @@ ok("service worker keeps data", () => {
   assert.ok(!/localStorage|indexedDB/.test(sw), "SW touches user data");
   const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
   assert.ok(app.includes("New version ready"), "update prompt missing");
-  assert.ok(app.includes("Review due: "), "home review line missing");
+  assert.ok(app.includes('" Cards · " + dueCount + " due"'), "home review line missing");
   assert.ok(!app.includes("data-w-know") && !app.includes("data-w-learn"),
     "Know/Learning buttons back");
   assert.ok(app.includes("I already know this"));
