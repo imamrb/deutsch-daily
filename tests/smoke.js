@@ -392,7 +392,7 @@ ok("v142 cards home pattern + review learning words", () => {
   const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
   assert.ok(app.includes('class="home-stats cards-stats"'), "stats strip (Home pattern) gone");
   assert.ok(app.includes('class="card cards-primary"'), "primary card gone");
-  assert.ok(app.includes("Review learning words") && app.includes("startLearningReview"),
+  assert.ok(app.includes("startLearningReview"),
     "review learning words option gone");
   assert.ok(app.includes('kind: "review", surface: "cards", practice: true'),
     "learning review must be a practice session");
@@ -642,6 +642,22 @@ ok("v187 Writing/Test-Quiz/Cards sections, default off", () => {
   assert.ok(app.includes('id="lesson-cards-start"'), "Cards step start button missing");
   assert.ok(app.includes("markEvidence(sess.day, 8)"), "Cards quiz must count as section evidence");
   assert.ok(app.includes("startStudySelection(lesson.words"), "Cards step must study lesson words in SRS");
+});
+
+ok("v189 cards Study/Review two buttons, no Resume paused state", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  const home = app.slice(app.indexOf("function drawCardsHome()"), app.indexOf("function deckHtml()"));
+  assert.ok(home.includes('id="srs-study"') && home.includes('id="srs-review"'), "Study + Review buttons missing");
+  assert.ok(home.includes("cards-two-actions") && css.includes(".cards-two-actions"), "two-button layout missing");
+  assert.ok(!home.includes("srs-resume") && !home.includes(">Resume<"), "Resume button back");
+  assert.ok(!home.includes("No reviews due today") && !home.includes("paused</p>"), "paused/no-reviews text back");
+  assert.ok(home.includes("new words") && home.includes('" due"') && home.includes('" learning"'),
+    "Study=new words, Review=due/learning sublabels missing");
+  assert.ok(home.includes("mountCardsSession(studyPaused)") && home.includes("mountCardsSession(reviewPaused)"),
+    "paused session must resume from its own button");
+  assert.ok(home.includes("startLearningReview()"), "Review must practice learning when nothing due");
 });
 
 console.log("\n" + n + " smoke tests passed");

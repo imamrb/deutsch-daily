@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v188";
+  var APP_VERSION = "v189";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -2569,7 +2569,7 @@
       '<span class="pt-progress">' +
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></span></a>" +
-      /* No Continue button on Profile (owner v188): Home Resume and
+      /* No Continue button on Profile (owner v189): Home Resume and
          Today Lesson carry that action. */
       dayNightHtml() +
       group("Learn", [["#/revenge", "target", "🎯 Retry mistakes"], ["#/speaking", "speaker", "🗣️ Speaking"], ["#/exam", "check", "📝 Exam"], ["#/grammar", "book", "📖 Grammar"], ["#/verbs", "repeat", "🔁 Verbs"],
@@ -3959,10 +3959,27 @@
         (n ? ' <span class="chip">' + n + "</span>" : "") + "</summary>" + deckHtml() + "</details>";
     }
     function drawCardsHome() {
-      /* Cards home = paused screen unified (owner): stats, due line,
-         Resume primary when a session is paused, deck folded.
+      /* Cards home (owner v189): two buttons only — Study (new words)
+         and Review (due, else learning practice). A paused session
+         resumes from its own button ("Paused · N left"); no Resume
+         button, no "No reviews due" / "New words paused" text.
          Tapping the Cards tab never jumps straight into a session. */
-      var active = findSession("cards", null);
+      function pausedSession(kind) {
+        var found = null;
+        Object.keys(srs().sessions).forEach(function (id) {
+          var sess = srs().sessions[id];
+          if (sess && !sess.done && sess.surface === "cards" && sess.kind === kind)
+            found = sess;
+        });
+        return found;
+      }
+      function pausedLeft(sess) {
+        var n = sess.phase === "learn"
+          ? (sess.keys || []).length - (sess.learnIdx || 0)
+          : (sess.queue || []).length;
+        return Math.max(1, n);
+      }
+      var studyPaused = pausedSession("learn"), reviewPaused = pausedSession("review");
       var due = dueKeysToday(), left = newCardsLeftToday();
       var pool = newWordsPool();
       var fresh = left > 0 ? pool : [];
@@ -3971,38 +3988,36 @@
       var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
       var learningCount = recs.length - mastered;
       var suggest = due.length > 100 && srs().dismissedReviewOn !== today();
+      var studyN = Math.min(SRS.CARDS_BATCH, fresh.length, left);
+      var studySub = studyPaused ? "Paused · " + pausedLeft(studyPaused) + " left"
+        : fresh.length ? studyN + (studyN === 1 ? " new word" : " new words")
+        : canMore ? "More new words" : "No new words";
+      var studyOff = !studyPaused && !fresh.length && !canMore;
+      var reviewSub = reviewPaused ? "Paused · " + pausedLeft(reviewPaused) + " left"
+        : due.length ? due.length + " due"
+        : learningCount ? learningCount + " learning" : "Nothing yet";
+      var reviewOff = !reviewPaused && !due.length && !learningCount;
+      /* One primary: Review when reviews are due/paused, else Study. */
+      var reviewPrimary = !reviewOff && (!!reviewPaused || due.length > 0 || studyOff);
       el.innerHTML = "<h1>Cards</h1>" + cardsStatsHtml() +
         (suggest
           ? '<div class="srs-suggest" role="note"><p>Many reviews due. Do one chunk of 20, then your lesson.</p>' +
             '<button type="button" class="btn small quiet-btn" id="srs-suggest-x" aria-label="Dismiss for today">Dismiss</button></div>'
           : "") +
         '<section class="card cards-primary" aria-label="Cards actions"><div class="srs-home-actions">' +
-        '<p class="cards-due-line"><span aria-hidden="true">🔁</span> ' +
-        (due.length ? due.length + (due.length === 1 ? " word" : " words") + " due today"
-          : "No reviews due today") + "</p>" +
-        (active
-          ? '<p class="empty-line cards-paused-line">' +
-            (active.label || (active.practice ? "Learning review" : active.kind === "review" ? "Review" : "New words")) +
-            " paused</p>" +
-            '<button type="button" class="btn primary block" id="srs-resume">Resume</button>'
-          : (due.length
-          ? '<button type="button" class="btn primary block" id="srs-review">Review ' +
-            Math.min(SRS.CHUNK, due.length) + (Math.min(SRS.CHUNK, due.length) === 1 ? " word</button>" : " words</button>")
+        '<div class="cards-two-actions">' +
+        '<button type="button" class="btn cards-action' + (!reviewPrimary && !studyOff ? " primary" : "") +
+          '" id="srs-study"' + (studyOff ? " disabled" : "") +
+          ' aria-label="Study new words"><span class="cards-action-name">✨ Study</span>' +
+          '<small class="cards-action-sub">' + studySub + "</small></button>" +
+        '<button type="button" class="btn cards-action' + (reviewPrimary ? " primary" : "") +
+          '" id="srs-review"' + (reviewOff ? " disabled" : "") +
+          ' aria-label="Review due and learning words"><span class="cards-action-name">🔁 Review</span>' +
+          '<small class="cards-action-sub">' + reviewSub + "</small></button>" +
+        "</div>" +
+        (!due.length && !reviewPaused && learningCount > 0
+          ? '<p class="small muted cards-practice-note">Review practices learning words — your schedule stays the same.</p>'
           : "") +
-        (fresh.length
-          ? '<button type="button" class="btn block' + (due.length ? "" : " primary") +
-            '" id="srs-learn">Learn new words</button>'
-          : canMore
-            ? '<div class="srs-done-zone"><p class="empty-line">New words done for today</p>' +
-              '<button type="button" class="btn srs-learn-more' + (due.length ? "" : " primary") +
-              '" id="srs-learn-more">Learn more</button>' +
-              '<p class="small muted">Extra words join your reviews.</p></div>'
-            : '<p class="small muted">No new words in this lesson.</p>') +
-        (learningCount > 0
-          ? '<button type="button" class="btn block" id="srs-review-learning">' +
-            '<span aria-hidden="true">🌱</span> Review learning words (' + learningCount + ")</button>" +
-            '<p class="small muted cards-practice-note">Practice now — your review schedule stays the same.</p>'
-          : "")) +
         "</div></section>" +
         cardsDeckHtml() +
         '<details class="accordion"><summary>Add word</summary>' +
@@ -4017,16 +4032,17 @@
       if (x) x.addEventListener("click", function () {
         srs().dismissedReviewOn = today(); touchSrs(); save(); drawCardsHome();
       });
-      var resumeBtn = $("#srs-resume", el);
-      if (resumeBtn) resumeBtn.addEventListener("click", function () { mountCardsSession(active); });
+      var sb = $("#srs-study", el);
+      if (sb) sb.addEventListener("click", function () {
+        if (studyPaused) mountCardsSession(studyPaused);
+        else startLearn(!fresh.length && canMore);
+      });
       var rb = $("#srs-review", el);
-      if (rb) rb.addEventListener("click", startReview);
-      var lb = $("#srs-learn", el);
-      if (lb) lb.addEventListener("click", function () { startLearn(false); });
-      var mb = $("#srs-learn-more", el);
-      if (mb) mb.addEventListener("click", function () { startLearn(true); });
-      var rlb = $("#srs-review-learning", el);
-      if (rlb) rlb.addEventListener("click", startLearningReview);
+      if (rb) rb.addEventListener("click", function () {
+        if (reviewPaused) mountCardsSession(reviewPaused);
+        else if (due.length) startReview();
+        else startLearningReview();
+      });
       $("#custom-add", el).addEventListener("click", function () {
         var de = $("#custom-de", el).value.trim(), en = $("#custom-en", el).value.trim();
         if (!de || !en) { toast("German + English needed"); return; }
@@ -4038,7 +4054,7 @@
           type: m ? "noun" : "other", custom: true };
         S.customCards.push(STORE.stamp(w));
         poolCache = null;
-        save(); toast("Added — learn it here in Cards"); drawCardsHome();
+        save(); toast("Added — study it here in Cards"); drawCardsHome();
       });
     }
     function deckHtml() {
@@ -4048,7 +4064,7 @@
           return ra.state === "mastered" ? 1 : -1;
         return String(ra.due || "9999") < String(rb.due || "9999") ? -1 : 1;
       });
-      if (!keys.length) return '<p class="small muted">No words yet. Learn new words above.</p>';
+      if (!keys.length) return '<p class="small muted">No words yet. Study new words above.</p>';
       return keys.slice(0, 40).map(function (k) {
         var r = srs().records[k];
         return '<div class="srs-deck-row"><span>' + esc(r.de) + "</span>" +
@@ -4105,7 +4121,7 @@
       mountSession(flow, sess, {
         onPause: function () {
           /* Pause goes to the Cards stats screen (owner correction,
-             not app Home); session saved, Resume there. */
+             not app Home); session saved; Study/Review resumes it. */
           saveSession(sess);
           toast("Paused — progress saved");
           drawCardsHome();
@@ -4131,9 +4147,9 @@
         (!sess.back && due > 0 ? '<button type="button" class="btn primary block" id="srs-next-review">Review ' +
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
         (!sess.back && canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
-          '" id="srs-next-learn">Learn new words</button>' : "") +
+          '" id="srs-next-learn">Study new words</button>' : "") +
         (!sess.back && canMore ? '<button type="button" class="btn srs-learn-more' + (due > 0 ? "" : " primary") +
-          '" id="srs-next-more">Learn more</button>' : "") +
+          '" id="srs-next-more">Study more</button>' : "") +
         '<a class="btn block" href="#/">Home</a></div></div>' +
         cardsDeckHtml();
       var nr = $("#srs-next-review", el);

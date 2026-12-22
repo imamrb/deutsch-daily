@@ -2544,8 +2544,11 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .done-actions .btn.primary{min-height:56px}
 .srs-done-zone .srs-home-actions{justify-items:center}
 .srs-learn-more{display:block;width:min(100%,340px);min-height:56px;margin:var(--s4) auto;font-size:1.05rem}
-.cards-due-line{margin:0;text-align:center;font-weight:700;font-size:1.02rem}
-.cards-paused-line{justify-content:center;margin:0}
+/* v189: Cards two buttons Study / Review (owner) */
+.cards-two-actions{display:grid;grid-template-columns:1fr 1fr;gap:var(--s2)}
+.cards-action{flex-direction:column;gap:2px;min-height:68px;margin:0;padding:.7rem .5rem}
+.cards-action-name{font-size:1.08rem;font-weight:800;line-height:1.2}
+.cards-action-sub{font-size:.85rem;font-weight:600;opacity:.85;line-height:1.25}
 .notes-new{margin-top:var(--s4)}
 /* v147 Notes actions: iPhone-like — one primary Save, quiet Cancel,
    Edit/Delete clear 44px footer row, no clutter */
