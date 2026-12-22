@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v180";
+  var APP_VERSION = "v181";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -705,8 +705,10 @@
     var studyDays = lessonsPerDay > 0 ? Math.ceil(remaining / lessonsPerDay) : 0;
     var hoursPlanned = Math.round(weeks * weeklyHours);
     var calendarDays = weeks * 7;
-    var projectedFinish = addDaysStr(today() > plan.startDate ? today() : plan.startDate, calendarDays);
-    var realistic = !plan.useEndDate || !plan.endDate || projectedFinish <= plan.endDate;
+    /* Finish date is today + time for the lessons still left at this
+       pace (v181) — never start date + a fixed duration. */
+    var projectedFinish = addDaysStr(today(), calendarDays);
+    var realistic = true;
     return { levelsInRange: levelsInRange, totalLessons: totalLessons, hoursNeeded: hoursNeeded,
       weeks: weeks, weeksLeft: weeks, studyDays: studyDays, hoursPlanned: hoursPlanned,
       lessonsPerDay: lessonsPerDay, lessonsPerWeek: lessonsPerWeek, done: done,
@@ -2271,48 +2273,38 @@
       infoBtn("From Basic to B1: Light (30 min/day) takes about 85 weeks, Steady about 49, Intensive about 27 — guided hours, 6 days a week. Changing anything re-plans around finished lessons — progress is never lost.", "Presets") + "</div>" +
       '<label>Now<select id="plan-current">' + opts(LEVEL_ORDER.slice(0, 6), p.currentLevel) + "</select></label>" +
       '<label>Target<select id="plan-target">' + opts(LEVEL_ORDER.slice(1), p.targetLevel) + "</select></label>" +
-      '<label class="check"><input type="checkbox" id="plan-use-end"' + (p.useEndDate ? " checked" : "") + "><span>Use end date</span></label>" +
-      '<label id="plan-end-wrap"' + (p.useEndDate ? "" : " hidden") + '>End date<input type="date" id="plan-end" value="' + esc(p.endDate) + '"></label>' +
       '<label>Minutes / day<input type="number" inputmode="numeric" id="plan-min" min="5" max="480" step="5" value="' + p.minutesPerDay + '"></label>' +
       '<label>Days / week<input type="number" inputmode="numeric" id="plan-days" min="1" max="7" value="' + p.daysPerWeek + '"></label>' +
-      '<div class="plan-weeks" aria-live="polite"><span>Weeks left</span><b id="plan-weeks-left">' + c.weeks + '</b><small id="plan-weeks-note">' + c.remaining + ' lessons left at this pace</small></div>' +
-      '<label>Start<input type="date" id="plan-start" value="' + esc(p.startDate) + '"></label>' +
+      '<div class="plan-weeks" aria-live="polite"><span>Weeks left</span><b id="plan-weeks-left">' + c.weeks + '</b><small id="plan-weeks-note">' + c.remaining + ' lessons left \u00b7 finish ' + fmtDate(c.projectedFinish) + '</small></div>' +
       '<button class="btn primary block" id="plan-save">Save plan</button>' +
-      '<h2 class="section-title">Maths <span class="chip ' + (c.realistic ? "done-chip" : "warn-chip") + '">' +
-      (c.realistic ? "Realistic" : "Light") + "</span></h2>" +
+      '<h2 class="section-title">Maths</h2>' +
       '<table class="maths"><tbody>' +
       row("Lessons left", c.remaining + " of " + c.totalLessons + " (" + c.levelsInRange.join(" + ") + ")") +
       row("Per day", c.lessonsPerDay.toFixed(2)) +
-      row("Weeks left", c.weeks) +
       row("Study days left", c.studyDays) +
       row("Hours left", c.remainingHours + "h") +
-      row("Hours needed", c.hoursNeeded + "h") +
       row("Finish", fmtDate(c.projectedFinish)) +
       "</tbody></table>" +
       '<details class="accordion"><summary>Explanation</summary><p class="small muted">' +
-      (c.realistic ? "Weeks left updates from lessons left, minutes/day and days/week."
-        : "This pace finishes after your end date. Add minutes or days, or move the end date.") +
+      "Finish date is today plus the time for lessons left at this pace." +
       " Hours per level: " + Object.keys(LEVEL_HOURS).map(function (k) { return k + " " + LEVEL_HOURS[k] + "h"; }).join(" · ") +
       ". Planned hours include 1h weekly test.</p></details>";
     bindCommon(el);
     function draftPlan() {
       return { preset: p.preset, currentLevel: $("#plan-current", el).value,
         targetLevel: $("#plan-target", el).value, durationWeeks: c.weeks,
-        useEndDate: $("#plan-use-end", el).checked, endDate: $("#plan-end", el).value,
         minutesPerDay: Math.min(480, Math.max(5, +$("#plan-min", el).value || 30)),
-        daysPerWeek: Math.min(7, Math.max(1, +$("#plan-days", el).value || 6)),
-        startDate: $("#plan-start", el).value || today() };
+        daysPerWeek: Math.min(7, Math.max(1, +$("#plan-days", el).value || 6)) };
     }
     function refreshWeeks() {
       var d = draftPlan(), dc = planCalc(d);
       $("#plan-weeks-left", el).textContent = dc.weeks;
-      $("#plan-weeks-note", el).textContent = dc.remaining + " lessons left at this pace";
+      $("#plan-weeks-note", el).textContent = dc.remaining + " lessons left \u00b7 finish " + fmtDate(dc.projectedFinish);
     }
-    ["plan-current", "plan-target", "plan-min", "plan-days", "plan-start", "plan-end"].forEach(function (id) {
+    ["plan-current", "plan-target", "plan-min", "plan-days"].forEach(function (id) {
       var n = $("#" + id, el);
       n.addEventListener("input", refreshWeeks); n.addEventListener("change", refreshWeeks);
     });
-    $("#plan-use-end", el).addEventListener("change", function () { $("#plan-end-wrap", el).hidden = !this.checked; refreshWeeks(); });
     $all("[data-preset]", el).forEach(function (b) { b.addEventListener("click", function () {
       var pr = b.dataset.preset; S.plan.preset = pr;
       if (pr === "intensive") { S.plan.minutesPerDay = 120; S.plan.daysPerWeek = 6; }
@@ -2322,7 +2314,7 @@
          lessons/day and the finish date stay honest (v110). */
       if (pr !== "custom") {
         S.plan.durationWeeks = planCalc(S.plan).weeks;
-        S.plan.useEndDate = false; S.plan.endDate = "";
+        delete S.plan.useEndDate; delete S.plan.endDate; delete S.plan.startDate;
       }
       save(); render();
     }); });
@@ -2330,11 +2322,9 @@
       var cur = $("#plan-current", el).value, tar = $("#plan-target", el).value;
       if (LEVEL_ORDER.indexOf(tar) <= LEVEL_ORDER.indexOf(cur)) { toast("Target must be above current level"); return; }
       S.plan.currentLevel = cur; S.plan.targetLevel = tar;
-      S.plan.useEndDate = $("#plan-use-end", el).checked;
-      S.plan.endDate = $("#plan-end", el).value;
       S.plan.minutesPerDay = Math.min(480, Math.max(5, +$("#plan-min", el).value || 30));
       S.plan.daysPerWeek = Math.min(7, Math.max(1, +$("#plan-days", el).value || 6));
-      S.plan.startDate = $("#plan-start", el).value || today();
+      delete S.plan.useEndDate; delete S.plan.endDate; delete S.plan.startDate;
       S.plan.durationWeeks = planCalc(S.plan).weeks; /* legacy field, calculated */
       if (S.plan.preset !== "custom") {
         var match = (S.plan.minutesPerDay === 120 && "intensive") || (S.plan.minutesPerDay === 60 && "steady") || (S.plan.minutesPerDay === 30 && "light");
@@ -5664,7 +5654,7 @@
       var cur = val("welcome-current"), tar = val("welcome-target"), pr = radio("welcome-preset") || "light";
       var mins = paceMinutes(pr), weeks = 0;
       var c = planCalc({ preset: pr, currentLevel: cur, targetLevel: tar, durationWeeks: weeks,
-        endDate: "", useEndDate: false, minutesPerDay: mins, daysPerWeek: 6, startDate: today() });
+        minutesPerDay: mins, daysPerWeek: 6 });
       weeks = c.weeks;
       var when = new Date(c.projectedFinish + "T12:00:00")
         .toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -5737,8 +5727,7 @@
         S.plan.preset = pr; S.plan.minutesPerDay = mins; S.plan.daysPerWeek = 6;
         S.plan.currentLevel = cur; S.plan.targetLevel = tar;
         S.plan.durationWeeks = planCalc(S.plan).weeks;
-        S.plan.useEndDate = false; S.plan.endDate = "";
-        if (!returning) S.plan.startDate = today();
+        delete S.plan.useEndDate; delete S.plan.endDate; delete S.plan.startDate;
       }
       S.user = { id: (S.user && S.user.id) ? S.user.id : STORE.uid(), name: name,
         email: (S.user && S.user.email) || null, guest: false,
@@ -6538,7 +6527,7 @@
       }).catch(function () { toast("That file is not a valid backup"); });
     });
     $("#ics", el).addEventListener("click", function () {
-      var d = S.plan.startDate.replace(/-/g, "");
+      var d = today().replace(/-/g, "");
       var ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Deutsch Daily//EN", "BEGIN:VEVENT",
         "UID:deutsch-daily-" + d + "@deutsch-daily", "DTSTAMP:" + d + "T070000Z",
         "DTSTART:" + d + "T070000", "DTEND:" + d + "T073000",

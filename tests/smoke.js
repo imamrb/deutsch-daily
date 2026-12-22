@@ -179,8 +179,7 @@ ok("v108 light default + welcome + test audio", () => {
   assert.strictEqual(d.plan.preset, "light");
   assert.strictEqual(d.plan.minutesPerDay, 30);
   assert.strictEqual(d.plan.durationWeeks, 85); /* honest Basic->B1 at 30m x 6 */
-  assert.ok(/^\d{4}-\d{2}-\d{2}$/.test(d.plan.startDate), "start date dynamic");
-  assert.ok(Math.abs(Date.parse(d.plan.startDate) - Date.now()) < 2 * 864e5, "start = today");
+  assert.ok(!("startDate" in d.plan) && !("endDate" in d.plan), "no plan date fields");
   /* existing saved plan unchanged by the new default */
   const saved = STORE.migrate({ plan: { preset: "intensive", minutesPerDay: 120, durationWeeks: 26, startDate: "2026-12-21" } });
   assert.strictEqual(saved.plan.preset, "intensive");
@@ -550,6 +549,14 @@ ok("v180 study plan weeks calculated from remaining/pace/days", () => {
   assert.ok(!app.includes('id="plan-weeks"'), "manual Weeks input back");
   assert.ok(app.includes('id="plan-weeks-left"') && app.includes("refreshWeeks"), "live weeks display gone");
   assert.ok(app.includes('addEventListener("input", refreshWeeks)'), "pace edits must update weeks live");
+});
+
+
+ok("v181 finish from remaining lessons, no start/end fields", () => {
+  const fs=require("fs"); const app=fs.readFileSync(__dirname+"/../js/app.js","utf8"); const calc = app.slice(app.indexOf("function planCalc"), app.indexOf("/* Weeks a pace honestly needs"));
+  assert.ok(calc.includes("addDaysStr(today(), calendarDays)"), "finish = today + remaining pace");
+  assert.ok(!calc.includes("plan.startDate") && !calc.includes("plan.endDate"), "dates drive finish");
+  assert.ok(!app.includes('id="plan-start"') && !app.includes('id="plan-end"') && !app.includes('id="plan-use-end"'), "date inputs back");
 });
 
 console.log("\n" + n + " smoke tests passed");
