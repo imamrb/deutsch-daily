@@ -391,3 +391,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v133 (owner): Samsung order fixed — add Deutsch language (Keep current) BEFORE search/Text-to-speech/Install voice data, no going back: install app → add language → search pick Google → ⚙️ Install voice data download Germany → test.
 - v134 (owner): iPhone Fix Audio step 1 names detected iOS version + exact search word (iOS 26+ Read & Speak, older Spoken Content) with Copy; version unreadable shows both labelled by version. Confusing other-term step removed.
 - v136 (owner): quiz "Don't know" stays BEFORE answering only; after answering actions row hides and feedback card takes its place in flow below options, scrolled into view — never overlaps controls.
+- v137 (owner): Undo action removed from all popup/toasts (plain toast only; exercise word-order Undo button unchanged).

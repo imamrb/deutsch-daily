@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v136";
+  var APP_VERSION = "v137";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -294,11 +294,10 @@
   function toast(msg, ms, kind) { showToast(toastHtml(msg, kind || toastKind(msg)), ms || 2600); }
   function toastAction(msg, label, fn, kind) {
     showToast(toastHtml(msg, kind || toastKind(msg)) +
-       '<button type="button" class="toast-action" id="toast-action"' + (label === "Undo" ? " data-toast-undo" : "") + ">" + esc(label) + "</button>", 6000);
+       '<button type="button" class="toast-action" id="toast-action"' + ">" + esc(label) + "</button>", 6000);
     var b = document.getElementById("toast-action");
     if (b) b.addEventListener("click", function () { $("#toast").classList.remove("show"); fn(); });
   }
-  function toastUndo(msg, undoFn) { toastAction(msg, "Undo", undoFn, "ok"); }
 
   /* Sound effects (owner, Apple-inspired): soft sine/triangle tones,
      short natural decay, gentle envelopes, master compressor so nothing
@@ -397,7 +396,7 @@
   document.addEventListener("pointerdown", function (e) {
     var t = e.target; if (!t.closest) return;
     if (t.closest("[data-speak],[data-exam-play],[data-no-sfx]")) return;
-    var undo = t.closest("[data-toast-undo],[data-w-undo],[data-fc-undo],[data-fc-list-undo]");
+    var undo = t.closest("[data-w-undo],[data-fc-undo],[data-fc-list-undo]");
     if (undo) { if (!undo.disabled) sfx("undo"); return; }
     var inp = t.closest("input[type=checkbox],input[type=radio]");
     if (!inp) { var lab = t.closest("label"); if (lab) inp = lab.querySelector("input[type=checkbox],input[type=radio]"); }
@@ -512,21 +511,12 @@
       awardXP(perfect?50:30, perfect?"Perfect lesson":"Lesson complete", "lesson:"+day); }
     touchStreak(); checkAchievements(); save();
     if (!opts.quiet) {
-      toastUndo("Day " + day + " complete", function () {
-        redoLesson(day, { quiet: true, undoOfComplete: true }); render();
-      });
+      toast("Day " + day + " complete", 3600);
     }
     return added;
   }
   function redoLesson(day, opts) {
     opts = opts || {};
-    var snapshot = {
-      wasDone: S.completedDays.indexOf(day) >= 0,
-      blocks: JSON.parse(JSON.stringify(S.blocks[day] || {})),
-      attempts: S.exerciseAttempts && S.exerciseAttempts[day] ? JSON.parse(JSON.stringify(S.exerciseAttempts[day])) : null,
-      stepsDone: S.lessonStepsDone && S.lessonStepsDone[day] ? S.lessonStepsDone[day].slice() : null,
-      mistakes: S.mistakes.filter(function (m) { return m.day === day; })
-    };
     S.completedDays = S.completedDays.filter(function (d) { return d !== day; });
     if (S.lessonStepsDone) delete S.lessonStepsDone[day];
     if (S.srs) { delete S.srs.lessonWordsDone[day]; delete S.srs.lessonBatch[day]; }
@@ -536,17 +526,7 @@
     recordHistory(day, "redone");
     save();
     if (!opts.quiet) {
-      toastUndo("Day " + day + " reset — ready to redo (notes kept)", function () {
-        if (snapshot.wasDone && S.completedDays.indexOf(day) < 0) {
-          S.completedDays.push(day); S.completedDays.sort(function (a, b) { return a - b; });
-        }
-        S.blocks[day] = snapshot.blocks;
-        if (snapshot.stepsDone) { S.lessonStepsDone = S.lessonStepsDone || {}; S.lessonStepsDone[day] = snapshot.stepsDone; }
-        if (snapshot.attempts) { S.exerciseAttempts = S.exerciseAttempts || {}; S.exerciseAttempts[day] = snapshot.attempts; }
-        snapshot.mistakes.forEach(function (m) { S.mistakes.push(m); });
-        recordHistory(day, "completed");
-        save(); render();
-      });
+      toast("Day " + day + " reset — ready to redo (notes kept)", 3600);
     }
   }
   function today() { return SRS.todayStr(); }
@@ -732,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=136";
+        sc.src = "js/data/wordbank.js?v=137";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1973,35 +1953,6 @@
   }
   /* Step/lesson completion celebration, shown where the user lands:
      next step after Done, Home after Finish. */
-  /* Undo a step/lesson completion: unmark, refund XP, drop XP events so
-     redoing can earn again. Cards/notes kept. */
-  function undoStepCompletion(c) {
-    var day = c.day, i = c.undoStep, g = game();
-    S.lessonStepsDone = S.lessonStepsDone || {};
-    var steps = (S.lessonStepsDone[day] || []).filter(function (x) { return x !== i; });
-    if (c.lessonComplete) {
-      S.completedDays = S.completedDays.filter(function (d) { return d !== day; });
-      S.blocks[day] = {};
-      recordHistory(day, "redone"); /* cloud merge: latest history wins */
-      var a = (S.activity || {})[today()];
-      if (a && a.lessons > 0) a.lessons -= 1;
-      delete g.xpEvents["lesson:" + day];
-      g.perfectLessons = g.perfectLessons.filter(function (d) { return d !== day; });
-    }
-    S.lessonStepsDone[day] = steps;
-    if (c.xp) {
-      g.xp = Math.max(0, g.xp - c.xp);
-      var t = today();
-      if (g.xpLog[t]) g.xpLog[t] = Math.max(0, g.xpLog[t] - c.xp);
-      delete g.xpEvents["step:" + day + ":" + i];
-      var li = levelInfo(g.xp);
-      g.leaderboard = { xp: g.xp, level: li.level, title: li.title, updatedAt: STORE.nowIso() };
-    }
-    save();
-    toast("Undone — " + (c.lessonComplete ? "lesson" : c.step) + " not complete");
-    location.hash = "#/lesson/" + day + "/step/" + i;
-    render();
-  }
   function celebrateToast(day) {
     var c = window.__ddCelebrate;
     if (!c) return false;
@@ -2011,9 +1962,7 @@
       ? "Day " + c.day + " lesson complete" + (c.xp ? " · +" + c.xp + " XP" : "") + " — next lesson ready"
       : "✓ " + c.step + " done" + (c.xp ? " · +" + c.xp + " XP" : "") +
         (c.next ? " — next: " + c.next : "");
-    if (c.undoStep != null) {
-      toastUndo(msg, function () { undoStepCompletion(c); });
-    } else toast(msg, 3600);
+    toast(msg, 3600);
     if (c.xp) confetti();
     return true;
   }
@@ -4195,7 +4144,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=136";
+      sc.src = "js/data/exam.js?v=137";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
