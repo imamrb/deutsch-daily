@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v144";
+  var APP_VERSION = "v145";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=144";
+        sc.src = "js/data/wordbank.js?v=145";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3649,8 +3649,10 @@
         (n ? ' <span class="chip">' + n + "</span>" : "") + "</summary>" + deckHtml() + "</details>";
     }
     function drawCardsHome() {
+      /* Cards home = paused screen unified (owner): stats, due line,
+         Resume primary when a session is paused, deck folded.
+         Tapping the Cards tab never jumps straight into a session. */
       var active = findSession("cards", null);
-      if (active) { mountCardsSession(active); return; }
       var due = dueKeysToday(), left = newCardsLeftToday();
       var pool = newWordsPool();
       var fresh = left > 0 ? pool : [];
@@ -3665,7 +3667,15 @@
             '<button type="button" class="btn small quiet-btn" id="srs-suggest-x" aria-label="Dismiss for today">Dismiss</button></div>'
           : "") +
         '<section class="card cards-primary" aria-label="Cards actions"><div class="srs-home-actions">' +
-        (due.length
+        '<p class="cards-due-line"><span aria-hidden="true">🔁</span> ' +
+        (due.length ? due.length + (due.length === 1 ? " word" : " words") + " due today"
+          : "No reviews due today") + "</p>" +
+        (active
+          ? '<p class="empty-line cards-paused-line">' +
+            (active.practice ? "Learning review" : active.kind === "review" ? "Review" : "New words") +
+            " paused</p>" +
+            '<button type="button" class="btn primary block" id="srs-resume">Resume</button>'
+          : (due.length
           ? '<button type="button" class="btn primary block" id="srs-review">Review ' +
             Math.min(SRS.CHUNK, due.length) + (Math.min(SRS.CHUNK, due.length) === 1 ? " word</button>" : " words</button>")
           : "") +
@@ -3682,7 +3692,7 @@
           ? '<button type="button" class="btn block" id="srs-review-learning">' +
             '<span aria-hidden="true">🌱</span> Review learning words (' + learningCount + ")</button>" +
             '<p class="small muted cards-practice-note">Practice now — your review schedule stays the same.</p>'
-          : "") +
+          : "")) +
         "</div></section>" +
         cardsDeckHtml() +
         '<details class="accordion"><summary>Add word</summary>' +
@@ -3697,6 +3707,8 @@
       if (x) x.addEventListener("click", function () {
         srs().dismissedReviewOn = today(); touchSrs(); save(); drawCardsHome();
       });
+      var resumeBtn = $("#srs-resume", el);
+      if (resumeBtn) resumeBtn.addEventListener("click", function () { mountCardsSession(active); });
       var rb = $("#srs-review", el);
       if (rb) rb.addEventListener("click", startReview);
       var lb = $("#srs-learn", el);
@@ -4190,7 +4202,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=144";
+      sc.src = "js/data/exam.js?v=145";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

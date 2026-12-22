@@ -2543,3 +2543,5 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .done-actions .btn.primary{min-height:56px}
 .srs-done-zone .srs-home-actions{justify-items:center}
 .srs-learn-more{display:block;width:min(100%,340px);min-height:56px;margin:var(--s4) auto;font-size:1.05rem}
+.cards-due-line{margin:0;text-align:center;font-weight:700;font-size:1.02rem}
+.cards-paused-line{justify-content:center;margin:0}
