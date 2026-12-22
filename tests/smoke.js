@@ -132,4 +132,23 @@ ok("view switch resets transient state", () => {
   assert.ok(app.includes("wIdx = 0; wHistory = []"));
   assert.ok(app.includes("queue = queue.slice(idx); idx = 0; flipped = false; lastGrade = null;"));
 });
+ok("grammar tips coverage", () => {
+  // v102 owner: every lesson gets a topic-matched tip, no generic filler
+  const fs = require("fs");
+  global.window = {};
+  for (const f of ["level-a1","level-a2","level-b1","level-exam"]) {
+    const prev = global.window.DD_LESSONS || [];
+    eval(fs.readFileSync(__dirname + "/../js/data/" + f + ".js", "utf8"));
+    global.window.DD_LESSONS = prev.concat(global.window.DD_LESSONS.filter(l => !prev.find(x => x.day === l.day)));
+  }
+  const tips = require("../js/grammar-tips.js");
+  const seen = {};
+  for (const l of global.window.DD_LESSONS) {
+    const t = tips.tipFor(l);
+    assert.ok(t && t.formula && t.tip, "no tip day " + l.day + " " + l.grammar.title);
+    seen[t.formula] = (seen[t.formula] || 0) + 1;
+  }
+  assert.ok(Object.keys(seen).length >= 60, "tips too generic: " + Object.keys(seen).length);
+  assert.ok(Math.max(...Object.values(seen)) <= 8, "one tip repeated everywhere");
+});
 console.log("\n" + n + " smoke tests passed");

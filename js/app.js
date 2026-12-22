@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v101";
+  var APP_VERSION = "v102";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=101";
+        sc.src = "js/data/wordbank.js?v=102";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -880,9 +880,28 @@
       return j === 0 ? '<p class="grammar-lead">' + rich(s) + "</p>"
         : '<p class="grammar-rule">' + rich(s) + "</p>";
     });
+    /* v102 owner: tips & tricks — formula, memory hook, right-vs-wrong
+       contrast, matched to this lesson's grammar topic
+       (js/grammar-tips.js). No match -> no box, no filler. */
+    var gt = window.DD_GRAMMAR_TIPS && window.DD_GRAMMAR_TIPS.tipFor(lesson);
+    var gtTable = gt && gt.table ? '<div class="sheet-wrap tips-table-wrap" tabindex="0" aria-label="Grammar table">' +
+      '<table class="sheet-table cols-' + gt.table.head.length + '"><thead><tr>' +
+      gt.table.head.map(function (h) { return '<th scope="col">' + rich(h) + "</th>"; }).join("") +
+      "</tr></thead><tbody>" +
+      gt.table.rows.map(function (r) {
+        return "<tr>" + r.map(function (c, i) {
+          return i === 0 ? '<th scope="row">' + rich(c) + "</th>" : "<td>" + rich(c) + "</td>";
+        }).join("") + "</tr>";
+      }).join("") + "</tbody></table></div>" : "";
+    var tips = gt ? '<div class="grammar-tips" role="note"><span class="grammar-tips-label">Tips &amp; tricks</span>' +
+      '<p class="grammar-formula">' + rich(gt.formula) + "</p>" + gtTable +
+      "<p>" + rich(gt.tip) + "</p>" +
+      (gt.wrong && gt.right ? '<p class="grammar-contrast"><span class="grammar-wrong"><span aria-hidden="true">✕</span> ' +
+        esc(gt.wrong) + '</span><span class="grammar-right"><span aria-hidden="true">✓</span> ' +
+        esc(gt.right) + "</span></p>" : "") + "</div>" : "";
     return '<div class="grammar-explanation"><h3>Explanation</h3>' + paras.join("") +
       (caution ? '<div class="grammar-watch" role="note"><span class="grammar-watch-label">Watch out</span><p>' +
-        rich(caution) + "</p></div>" : "") + "</div>";
+        rich(caution) + "</p></div>" : "") + tips + "</div>";
   }
   function tappable(text) {
     return esc(text).split(/(\s+)/).map(function (tok) {
@@ -3367,7 +3386,10 @@
     }
     el.innerHTML = "<h1>Grammar</h1>" + DATA.grammarSheets.map(function (g) {
       var cols = g.table.head.length, scroll = cols >= 6;
+      var sheetTip = window.DD_GRAMMAR_TIPS && window.DD_GRAMMAR_TIPS.sheetTip(g.title);
       return '<details class="accordion sheet"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p class=\"sheet-intro\">" + sheetRich(g.intro) + "</p>" +
+        (sheetTip ? '<div class="grammar-tips sheet-tip" role="note"><span class="grammar-tips-label">Memory hook</span><p>' +
+          sheetRich(sheetTip) + "</p></div>" : "") +
         (scroll ? '<p class="sheet-scroll-hint">Scroll for all verbs ' + ICON.arrowR + "</p>" : "") +
         '<div class="sheet-wrap' + (scroll ? " sheet-scroll" : "") + '" tabindex="0" aria-label="' + esc(g.title) + ' table">' +
         '<table class="sheet-table cols-' + cols + '"><thead><tr>' +
@@ -3567,7 +3589,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=101";
+      sc.src = "js/data/exam.js?v=102";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

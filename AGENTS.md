@@ -331,3 +331,13 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
   no dotted tap underline, German semibold. Cheat tables: parenthetical
   = muted sub-line, no hyphen/anywhere word-breaking (details.accordion
   override), wider first column, row headers sentence case.
+
+- v102 grammar tips & tricks (owner): every lesson Grammar step gets a
+  topic-matched Tips & tricks box (js/grammar-tips.js, rule-matched by
+  grammar title, specific->general, review lessons inherit reviewed
+  topic): formula + memory hook + right-vs-wrong contrast (133/156) +
+  formatted colour-coded table where forms were listed in prose
+  (60/156 lessons; conjugation, article/case, word-order tables,
+  der blue/die rose/das teal, fit 393px). Cheat sheets get a Memory
+  hook line each. Smoke guard: 156/156 coverage, >=60 distinct tips,
+  no tip repeated >8 times (no generic filler).

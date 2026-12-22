@@ -2097,3 +2097,17 @@ details.accordion .sheet-table th,details.accordion .sheet-table td{overflow-wra
 @media(max-width:380px){.sheet-table.cols-5{font-size:.79rem}details.accordion .sheet-table th,details.accordion .sheet-table td{padding:7px 5px}}
 
 .sheet-table.cols-5 thead th{font-size:.66rem}
+
+/* v102 grammar tips & tricks (owner): formula + memory hook +
+   right-vs-wrong contrast, topic-matched per lesson. */
+.grammar-tips{margin:12px 0 2px;padding:12px 14px;border-radius:14px;background:var(--grammar-tint);border:1px solid var(--border)}
+.grammar-tips-label{display:block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.grammar-tips p{margin:0 0 8px;line-height:1.6}
+.grammar-tips p:last-child{margin-bottom:0}
+.grammar-formula{font-weight:700;font-size:1.02rem;line-height:1.55}
+.grammar-contrast{display:flex;flex-direction:column;gap:3px;font-weight:600}
+.grammar-wrong{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px}
+.grammar-right{color:var(--green)}
+.sheet-tip{margin:10px 0 12px;max-width:65ch}
+.tips-table-wrap{margin:4px 0 10px}
+.grammar-tips .sheet-table{background:var(--surface);border-radius:10px;overflow:hidden}
