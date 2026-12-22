@@ -92,7 +92,17 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v121";
+  var APP_VERSION = "v122";
+  /* Add to Home Screen: keep Chrome/Android's install prompt for the
+     Welcome step button (never auto-shown). */
+  var deferredInstallPrompt = null;
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); deferredInstallPrompt = e;
+    var b = document.getElementById("welcome-install");
+    var onIphone = document.querySelector('[data-home-platform="iphone"].active');
+    if (b && !onIphone) b.hidden = false;
+  });
+  window.addEventListener("appinstalled", function () { deferredInstallPrompt = null; });
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +732,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=121";
+        sc.src = "js/data/wordbank.js?v=122";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4167,7 +4177,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=121";
+      sc.src = "js/data/exam.js?v=122";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5008,8 +5018,48 @@
       return '<div class="w-field" data-field="' + id + '"><label for="' + id + '">' + label + "</label>" +
         control + '<p class="w-error" id="' + id + '-error" role="alert" hidden>' + err + "</p></div>";
     }
-    var form =
-      '<form id="welcome-form" novalidate>' +
+    /* Add to Home Screen (owner): platform detected, manual switch,
+       plain numbered steps. Already installed = say so, no steps. */
+    var homeBrand = detectDevice().brand;
+    var homePlatform = homeBrand === "iphone" ? "iphone" : homeBrand === "other" ? "other" : "android";
+    var alreadyHome = (window.matchMedia && matchMedia("(display-mode: standalone)").matches) ||
+      navigator.standalone === true;
+    function homeStepsHtml(platform) {
+      if (platform === "iphone") return "<li>Tap <b>Share</b> — the square with an arrow, at the bottom of Safari.</li>" +
+        "<li>Scroll down. Tap <b>Add to Home Screen</b>.</li>" +
+        "<li>Tap <b>Add</b>. Deutsch Daily is now on your Home Screen.</li>";
+      if (platform === "android") return "<li>Tap the <b>⋮ menu</b> at the top of Chrome.</li>" +
+        "<li>Tap <b>Install app</b> — or <b>Add to Home screen</b>.</li>" +
+        "<li>Tap <b>Install</b> / <b>Add</b>. Deutsch Daily is now on your Home Screen.</li>";
+      return "<li>Open your browser <b>menu</b>.</li>" +
+        "<li>Tap <b>Install app</b> or <b>Add to Home Screen</b>.</li>" +
+        "<li>Confirm with <b>Install</b> / <b>Add</b>.</li>";
+    }
+    var homeStep =
+      '<h2 class="w-section">Add to Home Screen</h2>' +
+      (alreadyHome
+        ? '<div class="w-group"><p class="w-home-done">✓ Already on your Home Screen. Open it from there any time.</p></div>'
+        : '<p class="w-lede w-home-lede">One tap to open, like a normal app. Takes 10 seconds.</p>' +
+          '<div class="segmented w-segmented w-home-seg" role="group" aria-label="Your phone">' +
+          [["iphone", "iPhone"], ["android", "Android"], ["other", "Other"]].map(function (x) {
+            return '<button type="button" class="w-seg' + (homePlatform === x[0] ? " active" : "") +
+              '" data-home-platform="' + x[0] + '" aria-pressed="' + (homePlatform === x[0]) + '">' + x[1] + "</button>";
+          }).join("") + "</div>" +
+          '<div class="w-group"><ol class="w-home-steps" id="welcome-home-steps">' +
+          homeStepsHtml(homePlatform) + "</ol>" +
+          '<button type="button" class="btn block w-install" id="welcome-install"' +
+          (deferredInstallPrompt && homePlatform !== "iphone" ? "" : " hidden") + ">Install app</button></div>" +
+          '<p class="w-note">Skip it and it still works in the browser. You can add it later.</p>');
+    var valueStep =
+      '<h1 class="w-title">Learn German,<br>a little every day.</h1>' +
+      '<p class="w-lede">156 short lessons from A1 to B1 — words, grammar, listening and speaking, with exam practice at the end.</p>' +
+      '<ul class="w-value">' +
+      "<li>" + ICON.clock + "<span><b>30 minutes a day</b> is enough to start</span></li>" +
+      "<li>" + ICON.repeat + "<span>New words <b>come back as flashcards</b> until they stick</span></li>" +
+      "<li>" + ICON.speaker + "<span>Every word and dialogue <b>spoken aloud</b></span></li></ul>";
+    var steps = [];
+    if (!returning) steps.push(valueStep);
+    steps.push(
       '<h2 class="w-section">About you</h2>' +
       '<div class="w-group">' +
       field("welcome-name", "Name",
@@ -5041,15 +5091,20 @@
         esc(profileKnown ? (S.settings.age || "") : "") + '">',
         "Age 5–110, or leave it blank.") +
       "</div>" +
-      '<p class="w-preview" id="welcome-preview" aria-live="polite"></p>' +
-      '<h2 class="w-section">Your plan</h2>' +
+      '<p class="w-preview" id="welcome-preview" aria-live="polite"></p>');
+    steps.push(
+      '<h2 class="w-section">Your level</h2>' +
       '<div class="w-group">' +
       '<div class="w-two">' +
       field("welcome-current", "Now",
         '<select id="welcome-current" aria-label="Current level">' + levelOpts(LEVEL_ORDER.slice(0, 6), curLevel) + "</select>", "") +
       field("welcome-target", "Target",
         '<select id="welcome-target" aria-label="Target level">' + levelOpts(LEVEL_ORDER.slice(1), tarLevel) + "</select>", "") +
-      "</div>" +
+      "</div></div>" +
+      '<p class="w-note">Not sure? Start at Basic — lessons build up step by step.</p>');
+    steps.push(
+      '<h2 class="w-section">Your pace</h2>' +
+      '<div class="w-group">' +
       '<div class="w-field"><span class="w-label" id="welcome-pace-label">Pace · 6 days a week</span>' +
       '<div class="segmented w-segmented w-pace" role="radiogroup" aria-labelledby="welcome-pace-label">' +
       PACE_PRESETS.map(function (x) {
@@ -5059,9 +5114,27 @@
       }).join("") + "</div></div>" +
       '<p class="w-projection" id="welcome-projection" aria-live="polite"></p>' +
       "</div>" +
-      '<p class="w-note">Saved on this device only. Change anything later in Settings.</p>' +
-      '<div class="w-startbar"><button type="submit" class="btn primary block w-start" id="welcome-save">' +
-      (returning ? "Save and continue" : "Start") + "</button></div>" +
+      '<p class="w-note">Saved on this device only. Change anything later in Settings.</p>');
+    steps.push(homeStep);
+    var form =
+      '<form id="welcome-form" novalidate>' +
+      (returning ? "" :
+        '<div class="w-wizard-head"><span class="w-step-label" id="welcome-step-label" aria-live="polite"></span>' +
+        '<div class="segmented w-segmented w-view-seg" role="group" aria-label="Welcome view">' +
+        '<button type="button" class="w-seg active" id="welcome-view-one" aria-pressed="true">One by one</button>' +
+        '<button type="button" class="w-seg" id="welcome-view-list" aria-pressed="false">List</button>' +
+        "</div></div>" +
+        '<div class="progress w-progress" role="progressbar" aria-label="Welcome progress" aria-valuemin="1" aria-valuemax="' +
+        steps.length + '" aria-valuenow="1" id="welcome-progress"><i id="welcome-bar"></i></div>') +
+      steps.map(function (html, i) {
+        return '<div class="w-step" data-wstep="' + i + '" tabindex="-1">' + html + "</div>";
+      }).join("") +
+      '<div class="w-nav" id="welcome-nav">' +
+      '<button type="button" class="btn w-back" id="welcome-prev">Back</button>' +
+      '<button type="button" class="btn primary w-next" id="welcome-next">Next</button>' +
+      '<button type="submit" class="btn primary w-next" id="welcome-save">' +
+      (returning ? "Save and continue" : "Start learning") + "</button></div>" +
+      (returning ? "" : '<button type="submit" class="w-skip" id="welcome-skip">Skip for now</button>') +
       "</form>";
     el.innerHTML = '<section class="welcome">' +
       (returning
@@ -5069,13 +5142,7 @@
           '<p class="w-lede">Your plan and progress are as you left them.</p>' +
           '<button type="button" class="btn primary block w-start" id="welcome-back">Continue as ' + esc(u.name) + "</button>" +
           '<details class="accordion w-update"><summary>Update profile or plan</summary>' + form + "</details>"
-        : '<h1 class="w-title">Learn German,<br>a little every day.</h1>' +
-          '<p class="w-lede">156 short lessons from A1 to B1 — words, grammar, listening and speaking, with exam practice at the end.</p>' +
-          '<ul class="w-value">' +
-          "<li>" + ICON.clock + "<span><b>30 minutes a day</b> is enough to start</span></li>" +
-          "<li>" + ICON.repeat + "<span>New words <b>come back as flashcards</b> until they stick</span></li>" +
-          "<li>" + ICON.speaker + "<span>Every word and dialogue <b>spoken aloud</b></span></li></ul>" +
-          form) +
+        : form) +
       "</section>";
 
     function val(id) { var n = $("#" + id, el); return n ? n.value.trim() : ""; }
@@ -5145,8 +5212,7 @@
     });
     preview(); projection();
 
-    $("#welcome-form", el).addEventListener("submit", function (e) {
-      e.preventDefault();
+    function validateProfile() {
       var name = val("welcome-name"), gender = radio("welcome-gender"),
         country = val("welcome-country"), city = val("welcome-city"), ageRaw = val("welcome-age");
       var age = parseInt(ageRaw, 10);
@@ -5159,8 +5225,14 @@
         var target = firstBad === "welcome-gender"
           ? el.querySelector('input[name="welcome-gender"]') : $("#" + firstBad, el);
         if (target) { ensureVisible(target.closest(".w-field") || target, 18); target.focus({ preventScroll: true }); }
-        return;
+        return false;
       }
+      return true;
+    }
+    function persistWelcome() {
+      var name = val("welcome-name"), gender = radio("welcome-gender"),
+        country = val("welcome-country"), city = val("welcome-city"), ageRaw = val("welcome-age");
+      var age = parseInt(ageRaw, 10);
       var pr = radio("welcome-preset") || "light", mins = paceMinutes(pr);
       var cur = val("welcome-current"), tar = val("welcome-target");
       var planChanged = !returning || pr !== S.plan.preset || cur !== S.plan.currentLevel ||
@@ -5181,6 +5253,79 @@
         email: (S.user && S.user.email) || null, guest: false,
         signedIn: true, createdAt: (S.user && S.user.createdAt) || STORE.nowIso(), updatedAt: STORE.nowIso() };
       save();
+    }
+    /* Wizard: one thing per screen, List shows all (owner pattern).
+       Profile is saved before the Add to Home Screen step, so the
+       installed app opens signed in; personalisation reload happens
+       on Start. Returning users get the plain form, never blocked. */
+    var wStep = 0, wList = returning, wTotal = steps.length;
+    var profileStep = returning ? 0 : 1, homeStepIdx = wTotal - 1;
+    function showStep(focus) {
+      $all(".w-step", el).forEach(function (n, i) { n.hidden = !wList && i !== wStep; });
+      var label = $("#welcome-step-label", el);
+      if (label) label.textContent = wList ? "All steps" : "Step " + (wStep + 1) + " of " + wTotal;
+      var bar = $("#welcome-bar", el), prog = $("#welcome-progress", el);
+      if (bar) bar.style.width = (wList ? 100 : (wStep + 1) / wTotal * 100) + "%";
+      if (prog) prog.setAttribute("aria-valuenow", wList ? wTotal : wStep + 1);
+      $("#welcome-prev", el).hidden = wList || wStep === 0;
+      $("#welcome-next", el).hidden = wList || wStep === wTotal - 1;
+      $("#welcome-save", el).hidden = !wList && wStep !== wTotal - 1;
+      var skip = $("#welcome-skip", el);
+      if (skip) skip.hidden = wList || wStep !== wTotal - 1;
+      if (focus && !wList) {
+        window.scrollTo(0, 0);
+        var cur = el.querySelector('[data-wstep="' + wStep + '"]');
+        if (cur) cur.focus({ preventScroll: true });
+      }
+    }
+    function goNext() {
+      if (wStep === profileStep && !validateProfile()) return;
+      if (wStep === homeStepIdx - 1) persistWelcome(); /* before Add to Home Screen */
+      if (wStep < wTotal - 1) { wStep++; showStep(true); }
+    }
+    $("#welcome-next", el).addEventListener("click", goNext);
+    $("#welcome-prev", el).addEventListener("click", function () {
+      if (wStep > 0) { wStep--; showStep(true); }
+    });
+    function setView(list) {
+      wList = list;
+      [["welcome-view-one", !list], ["welcome-view-list", list]].forEach(function (x) {
+        var b = $("#" + x[0], el);
+        if (b) { b.classList.toggle("active", x[1]); b.setAttribute("aria-pressed", x[1]); }
+      });
+      showStep(false);
+    }
+    var viewOne = $("#welcome-view-one", el), viewList = $("#welcome-view-list", el);
+    if (viewOne) viewOne.addEventListener("click", function () { setView(false); });
+    if (viewList) viewList.addEventListener("click", function () { setView(true); });
+    $all("[data-home-platform]", el).forEach(function (b) {
+      b.addEventListener("click", function () {
+        homePlatform = b.getAttribute("data-home-platform");
+        $all("[data-home-platform]", el).forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle("active", on); x.setAttribute("aria-pressed", on);
+        });
+        $("#welcome-home-steps", el).innerHTML = homeStepsHtml(homePlatform);
+        var ib = $("#welcome-install", el);
+        if (ib) ib.hidden = !deferredInstallPrompt || homePlatform === "iphone";
+      });
+    });
+    var installBtn = $("#welcome-install", el);
+    if (installBtn) installBtn.addEventListener("click", function () {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.then(function () { deferredInstallPrompt = null; installBtn.hidden = true; });
+    });
+    showStep(false);
+
+    $("#welcome-form", el).addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!wList && wStep < wTotal - 1) { goNext(); return; } /* Enter = Next */
+      if (!validateProfile()) {
+        if (!wList) { wStep = profileStep; showStep(false); validateProfile(); }
+        return;
+      }
+      persistWelcome();
       /* Personalisation is applied at load, so a changed name/country
          needs one reload to reach lesson text (same as Settings). */
       location.hash = "#/";

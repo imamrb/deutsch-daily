@@ -2198,6 +2198,25 @@ body.title-collapsed .brand-text{opacity:0}
 .w-note{color:var(--muted);font-size:.88rem;text-align:center;margin:var(--s4) 0 0}
 .w-update{margin-top:var(--s4)}
 @media(max-width:360px){.w-title{font-size:1.7rem}.w-seg{font-size:.92rem}}
+/* v122 welcome wizard: one thing per screen + Add to Home Screen */
+.w-wizard-head{display:flex;align-items:center;justify-content:space-between;gap:var(--s25);margin:var(--s2) 0 var(--s25)}
+.w-step-label{font-weight:700;color:var(--muted);font-size:.92rem}
+.w-view-seg{flex:0 0 auto}
+.w-view-seg .w-seg{flex:0 0 auto;padding:6px 14px;min-height:44px}
+button.w-seg{border:0;background:transparent;font:inherit}
+.w-progress{margin:0 0 var(--s4)}
+.w-step{outline:none}
+.w-step .w-section:first-child{margin-top:0}
+.w-nav{display:flex;gap:var(--s25);margin-top:var(--s5)}
+.w-nav .w-back{flex:0 0 auto;min-height:56px;padding:0 22px;border-radius:16px;margin:0}
+.w-nav .w-next{flex:1;min-height:56px;font-size:1.08rem;border-radius:16px;margin:0}
+.w-skip{display:block;margin:var(--s25) auto 0;padding:10px 16px;min-height:44px;border:0;background:transparent;
+  color:var(--muted);font:inherit;font-weight:650;cursor:pointer}
+.w-home-lede{margin-bottom:var(--s3)}
+.w-home-seg{margin-bottom:var(--s3)}
+.w-home-steps{margin:0;padding-left:1.4rem;line-height:1.55;display:grid;gap:10px}
+.w-home-done{margin:0;line-height:1.5;font-weight:650}
+.w-install{min-height:52px;border-radius:14px;margin:var(--s3) 0 0}
 
 /* v108 Test Audio panel (Settings -> Audio + #/audio-test) */
 .audio-test .at-test{min-height:56px;font-size:1.05rem;border-radius:16px;margin:0}

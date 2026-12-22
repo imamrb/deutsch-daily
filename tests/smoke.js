@@ -269,4 +269,18 @@ ok("v116 test audio result colours", () => {
     ".at-result-line{color:var(--text)", ".at-say{color:var(--text)"])
     assert.ok(css.includes(k), k);
 });
+
+ok("v122 welcome wizard + add to home screen", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  for (const k of ["welcome-step-label", "welcome-view-one", "welcome-view-list",
+    "welcome-prev", "welcome-next", "welcome-skip", "data-home-platform",
+    "Add to Home Screen", "beforeinstallprompt", "deferredInstallPrompt",
+    "display-mode: standalone", "Start learning", "Skip for now",
+    "persistWelcome", "validateProfile"])
+    assert.ok(app.includes(k), k);
+  assert.ok(app.includes('homePlatform !== "iphone"'), "install btn must hide on iPhone steps");
+  assert.ok(css.includes(".w-nav .w-next") && css.includes(".w-home-steps"), "wizard css");
+});
 console.log("\n" + n + " smoke tests passed");
