@@ -525,8 +525,10 @@ ok("v178 lesson sections toggles, tree+completion adapt", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const store = fs.readFileSync(__dirname + "/../js/store.js", "utf8");
-  for (const k of ["words","grammar","dialogue","exercises","listening","speaking"])
+  for (const k of ["words","grammar","dialogue","listening","speaking"])
     assert.ok(app.includes('"' + k + '"') && store.includes(k + ": true"), k);
+  for (const k of ["quiz","writing","cards"])
+    assert.ok(app.includes('"' + k + '"') && store.includes(k + ": false"), k + " must default off");
   assert.ok(app.includes("function enabledSteps()") && app.includes("function sectionOn(i)"), "helpers gone");
   assert.ok(app.includes("st.enabled.map") && app.includes("steps.map(function (i, pos)"), "tree/list must use enabled steps");
   assert.ok(app.includes("enabledSteps().every"), "completion must follow enabled steps only");
@@ -577,7 +579,7 @@ ok("v183 no Finish step, lesson auto-completes", () => {
   assert.ok(app.includes("enabled.every(function (i) { return doneSteps.indexOf(i) >= 0; })"), "legacy all-sections-done must auto-complete");
   assert.ok(app.includes("lessonComplete = true"), "last section must auto-complete lesson");
   assert.ok(app.includes("[el.querySelector(\".intro-card\"), noteCard]"), "note/question must live in Intro");
-  assert.ok(app.includes("Intro always stays. The lesson completes by itself"), "settings copy stale");
+  assert.ok(app.includes("Intro always stays."), "settings copy stale");
   assert.ok(!app.includes(">Tap to flip"), "tap-to-flip text back on Cards");
 });
 
@@ -629,6 +631,19 @@ ok("v186 verb Listen speaks all forms + Perfekt", () => {
   assert.ok(verbs.includes("verbSpeakText(v.inf, v.present, v.perfekt)"), "Verbs Listen must speak forms");
   assert.ok(app.includes("verbSpeakText(w.de, verbForms, derivePerfekt(w.de))"), "Words-list verb Listen must speak forms");
   assert.ok(app.includes("present: c.present || w.v || derivePresent(w.d)"), "verbs without stored forms need derived grid");
+});
+
+ok("v187 Writing/Test-Quiz/Cards sections, default off", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes('[4, "quiz", "📝 Test / Quiz"]'), "Test / Quiz section missing");
+  assert.ok(app.includes('[7, "writing", "✍️ Writing"]'), "Writing section missing");
+  assert.ok(app.includes('[8, "cards", "🔁 Cards"]'), "Cards section missing");
+  assert.ok(app.includes("SECTION_DEFAULT_OFF = { quiz: 1, writing: 1, cards: 1 }"), "new sections must default off");
+  assert.ok(!app.includes('"Speaking & Writing"]'), "combined Speaking & Writing step back");
+  assert.ok(app.includes('id="lesson-cards-start"'), "Cards step start button missing");
+  assert.ok(app.includes("markEvidence(sess.day, 8)"), "Cards quiz must count as section evidence");
+  assert.ok(app.includes("startStudySelection(lesson.words"), "Cards step must study lesson words in SRS");
 });
 
 console.log("\n" + n + " smoke tests passed");
