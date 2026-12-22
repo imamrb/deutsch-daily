@@ -385,3 +385,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v127 (owner): Samsung language list shows Germany (not Deutschland) — Samsung guide says tap Germany; Xiaomi/Pixel Deutsch (Deutschland), may show German (Germany).
 - v128 (owner): guide end steps collapsed (Samsung 7-9 into one pick-Google/back/Test sound; same iPhone/Xiaomi/Pixel); gear wording = ⚙️ Settings icon; emoji always with plain text label, never alone.
 - v129 (owner): Samsung German system language is NOT required first — Google engine + Germany voice data essential; only if Germany missing in voice list: General management → Language → Add language → Deutsch → Keep current (display language unchanged), then back to voice download.
+- v130 (owner): Samsung add-language step in normal flow before voice download (General management → Language → Add language → Deutsch (Deutschland) → Keep current), after checking Germany/German in voice list; not conditional wording.
