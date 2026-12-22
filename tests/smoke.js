@@ -209,8 +209,8 @@ ok("v108 fix-audio guide + detection + voice selector", () => {
   const fs = require("fs");
   const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
   const audio = fs.readFileSync(__dirname + "/../js/audio.js", "utf8");
-  for (const k of ["Fix audio", "guideChooserHtml", "guideStepsHtml", "data-at-device",
-    "data-at-guide-back", "Samsung", "Xiaomi", "Redmi", "POCO", "Pixel",
+  for (const k of ["Fix audio", "guideChooserHtml", "guideStepsHtml", "#/audio-fix/",
+    "viewAudioFix", "#/audio-fix", "Back to Test", "Samsung", "Xiaomi", "Redmi", "POCO", "Pixel",
     "userAgentData", "getHighEntropyValues", "brandFromText", "Detected",
     "data-at-voice", "at-voices"])
     assert.ok(app.includes(k), k);

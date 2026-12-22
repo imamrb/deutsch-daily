@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v111";
+  var APP_VERSION = "v112";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -722,7 +722,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=111";
+        sc.src = "js/data/wordbank.js?v=112";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4151,7 +4151,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=111";
+      sc.src = "js/data/exam.js?v=112";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5551,21 +5551,17 @@
         "<li>Select that German voice / enable it as the speech voice.</li>" +
         "<li>Volume up, then come back here and tap <b>Test sound</b>.</li>";
     }
-    return '<div class="at-guide"><button type="button" class="btn small quiet-btn at-back" data-at-guide-back>' +
-      ICON.arrowL + "Back</button><h3>" + esc(name) + ": download a German voice</h3><ol>" + steps + "</ol>" + extra + "</div>";
+    return '<div class="at-guide"><ol>' + steps + "</ol>" + extra + "</div>";
   }
   function guideChooserHtml() {
     var det = detectDevice();
-    return '<div class="at-guide"><button type="button" class="btn small quiet-btn at-back" data-at-guide-close>' +
-      ICON.arrowL + "Back</button><h3>Fix audio — your device</h3>" +
-      '<p class="small muted">Detected: <b>' + esc(det.label) + "</b>. Pick another if that is wrong.</p>" +
+    return '<p class="small muted">We think this is: <b>' + esc(det.label) + "</b>. Pick another if that is wrong.</p>" +
       '<div class="at-devices" role="list">' + GUIDE_BRANDS.map(function (x) {
-        var on = guideBrand === x[0];
-        return '<button type="button" class="at-device' + (on ? " selected" : "") + '" data-at-device="' + x[0] +
-          '" aria-pressed="' + on + '"><span>' + x[1] + "</span>" +
+        return '<a class="at-device' + (det.brand === x[0] ? " selected" : "") +
+          '" href="#/audio-fix/' + x[0] + '"><span>' + x[1] + "</span>" +
           (det.brand === x[0] ? '<span class="chip">Detected</span>' : "") +
-          '<span class="menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></button>';
-      }).join("") + "</div></div>";
+          '<span class="menu-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg></span></a>';
+      }).join("") + "</div>";
   }
   function audioTestHtml() {
     detectDevice();
@@ -5574,8 +5570,7 @@
       ICON.speaker + " Test sound</button>" +
       '<p class="at-say">You should hear: “Guten Tag! Ich lerne Deutsch in Berlin.”</p>' +
       '<div class="at-result" data-at-result aria-live="polite"></div>' +
-      '<button type="button" class="btn block at-fix" data-at-fix>I heard nothing — fix it</button>' +
-      '<div data-at-guide hidden></div>' +
+      '<a class="btn block at-fix" href="#/audio-fix">I heard nothing — fix it</a>' +
       '<h3 class="at-h">Choose a voice</h3>' +
       '<p class="small muted at-say">Tap a voice to hear it. “Auto” is fine for most people.</p>' +
       '<div class="at-voices" data-at-voices role="radiogroup" aria-label="German voice"></div>' +
@@ -5617,7 +5612,7 @@
         resultBox.innerHTML = '<p class="at-result-line bad">No sound yet. Try this:</p>' +
           '<ol class="at-next-steps"><li>Turn the volume up.</li>' +
           '<li>On iPhone, turn the silent switch off.</li>' +
-          '<li>Tap <b>I heard nothing — fix it</b> below and follow the steps for your phone.</li></ol>';
+          '<li>Still nothing? <a href="#/audio-fix">Open the step-by-step fix</a>.</li></ol>';
       else
         resultBox.innerHTML = '<p class="at-result-line">' +
           (S.settings.muted ? "Sound is muted. Tap Test sound to turn it on."
@@ -5684,9 +5679,8 @@
         audioTestState = { result: "ok", error: "" }; refreshAudioTest(); return;
       }
       if (t.closest("[data-at-notheard]")) {
-        audioTestState = { result: "notheard", error: "" }; refreshAudioTest();
-        var fix = panel.querySelector("[data-at-fix]");
-        if (fix) ensureVisible(fix, 18);
+        audioTestState = { result: "notheard", error: "" };
+        location.hash = "#/audio-fix"; /* new page, not same-page clutter */
         return;
       }
       var voiceBtn = t.closest("[data-at-voice]");
@@ -5697,25 +5691,31 @@
         save(); playTest(); /* tap = preview + save, synchronously */
         return;
       }
-      var guide = panel.querySelector("[data-at-guide]"), fixBtn = panel.querySelector("[data-at-fix]");
-      if (t.closest("[data-at-fix]")) {
-        guide.innerHTML = guideChooserHtml(); guide.hidden = false; fixBtn.hidden = true;
-        ensureVisible(guide, 18); return;
-      }
-      var dev = t.closest("[data-at-device]");
-      if (dev) {
-        guideBrand = dev.dataset.atDevice; guideManual = true; /* manual override */
-        guide.innerHTML = guideStepsHtml(guideBrand);
-        ensureVisible(guide, 18); return;
-      }
-      if (t.closest("[data-at-guide-back]")) { guide.innerHTML = guideChooserHtml(); ensureVisible(guide, 18); return; }
-      if (t.closest("[data-at-guide-close]")) {
-        guide.hidden = true; guide.innerHTML = ""; fixBtn.hidden = false;
-        ensureVisible(fixBtn, 18); return;
-      }
     });
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(refreshAudioTest);
     refreshAudioTest();
+  }
+  function viewAudioFix(el, brand) {
+    detectDevice();
+    var valid = GUIDE_BRANDS.some(function (x) { return x[0] === brand; });
+    if (valid) {
+      guideBrand = brand; guideManual = true;
+      var name = GUIDE_BRANDS.filter(function (x) { return x[0] === brand; })[0][1];
+      el.innerHTML = '<a class="btn small quiet-btn at-back" href="#/audio-fix">' + ICON.arrowL + "All devices</a>" +
+        "<h1>" + esc(name) + "</h1>" +
+        '<p class="muted">Download a German voice, step by step.</p>' +
+        '<div class="card">' + guideStepsHtml(brand) + "</div>" +
+        '<a class="btn primary block at-fix" href="#/audio-test">Back to Test sound</a>';
+      return;
+    }
+    el.innerHTML = '<a class="btn small quiet-btn at-back" href="#/audio-test">' + ICON.arrowL + "Back to Test</a>" +
+      "<h1>No audio? Fix it</h1>" +
+      '<p class="muted">First, two quick checks:</p>' +
+      '<div class="card"><ol class="at-next-steps">' +
+      "<li>Turn the volume up.</li>" +
+      "<li>On iPhone, turn the silent switch off (the small switch on the side).</li></ol>" +
+      '<p class="small muted">Then tap Test again. Still nothing? Your phone may need a German voice — pick your device:</p>' +
+      guideChooserHtml() + "</div>";
   }
   function viewAudioTest(el) {
     el.innerHTML = "<h1>Test audio</h1>" +
@@ -6028,6 +6028,7 @@ $("#vocab-export", el).addEventListener("click", function () {
       else if (route === "journal") viewJournal(el);
       else if (route === "settings") viewSettings(el);
       else if (route === "audio-test") viewAudioTest(el);
+      else if (route === "audio-fix") viewAudioFix(el, parts[1]);
       else if (route === "more") viewProfileTab(el); /* legacy #/more */
       else if (route === "help") viewHelp(el);
       else if (route === "exam") viewExam(el);
