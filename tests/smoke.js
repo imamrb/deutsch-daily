@@ -680,5 +680,38 @@ ok("v191 English-first card in Cards + lesson Words", () => {
   assert.ok(css.includes(".list-card.open .word-row-en{font-size:1.3rem"), "expanded meaning bigger");
 });
 
+ok("v192 full telc A1+A2 mocks (15+15+form/message+3 Teile, 36/60)", () => {
+  const fs = require("fs");
+  const X = require("../js/data/exam.js");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  for (const k of ["telcA1", "telcA2"]) {
+    const m = X.modes[k];
+    assert.ok(m && m.scoring.type === "total" && m.scoring.max === 60 && m.scoring.pass === 36, k + " scoring");
+    assert.deepStrictEqual(m.sections.map(x => x.id), ["listening", "reading", "writing", "speaking"], k + " order");
+    const count = id => { const sec = m.sections.find(x => x.id === id); let n = 0;
+      (sec.texts || sec.clips || []).forEach(t => n += t.items.length); return n; };
+    assert.strictEqual(count("listening"), 15, k + " Hören 15");
+    assert.strictEqual(count("reading"), 15, k + " Lesen 15");
+    const w = m.sections.find(x => x.id === "writing");
+    assert.strictEqual(w.task.form.length, 5, k + " form 5");
+    assert.strictEqual(m.sections.find(x => x.id === "speaking").parts.length, 3, k + " Sprechen 3 Teile");
+    const ids = new Set();
+    m.sections.forEach(sec => {
+      (sec.texts || sec.clips || []).forEach(t => t.items.forEach(i => {
+        assert.ok(!ids.has(i.id), "dup " + i.id); ids.add(i.id);
+        assert.ok(i.options.includes(i.answer), i.id + " answer not in options");
+        assert.strictEqual(new Set(i.options).size, i.options.length, i.id + " dup options");
+      }));
+      (sec.task && sec.task.form || []).forEach(i => {
+        assert.ok(i.options.includes(i.answer), i.id + " form answer");
+      });
+    });
+  }
+  assert.ok(app.includes("data-exam-full") && app.includes('scoring.type === "total"'), "full mock wiring");
+  assert.ok(app.includes("t.form.map(itemHtml)"), "form rendered in writing");
+  assert.ok(!app.includes("listNoteHtml") && !app.includes('srs-note">\\uD83D\\uDCA1'),
+    "💡 notes must stay removed from Words/Cards");
+});
+
 console.log("\n" + n + " smoke tests passed");
 

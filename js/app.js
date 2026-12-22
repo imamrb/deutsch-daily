@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v191";
+  var APP_VERSION = "v192";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -1122,15 +1122,14 @@
       var k = sess.keys[sess.learnIdx], w = sess.words[k];
       if (!w) { sess.phase = "quiz"; saveSession(sess); draw(); return; }
       var label = sess.label || "New words"; /* one simple progress only, no batch counters (owner) */
-      /* v191 owner design (Cards + lesson Words): English first —
+      /* v192 owner design (Cards + lesson Words): English first —
          front = emoji + English only, nothing gives the German away.
          Flipped = emoji, German hero, type/level in the top corners,
          conjugation for verbs, muted Plural/Perfekt, centered
-         example + translation, note, one audio background. */
+         example + translation, one audio background. */
       var type = wordType(w);
       var verbForms = type === "verb" ? (w.verbForms || derivePresent(w.de)) : null;
       var perfekt = type === "verb" ? derivePerfekt(w.de) : "";
-      var note = w.note || (type === "verb" ? verbNoteFallback(w.de, perfekt) : "");
       var listenBtn = '<button type="button" class="srs-audio-btn" data-srs-speak aria-label="Listen to ' +
         esc(w.de) + '">\uD83D\uDD0A Listen</button>';
       var audioBack = '<div class="srs-card-audio">' + listenBtn +
@@ -1154,7 +1153,6 @@
           (perfekt ? '<p class="srs-meta muted">Perfekt <span lang="de">' + esc(perfekt) + "</span></p>" : "") +
           (w.example ? '<p class="srs-example srs-example-de" lang="de">' + esc(w.example) + "</p>" : "") +
           (w.exampleEn ? '<p class="srs-example muted">' + esc(w.exampleEn) + "</p>" : "") +
-          (note ? '<p class="srs-note">\uD83D\uDCA1 ' + esc(note) + "</p>" : "") +
           audioBack +
         "</div></div></div>" +
         '<button type="button" class="btn primary block srs-next" data-srs-next>Next</button>' +
@@ -1691,9 +1689,6 @@
     return listMetaHtml("Example", '<b lang="de">' + esc(example) + "</b>" +
       (exampleEn ? '<span class="list-example-en">' + esc(exampleEn) + "</span>" : ""));
   }
-  function listNoteHtml(note) {
-    return note ? listMetaHtml("\uD83D\uDCA1 Note", esc(note)) : "";
-  }
   function listAudioHtml(de, example, extraBtns, speakText) {
     return '<div class="word-row-actions list-audio"><button type="button" class="btn small list-audio-btn" data-speak="' + esc(speakText || de) +
       '" aria-label="Listen to ' + (speakText ? "all forms of " : "") + esc(de) + '">\uD83D\uDD0A Listen</button>' +
@@ -1726,13 +1721,12 @@
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
       (state ? " " + state : "") + (extra || "") + "</span></div>" +
       '<div class="word-row-ex list-detail">' +
-      listBadgesHtml(badges, null) /* v191 listing: no level */ +
+      listBadgesHtml(badges, null) /* v192 listing: no level */ +
       (verbForms ? verbGridHtml(verbForms) : "") +
       (w.plural ? listMetaHtml("Plural", '<b lang="de">' + esc(w.plural) + "</b>") : "") +
       (type === "verb" && derivePerfekt(w.de) ? listMetaHtml("Perfekt", '<b lang="de">' + esc(derivePerfekt(w.de)) + "</b>" +
         ' <span class="chip">' + esc(derivePerfekt(w.de).split(" ")[0]) + "</span>") : "") +
       listExampleHtml(w.example, w.exampleEn) +
-      listNoteHtml(w.note || (type === "verb" ? verbNoteFallback(w.de, derivePerfekt(w.de)) : "")) +
       "</div>" +
       listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de) + wordNoteHtml(w),
         type === "verb" ? verbSpeakText(w.de, verbForms, derivePerfekt(w.de)) : null) +
@@ -2119,7 +2113,7 @@
      Disabled sections never block completion. At least one learning
      section stays on (enforced in Settings). */
   /* v187 owner: Writing and Test / Quiz are their own sections, OFF
-     by default — opt in here. v191: no Cards section in lessons
+     by default — opt in here. v192: no Cards section in lessons
      (Cards tab + lesson Words SRS remain). */
   var LESSON_SECTIONS = [[1, "words", "🔤 Words"], [2, "grammar", "📖 Grammar"],
     [3, "dialogue", "💬 Dialogue"], [4, "quiz", "📝 Test / Quiz"],
@@ -4596,7 +4590,6 @@
           (v.perfekt ? listMetaHtml("Perfekt", '<b lang="de">' + esc(aux) + " " + esc(part) + "</b>" +
             (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "")) : "") +
           listExampleHtml(v.example, v.exampleEn) +
-          listNoteHtml(v.note) +
           "</div>" +
           listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf),
             verbSpeakText(v.inf, v.present, v.perfekt)) +
@@ -4811,9 +4804,10 @@
     var day = Math.max(planFloor, reached, nextLessonDay());
     return day <= 42 ? "A1" : day <= 84 ? "A2" : "B1";
   }
+  function examModeShort(k, X) { return X.modes[k].short || (k === "dtz" ? "DTZ" : "telc B1"); }
   function examPicker(el, X) {
     stopExamTimer(); document.body.classList.remove("focus-mode");
-    var modeId = "telc";
+    var modeId = { A1: "telcA1", A2: "telcA2", B1: "telc" }[studyLevel()] || "telc";
     var last = (S.examResults || []).slice(-1)[0];
     function draw() {
       var m = X.modes[modeId], mins = m.sections.reduce(function (a, s) { return a + s.practiceMinutes; }, 0);
@@ -4822,7 +4816,7 @@
         Object.keys(X.modes).map(function (k) {
           return '<button type="button" class="filter-chip' + (k === modeId ? " active" : "") +
             '" data-exam-mode="' + k + '" aria-pressed="' + (k === modeId) +
-            '" aria-label="' + esc(X.modes[k].label) + '">' + (k === "dtz" ? "DTZ" : "telc B1") + "</button>";
+            '" aria-label="' + esc(X.modes[k].label) + '">' + esc(examModeShort(k, X)) + "</button>";
         }).join("") + "</div>" +
         '<p class="chip-row">' + m.sections.map(function (s) { return examSkillChip(s.id); }).join("") +
         '<span class="chip">' + ICON.clock + " ~" + mins + " min</span>" +
@@ -4846,9 +4840,14 @@
             return (b.level === curLevel) - (a.level === curLevel);
           });
           return mocks.map(function (mk) {
-            return '<a href="#/mock/' + mk.day + '"><span><b>' + mk.level + " mock</b>" +
+            var full = mk.level === "A1" ? "telcA1" : mk.level === "A2" ? "telcA2" : null;
+            var sub = full ? "Full telc mock · Hören Lesen Schreiben Sprechen · 60 points"
+              : mk.range + " · 30 questions";
+            var inner = "<span><b>" + mk.level + " mock</b>" +
               (mk.level === curLevel ? ' <span class="chip">Your level</span>' : "") +
-              '<br><span class="small muted">' + mk.range + " · 30 questions</span></span></a>";
+              '<br><span class="small muted">' + sub + "</span></span>";
+            return full ? '<a href="#/exam" data-exam-full="' + full + '">' + inner + "</a>"
+              : '<a href="#/mock/' + mk.day + '">' + inner + "</a>";
           }).join("");
         })() + "</div>";
       bindCommon(el);
@@ -4856,6 +4855,9 @@
         b.addEventListener("click", function () { modeId = b.dataset.examMode; draw(); });
       });
       $("#exam-start", el).addEventListener("click", function () { examSession(el, X, modeId); });
+      $all("[data-exam-full]", el).forEach(function (a) {
+        a.addEventListener("click", function (e) { e.preventDefault(); examSession(el, X, a.dataset.examFull); });
+      });
     }
     draw();
   }
@@ -4908,7 +4910,10 @@
           sec.cloze.items.map(itemHtml).join("");
       } else if (sec.id === "writing") {
         var t = sec.task, words = SESS.writingText.trim() ? SESS.writingText.trim().split(/\s+/).length : 0;
-        h += '<div class="card exam-card" data-skill="writing"><h3>' + esc(t.title) + "</h3><p>" + esc(t.situation) + "</p><p><b>" + esc(t.prompt) + "</b></p><ul>" +
+        h += '<div class="card exam-card" data-skill="writing"><h3>' + esc(t.title) + "</h3>" +
+          t.situation.split("\n\n").map(function (para) { return "<p>" + esc(para) + "</p>"; }).join("") +
+          (t.form ? "<h3>Formular</h3>" + t.form.map(itemHtml).join("") : "") +
+          "<p><b>" + esc(t.prompt) + "</b></p><ul>" +
           t.points.map(function (p) { return "<li>" + esc(p) + "</li>"; }).join("") + "</ul></div>" +
           '<label>Your text <span class="chip" id="exam-wordcount">' + words + " / " + t.targetWords.min + "–" + t.targetWords.max + " words</span>" +
           '<textarea id="exam-writing" rows="9" aria-label="Your exam writing">' + esc(SESS.writingText) + "</textarea></label>" +
@@ -5090,8 +5095,12 @@
         var wordShare = words >= t.targetWords.min && words <= t.targetWords.max ? 1
           : words < t.targetWords.min ? words / t.targetWords.min
           : Math.max(0.6, 1 - (words - t.targetWords.max) / t.targetWords.max);
-        pct.writing = Math.round(100 * (X.writingScoring.checklistWeight * checked / t.checklist.length +
-          X.writingScoring.wordCountWeight * wordShare));
+        var msgPct = 100 * (X.writingScoring.checklistWeight * checked / t.checklist.length +
+          X.writingScoring.wordCountWeight * wordShare);
+        if (t.form && t.form.length) {
+          var formRight = t.form.filter(function (i) { return SESS.answers[i.id] === i.answer; }).length;
+          pct.writing = Math.round((formRight / t.form.length * 5 + msgPct / 100 * 10) / 15 * 100);
+        } else pct.writing = Math.round(msgPct);
       } else if (sec.id === "speaking") {
         var sum = X.rubric.reduce(function (a, r) { return a + (SESS.ratings[r.id] || 0); }, 0);
         pct.speaking = Math.round(sum / (X.rubric.length * 5) * 100);
@@ -5115,12 +5124,31 @@
       detail = "Written " + Math.round(pts) + "/" + mode.scoring.written.max + " (pass " +
         mode.scoring.written.pass + ") · Oral " + Math.round(oralPts) + "/" + mode.scoring.oral.max +
         " (pass " + mode.scoring.oral.pass + ")";
-    } else {
+    } else if (mode.scoring.type !== "total") {
       writtenPct = Math.round(mode.scoring.written.sections.reduce(function (a, k) { return a + pct[k]; }, 0) /
         mode.scoring.written.sections.length);
       oralPct = pct.speaking;
       detail = "Written " + writtenPct + "% · Speaking " + oralPct + "% (B1 line " +
         mode.scoring.speaking.passPct + "% each; speaking is a gate)";
+    }
+    if (mode.scoring.type === "total") {
+      var totalPts = 0;
+      Object.keys(mode.scoring.sectionPoints).forEach(function (k) {
+        totalPts += pct[k] / 100 * mode.scoring.sectionPoints[k];
+      });
+      writtenPct = Math.round((pct.listening + pct.reading + pct.writing) / 3);
+      oralPct = pct.speaking;
+      detail = "Total " + Math.round(totalPts) + "/" + mode.scoring.max +
+        " (pass " + mode.scoring.pass + ") · Hören " + Math.round(pct.listening / 100 * 15) +
+        " · Lesen " + Math.round(pct.reading / 100 * 15) +
+        " · Schreiben " + Math.round(pct.writing / 100 * 15) +
+        " · Sprechen " + Math.round(pct.speaking / 100 * 15) + " of 15 each";
+      var totalPct = Math.round(totalPts / mode.scoring.max * 100);
+      return { pct: pct, writtenPct: writtenPct, oralPct: oralPct, weaker: totalPct,
+        prediction: totalPts >= mode.scoring.pass
+          ? (totalPct >= X.prediction.likelyMinPct ? "Likely pass" : "Borderline")
+          : (totalPct >= X.prediction.borderlineMinPct ? "Borderline" : "Not yet"),
+        detail: detail };
     }
     var weaker = Math.min(writtenPct, oralPct);
     var prediction = weaker >= X.prediction.likelyMinPct ? "Likely pass"
@@ -5142,10 +5170,11 @@
       logActivity("exercises", 1); touchStreak(); checkAchievements(); save();
     }
     var chipCls = r.prediction === "Likely pass" ? "done-chip" : r.prediction === "Borderline" ? "warn-chip" : "";
-    var review = mode.sections.filter(function (s) { return s.texts || s.clips || s.cloze; }).map(function (sec) {
+    var review = mode.sections.filter(function (s) { return s.texts || s.clips || s.cloze || (s.task && s.task.form); }).map(function (sec) {
       var items = [];
       (sec.texts || sec.clips || []).forEach(function (t) { items = items.concat(t.items); });
       if (sec.cloze) items = items.concat(sec.cloze.items);
+      if (sec.task && sec.task.form) items = items.concat(sec.task.form);
       return "<h3>" + esc(sec.title) + "</h3>" + items.map(function (i) {
         var ok = SESS.answers[i.id] === i.answer;
         return "<p>" + (ok ? "✓" : "✗") + " <b>" + esc(i.q) + "</b><br>" +
@@ -5217,7 +5246,8 @@
     picture: ["Auf dem Bild sehe ich …", "Im Vordergrund … / Im Hintergrund …", "Bei mir ist das so: …", "Mir ist … wichtig, weil …"]
   };
   function startersFor(modeId, teil) {
-    if (modeId === "dtz") return SPEAK_STARTERS[teil === 1 ? "intro" : teil === 2 ? "picture" : "planning"];
+    if (modeId === "dtz" || modeId === "telcA1" || modeId === "telcA2")
+      return SPEAK_STARTERS[teil === 1 ? "intro" : teil === 2 ? "picture" : "planning"];
     return SPEAK_STARTERS[teil === 1 ? "planning" : teil === 2 ? "present" : "discuss"];
   }
   function viewSpeaking(el) {
@@ -5244,7 +5274,7 @@
         body = '<div class="filter-row" role="group" aria-label="Exam type">' +
           Object.keys(X.modes).map(function (k) {
             return '<button type="button" class="filter-chip' + (k === modeId ? " active" : "") +
-              '" data-sp-mode="' + k + '" aria-pressed="' + (k === modeId) + '" aria-label="' + esc(X.modes[k].label) + '">' + (k === "dtz" ? "DTZ" : "telc B1") + "</button>";
+              '" data-sp-mode="' + k + '" aria-pressed="' + (k === modeId) + '" aria-label="' + esc(X.modes[k].label) + '">' + esc(examModeShort(k, X)) + "</button>";
           }).join("") + "</div>" +
           sec.parts.map(function (p, i) {
             return '<div class="card teil-card"><h3>' + esc(p.title) + "</h3>" +
