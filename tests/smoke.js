@@ -581,5 +581,16 @@ ok("v183 no Finish step, lesson auto-completes", () => {
   assert.ok(!app.includes(">Tap to flip"), "tap-to-flip text back on Cards");
 });
 
+
+ok("v184 Continue removed from Profile details, kept on tab main", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const tab = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
+  const det = app.slice(app.indexOf("function viewProfileDetails"), app.indexOf("function viewHelp"));
+  assert.ok(tab.includes('Continue \\u00b7 Day '), "Continue must stay on Profile tab main");
+  assert.ok(!det.includes("Continue"), "Continue must be removed from Profile details/list view");
+  assert.ok(det.includes("Edit account"), "Edit account stays in Profile details");
+});
+
 console.log("\n" + n + " smoke tests passed");
 

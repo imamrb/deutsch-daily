@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v183";
+  var APP_VERSION = "v184";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -788,7 +788,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=183";
+        sc.src = "js/data/wordbank.js?v=184";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2008,7 +2008,7 @@
      Home keeps only a today overview (unit card + dots) linking to it. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking"];
   var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic"];
-  /* v179/v183 (owner): Settings -> Lesson sections toggles. Intro always
+  /* v179/v184 (owner): Settings -> Lesson sections toggles. Intro always
      on; the six learning sections can be turned off. No Finish step:
      the lesson auto-completes when every enabled section is done.
      Disabled sections never block completion. At least one learning
@@ -2048,7 +2048,7 @@
     var doneSteps = ((S.lessonStepsDone || {})[day] || []).filter(function (i, j, a) {
       return enabled.indexOf(i) >= 0 && a.indexOf(i) === j;
     });
-    /* v183: no Finish step — all enabled sections done (incl. legacy
+    /* v184: no Finish step — all enabled sections done (incl. legacy
        state that only lacked Finish, or sections just turned off)
        auto-completes the lesson, words join Cards as before. */
     if (!lessonDone && enabled.length &&
@@ -2467,8 +2467,8 @@
       '<a class="pt-progress" href="#/profile/details" aria-label="Your activity and progress details">' +
       '<span class="progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>' +
       '<span class="pt-pct">' + pct + "% lessons</span></a></div>" +
-      /* Continue on the Profile tab itself (owner v182), not only in
-         details / Edit account. */
+      /* Continue on the Profile tab main only (owner v182/v184):
+         removed from Profile details / list view. */
       '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue \u00b7 Day ' + next + "</a></div>" +
       dayNightHtml() +
       group("Learn", [["#/revenge", "target", "🎯 Retry mistakes"], ["#/speaking", "speaker", "🗣️ Speaking"], ["#/exam", "check", "📝 Exam"], ["#/grammar", "book", "📖 Grammar"], ["#/verbs", "repeat", "🔁 Verbs"],
@@ -2564,8 +2564,7 @@
       (S.mistakes.length ? S.mistakes.slice(-20).reverse().map(function(m){return "<p>Day "+m.day+": "+esc(m.q)+'<br><span class="feedback bad">✗ '+esc(m.given)+'</span> → <span class="feedback ok">'+esc(m.correct)+"</span></p>";}).join("") +
         '<div class="row"><a class="btn primary" href="#/revenge">Retry mistakes</a><button class="btn small" id="mistakes-clear">Clear</button></div>'
         : '<p class="small muted">None yet.</p>') + "</details>" +
-      '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue · Day ' + next + "</a>" +
-      '<a class="btn block" href="#/settings/account">Edit account</a></div>';
+      '<div class="done-actions"><a class="btn block" href="#/settings/account">Edit account</a></div>';
     var clr = $("#mistakes-clear", el);
     if (clr) clr.addEventListener("click", function () { S.mistakes = []; save(); render(); });
     bindCommon(el);
@@ -3612,7 +3611,7 @@
         }
         S.lessonStepsDone[day] = doneSteps;
         save();
-        /* v183: last enabled section done auto-completes the lesson. */
+        /* v184: last enabled section done auto-completes the lesson. */
         var wordsAdded = 0, lessonComplete = false;
         if (S.completedDays.indexOf(day) < 0 &&
             enabledSteps().every(function (x) { return doneSteps.indexOf(x) >= 0; })) {
@@ -4596,7 +4595,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=183";
+      sc.src = "js/data/exam.js?v=184";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
