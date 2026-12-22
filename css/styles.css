@@ -2527,7 +2527,10 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .srs-option-text{min-width:0;overflow-wrap:anywhere;text-wrap:pretty}
 
 /* v138: Learn more centered prominent thumb-zone primary (owner) */
-.srs-done-zone{text-align:center;padding-top:18vh}
+.srs-done-zone{text-align:center;padding-top:var(--s4)}
+.cards-stats{margin:var(--s3) 0}
+.cards-deck{margin:var(--s4) 0}
+.cards-deck .section-title{display:flex;align-items:center;gap:var(--s2)}
 .srs-done-zone .empty-line{text-align:center}
 .srs-done-zone .srs-home-actions{justify-items:center}
 .srs-learn-more{display:block;width:min(100%,340px);min-height:56px;margin:var(--s4) auto;font-size:1.05rem}

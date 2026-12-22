@@ -393,3 +393,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v136 (owner): quiz "Don't know" stays BEFORE answering only; after answering actions row hides and feedback card takes its place in flow below options, scrolled into view — never overlaps controls.
 - v137 (owner): Undo action removed from all popup/toasts (plain toast only; exercise word-order Undo button unchanged).
 - v138 (owner): Cards new-word batch = 10 (learn + quiz, incl. Learn more extra); lesson Words batch stays 5. Learn more = centered prominent primary in thumb zone on done/no-words screens.
+- v139 (owner): Cards stats + deck restored visible — compact stat strip (due/learning/mastered/new left) + open Deck list (not collapsed accordion) on Cards home, paused and done screens; done-zone 18vh push removed (it hid stats/deck below fold); one primary per Cards screen.

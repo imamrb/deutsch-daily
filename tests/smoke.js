@@ -312,4 +312,15 @@ ok("v134 iphone search term by ios version in step 1", () => {
     "unknown-version fallback must label both terms");
   assert.ok(!app.includes("otherTerm"), "confusing other-term step back");
 });
+
+ok("v139 cards stats + deck visible", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  assert.ok(app.includes("cardsStatsHtml()") && app.includes("cardsDeckHtml()"), "stats/deck helpers gone");
+  assert.ok((app.match(/cardsStatsHtml\(\) \+ cardsDeckHtml\(\)/g) || []).length >= 2,
+    "stats+deck must show on paused and done screens too");
+  assert.ok(!app.includes("<summary>Deck</summary>"), "deck hidden in accordion again");
+  assert.ok(!css.includes("padding-top:18vh"), "done zone pushes stats/deck off-screen again");
+});
 console.log("\n" + n + " smoke tests passed");

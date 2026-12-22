@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v138";
+  var APP_VERSION = "v139";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=138";
+        sc.src = "js/data/wordbank.js?v=139";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3616,6 +3616,24 @@
       if (all) return enrichWord(all, all.day || null);
       return enrichWord({ de: rec.de, type: rec.pos, en: "" });
     }
+    function cardsStatsHtml() {
+      var recs = Object.keys(srs().records).map(function (k) { return srs().records[k]; });
+      var mastered = recs.filter(function (r) { return r.state === "mastered"; }).length;
+      var stats = [[ICON.repeat, dueKeysToday().length, "due"],
+        [ICON.sprout, recs.length - mastered, "learning"],
+        [ICON.check, mastered, "mastered"],
+        [ICON.layers, Math.max(0, newCardsLeftToday()), "new left"]];
+      return '<div class="home-stats cards-stats" role="group" aria-label="Cards stats">' +
+        stats.map(function (x) {
+          return '<span class="home-stat"><span class="home-stat-ic" aria-hidden="true">' + x[0] +
+            "</span><b>" + x[1] + "</b><small>" + x[2] + "</small></span>";
+        }).join("") + "</div>";
+    }
+    function cardsDeckHtml() {
+      var n = Object.keys(srs().records).length;
+      return '<section class="cards-deck" aria-label="Deck"><h2 class="section-title">Deck' +
+        (n ? ' <span class="chip">' + n + "</span>" : "") + "</h2>" + deckHtml() + "</section>";
+    }
     function drawCardsHome() {
       var active = findSession("cards", null);
       if (active) { mountCardsSession(active); return; }
@@ -3642,21 +3660,20 @@
             '" id="srs-learn">Learn new words</button>'
           : canMore
             ? '<div class="srs-done-zone"><p class="empty-line">New words done for today</p>' +
-              '<button type="button" class="btn primary srs-learn-more" id="srs-learn-more">Learn more</button>' +
+              '<button type="button" class="btn srs-learn-more' + (due.length ? "" : " primary") +
+              '" id="srs-learn-more">Learn more</button>' +
               '<p class="small muted">Extra words join your reviews.</p></div>'
             : '<p class="small muted">No new words in this lesson.</p>') +
         "</div>" +
-        '<p class="chip-row"><span class="chip">' + (recs.length - mastered) +
-        ' learning</span><span class="chip">' + mastered + ' mastered</span>' +
-        '<span class="chip">' + left + " new left today</span></p>" +
+        cardsStatsHtml() +
         '<details class="accordion"><summary>Add word</summary>' +
         '<label>German<input type="text" id="custom-de" placeholder="der Bahnhof" aria-label="German, with article if noun"></label>' +
         '<label>Plural<input type="text" id="custom-plural" placeholder="die Bahnhöfe" aria-label="Plural (optional)"></label>' +
         '<label>English<input type="text" id="custom-en" placeholder="train station"></label>' +
         '<label>Example<input type="text" id="custom-example" placeholder="Der Bahnhof ist groß." aria-label="Example sentence"></label>' +
         '<label>Emoji<input type="text" id="custom-emoji" placeholder="🚉" maxlength="8" aria-label="Emoji (optional, memory aid)"></label>' +
-        '<button class="btn primary block" id="custom-add">Add word</button></details>' +
-        '<details class="accordion"><summary>Deck</summary>' + deckHtml() + "</details>";
+        '<button class="btn block" id="custom-add">Add word</button></details>' +
+        cardsDeckHtml();
       bindCommon(el);
       var x = $("#srs-suggest-x", el);
       if (x) x.addEventListener("click", function () {
@@ -3739,7 +3756,8 @@
       el.innerHTML = "<h1>Cards</h1>" +
         '<div class="empty"><p class="empty-line">' +
         (sess.kind === "review" ? "Review" : "New words") + " paused</p>" +
-        '<button type="button" class="btn primary" id="srs-resume">Resume</button></div>';
+        '<button type="button" class="btn primary" id="srs-resume">Resume</button></div>' +
+        cardsStatsHtml() + cardsDeckHtml();
       $("#srs-resume", el).addEventListener("click", function () {
         mountCardsSession(sess);
       });
@@ -3762,8 +3780,10 @@
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
         (canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
           '" id="srs-next-learn">Learn new words</button>' : "") +
-        (canMore ? '<button type="button" class="btn primary srs-learn-more" id="srs-next-more">Learn more</button>' : "") +
-        '<a class="btn block" href="#/">Home</a></div></div>';
+        (canMore ? '<button type="button" class="btn srs-learn-more' + (due > 0 ? "" : " primary") +
+          '" id="srs-next-more">Learn more</button>' : "") +
+        '<a class="btn block" href="#/">Home</a></div></div>' +
+        cardsStatsHtml() + cardsDeckHtml();
       var nr = $("#srs-next-review", el);
       if (nr) nr.addEventListener("click", startReview);
       var nl = $("#srs-next-learn", el);
@@ -4142,7 +4162,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=138";
+      sc.src = "js/data/exam.js?v=139";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
