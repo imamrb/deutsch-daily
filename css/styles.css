@@ -2637,3 +2637,6 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 }
 html[data-theme] a.profile-tab-head,html[data-theme] a.step-back{color:var(--text)}
 html[data-theme] a.today-item{color:var(--text)}
+
+.grammar-week-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s3)}
+.grammar-week-head .section-title{margin-bottom:var(--s2)}

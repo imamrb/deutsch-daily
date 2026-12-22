@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v162";
+  var APP_VERSION = "v163";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -750,7 +750,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=162";
+        sc.src = "js/data/wordbank.js?v=163";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4153,19 +4153,52 @@
     });
   }
 
+  var grammarTabs = null;
   function viewGrammar(el) {
-    var ranges = [["A1", 1, 42], ["A2", 43, 84], ["B1", 85, 132], ["Exam prep", 133, 156]];
-    el.innerHTML = "<h1>Grammar</h1>" +
-      '<div class="row"><a class="btn primary" href="#/grammar/sheets">Cheat sheets</a></div>' +
-      ranges.map(function (r) {
+    /* Grammar by week (owner): 6 lessons = 1 week, 26 weeks.
+       Level tabs A1/A2/B1/Exam filter the weeks. Item title =
+       grammar topic, subheading = Day N · lesson. */
+    var ranges = [["A1", 1, 42], ["A2", 43, 84], ["B1", 85, 132], ["Exam", 133, 156]];
+    if (!grammarTabs) {
+      var next = 156;
+      for (var d0 = 1; d0 <= 156; d0++) if (S.completedDays.indexOf(d0) < 0) { next = d0; break; }
+      grammarTabs = [ranges.filter(function (r) { return next >= r[1] && next <= r[2]; })[0][0]];
+    }
+    var weeks = [];
+    ranges.forEach(function (range) {
+      if (grammarTabs.indexOf(range[0]) < 0) return;
+      for (var w = Math.floor((range[1] - 1) / 6); w * 6 < range[2]; w++) {
         var days = [];
-        for (var d = r[1]; d <= r[2]; d++) { var c = curriculumDay(d); if (c) days.push(c); }
-        return '<h2 class="section-title">' + r[0] + '</h2><div class="menu-list">' + days.map(function (c) {
-          var done = S.completedDays.indexOf(c.day) >= 0;
-          return '<a href="#/lesson/' + c.day + '/step/2"><span class="today-check" aria-hidden="true">' + (done ? ICON.check : "") + "</span>" +
-            "<span><b>Day " + c.day + " · " + esc(c.grammar || c.title) + '</b><br><span class="small muted">' + esc(c.title) + "</span></span></a>";
-        }).join("") + "</div>";
+        for (var d = Math.max(range[1], w * 6 + 1); d <= Math.min(range[2], w * 6 + 6); d++) {
+          var c = curriculumDay(d); if (c) days.push(c);
+        }
+        if (days.length) weeks.push({ n: w + 1, level: range[0], days: days });
+      }
+    });
+    el.innerHTML = "<h1>Grammar</h1>" +
+      '<div class="level-tabs" role="tablist" aria-label="Level">' + ranges.map(function (r) {
+        var on = grammarTabs.indexOf(r[0]) >= 0;
+        return '<button type="button" class="level-tab' + (on ? " active" : "") +
+          '" data-grammar-tab="' + r[0] + '" aria-pressed="' + on + '">' + r[0] + "</button>";
+      }).join("") + "</div>" +
+      '<div class="row"><a class="btn primary" href="#/grammar/sheets">Cheat sheets</a></div>' +
+      weeks.map(function (wk) {
+        var first = wk.days[0].day, last = wk.days[wk.days.length - 1].day;
+        return '<div class="grammar-week-head"><h2 class="section-title">Week ' + wk.n + '</h2>' +
+          '<span class="small muted">' + wk.level + " · Days " + first + "–" + last + "</span></div>" +
+          '<div class="menu-list">' + wk.days.map(function (c) {
+            var done = S.completedDays.indexOf(c.day) >= 0;
+            return '<a href="#/lesson/' + c.day + '/step/2"><span class="today-check" aria-hidden="true">' + (done ? ICON.check : "") + "</span>" +
+              "<span><b>" + esc(c.grammar || c.title) + '</b><br><span class="small muted">Day ' + c.day + " · " + esc(c.title) + "</span></span></a>";
+          }).join("") + "</div>";
       }).join("");
+    el.querySelectorAll("[data-grammar-tab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = b.getAttribute("data-grammar-tab"), i = grammarTabs.indexOf(t);
+        if (i >= 0) { if (grammarTabs.length > 1) grammarTabs.splice(i, 1); } else grammarTabs.push(t);
+        viewGrammar(el);
+      });
+    });
     bindCommon(el);
   }
   function viewGrammarSheets(el) {
@@ -4217,45 +4250,84 @@
       }).join(""); }).join("");
     bindCommon(el);
   }
+  function allVerbs() {
+    /* All verbs from the wordlist (type "verb"), merged with the
+       curated 60 for Perfekt/aux. Einbuergerungstest section excluded
+       (owner: test words out). Sorted A-Z. */
+    var curated = {};
+    DATA.verbs.forEach(function (v) { curated[v.inf.toLowerCase()] = v; });
+    var seen = {}, out = [];
+    if (window.DD_WORDBANK) window.DD_WORDBANK.words.forEach(function (w) {
+      if (w.type !== "verb" || /Leben in Deutschland/.test(w.section || "")) return;
+      var k = w.d.toLowerCase(); if (seen[k]) return; seen[k] = 1;
+      var c = curated[k] || {};
+      out.push({ inf: w.d, en: w.e, emoji: w.m || "", level: w.level || "",
+        present: c.present || w.v || null, perfekt: c.perfekt || "", aux: c.aux || "",
+        example: w.xd || "", exampleEn: w.xe || "", note: w.note || "" });
+    });
+    if (!out.length) out = DATA.verbs.slice();
+    return out.sort(function (a, b) { return a.inf.localeCompare(b.inf, "de"); });
+  }
   function verbCategory(v) {
     if (["können","müssen","wollen","dürfen","sollen","mögen","möchten"].indexOf(v.inf) >= 0) return "Modal";
     if (/^(auf|an|aus|ein|mit|nach|vor|zu|ab|bei|fest|fern|los|teil|um|unter|über|wieder|zurück|zusammen)/.test(v.inf) &&
-        v.present.ich.indexOf(" ") > 0) return "Separable";
+        v.present && v.present.ich.indexOf(" ") > 0) return "Separable";
     if (v.aux === "sein") return "Sein verbs";
     if (/en$/.test((v.perfekt || "").split(" ").slice(1).join(" "))) return "Strong";
     return "Regular";
   }
   function viewVerbs(el) {
-    var verbs = DATA.verbs, drill = null;
-    el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + " verbs</span></div>" +
+    var verbs = DATA.verbs;
+    el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip" id="verb-count">… verbs</span></div>' +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label>' +
-      '<div class="row filter-selects"><label>Level<select id="verb-level"><option value="">All levels</option><option>A1</option><option>A2</option><option>B1</option></select></label>' +
-      '<label>Category<select id="verb-cat"><option value="">All categories</option><option>Regular</option><option>Strong</option><option>Separable</option><option>Modal</option><option>Sein verbs</option></select></label></div>' +
-      '<div class="row"><a class="btn primary" id="verb-quiz-link" href="#/verbs/quiz">Study quiz</a></div><div id="verb-table"></div>';
-    var verbLimit = 15;
+      '<div class="chip-row" id="verb-levels" role="group" aria-label="Levels"></div>' +
+      '<div class="chip-row" id="verb-cats" role="group" aria-label="Categories"></div>' +
+      '<div class="row"><a class="btn primary" id="verb-quiz-link" href="#/verbs/quiz">Study quiz</a></div><p class="small muted" id="verb-showing" aria-live="polite"></p><div id="verb-table"></div>';
+    var verbLimit = 15, selLevels = [], selCats = [];
+    function chipRow(id, values, sel, counts) {
+      var host = $(id, el); if (!host) return;
+      host.innerHTML = values.map(function (v) {
+        var on = sel.indexOf(v) >= 0;
+        return '<button type="button" class="chip filter-chip' + (on ? " active" : "") + '" data-v="' + esc(v) +
+          '" aria-pressed="' + on + '">' + esc(v) + (counts ? " (" + counts(v) + ")" : "") + "</button>";
+      }).join("");
+      host.querySelectorAll("button").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var v = b.getAttribute("data-v"), i = sel.indexOf(v);
+          if (i >= 0) sel.splice(i, 1); else sel.push(v);
+          verbLimit = 15; drawTable($("#verb-search", el).value);
+        });
+      });
+    }
     function drawTable(q) {
-      var wb = canonicalMap();
-      var lv = ($("#verb-level", el) || {}).value || "", cat = ($("#verb-cat", el) || {}).value || "";
-      var ql = $("#verb-quiz-link", el); if (ql) ql.href = "#/verbs/quiz?level=" + lv + "&cat=" + encodeURIComponent(cat);
+      var ql = $("#verb-quiz-link", el);
+      if (ql) ql.href = "#/verbs/quiz?level=" + encodeURIComponent(selLevels.join(",")) + "&cat=" + encodeURIComponent(selCats.join(","));
+      chipRow("#verb-levels", ["A1", "A2", "B1"], selLevels, function (L) {
+        return verbs.filter(function (v) { return v.level === L; }).length; });
+      chipRow("#verb-cats", ["Regular", "Strong", "Separable", "Modal", "Sein verbs"], selCats, function (C) {
+        return verbs.filter(function (v) { return verbCategory(v) === C; }).length; });
       var list = verbs.filter(function (v) {
         return (!q || (v.inf + " " + v.en).toLowerCase().indexOf(q.toLowerCase()) >= 0) &&
-          (!cat || verbCategory(v) === cat) &&
-          (!lv || ((wb[v.inf.toLowerCase()] || {}).level || "") === lv);
+          (!selCats.length || selCats.indexOf(verbCategory(v)) >= 0) &&
+          (!selLevels.length || selLevels.indexOf(v.level) >= 0);
       });
       var pron = [["ich","ich"],["du","du"],["er/sie/es","er"],["wir","wir"],["ihr","ihr"],["sie/Sie","sie"]];
       var pronCls = ["pron-ich","pron-du","pron-er","pron-wir","pron-ihr","pron-sie"];
+      var cnt = $("#verb-count", el); if (cnt) cnt.textContent = verbs.length + " verbs";
+      var sh = $("#verb-showing", el);
+      if (sh) sh.textContent = "Showing " + Math.min(verbLimit, list.length) + " of " + list.length + " verbs";
       $("#verb-table", el).innerHTML = list.slice(0, verbLimit).map(function (v) {
-        var c = wb[v.inf.toLowerCase()] || {};
+        var c = v;
         var aux = (v.perfekt || "").split(" ")[0], part = (v.perfekt || "").split(" ").slice(1).join(" ");
         return '<div class="word-row verb-row"><span class="word-row-emoji" aria-hidden="true">' + esc(c.emoji || "\u2022") + "</span>" +
           '<div class="word-row-main"><b class="word-row-head" lang="de">' + esc(v.inf) + '</b><span class="word-row-meta">' + esc(v.en) +
           (c.level ? ' <span class="chip word-row-extra">' + esc(c.level) + "</span>" : "") + "</span></div>" +
           '<div class="word-row-ex verb-detail">' +
-          '<div class="verb-grid">' + pron.map(function (pr, i) {
-            return '<div class="verb-cell"><span class="verb-pron ' + pronCls[i] + '">' + pr[0] + '</span><b>' + esc(v.present[pr[1]]) + "</b></div>";
-          }).join("") + "</div>" +
-          '<p class="verb-perfekt"><span class="muted">Perfekt</span> <b>' + esc(aux) + " " + esc(part) + "</b>" +
-          (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "") + "</p>" +
+          (v.present ? '<div class="verb-grid">' + pron.map(function (pr, i) {
+            return '<div class="verb-cell"><span class="verb-pron ' + pronCls[i] + '">' + pr[0] + '</span><b>' + esc(v.present[pr[1]] || "") + "</b></div>";
+          }).join("") + "</div>" : "") +
+          (v.perfekt ? '<p class="verb-perfekt"><span class="muted">Perfekt</span> <b>' + esc(aux) + " " + esc(part) + "</b>" +
+          (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "") + "</p>" : "") +
           (c.example ? '<p class="word-row-example" lang="de">' + esc(c.example) +
             (c.exampleEn ? '<br><span class="muted">' + esc(c.exampleEn) + "</span>" : "") + "</p>" : "") +
           "</div>" +
@@ -4268,12 +4340,9 @@
       bindCommon($("#verb-table", el));
       var vm = $("#verb-more", el); if (vm) vm.addEventListener("click", function(){ verbLimit += 30; drawTable($("#verb-search", el).value); });
     }
-    loadWordbank().then(function () { drawTable($("#verb-search", el).value); });
+    loadWordbank().then(function () { verbs = allVerbs(); drawTable($("#verb-search", el).value); });
     drawTable("");
     $("#verb-search", el).addEventListener("input", function () { verbLimit = 15; drawTable(this.value); });
-    ["#verb-level", "#verb-cat"].forEach(function (sel) {
-      $(sel, el).addEventListener("change", function () { verbLimit = 15; drawTable($("#verb-search", el).value); });
-    });
   }
 
 
@@ -4281,9 +4350,10 @@
     var lv = params.level || "", cat = params.cat || "";
     el.innerHTML = "<h1>Verb quiz</h1><p class='muted'>Loading…</p>";
     loadWordbank().then(function () {
-      var wb = canonicalMap();
-      var pool = DATA.verbs.filter(function (v) {
-        return (!cat || verbCategory(v) === cat) && (!lv || ((wb[v.inf.toLowerCase()] || {}).level || "") === lv);
+      var lvs = lv ? lv.split(",") : [], cats = cat ? cat.split(",") : [];
+      var pool = allVerbs().filter(function (v) { return v.present; }).filter(function (v) {
+        return (!cats.length || cats.indexOf(verbCategory(v)) >= 0) &&
+          (!lvs.length || lvs.indexOf(v.level) >= 0);
       });
       if (!pool.length) pool = DATA.verbs.slice();
       var pron = ["ich","du","er","wir","ihr","sie"], pronLabel = { ich:"ich", du:"du", er:"er/sie/es", wir:"wir", ihr:"ihr", sie:"sie/Sie" };
@@ -4460,7 +4530,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=162";
+      sc.src = "js/data/exam.js?v=163";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
