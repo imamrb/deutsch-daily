@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v148";
+  var APP_VERSION = "v149";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=148";
+        sc.src = "js/data/wordbank.js?v=149";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1289,6 +1289,24 @@
     draw();
     return { draw: draw, session: sess };
   }
+  /* Active study minutes: visible + interacted in last 90s counts.
+     Partial seconds persist (studyCarry) so short sessions add up;
+     background/idle never counts. Day = today() at log time. */
+  var lastInteract = Date.now(), lastTick = Date.now();
+  ["pointerdown","keydown","touchstart","wheel"].forEach(function (ev) {
+    document.addEventListener(ev, function () { lastInteract = Date.now(); }, { passive: true });
+  });
+  setInterval(function () {
+    var now = Date.now(), dt = Math.min(20, (now - lastTick) / 1000); lastTick = now;
+    if (document.visibilityState !== "visible") return;
+    if (now - lastInteract > 90000) return;
+    S.studyCarry = (S.studyCarry || 0) + dt;
+    if (S.studyCarry >= 60) {
+      var mins = Math.floor(S.studyCarry / 60); S.studyCarry -= mins * 60;
+      logMinutes(mins);
+      if (currentRoute === "") render();
+    } else if (Math.floor(now / 15000) !== Math.floor((now - dt * 1000) / 15000)) save();
+  }, 15000);
   function logMinutes(min) {
     var t = today(); S.studyLog[t] = (S.studyLog[t] || 0) + min; logActivity("minutes", min); save();
   }
@@ -1404,7 +1422,7 @@
       '<p class="small muted quest-meta">' + ICON.flame + " " + S.streak.count + "-day streak · " + S.streak.freezes + " freezes" +
       (li.nextAt ? " · " + (li.nextAt - g.xp) + " XP to Level " + (li.level + 1) : " · max level") + "</p>" +
       '<div class="quest-row">' + dailyQuests().map(function (q) {
-        return '<span class="quest' + (q.done ? " done" : "") + '" aria-label="' + esc(q.label) + " +" + q.xp + ' XP' + (q.done ? ", done" : "") + '"><span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' + esc(q.label) + '</span><span class="muted">+' + q.xp + "</span></span>";
+        return '<span class="quest' + (q.done ? " done" : "") + '" aria-label="' + esc(q.label) + " +" + q.xp + ' XP' + (q.done ? ", done" : "") + '"><span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' + esc(q.short || q.label) + " \u00b7 +" + q.xp + ' XP</span></span>';
       }).join("") + "</div>" +
       '<p class="small muted">' + esc(wq.label) + (wq.done ? " ✓" : "") + "</p></div>";
   }
@@ -2043,12 +2061,17 @@
     el.innerHTML =
       "<h1>" + (S.user && S.user.name && !S.user.guest ? "Hallo, " + esc(S.user.name.split(" ")[0]) : "Today") + "</h1>" +
       '<div class="home-stats" role="group" aria-label="Streak, minutes, XP and day">' +
-      [[ICON.flame, S.streak.count, "streak"], [ICON.clock, minsToday + "/" + S.plan.minutesPerDay, "min"],
+      [[ICON.flame, S.streak.count, "streak"], [ICON.clock, minsToday + " of " + S.plan.minutesPerDay, "min today"],
        [ICON.starFill, gHome.xp, "XP"], [ICON.flag, Math.min(c.done + 1, c.totalLessons) + "/" + c.totalLessons, "day"]]
         .map(function (x) { return '<span class="home-stat"><span class="home-stat-ic" aria-hidden="true">' + x[0] +
           '</span><b>' + x[1] + '</b><small>' + x[2] + "</small></span>"; }).join("") + "</div>" +
-      (pct > 0 ? '<p class="home-progress-label"><span>Progress to ' + esc(levelLabel(S.plan.targetLevel)) + '</span><span>' + pct + '%</span></p>' +
-        '<div class="progress" role="progressbar" aria-label="Progress to ' + esc(levelLabel(S.plan.targetLevel)) + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div>' : "") +
+      (function () { var ranges = { basic: ["A2", 1, 42], A1: ["A2", 43, 84], A2: ["B1", 85, 132], B1: ["B2", 133, 156] };
+        var r = ranges[S.plan.currentLevel] || ranges.basic;
+        var doneIn = S.completedDays.filter(function (d) { return d >= r[1] && d <= r[2]; }).length;
+        var lp = Math.round(doneIn / (r[2] - r[1] + 1) * 100);
+        var from = S.plan.currentLevel === "basic" ? "A1" : S.plan.currentLevel;
+        return '<p class="home-progress-label"><span>' + from + " \u2192 " + r[0] + '</span><span>' + lp + '%</span></p>' +
+          '<div class="progress" role="progressbar" aria-label="Progress ' + from + " to " + r[0] + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + lp + '"><i style="width:' + lp + '%"></i></div>'; })() +
       resumeHtml(d0) +
       '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
@@ -2058,13 +2081,13 @@
         ? item(false, "#/flashcards", ICON.layers + " Resume cards", "paused")
         : dueCount > 0
           ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
-          : item(enrolledCount() > 0, "#/flashcards", ICON.layers + " Cards", enrolledCount() ? "✓" : "start")) +
+          : item(((S.activity[today()] || {}).cards || 0) > 0, "#/flashcards", ICON.layers + " Cards", ((S.activity[today()] || {}).cards || 0) > 0 ? "✓" : enrolledCount() ? "" : "start")) +
       item(testDone, "#/test/" + week, ICON.pencil + " Test", testDone ? "✓" : "W" + week) +
       "</div>" +
       '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
         return '<span class="quest' + (q.done ? " done" : "") + '" aria-label="' + esc(q.label) + ' +' + q.xp + ' XP' + (q.done ? ", done" : "") + '">' +
           '<span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' +
-          esc(q.short || q.label) + '</span><span class="muted quest-xp">+' + q.xp + "</span></span>";
+          esc(q.short || q.label) + " · +" + q.xp + ' XP</span></span>';
       }).join("") + "</div>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
@@ -4069,7 +4092,7 @@
     el.innerHTML = '<div class="row between"><h1>Verbs</h1><span class="chip">' + verbs.length + "</span></div>" +
       '<div class="card"><p id="verb-prompt" class="objective"></p>' +
       '<label>Your form<input type="text" id="verb-input" autocomplete="off" autocapitalize="off" aria-label="Your verb form"></label>' +
-      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn primary" id="verb-next" aria-label="Next verb">Next' + ICON.arrowR + '</button>' +
+      '<div class="row"><button class="btn primary" id="verb-check">Check</button><button class="btn" id="verb-next" aria-label="Next verb">Next' + ICON.arrowR + '</button>' +
       '<span class="muted small" id="verb-score"></span></div>' +
       '<p class="feedback" id="verb-fb"></p></div>' +
       '<label>Search<input type="search" id="verb-search" placeholder="machen, go…" aria-label="Search verbs"></label><div id="verb-table"></div>';
@@ -4244,7 +4267,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=148";
+      sc.src = "js/data/exam.js?v=149";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5513,7 +5536,7 @@
       '<span class="chip">Lv ' + li.level + " \u00b7 " + esc(li.title) + "</span></div>" +
       '<div class="quest-row">' + dailyQuests().map(function (q) {
         return '<span class="quest' + (q.done ? " done" : "") + '">' +
-          (q.done ? "\u2713 " : q.icon + " ") + esc(q.label) + ' <span class="muted">+' + q.xp + "</span></span>";
+          (q.done ? "\u2713 " : q.icon + " ") + esc(q.short || q.label) + " \u00b7 +" + q.xp + " XP</span>";
       }).join("") + "</div>" +
       '<div class="grid tiles">' +
       tile("\uD83D\uDCD6", S.completedDays.length + "/" + c.totalLessons, "lessons") +

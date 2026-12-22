@@ -2557,3 +2557,14 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .note-edit-actions .primary,.note-edit-actions .danger{flex:1}
 .notes-empty{justify-content:center;padding:var(--s5) 0}
 .note-editor textarea,.note-card textarea{width:100%}
+
+/* v149 visual QA 393x852 */
+.home-quests .quest{font-size:.76rem;gap:3px;padding:.42rem .2rem}
+.home-quests .quest-ic{display:none}
+.home-quests .quest.done .quest-ic{display:inline-flex}
+.tap-word{font:inherit;letter-spacing:inherit}
+[data-dict] .btn{margin:0 8px 8px 0}
+.row .btn{margin:0}
+.quest.done{opacity:.75}
+.home-quests .quest{font-size:.72rem;letter-spacing:0}
+.tap-word{padding:10px 0}
