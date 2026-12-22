@@ -412,3 +412,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v155 (owner): Grammar tab = all grammar lessons by level (A1/A2/B1/Exam, link to lesson Grammar step); cheat sheets own page #/grammar/sheets by level, back nav preserved.
 - v156 (owner): Exam tab mock tests A1/A2/B1 (reuse test simulator); Home XP quest cards removed, Today title left + XP today right, task XP subtitles, goal = minutes/progress.
 - v157 (owner QA): Verbs drill off list page (quiz own page, no Perfekt spoiler), one primary Study quiz, "60 verbs" pill, compact filters, subpages no wrong Profile tab highlight.
+- v158 (owner): browser auto-translate off (meta google notranslate, html translate=no); German content lang=de (word heads, examples, exercise sentences, grammar pattern, dialogue already).

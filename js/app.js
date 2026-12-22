@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v157";
+  var APP_VERSION = "v158";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=157";
+        sc.src = "js/data/wordbank.js?v=158";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1515,7 +1515,7 @@
     var state = stateKind ? statusDot(stateKind, st === "mastered" ? "Mastered" : "Learning") +
       ' <span class="chip' + (st === "mastered" ? " done-chip" : "") + '">' + (st === "mastered" ? "Mastered" : "Learning") + "</span>"  : "";
     return '<div class="word-row word-row-lesson' + (stateKind ? " has-status status-edge-" + stateKind : "") + '"><span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "\u2022") + "</span>" +
-      '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
+      '<div class="word-row-main"><b class="word-row-head" lang="de">' + head + "</b>" +
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
       (w.plural ? ' <span class="muted word-row-extra">\u00b7 plural ' + esc(w.plural) + "</span>" : "") +
       (w.group ? ' <span class="muted word-row-extra">\u00b7 ' + esc(w.group) + "</span>" : "") +
@@ -1530,7 +1530,7 @@
       /* v88: Note/Example LAST, full width below actions — expanding
          grows downward only, buttons/text never move (Search/Vocab/Saved). */
       '<div class="word-row-ex">' +
-      (w.example ? '<p class="word-row-example">' + esc(w.example) +
+      (w.example ? '<p class="word-row-example" lang="de">' + esc(w.example) +
         (w.exampleEn ? '<br><span class="muted">' + esc(w.exampleEn) + "</span>" : "") + "</p>" : "") +
       (w.note ? '<p class="small muted word-row-note">' + esc(w.note) + "</p>" : "") +
       "</div></div>";
@@ -2461,7 +2461,7 @@
       '<button type="button" class="ex-blank" data-ex-hint aria-label="Blank: ' + blankLabel +
       ' — tap for a hint"><span class="ex-blank-label">' + blankLabel + "</span></button>");
     if (q.indexOf("ex-blank") >= 0) q = q.replace(/\?\s*$/, ".");
-    var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + '</span><span class="ex-q-text">' + q + "</span></p>" +
+    var id = prefix + "-" + idx, h = '<div class="exercise" data-ex="' + idx + '"><p class="ex-q"><span class="ex-num">' + (idx + 1) + '</span><span class="ex-q-text" lang="de">' + q + "</span></p>" +
       (q.indexOf("ex-blank") >= 0 && ex.type !== "order"
         ? '<p class="ex-fill-note">' + (ex.type === "mcq"
             ? "Choose the " + blankLabel + " for the blank."
@@ -2700,7 +2700,7 @@
         var head = w.article ? '<span class="art-' + w.article + '">' + esc(w.article) + "</span> " + esc(bare) : esc(w.de);
         return '<div class="word-row word-row-lesson" data-word-row="' + i + '">' +
           '<span class="word-row-emoji" aria-hidden="true">' + esc(w.emoji || "•") + "</span>" +
-          '<div class="word-row-main"><b class="word-row-head">' + head + "</b>" +
+          '<div class="word-row-main"><b class="word-row-head" lang="de">' + head + "</b>" +
           '<span class="word-row-meta">' + esc(w.en) +
           (w.plural ? ' <span class="muted word-row-extra">· plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
           '<span data-state-dot hidden></span></div>' +
@@ -2710,7 +2710,7 @@
           (w.example ? '<button type="button" class="btn small" data-speak="' + esc(w.example) +
             '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
           starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
-          (w.example ? '<div class="word-row-ex"><p class="word-row-example">' +
+          (w.example ? '<div class="word-row-ex"><p class="word-row-example" lang="de">' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></div>" : "") +
           "</div>";
       }).join("");
@@ -2834,7 +2834,7 @@
     if (gCard && lesson.grammar.examples.length) {
       var pat = document.createElement("div");
       pat.className = "pattern";
-      pat.innerHTML = '<p class="eyebrow">Pattern</p><p class="pattern-de"><b>' + esc(lesson.grammar.examples[0].de) + "</b><br>" +
+      pat.innerHTML = '<p class="eyebrow">Pattern</p><p class="pattern-de" lang="de"><b>' + esc(lesson.grammar.examples[0].de) + "</b><br>" +
         '<span class="muted">' + esc(lesson.grammar.examples[0].en) + "</span></p>" +
         '<div class="grammar-check"><p class="eyebrow">Quick check</p>' +
         '<p class="small">Which sentence uses today\'s pattern?</p><div data-gc-options></div>' +
@@ -4178,7 +4178,7 @@
         var c = wb[v.inf.toLowerCase()] || {};
         var aux = (v.perfekt || "").split(" ")[0], part = (v.perfekt || "").split(" ").slice(1).join(" ");
         return '<div class="word-row verb-row"><span class="word-row-emoji" aria-hidden="true">' + esc(c.emoji || "\u2022") + "</span>" +
-          '<div class="word-row-main"><b class="word-row-head">' + esc(v.inf) + '</b><span class="word-row-meta">' + esc(v.en) +
+          '<div class="word-row-main"><b class="word-row-head" lang="de">' + esc(v.inf) + '</b><span class="word-row-meta">' + esc(v.en) +
           (c.level ? ' <span class="chip word-row-extra">' + esc(c.level) + "</span>" : "") + "</span></div>" +
           '<div class="word-row-ex verb-detail">' +
           '<div class="verb-grid">' + pron.map(function (pr, i) {
@@ -4186,7 +4186,7 @@
           }).join("") + "</div>" +
           '<p class="verb-perfekt"><span class="muted">Perfekt</span> <b>' + esc(aux) + " " + esc(part) + "</b>" +
           (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "") + "</p>" +
-          (c.example ? '<p class="word-row-example">' + esc(c.example) +
+          (c.example ? '<p class="word-row-example" lang="de">' + esc(c.example) +
             (c.exampleEn ? '<br><span class="muted">' + esc(c.exampleEn) + "</span>" : "") + "</p>" : "") +
           "</div>" +
           '<div class="word-row-actions"><button type="button" class="btn small" data-speak="' + esc(v.inf) +
@@ -4390,7 +4390,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=157";
+      sc.src = "js/data/exam.js?v=158";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
