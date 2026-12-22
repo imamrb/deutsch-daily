@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v151";
+  var APP_VERSION = "v152";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=151";
+        sc.src = "js/data/wordbank.js?v=152";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1522,8 +1522,10 @@
       (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
       (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
       '</div><div class="word-row-actions">' +
-      '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
-      '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
+      '<button type="button" class="btn small" data-speak="' + esc(w.de) +
+      '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
+      (w.example ? '<button type="button" class="btn small" data-speak="' + esc(w.example) +
+        '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
       starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
       /* v88: Note/Example LAST, full width below actions — expanding
          grows downward only, buttons/text never move (Search/Vocab/Saved). */
@@ -2708,8 +2710,10 @@
           (w.plural ? ' <span class="muted word-row-extra">· plural ' + esc(w.plural) + "</span>" : "") + "</span>" +
           '<span data-state-dot hidden></span></div>' +
           '<div class="word-row-actions">' +
-          '<button type="button" class="btn small icon-only" data-speak="' + esc(w.de) +
-          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + "</button>" +
+          '<button type="button" class="btn small" data-speak="' + esc(w.de) +
+          '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + " Listen</button>" +
+          (w.example ? '<button type="button" class="btn small" data-speak="' + esc(w.example) +
+            '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
           starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div>" +
           (w.example ? '<div class="word-row-ex"><p class="word-row-example">' +
             tappable(w.example) + '<br><span class="muted">' + esc(w.exampleEn || "") + "</span></p></div>" : "") +
@@ -4141,8 +4145,10 @@
           (c.example ? '<p class="word-row-example">' + esc(c.example) +
             (c.exampleEn ? '<br><span class="muted">' + esc(c.exampleEn) + "</span>" : "") + "</p>" : "") +
           "</div>" +
-          '<div class="word-row-actions"><button type="button" class="btn small icon-only" data-speak="' + esc(v.inf) +
-          '" aria-label="Listen to ' + esc(v.inf) + '">' + ICON.speaker + "</button>" +
+          '<div class="word-row-actions"><button type="button" class="btn small" data-speak="' + esc(v.inf) +
+          '" aria-label="Listen to ' + esc(v.inf) + '">' + ICON.speaker + " Listen</button>" +
+          (c.example ? '<button type="button" class="btn small" data-speak="' + esc(c.example) +
+            '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
           starBtn("word:" + v.inf, v.inf) + "</div></div>";
       }).join("") + (list.length > verbLimit ? '<button type="button" class="btn block" id="verb-more">Show more verbs (' + (list.length-verbLimit) + ')</button>' : "");
       bindCommon($("#verb-table", el));
@@ -4303,7 +4309,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=151";
+      sc.src = "js/data/exam.js?v=152";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
