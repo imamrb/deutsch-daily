@@ -2059,3 +2059,41 @@ details.why.word-row-ex{margin:0;padding:0}
 .grammar-watch{margin:12px 0 2px;padding:12px 14px;border-radius:14px;background:var(--warn-bg);border:1px solid var(--amber)}
 .grammar-watch-label{display:block;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:4px}
 .grammar-watch p{margin:0;line-height:1.55}
+
+/* v101 grammar readability (owner): chunked explanation, deduped
+   examples, cheat tables that don't break words apart. */
+.grammar-explanation h3{color:var(--muted);font-size:.75rem;font-weight:800;letter-spacing:.1em}
+html[data-theme="deutschland-nacht"] .grammar-explanation h3{color:#E8B33C}
+html[data-theme="deutschland"] .grammar-explanation h3{color:var(--gold)}
+.grammar-explanation p{line-height:1.7}
+.grammar-lead{font-size:1.06rem;font-weight:600;line-height:1.6;margin:0 0 12px}
+.grammar-rule{margin:0 0 8px;padding:2px 0 2px 14px;border-left:3px solid var(--surface2)}
+.grammar-gloss{color:var(--muted);font-size:.94em}
+.grammar-form{font-weight:700}
+.grammar-label{font-weight:750}
+.grammar-examples-head{margin:18px 0 8px}
+.grammar-card .example-line{font-weight:600;margin:8px 0;padding:12px 56px 12px 14px;line-height:1.5}
+.grammar-card .example-line .muted{font-weight:400;font-size:.95rem}
+.grammar-card .example-line .tap-word{text-decoration:none;border-radius:6px}
+.grammar-card .example-line .tap-word:active{background:var(--surface2)}
+.sheet-intro{line-height:1.65;max-width:65ch}
+.sheet-sub{display:block;margin-top:2px;font-size:.78rem;font-weight:550;color:var(--muted);text-transform:none;letter-spacing:0}
+.sheet-table th,.sheet-table td{padding:8px 7px;overflow-wrap:normal;hyphens:none;word-break:normal}
+.sheet-table thead th{font-size:.7rem;letter-spacing:.03em}
+.sheet-table tbody th{font-size:.94rem}
+.sheet-table.cols-3 th:first-child{width:30%}
+.sheet-table.cols-4 th:first-child{width:28%}
+.sheet-table.cols-5 th:first-child{width:29%}
+.sheet-notes{line-height:1.6}
+.sheet-notes li{margin:6px 0}
+@media(max-width:380px){
+  .sheet-table th,.sheet-table td{padding:7px 6px}
+}
+details.accordion .sheet-table th,details.accordion .sheet-table td{overflow-wrap:normal;hyphens:none;padding:8px 6px}
+.sheet-table tbody th{text-transform:none;letter-spacing:0;font-size:.88rem}
+.sheet-wrap{margin-inline:-6px}
+.sheet-table.cols-5{font-size:.82rem}
+.sheet-table.cols-5 th:first-child{width:27%}
+@media(max-width:380px){.sheet-table.cols-5{font-size:.79rem}details.accordion .sheet-table th,details.accordion .sheet-table td{padding:7px 5px}}
+
+.sheet-table.cols-5 thead th{font-size:.66rem}

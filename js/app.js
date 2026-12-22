@@ -91,7 +91,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v100";
+  var APP_VERSION = "v101";
   /* v60 auto-scroll audit (owner): never leave a button/text half-clipped
      under the sticky header. ensureVisible scrolls the MINIMUM needed and
      only when the element is outside the safe area between the sticky
@@ -570,7 +570,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=100";
+        sc.src = "js/data/wordbank.js?v=101";
         sc.onload = function () { applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -853,20 +853,33 @@
     var sentences = (String(lesson.grammar.explanation || "").replace(/\.\.\./g, "…")
       .match(/[^.!?]+[.!?]+["']?\s*/g) || [])
       .map(function (x) { return x.trim().replace(/…/g, "..."); }).filter(Boolean);
-    var cautionRe = /\b(note|watch|careful|never|always|only|exception|irregular|lose|loses|change|changes|but|must|remember)\b/i;
+    /* v101: only strong caution words earn the Watch out box — weak
+       matches (but/change) labelled ordinary sentences as warnings. */
+    var cautionRe = /\b(note|watch|careful|never|always|only|exception|irregular|must|remember)\b/i;
     var ci = -1;
     for (var i = 0; i < sentences.length; i++)
       if (cautionRe.test(sentences[i]) && sentences[i].length < 220) { ci = i; break; }
     var caution = ci >= 0 ? sentences.splice(ci, 1)[0] : "";
     function rich(t) {
-      return esc(t).replace(/\b(der|die|das|den|dem|des)\b/g, function (m) {
+      var h = esc(t);
+      /* English glosses in parentheses recede so the German stands out. */
+      h = h.replace(/\(([^)]{2,90})\)/g, '<span class="grammar-gloss">($1)</span>');
+      /* Form lists (mich/dich/ihn, wird/werden) read as one unit. */
+      h = h.replace(/\b[\wÄÖÜäöüß]+(?:\/[\wÄÖÜäöüß]+){1,}\b/g, '<b class="grammar-form">$&</b>');
+      h = h.replace(/\b(der|die|das|den|dem|des)\b/g, function (m) {
         var base = m === "die" ? "die" : m === "das" ? "das" : "der";
         return '<b class="art-' + base + '">' + m + "</b>";
       });
+      /* Short lead-in before a colon ("Form:", "Singular:") is a label. */
+      h = h.replace(/^([^:.<]{2,42}):/, '<b class="grammar-label">$1:</b>');
+      return h;
     }
-    var paras = [];
-    for (var j = 0; j < sentences.length; j += 2)
-      paras.push("<p>" + rich(sentences.slice(j, j + 2).join(" ")) + "</p>");
+    /* v101 readability: first sentence = the rule (lead), each further
+       sentence its own chunked rule row instead of a paragraph wall. */
+    var paras = sentences.map(function (s, j) {
+      return j === 0 ? '<p class="grammar-lead">' + rich(s) + "</p>"
+        : '<p class="grammar-rule">' + rich(s) + "</p>";
+    });
     return '<div class="grammar-explanation"><h3>Explanation</h3>' + paras.join("") +
       (caution ? '<div class="grammar-watch" role="note"><span class="grammar-watch-label">Watch out</span><p>' +
         rich(caution) + "</p></div>" : "") + "</div>";
@@ -2130,6 +2143,16 @@
          -> Quick check last. */
       var expl = gCard.querySelector(".grammar-explanation");
       if (expl) pat.parentNode.insertBefore(expl, pat.nextSibling);
+      /* v101: Pattern already shows example 1 — don't repeat it as the
+         first example card. Remaining examples get their own heading. */
+      var exLines = $all(".example-line", gCard);
+      if (exLines.length > 1) {
+        exLines[0].hidden = true;
+        var exHead = document.createElement("p");
+        exHead.className = "eyebrow grammar-examples-head";
+        exHead.textContent = "Examples";
+        exLines[1].parentNode.insertBefore(exHead, exLines[1]);
+      }
       var qc = pat.querySelector(".grammar-check");
       if (qc) gCard.insertBefore(qc, gCard.lastElementChild);
       (function grammarCheck() {
@@ -2169,7 +2192,7 @@
         });
       })();
       if (window.IntersectionObserver) {
-        var seenEx = {}, exTotal = lesson.grammar.examples.length + 1;
+        var seenEx = {}, exTotal = lesson.grammar.examples.length;
         var io = new IntersectionObserver(function (entries) {
           entries.forEach(function (en) {
             if (en.isIntersecting) seenEx[en.target.dataset.exIdx || "pattern"] = 1;
@@ -2565,7 +2588,7 @@
           '<div class="row"><button class="btn small" data-speak="' + esc(w.de) + '" aria-label="Listen to ' + esc(w.de) + '">' + ICON.speaker + ' Word</button>' +
           '<button class="btn small" data-speak="' + esc(w.example) + '" aria-label="Listen to example for ' + esc(w.de) + '">' + ICON.speaker + ' Example</button>' + starBtn("word:" + w.de, w.de) + wordNoteHtml(w) + "</div></div>";
       }).join("") + "</div>" +
-      '<div class="card"><h2>Grammar · ' + esc(lesson.grammar.title) + "</h2>" +
+      '<div class="card grammar-card"><h2>Grammar · ' + esc(lesson.grammar.title) + "</h2>" +
       lesson.grammar.examples.map(function (e) { return '<p class="example-line">' + tappable(e.de) + ' <button class="btn small icon-only" data-speak="' + esc(e.de) + '" aria-label="Listen: ' + esc(e.de) + '">' + ICON.speaker + '</button><br><span class="muted">' + esc(e.en) + "</span></p>"; }).join("") +
       grammarExplanationHtml(lesson) +
       '<div class="row">' + starBtn("grammar:" + lesson.grammar.title, lesson.grammar.title) + '<a class="btn small quiet-btn" href="#/grammar">Cheat sheets</a></div></div>' +
@@ -2717,7 +2740,7 @@
           var m = t.match(/(\d+)\/(\d+)/);
           return m ? [+m[1], +m[2]] : [0, lesson.words.length];
         }
-        if (i === 2) return [1, lesson.grammar.examples.length + 1];
+        if (i === 2) return [1, lesson.grammar.examples.length];
         if (i === 3) return [$all(".dialogue-line", sec).filter(function (n) { return !n.hidden; }).length,
           lesson.dialogue.length];
         if (i === 4) {
@@ -3331,24 +3354,35 @@
        7-column modal table scrolls (sticky first column + hint).
        Article columns keep der/die/das colours. */
     var genderClass = { masculine: "art-der", feminine: "art-die", neuter: "art-das" };
+    /* v101: parenthetical notes become a muted sub-line so the form
+       itself stays one unbroken word; form lists bold, articles coloured. */
+    function sheetRich(t, block) {
+      var h = esc(t).replace(/\(([^)]{2,60})\)/g,
+        block ? '<span class="sheet-sub">$1</span>' : '<span class="grammar-gloss">($1)</span>');
+      h = h.replace(/\b[\wÄÖÜäöüß]+(?:\/[\wÄÖÜäöüß]+){1,}\b/g, '<b class="grammar-form">$&</b>');
+      return h.replace(/\b(der|die|das|den|dem|des)\b/g, function (m) {
+        var base = m === "die" ? "die" : m === "das" ? "das" : "der";
+        return '<b class="art-' + base + '">' + m + "</b>";
+      });
+    }
     el.innerHTML = "<h1>Grammar</h1>" + DATA.grammarSheets.map(function (g) {
       var cols = g.table.head.length, scroll = cols >= 6;
-      return '<details class="accordion sheet"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p>" + esc(g.intro) + "</p>" +
+      return '<details class="accordion sheet"><summary>' + esc(g.title) + ' <span class="chip">' + g.level + "</span></summary><p class=\"sheet-intro\">" + sheetRich(g.intro) + "</p>" +
         (scroll ? '<p class="sheet-scroll-hint">Scroll for all verbs ' + ICON.arrowR + "</p>" : "") +
         '<div class="sheet-wrap' + (scroll ? " sheet-scroll" : "") + '" tabindex="0" aria-label="' + esc(g.title) + ' table">' +
         '<table class="sheet-table cols-' + cols + '"><thead><tr>' +
         g.table.head.map(function (h) {
           return '<th scope="col"' + (genderClass[h] ? ' class="' + genderClass[h] + '"' : "") + ">" +
-            esc({ masculine: "Masc.", feminine: "Fem.", neuter: "Neut.", plural: "Pl." }[h] || h) + "</th>";
+            sheetRich({ masculine: "Masc.", feminine: "Fem.", neuter: "Neut.", plural: "Pl." }[h] || h, true) + "</th>";
         }).join("") + "</tr></thead><tbody>" +
         g.table.rows.map(function (r) {
           return "<tr>" + r.map(function (c, i) {
             var gc = genderClass[g.table.head[i]];
-            return i === 0 ? '<th scope="row">' + esc(c) + "</th>"
-              : "<td" + (gc ? ' class="' + gc + '"' : "") + ">" + esc(c) + "</td>";
+            return i === 0 ? '<th scope="row">' + sheetRich(c, true) + "</th>"
+              : "<td" + (gc ? ' class="' + gc + '"' : "") + ">" + sheetRich(c, true) + "</td>";
           }).join("") + "</tr>";
         }).join("") +
-        '</tbody></table></div><ul class="sheet-notes">' + g.notes.map(function (n) { return "<li>" + esc(n) + "</li>"; }).join("") + "</ul>" +
+        '</tbody></table></div><ul class="sheet-notes">' + g.notes.map(function (n) { return "<li>" + sheetRich(n) + "</li>"; }).join("") + "</ul>" +
         starBtn("grammar:" + g.title, g.title) + "</details>";
     }).join("");
     bindCommon(el);
@@ -3533,7 +3567,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=100";
+      sc.src = "js/data/exam.js?v=101";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

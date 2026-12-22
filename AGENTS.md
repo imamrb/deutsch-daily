@@ -323,3 +323,11 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v100: Know/Learning buttons REMOVED from all list views (lesson
   Words, Vocabulary, Search, Saved); only Swipe has them
   (Learning | Know). Status dots remain in lists; state syncs.
+- v101 grammar readability (owner): explanation lead sentence = rule,
+  further sentences chunked rule rows, English glosses muted, form
+  lists (mich/dich/ihn) bold, colon lead-ins labelled; Watch out only
+  on strong caution words. Pattern example not repeated in Examples
+  (heading added, progress total = examples count). Grammar examples:
+  no dotted tap underline, German semibold. Cheat tables: parenthetical
+  = muted sub-line, no hyphen/anywhere word-breaking (details.accordion
+  override), wider first column, row headers sentence case.
