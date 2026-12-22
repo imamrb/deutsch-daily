@@ -519,4 +519,22 @@ ok("v177 Account/Profile duplicate fields merged", () => {
     "one Save must write both name stores");
 });
 
+ok("v178 lesson sections toggles, tree+completion adapt", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const store = fs.readFileSync(__dirname + "/../js/store.js", "utf8");
+  for (const k of ["words","grammar","dialogue","exercises","listening","speaking"])
+    assert.ok(app.includes('"' + k + '"') && store.includes(k + ": true"), k);
+  assert.ok(app.includes("function enabledSteps()") && app.includes("function sectionOn(i)"), "helpers gone");
+  assert.ok(app.includes("st.enabled.map") && app.includes("steps.map(function (i, pos)"), "tree/list must use enabled steps");
+  assert.ok(app.includes("doneSteps = enabledSteps()"), "Finish must complete enabled steps only");
+  assert.ok(app.includes("nextEnabledAfter(0)") && app.includes("nextEnabledAfter(i)"), "Intro/Skip flow must skip disabled");
+  assert.ok(app.includes('data-lesson-section="') && app.includes("Keep at least one section on"), "Settings toggles gone");
+  assert.ok(!app.includes("/8 done") && !app.includes('"/8"'), "hard-coded /8 count back");
+  const prof = app.slice(app.indexOf("function viewProfileTab"), app.indexOf("function isNightTheme"));
+  assert.ok(prof.includes('["#/plan", "calendar", "Study plan"]'), "Study plan must be in Profile tab");
+  const sett = app.slice(app.indexOf("function viewSettings"));
+  assert.ok(!sett.includes('href="#/plan">Plan</a>'), "Plan link must not be in Settings");
+});
+
 console.log("\n" + n + " smoke tests passed");

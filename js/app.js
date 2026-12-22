@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v177";
+  var APP_VERSION = "v178";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=177";
+        sc.src = "js/data/wordbank.js?v=178";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1991,6 +1991,27 @@
      Home keeps only a today overview (unit card + dots) linking to it. */
   var HOME_STEP_NAMES = ["Intro", "Words", "Grammar", "Dialogue", "Exercises", "Listening", "Speaking", "Finish"];
   var HOME_STEP_ICONS = ["book", "layers", "sliders", "chat", "pencil", "headphones", "mic", "flag"];
+  /* v178 (owner): Settings -> Lesson sections toggles. Intro + Finish
+     always on (start/complete); the six learning sections can be turned
+     off. Tree, counts, NEXT, Skip/Intro flow and Finish completion all
+     use enabledSteps() only — disabled sections never block completion.
+     At least one learning section stays on (enforced in Settings). */
+  var LESSON_SECTIONS = [[1, "words", "Words"], [2, "grammar", "Grammar"],
+    [3, "dialogue", "Dialogue"], [4, "exercises", "Exercises"],
+    [5, "listening", "Listening"], [6, "speaking", "Speaking & Writing"]];
+  function sectionOn(i) {
+    var ls = (S.settings && S.settings.lessonSections) || {};
+    var sec = LESSON_SECTIONS.filter(function (x) { return x[0] === i; })[0];
+    return !sec || ls[sec[1]] !== false;
+  }
+  function enabledSteps() {
+    return [0].concat(LESSON_SECTIONS.filter(function (x) { return sectionOn(x[0]); })
+      .map(function (x) { return x[0]; })).concat([7]);
+  }
+  function nextEnabledAfter(i) {
+    var e = enabledSteps().filter(function (x) { return x > i; });
+    return e.length ? e[0] : 7;
+  }
   /* Completion integrity (debate P0): evidence per step, persisted so a
      reload cannot fake or lose it. stepEvidence[day][step] = true, or
      {speak,write} for step 6. */
@@ -2006,16 +2027,19 @@
   }
   function lessonStepState(day) {
     var lessonDone = S.completedDays.indexOf(day) >= 0;
+    var enabled = enabledSteps();
     var doneSteps = ((S.lessonStepsDone || {})[day] || []).filter(function (i, j, a) {
-      return i >= 0 && i < 8 && a.indexOf(i) === j;
+      return enabled.indexOf(i) >= 0 && a.indexOf(i) === j;
     });
     var nextIdx = -1;
     if (!lessonDone) {
-      for (var i = 0; i < 8; i++) if (doneSteps.indexOf(i) < 0) { nextIdx = i; break; }
+      for (var k = 0; k < enabled.length; k++)
+        if (doneSteps.indexOf(enabled[k]) < 0) { nextIdx = enabled[k]; break; }
       if (nextIdx < 0) nextIdx = 7;
     }
-    return { lessonDone: lessonDone, doneSteps: doneSteps,
-      doneCount: lessonDone ? 8 : doneSteps.length, nextIdx: nextIdx };
+    return { lessonDone: lessonDone, doneSteps: doneSteps, enabled: enabled,
+      total: enabled.length,
+      doneCount: lessonDone ? enabled.length : doneSteps.length, nextIdx: nextIdx };
   }
   function stepDetail(day, i, lesson) {
     if (!lesson) return "";
@@ -2029,7 +2053,7 @@
     var cd = curriculumDay(day), lesson = LESSONS[day], st = lessonStepState(day);
     var goal = lesson ? canDo(lesson) : (cd ? cd.grammar : "");
     var inner = '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
-      ' <span class="unit-count">' + st.doneCount + '/8 done</span></span>' +
+      ' <span class="unit-count">' + st.doneCount + '/' + st.total + ' done</span></span>' +
       '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
       (goal ? '<span class="unit-goal">' + esc(goal.charAt(0).toUpperCase() + goal.slice(1)) + "</span>" : "") +
       '</span><span class="unit-ic" aria-hidden="true">' + (st.lessonDone ? ICON.check : ICON.book) + "</span>";
@@ -2040,13 +2064,15 @@
   }
   function lessonPathHtml(day) {
     var st = lessonStepState(day), lessonDone = st.lessonDone, doneSteps = st.doneSteps, nextIdx = st.nextIdx;
-    var xs = [50, 68, 76, 68, 50, 32, 24, 32], rowH = 84;
-    function pt(i) { return [xs[i], 42 + i * rowH]; }
+    var steps = st.enabled, last = steps.length - 1;
+    var xsAll = [50, 68, 76, 68, 50, 32, 24, 32], rowH = 84;
+    var xs = steps.map(function (_, pos) { return xsAll[pos % xsAll.length]; });
+    function pt(pos) { return [xs[pos], 42 + pos * rowH]; }
     function smooth(upto) {
       if (upto < 1) return "";
       var d = "M" + pt(0)[0] + " " + pt(0)[1];
       for (var i = 1; i <= upto; i++) {
-        var p0 = pt(Math.max(0, i - 2)), p1 = pt(i - 1), p2 = pt(i), p3 = pt(Math.min(7, i + 1));
+        var p0 = pt(Math.max(0, i - 2)), p1 = pt(i - 1), p2 = pt(i), p3 = pt(Math.min(last, i + 1));
         d += "C" + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + " " + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) +
           " " + (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + " " + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) +
           " " + p2[0] + " " + p2[1];
@@ -2054,16 +2080,16 @@
       return d;
     }
     return '<ol class="home-path lesson-tree" aria-label="Day ' + day + ' lesson steps">' +
-      '<svg class="path-line" viewBox="0 0 100 672" preserveAspectRatio="none" aria-hidden="true">' +
-      '<path class="path-track" d="' + smooth(7) + '"/>' +
-      (nextIdx > 0 ? '<path class="path-done" d="' + smooth(nextIdx) + '"/>' :
-        lessonDone ? '<path class="path-done" d="' + smooth(7) + '"/>' : "") + "</svg>" +
-      HOME_STEP_NAMES.map(function (n, i) {
+      '<svg class="path-line" viewBox="0 0 100 ' + (steps.length * rowH) + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<path class="path-track" d="' + smooth(last) + '"/>' +
+      (nextIdx > 0 ? '<path class="path-done" d="' + smooth(steps.indexOf(nextIdx)) + '"/>' :
+        lessonDone ? '<path class="path-done" d="' + smooth(last) + '"/>' : "") + "</svg>" +
+      steps.map(function (i, pos) { var n = HOME_STEP_NAMES[i];
         var done = lessonDone || doneSteps.indexOf(i) >= 0;
         var cur = i === nextIdx;
         var cls = cur ? " current" : done ? " done" : " upcoming";
-        var side = xs[i] > 50 ? " label-left" : " label-right";
-        return '<li class="path-row' + side + '" style="--x:' + xs[i] + '%">' +
+        var side = xs[pos] > 50 ? " label-left" : " label-right";
+        return '<li class="path-row' + side + '" style="--x:' + xs[pos] + '%">' +
           (cur ? '<span class="path-next" aria-hidden="true">NEXT</span>' : "") +
           '<a class="path-node' + cls + '" data-path-step="' + i + '" href="#/lesson/' + day + "/step/" + i + '"' +
           (cur ? ' aria-current="step"' : "") +
@@ -2077,7 +2103,7 @@
   function lessonListHtml(day) {
     var st = lessonStepState(day), lesson = LESSONS[day];
     return '<ol class="tree-list" aria-label="Day ' + day + ' lesson steps">' +
-      HOME_STEP_NAMES.map(function (n, i) {
+      st.enabled.map(function (i) { var n = HOME_STEP_NAMES[i];
         var done = st.lessonDone || st.doneSteps.indexOf(i) >= 0;
         var cur = i === st.nextIdx;
         var status = done && !cur ? "Done" : cur ? "NEXT" : "Upcoming";
@@ -2126,7 +2152,7 @@
         esc(ncd ? ncd.title : "") + ', open lesson tree">' +
         '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + ' complete ✓ · Start Day ' + nd +
         '</span><span class="unit-title">' + esc(ncd ? ncd.title : "Lesson") + "</span>" +
-        '<span class="unit-goal">Next: Intro · 0/8 done</span></span>' +
+        '<span class="unit-goal">Next: Intro · 0/' + enabledSteps().length + ' done</span></span>' +
         '<span class="resume-cta" aria-hidden="true">Start' + '</span></a>';
     }
     var started = st.doneCount > 0;
@@ -2135,7 +2161,7 @@
       (started ? "Resume" : "Start") + " Day " + day + " " + esc(cd ? cd.title : "") +
       ", open lesson tree, next " + HOME_STEP_NAMES[st.nextIdx] + '">' +
       '<span class="unit-main"><span class="unit-eyebrow">Day ' + day + " · " + esc(cd ? cd.phase : "") +
-      " · " + st.doneCount + '/8 done</span>' +
+      " · " + st.doneCount + '/' + st.total + ' done</span>' +
       '<span class="unit-title">' + esc(cd ? cd.title : "Lesson") + "</span>" +
       '<span class="unit-goal">Next: ' + HOME_STEP_NAMES[st.nextIdx] + "</span></span>" +
       '<span class="resume-cta" aria-hidden="true">' + (started ? "Resume" : "Start") + "</span></a>";
@@ -2187,7 +2213,7 @@
         var leftToday = planned - lessonsToday;
         return item(false, "#/lesson/" + d0,
           ICON.book + " Lesson · Day " + d0,
-          leftToday > 1 ? leftToday + " left" : st0.doneCount + "/8"); })() +
+          leftToday > 1 ? leftToday + " left" : st0.doneCount + "/" + st0.total); })() +
       (function () {
         var cardsToday = (S.activity[today()] || {}).cards || 0;
         if (cardsToday > 0)
@@ -2379,7 +2405,7 @@
   /* Profile tab (v86, owner): replaces More. Basic profile header card
      on top (tap -> full detailed profile #/profile/detail, unchanged),
      former More menu grouped below. Header has no profile icon. */
-  /* Time spent (owner v166, v177 details only): last 14 days, target from plan. */
+  /* Time spent (owner v166, v178 details only): last 14 days, target from plan. */
   function timeSpentHtml() {
     var days = [], max = 1, total = 0;
     for (var i = 13; i >= 0; i--) {
@@ -2470,7 +2496,7 @@
         ? S.completedDays.length + (S.completedDays.length === 1 ? " lesson" : " lessons") +
           " done. Next: Day " + next + "."
         : "Start with Day 1 — a little every day adds up.";
-    /* No back button (owner v177 correction): details is a Profile
+    /* No back button (owner v178 correction): details is a Profile
        page — Profile title, same header card, Profile tab active.
        Bottom nav Profile returns to the tab main. */
     var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
@@ -2492,7 +2518,7 @@
       '<div class="stat"><b>' + timeText + '</b><span>time spent</span></div></div>' +
       '<p class="small muted">' + learning + " words learning · " + mastered + " mastered</p>" +
       timeSpentHtml() +
-      /* Activity folded (owner v177): tap to expand heatmap + recent. */
+      /* Activity folded (owner v178): tap to expand heatmap + recent. */
       '<details class="accordion"><summary>Activity</summary>' + heatmapHtml(26) +
       '<h2 class="section-title">Recent</h2>' + recentActivityHtml(5) + "</details>" +
       '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue · Day ' + next + "</a>" +
@@ -3416,6 +3442,7 @@
       S.lessonStep = S.lessonStep || {};
       S.lessonStepsDone = S.lessonStepsDone || {};
       var current = Math.min(7, Math.max(0, S.lessonStep[day] || 0));
+      if (!sectionOn(current)) current = nextEnabledAfter(current);
       var doneSteps = S.lessonStepsDone[day] || [];
       var cards = Array.prototype.slice.call(el.querySelectorAll(":scope > .card"));
       function cardBy(title) {
@@ -3577,7 +3604,7 @@
         }
         var wordsAdded = 0;
         if (i === 7) {
-          doneSteps = [0, 1, 2, 3, 4, 5, 6, 7];
+          doneSteps = enabledSteps();
           if (S.completedDays.indexOf(day) < 0)
             wordsAdded = completeLesson(day, { quiet: true });
         }
@@ -3588,17 +3615,18 @@
         window.__ddCelebrate = i === 7
           ? { day: day, lessonComplete: true, wordsAdded: wordsAdded,
               undoStep: wasDone ? null : 7, step: STEP_NAMES[7] }
-          : { day: day, step: STEP_NAMES[i], next: STEP_NAMES[i + 1],
+          : { day: day, step: STEP_NAMES[i], next: STEP_NAMES[nextEnabledAfter(i)],
               undoStep: wasDone ? null : i };
-        location.hash = i === 0 ? "#/lesson/" + day + "/step/1" : "#/lesson/" + day;
+        location.hash = i === 0 ? "#/lesson/" + day + "/step/" + nextEnabledAfter(0) : "#/lesson/" + day;
       }
       function skipStep(i) {
         /* Skip: advance, no complete mark — it stays NEXT. */
         toast("Skipped " + STEP_NAMES[i] + " — still to do");
-        location.hash = "#/lesson/" + day + "/step/" + Math.min(7, i + 1);
+        location.hash = "#/lesson/" + day + "/step/" + nextEnabledAfter(i);
       }
       function show(i, focus) {
         current = Math.min(7, Math.max(0, i));
+        if (!sectionOn(current)) current = nextEnabledAfter(current);
         S.lessonStep[day] = current; save();
         sections.forEach(function (sec, j) { sec.hidden = j !== current; sec.inert = j !== current; });
         bar.querySelector("[data-step-label]").textContent = STEP_NAMES[current];
@@ -4560,7 +4588,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=177";
+      sc.src = "js/data/exam.js?v=178";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5912,7 +5940,7 @@
       (c.status.syncing ? " · syncing…" : c.status.lastSyncedAt ? " · last synced " + c.status.lastSyncedAt.slice(0, 16).replace("T", " ") : "");
     return "Sign in to sync progress across devices.";
   }
-  /* v177 (owner): Account + Your profile were two sections with the
+  /* v178 (owner): Account + Your profile were two sections with the
      same Name field (S.user.name vs S.settings.name) and Email twice
      (profile + cloud). One Profile section now: one Name, one Email,
      gender/nationality/city/age, one Save. Save writes both stores
@@ -6384,9 +6412,13 @@
   function viewSettings(el, section) {
     el.innerHTML = "<h1>Settings</h1>" +
       '<div class="row">' + forceReloadHtml() + "</div>" +
-      '<p class="quiet-line">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) + " · " +
-      S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml(section === "account") +
+      '<details class="accordion" id="lesson-sections"><summary>Lesson sections</summary>' +
+      '<p class="small muted">Turn off parts you do not want. The lesson tree and completion follow this. Intro and Finish always stay.</p>' +
+      LESSON_SECTIONS.map(function (sec) {
+        return '<label class="check"><input type="checkbox" data-lesson-section="' + sec[1] + '"' +
+          (sectionOn(sec[0]) ? " checked" : "") + '><span>' + sec[2] + "</span></label>";
+      }).join("") + "</details>" +
       '<details class="accordion"><summary>Audio</summary>' + audioTestHtml() +
       '<p class="small muted speed-label">Speed</p><div class="speed-grid" role="group" aria-label="Speed presets">' +
       [[0.5, "0.5\u00d7"], [0.85, "0.85\u00d7"], [1, "1.0\u00d7"], [1.25, "1.25\u00d7"]].map(function (pr) {
@@ -6438,6 +6470,18 @@
       '<button class="btn danger" id="reset">Reset everything</button></details>' +
       aboutHtml();
     bindCommon(el); bindAccount(el); bindForceReload(el); bindAudioTest(el);
+    $all("[data-lesson-section]", el).forEach(function (cb) {
+      cb.addEventListener("change", function () {
+        S.settings.lessonSections = S.settings.lessonSections || {};
+        if (!cb.checked && LESSON_SECTIONS.filter(function (x) {
+          return x[1] !== cb.dataset.lessonSection && sectionOn(x[0]);
+        }).length === 0) {
+          cb.checked = true; toast("Keep at least one section on"); return;
+        }
+        S.settings.lessonSections[cb.dataset.lessonSection] = cb.checked;
+        save(); toast(cb.checked ? "Section on" : "Section off");
+      });
+    });
     if (section === "account") {
       var acc = $("#account-section", el), nameInput = $("#set-name", el);
       if (acc) acc.scrollIntoView({ block: "start" });

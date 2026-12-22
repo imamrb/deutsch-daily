@@ -35,7 +35,7 @@
          / 4h a week incl. the weekly test hour); start = today, never a
          hard-coded date in the past. */
       plan: { preset: "light", currentLevel: "basic", targetLevel: "B1", durationWeeks: 85, endDate: "", useEndDate: false, minutesPerDay: 30, daysPerWeek: 6, startDate: todayLocal() },
-      settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "deutschland-nacht", themeExplicit: false, fontFamily: "system", name: "Imam", gender: "male", country: "BD", city: "Berlin", age: "" }, designV2: true,
+      settings: { voiceRate: 0.85, voiceURI: "", voiceMode: "auto", voicePitch: 1, muted: false, flashcardAudio: "word-example", fontSize: 17, theme: "deutschland-nacht", themeExplicit: false, fontFamily: "system", name: "Imam", gender: "male", country: "BD", city: "Berlin", age: "", lessonSections: { words: true, grammar: true, dialogue: true, exercises: true, listening: true, speaking: true } }, designV2: true,
       completedDays: [], blocks: {}, streak: { count: 0, lastDate: "", freezes: 2 },
       cards: {}, customCards: [], notes: {}, notesMeta: {}, questions: [], bookmarks: [],
       mistakes: [], testScores: [], examResults: [], speakingSessions: [], journal: [], studyLog: {}, achievements: [],
@@ -63,6 +63,7 @@
     var hadTheme = !!(s.settings && s.settings.theme);
     var hadExplicit = !!(s.settings && s.settings.themeExplicit != null);
     s.settings = Object.assign(d.settings, s.settings || {});
+    s.settings.lessonSections = Object.assign({}, d.settings.lessonSections, s.settings.lessonSections || {});
     /* v64: Deutschland Nacht is the default for new/reset users. Existing
        states keep whatever theme they have (explicit choice preserved). */
     if (hadTheme && !hadExplicit) s.settings.themeExplicit = true;
