@@ -407,3 +407,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v150 (owner): word cards keep size/readability; footer Example/Note = quiet pills (not yellow rows), icon buttons grouped in one pill, status text chip Learning/Mastered.
 - v151 (owner): Verbs list like Words — collapsed emoji+verb+meaning+level, tap expand one: 2x3 conjugation grid pronoun-coloured, Perfekt aux+participle, canonical example, listen/save.
 - v152 (owner): expanded word/verb Listen + Example audio labeled pill buttons.
+- v153 (owner correction): level chip expanded view only, not collapsed word/verb row.

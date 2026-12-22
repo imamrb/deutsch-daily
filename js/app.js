@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v152";
+  var APP_VERSION = "v153";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=152";
+        sc.src = "js/data/wordbank.js?v=153";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -1519,7 +1519,7 @@
       '<span class="word-row-meta"><span class="word-row-en">' + esc(w.en) + "</span>" +
       (w.plural ? ' <span class="muted word-row-extra">\u00b7 plural ' + esc(w.plural) + "</span>" : "") +
       (w.group ? ' <span class="muted word-row-extra">\u00b7 ' + esc(w.group) + "</span>" : "") +
-      (w.level ? ' <span class="chip">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
+      (w.level ? ' <span class="chip word-row-extra">' + esc(w.level) + "</span>" : "") + " " + state + (extra || "") + "</span>" +
       (w.verbForms ? '<p class="small word-row-forms">' + ["ich", "du", "er", "wir", "ihr", "sie"].filter(function (k) { return w.verbForms[k]; }).map(function (k) { return k + " <b>" + esc(w.verbForms[k]) + "</b>"; }).join(" \u00b7 ") + "</p>" : "") +
       '</div><div class="word-row-actions">' +
       '<button type="button" class="btn small" data-speak="' + esc(w.de) +
@@ -4135,7 +4135,7 @@
         var aux = (v.perfekt || "").split(" ")[0], part = (v.perfekt || "").split(" ").slice(1).join(" ");
         return '<div class="word-row verb-row"><span class="word-row-emoji" aria-hidden="true">' + esc(c.emoji || "\u2022") + "</span>" +
           '<div class="word-row-main"><b class="word-row-head">' + esc(v.inf) + '</b><span class="word-row-meta">' + esc(v.en) +
-          (c.level ? ' <span class="chip">' + esc(c.level) + "</span>" : "") + "</span></div>" +
+          (c.level ? ' <span class="chip word-row-extra">' + esc(c.level) + "</span>" : "") + "</span></div>" +
           '<div class="word-row-ex verb-detail">' +
           '<div class="verb-grid">' + pron.map(function (pr, i) {
             return '<div class="verb-cell"><span class="verb-pron ' + pronCls[i] + '">' + pr[0] + '</span><b>' + esc(v.present[pr[1]]) + "</b></div>";
@@ -4309,7 +4309,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=152";
+      sc.src = "js/data/exam.js?v=153";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
