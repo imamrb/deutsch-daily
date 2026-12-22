@@ -392,3 +392,4 @@ Lesson tree (`#/lesson/:day`) is the single source for overall progress/next/com
 - v134 (owner): iPhone Fix Audio step 1 names detected iOS version + exact search word (iOS 26+ Read & Speak, older Spoken Content) with Copy; version unreadable shows both labelled by version. Confusing other-term step removed.
 - v136 (owner): quiz "Don't know" stays BEFORE answering only; after answering actions row hides and feedback card takes its place in flow below options, scrolled into view — never overlaps controls.
 - v137 (owner): Undo action removed from all popup/toasts (plain toast only; exercise word-order Undo button unchanged).
+- v138 (owner): Cards new-word batch = 10 (learn + quiz, incl. Learn more extra); lesson Words batch stays 5. Learn more = centered prominent primary in thumb zone on done/no-words screens.

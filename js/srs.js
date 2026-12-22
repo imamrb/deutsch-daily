@@ -16,7 +16,7 @@
 (function (global) {
   "use strict";
   var LADDER = [1, 3, 7, 16, 35, 90];
-  var BATCH = 5, CHUNK = 20, MAX_NEW_CARDS_DAY = 10, MAX_REQUEUE = 2;
+  var BATCH = 5, CARDS_BATCH = 10, CHUNK = 20, MAX_NEW_CARDS_DAY = 10, MAX_REQUEUE = 2;
 
   function todayStr(d) {
     d = d || new Date();
@@ -366,7 +366,7 @@
   }
 
   global.DD_SRS = {
-    LADDER: LADDER, BATCH: BATCH, CHUNK: CHUNK,
+    LADDER: LADDER, BATCH: BATCH, CARDS_BATCH: CARDS_BATCH, CHUNK: CHUNK,
     MAX_NEW_CARDS_DAY: MAX_NEW_CARDS_DAY, MAX_REQUEUE: MAX_REQUEUE,
     todayStr: todayStr, addDays: addDays, daysBetween: daysBetween,
     hash: hash, seededRng: seededRng, shuffle: shuffle,

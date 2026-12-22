@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v137";
+  var APP_VERSION = "v138";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=137";
+        sc.src = "js/data/wordbank.js?v=138";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3641,10 +3641,9 @@
           ? '<button type="button" class="btn block' + (due.length ? "" : " primary") +
             '" id="srs-learn">Learn new words</button>'
           : canMore
-            ? '<p class="small muted">New words done for today.</p>' +
-              '<button type="button" class="btn block' + (due.length ? "" : " primary") +
-              '" id="srs-learn-more">Learn more</button>' +
-              '<p class="small muted">Extra words join your reviews.</p>'
+            ? '<div class="srs-done-zone"><p class="empty-line">New words done for today</p>' +
+              '<button type="button" class="btn primary srs-learn-more" id="srs-learn-more">Learn more</button>' +
+              '<p class="small muted">Extra words join your reviews.</p></div>'
             : '<p class="small muted">No new words in this lesson.</p>') +
         "</div>" +
         '<p class="chip-row"><span class="chip">' + (recs.length - mastered) +
@@ -3714,7 +3713,7 @@
       var left = newCardsLeftToday();
       /* Learn more is the owner's explicit choice past the daily cap:
          one more batch, enrolled and scheduled like any new word. */
-      var words = newWordsPool().slice(0, extra ? SRS.BATCH : Math.min(SRS.BATCH, left));
+      var words = newWordsPool().slice(0, extra ? SRS.CARDS_BATCH : Math.min(SRS.CARDS_BATCH, left));
       if (!words.length) { drawCardsHome(); return; }
       var s = srs();
       if (s.newDay.date !== today()) s.newDay = { date: today(), keys: [] };
@@ -3754,7 +3753,7 @@
       var canLearn = newCardsLeftToday() > 0 && poolLeft;
       var canMore = !canLearn && poolLeft;
       el.innerHTML = "<h1>Cards</h1>" +
-        '<div class="empty"><p class="empty-line">' +
+        '<div class="empty srs-done-zone"><p class="empty-line">' +
         (sess.kind === "review" ? "Review done ✓" : "New words done ✓") +
         " · " + right + "/" + sess.keys.length + " right</p>" +
         (due > 0 ? '<p class="small muted">Review due: ' + due + "</p>" : "") +
@@ -3763,8 +3762,7 @@
           Math.min(SRS.CHUNK, due) + (Math.min(SRS.CHUNK, due) === 1 ? " more word</button>" : " more</button>") : "") +
         (canLearn ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
           '" id="srs-next-learn">Learn new words</button>' : "") +
-        (canMore ? '<button type="button" class="btn block' + (due > 0 ? "" : " primary") +
-          '" id="srs-next-more">Learn more</button>' : "") +
+        (canMore ? '<button type="button" class="btn primary srs-learn-more" id="srs-next-more">Learn more</button>' : "") +
         '<a class="btn block" href="#/">Home</a></div></div>';
       var nr = $("#srs-next-review", el);
       if (nr) nr.addEventListener("click", startReview);
@@ -4144,7 +4142,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=137";
+      sc.src = "js/data/exam.js?v=138";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
