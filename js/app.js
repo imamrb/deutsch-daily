@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v146";
+  var APP_VERSION = "v147";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=146";
+        sc.src = "js/data/wordbank.js?v=147";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -3847,8 +3847,8 @@
       '<div class="done-actions notes-new"><button type="button" class="btn primary" id="note-new">+ New note</button></div>' +
       '<div class="card note-editor" id="note-editor" hidden>' +
       '<label>New note<textarea id="note-new-text" rows="4" placeholder="Write your note…" aria-label="New note"></textarea></label>' +
-      '<div class="done-actions"><button type="button" class="btn primary" id="note-new-save">Save</button>' +
-      '<button type="button" class="btn" id="note-new-cancel">Cancel</button></div></div>' +
+      '<div class="note-edit-actions"><button type="button" class="btn quiet-btn" id="note-new-cancel">Cancel</button>' +
+      '<button type="button" class="btn primary" id="note-new-save">Save</button></div></div>' +
       (keys.length ? '<label>Search<input type="search" id="note-search" placeholder="Search…" aria-label="Search notes"></label>' : "") +
       '<div id="note-list"></div>' +
       (keys.length ? '<div class="done-actions"><button class="btn quiet-btn" id="note-export" aria-label="Export notes as Markdown">Export</button></div>' : "");
@@ -3857,33 +3857,43 @@
       $("#note-list", el).innerHTML = list.length ? list.map(function (k) {
         return '<div class="card note-card" data-note-card="' + esc(k) + '"><b>' + esc(noteLabel(k)) + '</b>' +
           '<p class="note-text">' + esc(S.notes[k]) + '</p>' +
-          '<div class="row note-actions"><button type="button" class="btn small" data-note-edit="' + esc(k) + '">Edit</button>' +
-          '<button type="button" class="btn small quiet-btn danger-text" data-note-del="' + esc(k) + '">Delete</button></div></div>';
+          '<div class="note-actions"><button type="button" class="btn quiet-btn" data-note-edit="' + esc(k) + '" aria-label="Edit note: ' + esc(noteLabel(k)) + '">Edit</button>' +
+          '<button type="button" class="btn quiet-btn danger-text" data-note-del="' + esc(k) + '" aria-label="Delete note: ' + esc(noteLabel(k)) + '">Delete</button></div></div>';
       }).join("") : '<p class="empty-line notes-empty">' + (q ? "No matches" : "No notes yet") + "</p>";
       $all("[data-note-edit]", el).forEach(function (b) { b.addEventListener("click", function () {
         var k = b.dataset.noteEdit, card = b.closest("[data-note-card]");
         card.innerHTML = "<b>" + esc(noteLabel(k)) + "</b>" +
           '<textarea data-note="' + esc(k) + '" rows="4" aria-label="Edit note">' + esc(S.notes[k]) + "</textarea>" +
-          '<div class="done-actions"><button type="button" class="btn primary" data-note-save="' + esc(k) + '">Save</button>' +
-          '<button type="button" class="btn" data-note-cancel>Cancel</button></div>';
+          '<div class="note-edit-actions"><button type="button" class="btn quiet-btn" data-note-cancel>Cancel</button>' +
+          '<button type="button" class="btn primary" data-note-save="' + esc(k) + '">Save</button></div>';
         var ta = card.querySelector("textarea"); ta.focus();
         card.querySelector("[data-note-save]").addEventListener("click", function () {
+          if (!ta.value.trim()) { toast("Note is empty — use Delete to remove it"); ta.focus(); return; }
           setNote(k, ta.value.trim()); save(); toast("Saved"); render();
         });
         card.querySelector("[data-note-cancel]").addEventListener("click", function () { draw(q); });
       }); });
       $all("[data-note-del]", el).forEach(function (b) { b.addEventListener("click", function () {
-        setNote(b.dataset.noteDel, ""); save(); toast("Deleted"); render();
+        var k = b.dataset.noteDel, preview = String(S.notes[k] || "");
+        if (preview.length > 90) preview = preview.slice(0, 90) + "…";
+        modal("<h2>Delete this note?</h2><p class=\"muted\">" + esc(preview) + "</p>" +
+          '<div class="note-edit-actions"><button type="button" class="btn quiet-btn" id="note-del-cancel">Cancel</button>' +
+          '<button type="button" class="btn danger" id="note-del-yes">Delete</button></div>', "confirm");
+        $("#note-del-cancel").addEventListener("click", closeModal);
+        $("#note-del-yes").addEventListener("click", function () {
+          setNote(k, ""); save(); closeModal(); toast("Deleted"); render();
+        });
       }); });
     }
     draw("");
     var editor = $("#note-editor", el), newText = $("#note-new-text", el);
     $("#note-new").addEventListener("click", function () {
-      editor.hidden = false; newText.focus();
+      editor.hidden = false; $("#note-new").closest(".notes-new").hidden = true; newText.focus();
       editor.scrollIntoView({ block: "nearest" });
     });
     $("#note-new-cancel").addEventListener("click", function () {
       editor.hidden = true; newText.value = "";
+      $("#note-new").closest(".notes-new").hidden = false; $("#note-new").focus();
     });
     $("#note-new-save").addEventListener("click", function () {
       var v = newText.value.trim();
@@ -4234,7 +4244,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=146";
+      sc.src = "js/data/exam.js?v=147";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

@@ -2546,7 +2546,14 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .cards-due-line{margin:0;text-align:center;font-weight:700;font-size:1.02rem}
 .cards-paused-line{justify-content:center;margin:0}
 .notes-new{margin-top:var(--s4)}
-.note-actions{gap:var(--s2);margin-top:var(--s2)}
-.note-actions .btn{min-height:44px}
+/* v147 Notes actions: iPhone-like — one primary Save, quiet Cancel,
+   Edit/Delete clear 44px footer row, no clutter */
+.note-actions{display:flex;justify-content:space-between;gap:var(--s2);margin-top:var(--s3);padding-top:var(--s2);border-top:1px solid var(--border)}
+.note-actions .btn{min-height:44px;min-width:96px;margin:0}
+.note-actions .danger-text{color:var(--red)}
+.note-edit-actions{display:flex;gap:var(--s2);margin-top:var(--s3)}
+.note-edit-actions .btn{min-height:48px;margin:0}
+.note-edit-actions .quiet-btn{flex:0 0 auto;min-width:96px;color:var(--muted)}
+.note-edit-actions .primary,.note-edit-actions .danger{flex:1}
 .notes-empty{justify-content:center;padding:var(--s5) 0}
 .note-editor textarea,.note-card textarea{width:100%}
