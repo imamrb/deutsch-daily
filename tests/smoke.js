@@ -731,5 +731,14 @@ ok("v193 cards Study = 10 random, full list at current level", () => {
     "compact card, Next visible above tab bar");
 });
 
+ok("v194 Words listing footer = Verbs footer", () => {
+  const app = require("fs").readFileSync(__dirname + "/../js/app.js", "utf8");
+  const row = app.slice(app.indexOf("function wordRowHtml"), app.indexOf("function grammarExplanationHtml"));
+  assert.ok(row.includes('listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de),'), "Words footer Listen/Example/bookmark");
+  assert.ok(!row.includes("wordNoteHtml"), "note button must not be in Words listing footer");
+  const verbs = app.slice(app.indexOf("function viewVerbs"), app.indexOf("function viewVerbQuiz"));
+  assert.ok(verbs.includes('listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf),'), "Verbs footer unchanged");
+});
+
 console.log("\n" + n + " smoke tests passed");
 

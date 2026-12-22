@@ -93,7 +93,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v193";
+  var APP_VERSION = "v194";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -1753,7 +1753,7 @@
         ' <span class="chip">' + esc(derivePerfekt(w.de).split(" ")[0]) + "</span>") : "") +
       listExampleHtml(w.example, w.exampleEn) +
       "</div>" +
-      listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de) + wordNoteHtml(w),
+      listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de), /* v194: same footer as Verbs */
         type === "verb" ? verbSpeakText(w.de, verbForms, derivePerfekt(w.de)) : null) +
       "</div>";
   }
