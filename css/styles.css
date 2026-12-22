@@ -2608,3 +2608,5 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .word-row.open .word-row-actions{justify-self:start;background:transparent;padding:0;gap:8px;flex-wrap:wrap}
 .word-row-actions .btn.small{min-height:44px}
 .word-row-actions .btn.small{padding:.5rem .85rem;font-size:.95rem}
+.today-head{align-items:center;margin-top:var(--s4)}
+.today-head .section-title{margin:0}

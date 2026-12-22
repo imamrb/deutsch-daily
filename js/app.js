@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v155";
+  var APP_VERSION = "v156";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=155";
+        sc.src = "js/data/wordbank.js?v=156";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2092,22 +2092,17 @@
         return '<p class="home-progress-label"><span>' + from + " \u2192 " + r[0] + '</span><span>' + lp + '%</span></p>' +
           '<div class="progress" role="progressbar" aria-label="Progress ' + from + " to " + r[0] + '" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + lp + '"><i style="width:' + lp + '%"></i></div>'; })() +
       resumeHtml(d0) +
-      '<h2 class="section-title">Today</h2><div class="today-list" aria-label="Today checklist">' +
+      '<div class="row between today-head"><h2 class="section-title">Today</h2><span class="chip xp-chip">' + ICON.starFill + " " + ((game().xpLog || {})[today()] || 0) + ' XP today</span></div><div class="today-list" aria-label="Today checklist">' +
       (function () { var st0 = lessonStepState(d0);
         return item(st0.lessonDone, "#/lesson/" + d0,
-          ICON.book + " Lesson", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
+          ICON.book + " Lesson <span class=\"small muted\">+30 XP</span>", st0.lessonDone ? "✓" : st0.doneCount + "/8"); })() +
       (findSession("cards", null)
         ? item(false, "#/flashcards", ICON.layers + " Resume cards", "paused")
         : dueCount > 0
           ? item(false, "#/flashcards", ICON.layers + " Review due: " + dueCount, "")
-          : item(((S.activity[today()] || {}).cards || 0) > 0, "#/flashcards", ICON.layers + " Cards", ((S.activity[today()] || {}).cards || 0) > 0 ? "✓" : enrolledCount() ? "" : "start")) +
-      item(testDone, "#/test/" + week, ICON.pencil + " Test", testDone ? "✓" : "W" + week) +
+          : item(((S.activity[today()] || {}).cards || 0) > 0, "#/flashcards", ICON.layers + " Cards <span class=\"small muted\">+20 XP</span>", ((S.activity[today()] || {}).cards || 0) > 0 ? "✓" : enrolledCount() ? "" : "start")) +
+      item(testDone, "#/test/" + week, ICON.pencil + " Test <span class=\"small muted\">+20 XP</span>", testDone ? "✓" : "W" + week) +
       "</div>" +
-      '<div class="quest-row home-quests" aria-label="Daily quests">' + dailyQuests().map(function (q) {
-        return '<span class="quest' + (q.done ? " done" : "") + '" aria-label="' + esc(q.label) + ' +' + q.xp + ' XP' + (q.done ? ", done" : "") + '">' +
-          '<span class="quest-ic" aria-hidden="true">' + (q.done ? ICON.check : q.icon) + '</span><span class="quest-label">' +
-          esc(q.short || q.label) + " · +" + q.xp + ' XP</span></span>';
-      }).join("") + "</div>" +
       '<details class="accordion"><summary>More</summary>' +
       (days.length > 1 ? '<p class="quiet-line">Also today: ' + days.slice(1).map(function (d) {
         return '<a class="btn small quiet-btn" href="#/lesson/' + d + '">Day ' + d + "</a>"; }).join(" · ") + "</p>" : "") +
@@ -4417,7 +4412,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=155";
+      sc.src = "js/data/exam.js?v=156";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -4457,7 +4452,11 @@
         (last ? '<p class="quiet-line">Last: <b>' + esc(last.label) + " · " + esc(last.prediction) +
           "</b> <span class=\"muted small\">" + fmtDate(last.date) + "</span></p>" : "") +
         '<button type="button" class="btn primary block" id="exam-start">Start ' + esc(m.label) + "</button>" +
-        '<p class="quiet-line"><a class="btn small quiet-btn" href="#/progress">Past results</a></p>';
+        '<p class="quiet-line"><a class="btn small quiet-btn" href="#/progress">Past results</a></p>' +
+        '<h2 class="section-title">Mock tests</h2><div class="menu-list">' +
+        '<a href="#/mock/42"><span><b>A1 mock</b><br><span class="small muted">Days 1–42 · 30 questions</span></span></a>' +
+        '<a href="#/mock/84"><span><b>A2 mock</b><br><span class="small muted">Days 43–84 · 30 questions</span></span></a>' +
+        '<a href="#/mock/132"><span><b>B1 mock</b><br><span class="small muted">Days 85–132 · 30 questions</span></span></a></div>';
       bindCommon(el);
       $all("[data-exam-mode]", el).forEach(function (b) {
         b.addEventListener("click", function () { modeId = b.dataset.examMode; draw(); });
