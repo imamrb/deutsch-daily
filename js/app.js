@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v176";
+  var APP_VERSION = "v177";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -771,7 +771,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=176";
+        sc.src = "js/data/wordbank.js?v=177";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -2379,7 +2379,7 @@
   /* Profile tab (v86, owner): replaces More. Basic profile header card
      on top (tap -> full detailed profile #/profile/detail, unchanged),
      former More menu grouped below. Header has no profile icon. */
-  /* Time spent (owner v166, v176 details only): last 14 days, target from plan. */
+  /* Time spent (owner v166, v177 details only): last 14 days, target from plan. */
   function timeSpentHtml() {
     var days = [], max = 1, total = 0;
     for (var i = 13; i >= 0; i--) {
@@ -2470,7 +2470,7 @@
         ? S.completedDays.length + (S.completedDays.length === 1 ? " lesson" : " lessons") +
           " done. Next: Day " + next + "."
         : "Start with Day 1 — a little every day adds up.";
-    /* No back button (owner v176 correction): details is a Profile
+    /* No back button (owner v177 correction): details is a Profile
        page — Profile title, same header card, Profile tab active.
        Bottom nav Profile returns to the tab main. */
     var pct = c.totalLessons ? Math.round(S.completedDays.length / c.totalLessons * 100) : 0;
@@ -2492,7 +2492,7 @@
       '<div class="stat"><b>' + timeText + '</b><span>time spent</span></div></div>' +
       '<p class="small muted">' + learning + " words learning · " + mastered + " mastered</p>" +
       timeSpentHtml() +
-      /* Activity folded (owner v176): tap to expand heatmap + recent. */
+      /* Activity folded (owner v177): tap to expand heatmap + recent. */
       '<details class="accordion"><summary>Activity</summary>' + heatmapHtml(26) +
       '<h2 class="section-title">Recent</h2>' + recentActivityHtml(5) + "</details>" +
       '<div class="done-actions"><a class="btn primary block" href="#/lesson/' + next + '">Continue · Day ' + next + "</a>" +
@@ -4560,7 +4560,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=176";
+      sc.src = "js/data/exam.js?v=177";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);
@@ -5912,25 +5912,39 @@
       (c.status.syncing ? " · syncing…" : c.status.lastSyncedAt ? " · last synced " + c.status.lastSyncedAt.slice(0, 16).replace("T", " ") : "");
     return "Sign in to sync progress across devices.";
   }
+  /* v177 (owner): Account + Your profile were two sections with the
+     same Name field (S.user.name vs S.settings.name) and Email twice
+     (profile + cloud). One Profile section now: one Name, one Email,
+     gender/nationality/city/age, one Save. Save writes both stores
+     (full name -> user, first name -> settings for lessons). Cloud
+     sign-in reuses the Email field above, password only. */
   function accountHtml(open) {
     var u = S.user || {}, c = window.DD_CLOUD, configured = !!(c && c.status.configured);
     var cloudUser = c && c.status.user;
-    var h = '<details class="accordion" id="account-section"' + (open ? " open" : "") + '><summary>Account</summary>';
-    if (u.signedIn && u.name) {
-      h += '<div class="row"><span class="avatar big" aria-hidden="true">' + esc(initials(u.name)) + "</span>" +
-        "<span><b>" + esc(u.name) + "</b>" + (u.email ? '<br><span class="muted small">' + esc(u.email) + "</span>" : "") +
-        '<br><span class="muted small">Profile on this device' + (u.guest ? " (guest)" : "") + "</span></span></div>" +
-        '<label>Name<input type="text" id="profile-name" value="' + esc(u.name) + '"></label>' +
-        '<label>Email (optional)<input type="email" inputmode="email" id="profile-email" value="' + esc(u.email || "") + '"></label>' +
-        '<div class="row"><button class="btn primary" id="profile-save">Save</button>' +
-        '<button class="btn" id="profile-signout" aria-label="Sign out — progress stays on this device">Sign out</button></div>';
-    } else {
-      h += '<a class="btn primary" href="#/welcome">Set up profile</a>';
-    }
+    var h = '<details class="accordion" id="account-section"' + (open ? " open" : "") + '><summary>Profile</summary>';
+    if (!(u.signedIn && u.name)) h += '<a class="btn primary" href="#/welcome">Set up profile</a>';
+    h += '<p class="small muted">Lessons use your name, country and city: female replaces Anna, male replaces Imam.</p>' +
+       '<label>Name<input type="text" id="set-name" autocomplete="given-name" placeholder="Your first name" required value="' +
+        esc(S.settings.name || u.name || "Imam") + '"></label>' +
+      '<label>Email (optional)<input type="email" inputmode="email" autocomplete="email" id="profile-email" value="' + esc(u.email || "") + '"></label>' +
+      '<label>Gender<select id="set-gender" aria-label="Gender" required>' +
+      '<option value="female"' + (S.settings.gender === "female" ? " selected" : "") + '>Female</option>' +
+      '<option value="male"' + (S.settings.gender !== "female" ? " selected" : "") + '>Male</option></select></label>' +
+      '<label>Nationality<select id="set-country" aria-label="Nationality" required>' +
+      COUNTRIES.map(function (cc) {
+        return '<option value="' + cc[0] + '"' + (learnerCountry()[0] === cc[0] ? " selected" : "") + ">" + esc(cc[1]) + "</option>";
+      }).join("") + "</select></label>" +
+      '<label>City<input type="text" id="set-city" autocomplete="address-level2" required value="' + esc(S.settings.city || "Berlin") + '"></label>' +
+      '<label>Age (optional)<input type="number" inputmode="numeric" id="set-age" min="5" max="110" value="' + esc(S.settings.age || "") + '"></label>' +
+      '<p class="small muted" id="profile-preview"></p>' +
+      '<div class="row"><button class="btn primary" id="set-name-save">Save profile</button>' +
+      (u.signedIn && u.name
+        ? '<button class="btn" id="profile-signout" aria-label="Sign out — progress stays on this device">Sign out</button>'
+        : "") + "</div>";
     h += '<h3>Cloud</h3><p class="muted small" id="cloud-status">' + esc(cloudStatusText()) + "</p>";
     if (configured && !cloudUser) {
       h += '<button class="btn primary block" id="cloud-google">Sign in with Google</button>' +
-        '<label>Email<input type="email" inputmode="email" id="cloud-email" autocomplete="email"></label>' +
+        '<p class="small muted">Or use the email above with a password:</p>' +
         '<label>Password<input type="password" id="cloud-password" autocomplete="current-password"></label>' +
         '<div class="row"><button class="btn" id="cloud-signin">Sign in</button>' +
         '<button class="btn" id="cloud-signup">Create account</button></div>';
@@ -5943,30 +5957,48 @@
     return h + "</details>";
   }
   function bindAccount(el) {
-    var saveBtn = $("#profile-save", el);
+    var saveBtn = $("#set-name-save", el);
     if (saveBtn) saveBtn.addEventListener("click", function () {
-      var name = $("#profile-name", el).value.trim();
-      if (!name) { toast("Name cannot be empty"); return; }
-      S.user.name = name; S.user.email = $("#profile-email", el).value.trim() || null;
-      S.user.guest = false; S.user.updatedAt = STORE.nowIso();
-      save(); toast("Profile saved"); render();
+      var full = $("#set-name", el).value.trim(), first = full.split(/\s+/)[0] || "";
+      var city = $("#set-city", el).value.trim();
+      if (!/^[\p{L}][\p{L}'-]*$/u.test(first)) { toast("Name is required (letters only)."); return; }
+      if (!city) { toast("City is required."); return; }
+      S.settings.name = first;
+      S.settings.gender = $("#set-gender", el).value === "female" ? "female" : "male";
+      S.settings.country = $("#set-country", el).value;
+      S.settings.city = city;
+      var age = parseInt($("#set-age", el).value, 10);
+      S.settings.age = age >= 5 && age <= 110 ? String(age) : "";
+      if (S.user && S.user.signedIn) {
+        S.user.name = full;
+        S.user.email = $("#profile-email", el).value.trim() || null;
+        S.user.guest = false; S.user.updatedAt = STORE.nowIso();
+      }
+      save(); toast("Profile saved"); location.reload();
     });
     var out = $("#profile-signout", el);
     if (out) out.addEventListener("click", function () {
       S.user.signedIn = false; S.user.updatedAt = STORE.nowIso();
       save(); location.hash = "#/welcome"; render();
     });
+    function cloudEmail() {
+      var e = $("#profile-email", el).value.trim();
+      if (!e) toast("Add your email above first");
+      return e;
+    }
     function cloudErr(e) { toast(e && e.message ? e.message : "Cloud sign-in failed"); }
     var g = $("#cloud-google", el);
     if (g) g.addEventListener("click", function () { window.DD_CLOUD.signInGoogle().then(function () { render(); }).catch(cloudErr); });
     var si = $("#cloud-signin", el);
     if (si) si.addEventListener("click", function () {
-      window.DD_CLOUD.signInEmail($("#cloud-email", el).value.trim(), $("#cloud-password", el).value)
+      var e = cloudEmail(); if (!e) return;
+      window.DD_CLOUD.signInEmail(e, $("#cloud-password", el).value)
         .then(function () { render(); }).catch(cloudErr);
     });
     var su = $("#cloud-signup", el);
     if (su) su.addEventListener("click", function () {
-      window.DD_CLOUD.signUpEmail($("#cloud-email", el).value.trim(), $("#cloud-password", el).value)
+      var e = cloudEmail(); if (!e) return;
+      window.DD_CLOUD.signUpEmail(e, $("#cloud-password", el).value)
         .then(function () { render(); }).catch(cloudErr);
     });
     var sy = $("#cloud-sync", el);
@@ -6355,20 +6387,6 @@
       '<p class="quiet-line">' + esc(levelLabel(S.plan.currentLevel)) + " → " + esc(levelLabel(S.plan.targetLevel)) + " · " +
       S.plan.minutesPerDay + " min/day · " + S.plan.daysPerWeek + ' days/week <a class="btn small quiet-btn" href="#/plan">Plan</a></p>' +
       accountHtml(section === "account") +
-      '<details class="accordion"><summary>Your profile</summary>' +
-      '<p class="small muted">Lessons use your name, country and city: female replaces Anna, male replaces Imam.</p>' +
-      '<label>Name<input type="text" id="set-name" autocomplete="given-name" required value="' + esc(S.settings.name || "Imam") + '"></label>' +
-      '<label>Gender<select id="set-gender" aria-label="Gender" required>' +
-      '<option value="female"' + (S.settings.gender === "female" ? " selected" : "") + '>Female</option>' +
-      '<option value="male"' + (S.settings.gender !== "female" ? " selected" : "") + '>Male</option></select></label>' +
-      '<label>Nationality<select id="set-country" aria-label="Nationality" required>' +
-      COUNTRIES.map(function (c) {
-        return '<option value="' + c[0] + '"' + (learnerCountry()[0] === c[0] ? " selected" : "") + ">" + esc(c[1]) + "</option>";
-      }).join("") + "</select></label>" +
-      '<label>City<input type="text" id="set-city" autocomplete="address-level2" required value="' + esc(S.settings.city || "Berlin") + '"></label>' +
-      '<label>Age (optional)<input type="number" inputmode="numeric" id="set-age" min="5" max="110" value="' + esc(S.settings.age || "") + '"></label>' +
-      '<p class="small muted" id="profile-preview"></p>' +
-      '<button class="btn primary" id="set-name-save">Save profile</button></details>' +
       '<details class="accordion"><summary>Audio</summary>' + audioTestHtml() +
       '<p class="small muted speed-label">Speed</p><div class="speed-grid" role="group" aria-label="Speed presets">' +
       [[0.5, "0.5\u00d7"], [0.85, "0.85\u00d7"], [1, "1.0\u00d7"], [1.25, "1.25\u00d7"]].map(function (pr) {
@@ -6421,7 +6439,7 @@
       aboutHtml();
     bindCommon(el); bindAccount(el); bindForceReload(el); bindAudioTest(el);
     if (section === "account") {
-      var acc = $("#account-section", el), nameInput = $("#profile-name", el);
+      var acc = $("#account-section", el), nameInput = $("#set-name", el);
       if (acc) acc.scrollIntoView({ block: "start" });
       if (nameInput) setTimeout(function () { nameInput.focus({ preventScroll: true }); }, 60);
     }
@@ -6440,19 +6458,6 @@
       $(sel, el).addEventListener("change", profilePreview);
     });
     profilePreview();
-    $("#set-name-save", el).addEventListener("click", function () {
-      var n = $("#set-name", el).value.trim().split(/\s+/)[0];
-      var city = $("#set-city", el).value.trim();
-      if (!/^[\p{L}][\p{L}'-]*$/u.test(n)) { toast("Name is required (letters only)."); return; }
-      if (!city) { toast("City is required."); return; }
-      S.settings.name = n;
-      S.settings.gender = $("#set-gender", el).value === "female" ? "female" : "male";
-      S.settings.country = $("#set-country", el).value;
-      S.settings.city = city;
-      var age = parseInt($("#set-age", el).value, 10);
-      S.settings.age = age >= 5 && age <= 110 ? String(age) : "";
-      save(); location.reload();
-    });
     if (AUD.onVoicesChanged) AUD.onVoicesChanged(refreshAudioTest);
     function saveAudioSettings() {
       /* voice choice lives in the Test Audio panel selector (v110) */

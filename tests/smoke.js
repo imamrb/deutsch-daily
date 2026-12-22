@@ -505,4 +505,18 @@ ok("v176 Time spent only in Profile details, not Profile tab", () => {
   assert.ok(det.includes('<details class="accordion"><summary>Activity</summary>'), "Activity must be folded, tap to expand");
 });
 
+ok("v177 Account/Profile duplicate fields merged", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.strictEqual((app.match(/id="set-name"/g) || []).length, 1, "one Name field");
+  assert.strictEqual((app.match(/id="profile-email"/g) || []).length, 1, "one Email field");
+  assert.ok(!app.includes('id="profile-name"'), "duplicate Account name field back");
+  assert.ok(!app.includes('id="cloud-email"'), "duplicate cloud email field back");
+  assert.ok(!app.includes("<summary>Your profile</summary>"), "duplicate Your profile section back");
+  assert.ok(!app.includes("<summary>Account</summary>"), "Account section must merge into Profile");
+  assert.ok(app.includes("<summary>Profile</summary>"), "single Profile section gone");
+  assert.ok(app.includes("S.user.name = full") && app.includes("S.settings.name = first"),
+    "one Save must write both name stores");
+});
+
 console.log("\n" + n + " smoke tests passed");
