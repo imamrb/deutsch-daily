@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v185";
+  var APP_VERSION = "v186";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -595,7 +595,9 @@
       onError: function (err) { done(); toast(audioHint() + (err ? " (" + err + ")" : ""), 8000); }
     });
     if (!ok) { done(); toast(audioHint(), 7000); }
-    safety = setTimeout(done, 30000);
+    /* Long verb-form sequences outlast 30s at slow rates; keep the
+       playing state (tap-again-to-stop) for the whole speech. */
+    safety = setTimeout(done, Math.max(30000, String(text).length * 220));
   }
   /* Flipped card back (v110): example on one line where it fits —
      shrink to a readable 15px floor, wrap only when still too long. */
@@ -1573,7 +1575,7 @@
      derived by rule. Aux: sein for movement/change + bleiben/sein. */
   var STRONG_PART = {abbiegen:"abgebogen",abfahren:"abgefahren",abfliegen:"abgeflogen",abgeben:"abgegeben",ablaufen:"abgelaufen","abschließen":"abgeschlossen","abwägen":"abgewogen",abwaschen:"abgewaschen",anbieten:"angeboten",anfangen:"angefangen",anhalten:"angehalten","anhängen":"angehängt",ankommen:"angekommen",anrufen:"angerufen",ansehen:"angesehen",anziehen:"angezogen",aufschreiben:"aufgeschrieben",aufstehen:"aufgestanden",ausgeben:"ausgegeben",ausgehen:"ausgegangen","ausschließen":"ausgeschlossen",aussehen:"ausgesehen",aussprechen:"ausgesprochen",aussteigen:"ausgestiegen",austragen:"ausgetragen",ausziehen:"ausgezogen",backen:"gebacken",befehlen:"befohlen",beginnen:"begonnen",bekommen:"bekommen",beraten:"beraten",beschreiben:"beschrieben",besprechen:"besprochen",bestehen:"bestanden",bewerben:"beworben",bitten:"gebeten",bleiben:"geblieben",braten:"gebraten",brechen:"gebrochen",bringen:"gebracht",denken:"gedacht","dürfen":"gedurft",einhalten:"eingehalten",einladen:"eingeladen",einsteigen:"eingestiegen",eintragen:"eingetragen",einziehen:"eingezogen",empfehlen:"empfohlen",entscheiden:"entschieden",erkennen:"erkannt",erwerben:"erworben",essen:"gegessen",fahren:"gefahren",fallen:"gefallen",fangen:"gefangen",fernsehen:"ferngesehen",finden:"gefunden",fliegen:"geflogen",fressen:"gefressen",geben:"gegeben",geboren:"geboren",gefallen:"gefallen",gehen:"gegangen",geschehen:"geschehen",gewinnen:"gewonnen",graben:"gegraben","großschreiben":"großgeschrieben",haben:"gehabt",halten:"gehalten","hängen":"gehangen","heißen":"geheißen",helfen:"geholfen",herunterladen:"heruntergeladen",hinterlassen:"hinterlassen",hochladen:"hochgeladen",kennen:"gekannt",kennenlernen:"kennengelernt",kommen:"gekommen","können":"gekonnt",laden:"geladen",lassen:"gelassen",laufen:"gelaufen",leihen:"geliehen",lesen:"gelesen",liegen:"gelegen","lügen":"gelogen",messen:"gemessen",mitbringen:"mitgebracht",mitkommen:"mitgekommen",mitnehmen:"mitgenommen","mögen":"gemocht","müssen":"gemusst",nehmen:"genommen",nennen:"genannt",pfeifen:"gepfiffen",raten:"geraten",reiten:"geritten",riechen:"gerochen",rufen:"gerufen",saufen:"gesoffen",scheinen:"geschienen",schlafen:"geschlafen",schlagen:"geschlagen","schließen":"geschlossen",schneiden:"geschnitten",schreiben:"geschrieben",schreien:"geschrien",schwimmen:"geschwommen",sehen:"gesehen",sein:"gewesen",singen:"gesungen",sitzen:"gesessen",sollen:"gesollt",sprechen:"gesprochen",stattfinden:"stattgefunden",stechen:"gestochen",stehen:"gestanden",stehlen:"gestohlen",sterben:"gestorben","stoßen":"gestoßen",streiten:"gestritten",teilnehmen:"teilgenommen",tragen:"getragen",treffen:"getroffen",treten:"getreten",trinken:"getrunken",tun:"getan","überfliegen":"überflogen","übernehmen":"übernommen",umsteigen:"umgestiegen",umziehen:"umgezogen",unterbrechen:"unterbrochen",unternehmen:"unternommen",unterschreiben:"unterschrieben",unterstreichen:"unterstrichen",verbergen:"verborgen",verbieten:"verboten",verbinden:"verbunden",verboten:"verboten",vergessen:"vergessen",vergleichen:"verglichen",verlieren:"verloren",verschieben:"verschoben",verschreiben:"verschrieben",verschwinden:"verschwunden",versprechen:"versprochen",verstehen:"verstanden",vorschlagen:"vorgeschlagen",wachsen:"gewachsen",waschen:"gewaschen",wegbringen:"weggebracht",wehtun:"wehgetan",werden:"geworden",werfen:"geworfen",widerrufen:"widerrufen",widersprechen:"widersprochen",wiegen:"gewogen",wissen:"gewusst",wollen:"gewollt",ziehen:"gezogen","zurückbringen":"zurückgebracht","zurückfahren":"zurückgefahren","zurückgeben":"zurückgegeben","zurückgehen":"zurückgegangen","zurückkommen":"zurückgekommen","zurücklaufen":"zurückgelaufen","zurückrufen":"zurückgerufen",losfahren:"losgefahren",verlassen:"verlassen",vornehmen:"vorgenommen",einschreiben:"eingeschrieben"};
   var SEIN_VERBS = {abbiegen:1,abfahren:1,abfliegen:1,ablaufen:1,ankommen:1,aufstehen:1,ausgehen:1,aussteigen:1,bleiben:1,einsteigen:1,einziehen:1,fahren:1,fallen:1,fliegen:1,gehen:1,geschehen:1,joggen:1,klettern:1,kommen:1,landen:1,laufen:1,losfahren:1,passieren:1,reisen:1,reiten:1,schwimmen:1,sein:1,spazieren:1,steigen:1,sterben:1,umsteigen:1,umziehen:1,verschwinden:1,wachsen:1,wandern:1,werden:1,"zurückfahren":1,"zurückgehen":1,"zurückkommen":1,"zurücklaufen":1};
-  var SEP_PREFIX = ["zusammen","herunter","zurück","weiter","groß","fern","fest","teil","statt","weg","vor","nach","aus","ein","auf","mit","bei","los","ab","an","zu","um"];
+  var SEP_PREFIX = ["zusammen","herunter","zurück","weiter","vorher","groß","fern","fest","teil","statt","hoch","weg","vor","nach","aus","ein","auf","mit","bei","los","ab","an","zu","um"];
   function sepPrefix(inf) {
     for (var i = 0; i < SEP_PREFIX.length; i++)
       if (inf.indexOf(SEP_PREFIX[i]) === 0 && inf.length > SEP_PREFIX[i].length + 3) return SEP_PREFIX[i];
@@ -1609,6 +1611,59 @@
     if (perfekt && /en$/.test(perfekt)) return "Strong verb: participle ends in -en.";
     return "Regular verb: participle with ge- \u2026 -t.";
   }
+  /* v186 owner: verb Listen speaks every form with a natural pause,
+     not just the infinitive. Verbs without stored forms get regular
+     derivation (+ stem-change map for the strong ones in the bank),
+     so the spoken forms match the grid shown. */
+  var DU_ER_STEM = { waschen: "wäsch", halten: "hält", laden: "läd", fahren: "fähr",
+    schlagen: "schläg", sprechen: "sprich", brechen: "brich", nehmen: "nimm",
+    werben: "wirb", unterhalten: "unterhält", lassen: "läss", laufen: "läuf",
+    geben: "gib", sehen: "sieh", essen: "iss", treffen: "triff", helfen: "hilf",
+    sterben: "stirb", werfen: "wirf", vergessen: "vergiss", lesen: "lies",
+    treten: "tritt", gelten: "gilt", "übernehmen": "übernimm",
+    unterbrechen: "unterbrich", widersprechen: "widersprich",
+    hinterlassen: "hinterläss", verlassen: "verläss", erwerben: "erwirb" };
+  function derivePresent(infRaw) {
+    var inf = String(infRaw || "").trim().toLowerCase(), refl = null;
+    if (inf.indexOf("sich ") === 0) { refl = inf === "sich vornehmen"
+      ? ["mir", "dir", "sich", "uns", "euch", "sich"]
+      : ["mich", "dich", "sich", "uns", "euch", "sich"];
+      inf = inf.slice(5).split(" ")[0]; }
+    else if (inf.indexOf(" ") >= 0 || !/e?n$/.test(inf) ||
+      ["geboren", "verboten", "stattdessen", "sozusagen"].indexOf(inf) >= 0) return null;
+    var sep = sepPrefix(inf), base = sep ? inf.slice(sep.length) : inf;
+    var stem = base.replace(/e?n$/, "");
+    var ich = /eln$/.test(base) ? base.slice(0, -3) + "le" : stem + "e";
+    var duStem = DU_ER_STEM[base] || stem;
+    var du, er;
+    if (DU_ER_STEM[base]) { /* hältst/hält, lädst/lädt, nimmst/nimmt */
+      du = duStem + (/(s|ß|z|x)$/.test(duStem) ? "t" : "st");
+      er = /t$/.test(duStem) ? duStem : duStem + "t";
+    } else {
+      du = /(s|ß|z|x)$/.test(duStem) ? duStem + "t"
+        : /(d|t)$/.test(duStem) ? duStem + "est" : duStem + "st";
+      er = /(d|t)$/.test(duStem) || /[^aeiouäöü l r m n h][mn]$/.test(duStem)
+        ? duStem + "et" : duStem + "t";
+    }
+    /* ihr keeps the regular stem: ihr haltet/nehmt, not hält/nimmt. */
+    var ihr = /(d|t)$/.test(stem) || /[^aeiouäöü l r m n h][mn]$/.test(stem)
+      ? stem + "et" : stem + "t";
+    var forms = [ich, du, er, base, ihr, base], keys = ["ich", "du", "er", "wir", "ihr", "sie"], out = {};
+    forms.forEach(function (f, i) {
+      out[keys[i]] = f + (refl ? " " + refl[i] : "") + (sep ? " " + sep : "");
+    });
+    return out;
+  }
+  function verbSpeakText(inf, forms, perfekt) {
+    var pron = [["ich", "ich"], ["du", "du"], ["er, sie, es", "er"],
+      ["wir", "wir"], ["ihr", "ihr"], ["sie, Sie", "sie"]];
+    var parts = [inf + "."];
+    if (forms) pron.forEach(function (p) {
+      if (forms[p[1]]) parts.push(p[0] + " " + forms[p[1]] + ".");
+    });
+    if (perfekt) parts.push("Perfekt: " + perfekt + ".");
+    return parts.join(" ");
+  }
   function listBadgesHtml(badges, level) {
     return '<div class="list-badges">' + badges.map(function (b) {
       return '<span class="list-badge' + (b[1] ? " " + b[1] : "") + '">' + esc(b[0]) + "</span>";
@@ -1626,9 +1681,9 @@
   function listNoteHtml(note) {
     return note ? listMetaHtml("\uD83D\uDCA1 Note", esc(note)) : "";
   }
-  function listAudioHtml(de, example, extraBtns) {
-    return '<div class="word-row-actions list-audio"><button type="button" class="btn small list-audio-btn" data-speak="' + esc(de) +
-      '" aria-label="Listen to ' + esc(de) + '">' + ICON.speaker + " Listen</button>" +
+  function listAudioHtml(de, example, extraBtns, speakText) {
+    return '<div class="word-row-actions list-audio"><button type="button" class="btn small list-audio-btn" data-speak="' + esc(speakText || de) +
+      '" aria-label="Listen to ' + (speakText ? "all forms of " : "") + esc(de) + '">' + ICON.speaker + " Listen</button>" +
       (example ? '<button type="button" class="btn small list-audio-btn" data-speak="' + esc(example) +
         '" aria-label="Listen to example">' + ICON.speaker + " Example</button>" : "") +
       (extraBtns || "") + "</div>";
@@ -1649,6 +1704,7 @@
     var state = stateKind ? statusDot(stateKind, st === "mastered" ? "Mastered" : "Learning") +
       ' <span class="chip' + (st === "mastered" ? " done-chip" : "") + '">' + (st === "mastered" ? "Mastered" : "Learning") + "</span>"  : "";
     var type = wordType(w);
+    var verbForms = type === "verb" ? (w.verbForms || derivePresent(w.de)) : null;
     var badges = [];
     if (type) badges.push([String(type).toUpperCase(), "list-badge-type"]);
     if (w.article) badges.push([w.article.toUpperCase(), "list-badge-art art-" + w.article]);
@@ -1658,14 +1714,15 @@
       (state ? " " + state : "") + (extra || "") + "</span></div>" +
       '<div class="word-row-ex list-detail">' +
       listBadgesHtml(badges, w.level) +
-      (w.verbForms ? verbGridHtml(w.verbForms) : "") +
+      (verbForms ? verbGridHtml(verbForms) : "") +
       (w.plural ? listMetaHtml("Plural", '<b lang="de">' + esc(w.plural) + "</b>") : "") +
       (type === "verb" && derivePerfekt(w.de) ? listMetaHtml("Perfekt", '<b lang="de">' + esc(derivePerfekt(w.de)) + "</b>" +
         ' <span class="chip">' + esc(derivePerfekt(w.de).split(" ")[0]) + "</span>") : "") +
       listExampleHtml(w.example, w.exampleEn) +
       listNoteHtml(w.note || (type === "verb" ? verbNoteFallback(w.de, derivePerfekt(w.de)) : "")) +
       "</div>" +
-      listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de) + wordNoteHtml(w)) +
+      listAudioHtml(w.de, w.example, starBtn("word:" + w.de, w.de) + wordNoteHtml(w),
+        type === "verb" ? verbSpeakText(w.de, verbForms, derivePerfekt(w.de)) : null) +
       "</div>";
   }
 
@@ -4428,7 +4485,7 @@
       var c = curated[k] || {};
       var perf = c.perfekt || derivePerfekt(w.d);
       out.push({ inf: w.d, en: w.e, emoji: w.m || "", level: w.level || "",
-        present: c.present || w.v || null, perfekt: perf, aux: c.aux || perf.split(" ")[0] || "",
+        present: c.present || w.v || derivePresent(w.d), perfekt: perf, aux: c.aux || perf.split(" ")[0] || "",
         example: w.xd || "", exampleEn: w.xe || "",
         note: w.note || verbNoteFallback(w.d, perf) });
     });
@@ -4508,7 +4565,8 @@
           listExampleHtml(v.example, v.exampleEn) +
           listNoteHtml(v.note) +
           "</div>" +
-          listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf)) +
+          listAudioHtml(v.inf, v.example, starBtn("word:" + v.inf, v.inf),
+            verbSpeakText(v.inf, v.present, v.perfekt)) +
           "</div>";
       }).join("") + (list.length > verbLimit ? '<button type="button" class="btn block" id="verb-more">Show more verbs (' + (list.length-verbLimit) + ')</button>' : "");
       bindCommon($("#verb-table", el));

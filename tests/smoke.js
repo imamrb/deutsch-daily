@@ -619,5 +619,17 @@ ok("v185 profile card tap details not Settings, no Continue in details/list", ()
   assert.ok(det.includes("Edit account"), "Edit account stays in details");
 });
 
+ok("v186 verb Listen speaks all forms + Perfekt", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  assert.ok(app.includes("function verbSpeakText") && app.includes("function derivePresent"), "verb speech builder gone");
+  assert.ok(app.includes('"er, sie, es", "er"') && app.includes('"sie, Sie", "sie"'), "pronouns must be spoken");
+  assert.ok(app.includes('parts.push("Perfekt: " + perfekt + ".")'), "Perfekt must be spoken last");
+  const verbs = app.slice(app.indexOf("function viewVerbs"), app.indexOf("function viewVerbQuiz"));
+  assert.ok(verbs.includes("verbSpeakText(v.inf, v.present, v.perfekt)"), "Verbs Listen must speak forms");
+  assert.ok(app.includes("verbSpeakText(w.de, verbForms, derivePerfekt(w.de))"), "Words-list verb Listen must speak forms");
+  assert.ok(app.includes("present: c.present || w.v || derivePresent(w.d)"), "verbs without stored forms need derived grid");
+});
+
 console.log("\n" + n + " smoke tests passed");
 
