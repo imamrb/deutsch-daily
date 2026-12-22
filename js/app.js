@@ -92,7 +92,7 @@
   /* Persistence via storage adapter (js/store.js) — cloud sync plugs in behind it. */
   var STORE = window.DD_STORE;
   function defaults() { return STORE.defaults(); }
-  var APP_VERSION = "v150";
+  var APP_VERSION = "v151";
   /* Add to Home Screen: keep Chrome/Android's install prompt for the
      Welcome step button (never auto-shown). */
   var deferredInstallPrompt = null;
@@ -712,7 +712,7 @@
     if (!wordbankPromise) {
       wordbankPromise = new Promise(function (resolve) {
         var sc = document.createElement("script");
-        sc.src = "js/data/wordbank.js?v=150";
+        sc.src = "js/data/wordbank.js?v=151";
         sc.onload = function () { personalizeData(window.DD_WORDBANK); applyCanonical(); resolve(window.DD_WORDBANK || { words: [], groups: [] }); };
         sc.onerror = function () { resolve({ words: [], groups: [] }); };
         document.head.appendChild(sc);
@@ -4123,13 +4123,32 @@
     var verbLimit = 15;
     function drawTable(q) {
       var list = verbs.filter(function (v) { return !q || (v.inf + " " + v.en).toLowerCase().indexOf(q.toLowerCase()) >= 0; });
-      $("#verb-table", el).innerHTML = "<table class='verb-table'><thead><tr><th>Verb</th><th>ich</th><th>du</th><th>er/sie/es</th><th>wir</th><th>ihr</th><th>sie/Sie</th><th>Perfekt</th></tr></thead><tbody>" +
-        list.slice(0, verbLimit).map(function (v) { return "<tr><td class='verb-name'><b>" + esc(v.inf) + "</b> <span class='muted small'>" + esc(v.en) + "</span></td>" +
-          [["ich", v.present.ich], ["du", v.present.du], ["er/sie/es", v.present.er], ["wir", v.present.wir], ["ihr", v.present.ihr], ["sie/Sie", v.present.sie], ["Perfekt", v.perfekt]]
-          .map(function (c) { return "<td data-label='" + c[0] + "'>" + esc(c[1]) + "</td>"; }).join("") + "</tr>"; }).join("") +
-        "</tbody></table>" + (list.length > verbLimit ? '<button type="button" class="btn block" id="verb-more">Show more verbs (' + (list.length-verbLimit) + ')</button>' : "");
+      var wb = canonicalMap();
+      var pron = [["ich","ich"],["du","du"],["er/sie/es","er"],["wir","wir"],["ihr","ihr"],["sie/Sie","sie"]];
+      var pronCls = ["pron-ich","pron-du","pron-er","pron-wir","pron-ihr","pron-sie"];
+      $("#verb-table", el).innerHTML = list.slice(0, verbLimit).map(function (v) {
+        var c = wb[v.inf.toLowerCase()] || {};
+        var aux = (v.perfekt || "").split(" ")[0], part = (v.perfekt || "").split(" ").slice(1).join(" ");
+        return '<div class="word-row verb-row"><span class="word-row-emoji" aria-hidden="true">' + esc(c.emoji || "\u2022") + "</span>" +
+          '<div class="word-row-main"><b class="word-row-head">' + esc(v.inf) + '</b><span class="word-row-meta">' + esc(v.en) +
+          (c.level ? ' <span class="chip">' + esc(c.level) + "</span>" : "") + "</span></div>" +
+          '<div class="word-row-ex verb-detail">' +
+          '<div class="verb-grid">' + pron.map(function (pr, i) {
+            return '<div class="verb-cell"><span class="verb-pron ' + pronCls[i] + '">' + pr[0] + '</span><b>' + esc(v.present[pr[1]]) + "</b></div>";
+          }).join("") + "</div>" +
+          '<p class="verb-perfekt"><span class="muted">Perfekt</span> <b>' + esc(aux) + " " + esc(part) + "</b>" +
+          (aux ? ' <span class="chip">' + esc(aux) + "</span>" : "") + "</p>" +
+          (c.example ? '<p class="word-row-example">' + esc(c.example) +
+            (c.exampleEn ? '<br><span class="muted">' + esc(c.exampleEn) + "</span>" : "") + "</p>" : "") +
+          "</div>" +
+          '<div class="word-row-actions"><button type="button" class="btn small icon-only" data-speak="' + esc(v.inf) +
+          '" aria-label="Listen to ' + esc(v.inf) + '">' + ICON.speaker + "</button>" +
+          starBtn("word:" + v.inf, v.inf) + "</div></div>";
+      }).join("") + (list.length > verbLimit ? '<button type="button" class="btn block" id="verb-more">Show more verbs (' + (list.length-verbLimit) + ')</button>' : "");
+      bindCommon($("#verb-table", el));
       var vm = $("#verb-more", el); if (vm) vm.addEventListener("click", function(){ verbLimit += 30; drawTable($("#verb-search", el).value); });
     }
+    loadWordbank().then(function () { drawTable($("#verb-search", el).value); });
     newDrill(); drawTable("");
     $("#verb-check", el).addEventListener("click", function () {
       var given = $("#verb-input", el).value, want = drill.v.present[drill.pr], ok = normAnswer(given) === normAnswer(want);
@@ -4284,7 +4303,7 @@
     if (window.DD_EXAM) return Promise.resolve(window.DD_EXAM);
     if (!examDataPromise) examDataPromise = new Promise(function (resolve) {
       var sc = document.createElement("script");
-      sc.src = "js/data/exam.js?v=150";
+      sc.src = "js/data/exam.js?v=151";
       sc.onload = function () { resolve(window.DD_EXAM || null); };
       sc.onerror = function () { examDataPromise = null; resolve(null); };
       document.head.appendChild(sc);

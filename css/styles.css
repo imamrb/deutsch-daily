@@ -2595,3 +2595,13 @@ button.at-search-term{width:100%;font:inherit;text-align:left;cursor:pointer;min
 .word-row-ex{flex-direction:column;align-items:stretch}
 .word-row.open{grid-template-areas:"emoji main main" "ex ex ex" "actions actions actions"}
 .word-row.open .word-row-actions{justify-self:end}
+
+/* v151 verbs expandable + conjugation grid */
+.verb-row{margin-bottom:8px}
+.verb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.verb-cell{background:var(--surface2);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-height:44px}
+.verb-pron{font-size:.82rem;font-weight:800;letter-spacing:.04em}
+.pron-ich{color:var(--der)}.pron-du{color:var(--die)}.pron-er{color:var(--das)}
+.pron-wir{color:var(--der)}.pron-ihr{color:var(--die)}.pron-sie{color:var(--das)}
+.verb-cell b{font-size:1.05rem}
+.verb-perfekt{margin:10px 2px 2px}
