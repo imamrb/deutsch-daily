@@ -2435,3 +2435,18 @@ a.at-fix{display:flex;align-items:center;justify-content:center;text-decoration:
   border:0;box-shadow:none;font-size:1.05rem;padding:0 4px}
 .step-head .step-head-label::before{display:none}
 :is(html[data-theme="deutschland"],html[data-theme="deutschland-nacht"]) .step-head .step-head-label{background:none;color:var(--text);border:0}
+
+/* v115 Fix Audio wizard: one step per screen, big plain text */
+.at-wizard-count{margin:var(--s2) 0 8px;font-weight:700;color:var(--muted)}
+.at-wizard-bar{height:8px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);overflow:hidden;margin-bottom:var(--s3)}
+.at-wizard-bar span{display:block;height:100%;background:var(--accent);border-radius:999px;transition:width .25s ease}
+.at-wizard{padding:var(--s5) var(--s4);min-height:220px;display:flex;align-items:center}
+.at-wizard-step{font-size:1.25rem;line-height:1.55;margin:0;width:100%;text-wrap:pretty}
+.at-wizard-step .at-search-term{font-size:1.05rem;margin-top:14px;padding:14px}
+.at-wizard-step .at-search-term b{font-size:1.3rem}
+.at-wizard-step .row{margin-top:16px;flex-wrap:wrap;gap:8px}
+.at-wizard-step .btn{min-height:48px}
+.at-fallback-note{display:block;margin-top:14px;color:var(--muted);font-size:.9rem;line-height:1.45}
+.at-wizard-nav{display:grid;grid-template-columns:1fr 1.6fr;gap:var(--s2);margin-top:var(--s3)}
+.at-wizard-nav .btn{min-height:56px;font-size:1.05rem;border-radius:14px;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.at-wizard-bar span{transition:none}}

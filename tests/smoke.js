@@ -245,4 +245,17 @@ ok("v110 tips table one row background", () => {
   assert.ok(tail.includes("tbody td{background:transparent"), "meaning side no tint fill");
   assert.ok(!tail.includes("background:var(--vocab-tint)"), "column tint back");
 });
+
+ok("v115 fix audio wizard one step", () => {
+  const fs = require("fs");
+  const app = fs.readFileSync(__dirname + "/../js/app.js", "utf8");
+  const css = fs.readFileSync(__dirname + "/../css/styles.css", "utf8");
+  for (const k of ["guideSteps(brand)", "guideStepIndex", "data-guide-next", "data-guide-back",
+    "Done — back to Test sound", "at-wizard-count", "at-wizard-bar"])
+    assert.ok(app.includes(k), k);
+  assert.ok(app.includes("Step ' + (guideStepIndex + 1)"), "Step x of y missing");
+  assert.ok(!app.includes("guideStepsHtml(brand) + \"</div>\" +"), "all-steps list back");
+  for (const k of [".at-wizard-step{font-size:1.25rem", ".at-wizard-nav .btn{min-height:56px"])
+    assert.ok(css.includes(k), k);
+});
 console.log("\n" + n + " smoke tests passed");
